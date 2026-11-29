@@ -39,8 +39,10 @@ starts while an earlier one fails `python3 <plugin>/tools/bra_gate.py status --r
    their exact words with `bra_gate.py approve --quote`. Never approve on their behalf.
 5. **Every reported number comes from a lint-clean script under `scripts/`**, is registered with
    `tools/bra_registry.py` in `Reports/OMICS_RESULTS_REGISTRY.json`, and appears in the dated report.
-6. **Lessons**: `skills/references/lessons-log.json` (mistakes and the rule that prevents a repeat). A new
-   method is not a lesson; it goes into the stage skill.
+6. **BRA writes no analysis skills of its own.** Stage skills hold process (order, gates, records), never
+   methods. A method neither pack covers is custom code in the project's `scripts/`, marked `none (gap)` and
+   reported; it never becomes a BRA skill.
+7. **Lessons**: `skills/references/lessons-log.json` holds mistakes and the rule that prevents a repeat.
 
 Call each tool as one plain command with absolute paths. A gate's non-zero exit means stop and fix, not
 work around.
