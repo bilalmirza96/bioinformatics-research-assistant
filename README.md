@@ -28,7 +28,8 @@ project-init -> intake -> design -> [author approves] -> analyze -> report -> CR
 - One registry per project, updated as each stage runs (L045, L071), in CRA's schema so CRA's writing checks
   work unchanged.
 - An assistant never signs for the author (CRA HALT review, 2026-10-18).
-- Lessons are mistakes; new methods go into the stage skills.
+- Lessons are mistakes. BRA writes no analysis skills of its own: methods come only from bioSkills and K-Dense,
+  and a method neither covers is project code marked `none (gap)`, never a new BRA skill.
 
 ## Install
 
