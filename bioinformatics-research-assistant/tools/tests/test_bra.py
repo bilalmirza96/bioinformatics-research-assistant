@@ -493,3 +493,29 @@ def test_lint_allow_two_digit_rule(tmp_path):
     code = "# bra-lint: allow S10 malignant cells removed in scripts/02_cnv.py\nimport scvi\na = load('tumor.h5ad')\nscvi.model.SCVI.setup_anndata(a, layer='counts')\n"
     hard, warn = lint_codes(tmp_path, code)
     assert "S10" not in hard
+
+
+# ------------------------------------------------- lint S12-S15 (warnings, 2026-11-29)
+def test_lint_umap_inference_warning(tmp_path):
+    code = "from sklearn.cluster import KMeans\nX = a.obsm['X_umap']\nKMeans(n_clusters=5, random_state=42).fit(X)\n"
+    hard, warn = lint_codes(tmp_path, code)
+    assert "S12" in warn and "S12" not in hard
+    assert "S12" not in lint_codes(tmp_path, code.replace("X_umap", "X_pca"))[1]
+
+
+def test_lint_foundation_model_baseline_warning(tmp_path):
+    code = "import scgpt\nemb = scgpt.tasks.embed_data(a)\n"
+    assert "S13" in lint_codes(tmp_path, code)[1]
+    assert "S13" not in lint_codes(tmp_path, code + "base = sc.tl.pca(a)  # baseline\n")[1]
+
+
+def test_lint_perturbation_baseline_warning(tmp_path):
+    code = "from gears import GEARS\nm = GEARS(data)\n"
+    assert "S14" in lint_codes(tmp_path, code)[1]
+    assert "S14" not in lint_codes(tmp_path, code + "lin = fit_linear_baseline(data)\n")[1]
+
+
+def test_lint_fine_bin_deconvolution_warning(tmp_path):
+    code = "a = read('binned_outputs/square_002um')\nimport cell2location\n"
+    assert "S15" in lint_codes(tmp_path, code)[1]
+    assert "S15" not in lint_codes(tmp_path, "import bin2cell as b2c\n" + code)[1]
