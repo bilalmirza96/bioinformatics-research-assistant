@@ -11,7 +11,8 @@ description: BRA report stage - dated analysis report, registry check, report ga
    counts patients unless the sentence says cells. Archive an older report of the same slug in
    `Reports/archive/` when re-running.
 2. **Gate.** `python3 <plugin>/tools/bra_gate.py report --root <project> Reports/analysis_report_<slug>_<date>.md`
-   It re-checks intake, design and approval; the 13 sections; the Stage/Skill table; seed 42 and versions;
+   It re-checks intake, design and approval; the 14 sections; the Stage/Skill table; that every
+   `none (gap)` stage is listed under Pack gaps (or the section says "No pack gaps"); seed 42 and versions;
    and that every registry key comes from a lint-clean script under `scripts/`. A failing report is not
    deliverable.
 3. **Red team.** Before any finding is called real, one adversarial reviewer reads the report, the registry
