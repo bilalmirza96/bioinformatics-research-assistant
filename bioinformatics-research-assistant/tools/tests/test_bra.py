@@ -519,3 +519,23 @@ def test_lint_fine_bin_deconvolution_warning(tmp_path):
     code = "a = read('binned_outputs/square_002um')\nimport cell2location\n"
     assert "S15" in lint_codes(tmp_path, code)[1]
     assert "S15" not in lint_codes(tmp_path, "import bin2cell as b2c\n" + code)[1]
+
+
+# ------------------------------------------------- lint S16 (author decision 2026-11-29)
+def test_lint_doublets_before_soupx(tmp_path):
+    bad = "library(SoupX)\nsc <- autoEstCont(sc)\nout <- adjustCounts(sc)\nsce <- scDblFinder(sce)\nset.seed(42)\n"
+    assert "S16" in lint_codes(tmp_path, bad, name="s.R")[0]
+    good = "set.seed(42)\nsce <- scDblFinder(sce)\nlibrary(SoupX)\nsc <- autoEstCont(sc)\n"
+    assert "S16" not in lint_codes(tmp_path, good, name="s.R")[0]
+
+
+def test_lint_decontx_without_doublets_needs_allow(tmp_path):
+    code = "set.seed(42)\nsce <- decontX(sce)\n"
+    assert "S16" in lint_codes(tmp_path, code, name="s.R")[0]
+    allowed = "# bra-lint: allow S16 doublets called in scripts/01_doublets.R\n" + code
+    assert "S16" not in lint_codes(tmp_path, allowed, name="s.R")[0]
+
+
+def test_lint_cellbender_first_is_fine(tmp_path):
+    code = "import scanpy as sc\na = cellbender_out\nsc.pp.scrublet(a, random_state=42)\n"
+    assert "S16" not in lint_codes(tmp_path, code)[0]
