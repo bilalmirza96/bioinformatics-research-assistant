@@ -19,6 +19,15 @@ QUOTE = "Yes, approved, go ahead with the pseudobulk design"
 
 
 # ------------------------------------------------------------------------------------------- fixtures
+GOOD_TOOL = {"name": "scDblFinder", "version": "1.26.9", "task": "doublet scores per sample",
+             "author_docs": ["https://plger.github.io/scDblFinder/articles/scDblFinder.html"],
+             "paper": "Germain et al. 2021 F1000Research",
+             "benchmarks": [{"source": "Neavin et al. 2024 Genome Biology", "independent": True,
+                             "finding": "among the best doublet tools"}],
+             "settings": {"dbr.sd": {"value": 1, "reason": "author-filtered data; cells loaded not known (vignette)"},
+                          "samples": {"value": "capture id", "reason": "doublets form only within one capture"}}}
+
+
 def sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -45,7 +54,8 @@ def make_project(tmp: Path, *, paired: bool = True, n_pat: int = 4, approve: boo
     design = dict(G.DESIGN_TEMPLATE, question="post vs pre", paired=paired,
                   comparison={"variable": "condition", "groups": ["pre", "post"] if paired else ["A", "B"]},
                   small_cohort_sensitivity={"leave_one_patient_out": True, "dominance_check": True},
-                  validation={"type": "none", "datasets": [], "reason": "no second cohort exists"})
+                  validation={"type": "none", "datasets": [], "reason": "no second cohort exists"},
+                  tools=[GOOD_TOOL])
     (root / "bra/design.json").write_text(json.dumps(design))
     if approve:
         assert G.main(["approve", "--root", str(root), "--by", "Author", "--quote", QUOTE]) == 0
@@ -110,6 +120,42 @@ def test_intake_datasets_path_and_sha_drift(tmp_path):
     (root / "data/raw/counts.h5").write_bytes(b"changed")
     hard = G.check_intake(root).hard
     assert any("Datasets/" in x for x in hard) and any("differs" in x for x in hard)
+
+
+def test_design_tools_need_docs_benchmarks_and_reasons(tmp_path):
+    """BRA-L002: doublet tools ran at defaults on author-filtered data; the vignette advised dbr.sd = 1."""
+    root = make_project(tmp_path)
+    assert not G.check_design(root).hard
+    d = json.loads((root / "bra/design.json").read_text())
+    d["tools"] = []
+    (root / "bra/design.json").write_text(json.dumps(d))
+    assert any(x.startswith("D9") for x in G.check_design(root).hard)
+    t = dict(GOOD_TOOL, author_docs=[], benchmarks=[], settings={"dbr.sd": {"value": "default", "reason": ""}})
+    d["tools"] = [t]
+    (root / "bra/design.json").write_text(json.dumps(d))
+    hard = [x for x in G.check_design(root).hard if x.startswith("D9")]
+    assert any("author_docs" in x for x in hard) and any("benchmark" in x for x in hard)
+    assert any("dbr.sd" in x for x in hard)
+    d["tools"] = [dict(GOOD_TOOL, benchmarks=[{"source": "Germain 2021", "independent": False}])]
+    (root / "bra/design.json").write_text(json.dumps(d))
+    F = G.check_design(root)
+    assert not F.hard and any(x.startswith("D9") for x in F.warn)
+
+
+def test_design_needs_decision_log(tmp_path):
+    root = make_project(tmp_path)
+    assert (root / "bra/decisions.md").is_file()
+    (root / "bra/decisions.md").unlink()
+    assert any(x.startswith("D10") for x in G.check_design(root).hard)
+
+
+def test_template_tool_entry_fails(tmp_path):
+    root = make_project(tmp_path)
+    d = json.loads((root / "bra/design.json").read_text())
+    d["tools"] = [dict(G.DESIGN_TEMPLATE["tools"][0], name="X", version="1", task="t", paper="p",
+                       author_docs=["u"], benchmarks=[{"source": "b", "independent": True}])]
+    (root / "bra/design.json").write_text(json.dumps(d))
+    assert any("<parameter>" in x for x in G.check_design(root).hard)
 
 
 def test_design_cell_level_pseudoreplication(tmp_path):

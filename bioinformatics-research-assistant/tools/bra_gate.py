@@ -28,6 +28,10 @@ Why each check exists (lessons ported from CRA, ids kept):
   S6     L059 / L107 myeloid states only through the TAM taxonomy module, never single genes or M1/M2
   S7     L061 GENIE: an off-panel gene is not-tested, not wild-type
   R7     author directive 2026-11-28: every step the packs do not cover is reported as a pack gap
+  D9     BRA-L002: read each tool's own docs and paper, show the benchmarks, and give a reason for every
+         setting before the tool is used (doublet tools ran at defaults on author-filtered data, although
+         the scDblFinder vignette advises dbr.sd = 1 for that case)
+  D10    BRA-L002: every decision is logged for an independent reviewer
 """
 from __future__ import annotations
 
@@ -122,6 +126,8 @@ def cmd_init(a) -> int:
     for rel, doc in (("bra/intake.json", INTAKE_TEMPLATE), ("bra/design.json", DESIGN_TEMPLATE)):
         if not (root / rel).exists():
             (root / rel).write_text(json.dumps(doc, indent=1) + "\n")
+    if not (root / "bra/decisions.md").exists():
+        (root / "bra/decisions.md").write_text(DECISIONS_TEMPLATE)
     print(f"initialised BRA project at {root}")
     return 0
 
@@ -142,7 +148,33 @@ DESIGN_TEMPLATE = {
     "small_cohort_sensitivity": {"leave_one_patient_out": False, "dominance_check": True},
     "validation": {"type": "none", "datasets": [], "reason": ""},
     "justification": "",
+    # D9 (BRA-L002): one entry per tool, filled from its authors' docs and paper and from the benchmarks
+    "tools": [{"name": "", "version": "", "task": "", "author_docs": [""], "paper": "",
+               "benchmarks": [{"source": "", "independent": True, "finding": ""}],
+               "settings": {"<parameter>": {"value": "", "reason": ""}}}],
+    "decision_log": "bra/decisions.md",   # D10 (BRA-L002)
 }
+DECISIONS_TEMPLATE = """# Decision log
+
+One entry per decision about a tool, a setting, a threshold or a label (BRA D10).
+An independent bioinformatician fills the reviewer fields before submission.
+
+## D-YYYY-MM-DD-01: <title>
+
+| Field | Content |
+|---|---|
+| Question | |
+| Options | |
+| Evidence | Author docs, paper, benchmarks, files |
+| Decision | |
+| Author's words | The exact quote |
+| Tool and settings | Versions; each setting with its reason |
+| Code | Repo, path, commit |
+| Outputs | |
+| Status | proposed, approved, applied, or stopped |
+| Reviewer | |
+| Reviewer verdict | |
+"""
 
 
 # ----------------------------------------------------------------------------------------------- intake
@@ -261,7 +293,40 @@ def check_design(root: Path) -> Findings:
     val = doc.get("validation") or {}
     if val.get("type") in (None, "", "none") and not doc.get("exploratory") and not str(val.get("reason") or "").strip():
         F.w("D8", "no validation dataset and not marked exploratory; say why in validation.reason")
+    check_tools(doc, F)
+    log = str(doc.get("decision_log") or "").strip()
+    if not log or not (root / log).is_file():
+        F.h("D10", "decision_log must name an existing file (bra/decisions.md): log every decision for an "
+                   "independent reviewer (BRA-L002)")
     return F
+
+
+def check_tools(doc: dict, F: Findings) -> None:
+    """D9 (BRA-L002): each tool is chosen from its authors' docs, its paper and the benchmarks, and every
+    setting has a reason for these data. A default is a setting too: write its value and why it fits."""
+    tools = [t for t in doc.get("tools") or [] if isinstance(t, dict) and str(t.get("name") or "").strip()]
+    if not tools:
+        F.h("D9", "tools is empty: list every tool with its docs, paper, benchmarks and settings (BRA-L002)")
+        return
+    for t in tools:
+        name = t["name"]
+        for key in ("version", "task", "paper"):
+            if not str(t.get(key) or "").strip():
+                F.h("D9", f"tool '{name}': {key} is empty")
+        if not [d for d in t.get("author_docs") or [] if str(d).strip()]:
+            F.h("D9", f"tool '{name}': author_docs is empty; read the authors' docs or vignette first")
+        bench = [b for b in t.get("benchmarks") or [] if isinstance(b, dict) and str(b.get("source") or "").strip()]
+        if not bench:
+            F.h("D9", f"tool '{name}': no benchmark; find one and show it to the author before selection")
+        elif not any(b.get("independent") for b in bench):
+            F.w("D9", f"tool '{name}': only the authors' own benchmark; tell the author")
+        settings = t.get("settings") or {}
+        if not settings:
+            F.h("D9", f"tool '{name}': settings is empty; give each setting, defaults included, with a reason")
+        for k, v in settings.items():
+            reason = v.get("reason") if isinstance(v, dict) else None
+            if str(k).startswith("<") or not str(reason or "").strip():
+                F.h("D9", f"tool '{name}': setting '{k}' has no reason for these data")
 
 
 # ----------------------------------------------------------------------------------------------- approval
