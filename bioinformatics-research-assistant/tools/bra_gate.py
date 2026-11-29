@@ -27,6 +27,10 @@ Why each check exists (lessons ported from CRA, ids kept):
   S5     L029 / rules/clinical-data.md: paired designs need paired tests
   S6     L059 / L107 myeloid states only through the TAM taxonomy module, never single genes or M1/M2
   S7     L061 GENIE: an off-panel gene is not-tested, not wild-type
+  S8-S11 external review 2026-11-29 (Gemini audit kit), kept where the packs agree: S8 scVI-family models need
+         raw counts (scvi-tools skill); S9 cell-level DE on the design comparison when the design says pseudobulk
+         (L029); S10 tumour integration without a malignant split (warning); S11 cell-type proportions tested
+         without a compositional method (warning; bio-single-cell-differential-abundance)
   R7     author directive 2026-11-28: every step the packs do not cover is reported as a pack gap
   D9     BRA-L002: read each tool's own docs and paper, show the benchmarks, and give a reason for every
          setting before the tool is used (doublet tools ran at defaults on author-filtered data, although
@@ -378,7 +382,7 @@ def cmd_status(a) -> int:
 
 
 # ----------------------------------------------------------------------------------------------- lint
-ALLOW = re.compile(r"bra-lint:\s*allow\s+(S\d)\b(.*)", re.I)
+ALLOW = re.compile(r"bra-lint:\s*allow\s+(S\d+)\b(.*)", re.I)
 PY_STOCHASTIC = re.compile(
     r"\b(sc\.(?:tl|pp)\.(?:pca|umap|tsne|leiden|louvain|neighbors|diffmap|draw_graph|paga)|"
     r"(?:train_test_split|KFold|StratifiedKFold|ShuffleSplit|RandomForest\w*|GradientBoosting\w*|KMeans|"
@@ -408,6 +412,16 @@ MYELOID = re.compile(r"\b(macrophage|TAM|myeloid|monocyte)", re.I)
 TAX = re.compile(r"tam_taxonomy|score_states|score_ontogeny")
 GENIE = re.compile(r"data_mutations", re.I)
 PANEL = re.compile(r"data_gene_panel|SEQ_ASSAY_ID|gene_panel", re.I)
+SCVI_SETUP = re.compile(r"\b(SCVI|SCANVI|MRVI|TOTALVI)\.setup_anndata\s*\(([^)]*)\)", re.S)
+COUNTS_LAYER = re.compile(r"layer\s*=\s*['\"][^'\"]*count", re.I)
+CELL_DE = re.compile(r"\b(rank_genes_groups|FindMarkers|FindAllMarkers)\s*\(([^)]*)\)", re.S)
+PSEUDOBULK = re.compile(r"pseudobulk|aggregate_and_filter|decoupler|get_pseudobulk|AggregateExpression|"
+                        r"aggregateAcrossCells|dreamlet|pydeseq2|DESeq2|edgeR|muscat", re.I)
+TUMOUR = re.compile(r"tumou?r|cancer|malignan|metasta|carcinoma", re.I)
+MALIGNANT_SPLIT = re.compile(r"infercnv|copykat|scevan|numbat|cnv|non_?malignant|exclude_malignant|tme_only", re.I)
+PROPORTION = re.compile(r"value_counts\s*\([^)]*normalize\s*=\s*True|crosstab\s*\([^)]*normalize|"
+                        r"prop\.table|\b(proportion|fraction|abundance)s?\b", re.I)
+COMPOSITIONAL = re.compile(r"sccoda|sccomp|propeller|speckle|milo|pertpy|dirichlet|clr\b|ilr\b|ancom", re.I)
 
 
 def _strip_comments(text: str, lang: str) -> list[str]:
@@ -496,6 +510,30 @@ def lint_file(path: Path, design: dict | None) -> Findings:
     # S7 GENIE panel coverage
     if GENIE.search(code) and not PANEL.search(code):
         hit("S7", "reads mutation calls without panel coverage: off-panel genes must be NaN, not wild-type (L061)")
+
+    # S8 count models need raw counts (scvi-tools docs: unnormalized RNA counts)
+    for m in SCVI_SETUP.finditer(code):
+        if NORM_PY.search(code[:m.start()]) and not COUNTS_LAYER.search(m.group(2)):
+            hit("S8", f"{m.group(1)}.setup_anndata after normalization without layer='counts'; count models need raw counts")
+
+    # S9 cell-level DE across the design's comparison (L029, D3)
+    comp = str((design or {}).get("comparison", {}).get("variable", "") or "") if design else ""
+    test_level = (design or {}).get("test_level")
+    if comp and test_level in ("pseudobulk", "mixed_model") and not PSEUDOBULK.search(code):
+        for m in CELL_DE.finditer(code):
+            if re.search(rf"['\"]{re.escape(comp)}['\"]", m.group(2)):
+                hit("S9", f"{m.group(1)} tests the design comparison '{comp}' on cells; the design says {test_level} (L029)")
+                break
+
+    # S10 tumour integration with malignant cells left in (warning)
+    if SCVI_SETUP.search(code) and TUMOUR.search(code) and not MALIGNANT_SPLIT.search(code):
+        hit("S10", "integrates tumour data with no malignant/CNV split; patient-specific malignant cells can drive the "
+                   "latent space. Say where malignant cells are handled", warn=True)
+
+    # S11 composition compared without a compositional method (warning)
+    if PROPORTION.search(code) and PVAL.search(code) and not COMPOSITIONAL.search(code):
+        hit("S11", "tests cell-type proportions with a per-type test; proportions are compositional. Use a method from "
+                   "bio-single-cell-differential-abundance (Milo, scCODA, sccomp, propeller)", warn=True)
     return F
 
 
