@@ -454,3 +454,42 @@ def test_report_template_matches_gate():
     text = (PLUGIN / "skills/references/report-template.md").read_text()
     for s in G.REPORT_SECTIONS:
         assert f". {s}" in text, s
+
+
+# ------------------------------------------------- lint S8-S11 (external review 2026-11-29)
+PB_DESIGN = {"comparison": {"variable": "timepoint", "groups": ["pre", "post"]}, "test_level": "pseudobulk"}
+
+
+def test_lint_scvi_needs_counts_layer(tmp_path):
+    code = "import scanpy as sc, scvi\nsc.pp.filter_cells(a, min_genes=200)\nsc.pp.normalize_total(a)\nsc.pp.log1p(a)\nscvi.model.SCVI.setup_anndata(a, batch_key='patient')\n"
+    assert "S8" in lint_codes(tmp_path, code)[0]
+    ok = code.replace("batch_key='patient'", "layer='counts', batch_key='patient'")
+    assert "S8" not in lint_codes(tmp_path, ok)[0]
+
+
+def test_lint_cell_level_de_on_design_comparison(tmp_path):
+    code = "import scanpy as sc\nsc.tl.rank_genes_groups(a, groupby='timepoint', method='wilcoxon')\npvals_adj = 1\n"
+    assert "S9" in lint_codes(tmp_path, code, design=PB_DESIGN)[0]
+    # markers between clusters are fine
+    assert "S9" not in lint_codes(tmp_path, code.replace("'timepoint'", "'leiden'"), design=PB_DESIGN)[0]
+    assert "S9" not in lint_codes(tmp_path, code, design={**PB_DESIGN, "test_level": "cell"})[0]
+
+
+def test_lint_tumour_integration_malignant_warning(tmp_path):
+    code = "import scvi\n# tumour cohort\na = load('tumor.h5ad')\nscvi.model.SCVI.setup_anndata(a, layer='counts')\n"
+    hard, warn = lint_codes(tmp_path, code)
+    assert "S10" in warn and "S10" not in hard
+    hard, warn = lint_codes(tmp_path, code.replace("load('tumor.h5ad')", "load('tumor.h5ad')\na = a[a.obs.infercnv_class == 'non_malignant']"))
+    assert "S10" not in warn
+
+
+def test_lint_composition_warning(tmp_path):
+    code = "from scipy.stats import mannwhitneyu\nfrom statsmodels.stats.multitest import multipletests\nprops = obs.groupby('patient').cell_type.value_counts(normalize=True)\np = mannwhitneyu(x, y)\nq = multipletests(p)\n"
+    assert "S11" in lint_codes(tmp_path, code)[1]
+    assert "S11" not in lint_codes(tmp_path, "import pertpy\n" + code)[1]
+
+
+def test_lint_allow_two_digit_rule(tmp_path):
+    code = "# bra-lint: allow S10 malignant cells removed in scripts/02_cnv.py\nimport scvi\na = load('tumor.h5ad')\nscvi.model.SCVI.setup_anndata(a, layer='counts')\n"
+    hard, warn = lint_codes(tmp_path, code)
+    assert "S10" not in hard
