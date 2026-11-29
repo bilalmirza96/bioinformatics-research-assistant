@@ -18,4 +18,15 @@ Auditor result: 76/100, HIGH 2, MEDIUM 1. `claude plugin validate --strict`: pas
 | G7 | Deny every `rm -rf` | Rejected | Too broad; it blocks routine scratch cleanup. Raw data is protected by `Datasets/` being read-only (L143) and Claude Code permissions. |
 | Icon | No plugin icon | Not done | Local plugin, not submitted to the directory. |
 
-Rules S8-S11 are in `tools/bra_gate.py` with tests in `tools/tests/test_bra.py` (47 pass).
+Rules S8-S11 are in `tools/bra_gate.py` with tests in `tools/tests/test_bra.py`.
+
+## Second review: `templates/scseq-methods-system` (same day)
+
+A Gemini-built handbook: 103 methods, 12 hard stops, 8 profiles. Kept as a reference shortlist, not as rules,
+because BRA's methods come only from the packs. Four of its hard stops became lint warnings, since they are sound
+and BRA did not check them: DAG_06 -> S12 (UMAP inference), DAG_04 -> S13 (foundation-model baseline),
+DAG_05 -> S14 (perturbation linear baseline), DAG_10 -> S15 (deconvolution on 2 um bins). Warnings, not hard
+stops: the detection is by keyword, and the author answers each warning in the report.
+Not adopted: DAG_01 (contradicts bioSkills, as G1 above); DAG_08 (rests on one unverifiable preprint);
+DAG_02/03/07/09/11 (already S8, D3/S9, S11, the doublet skill, S10); DAG_12 (compute routing, not method).
+51 tests pass.
