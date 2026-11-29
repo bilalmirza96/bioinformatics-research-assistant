@@ -31,6 +31,9 @@ Why each check exists (lessons ported from CRA, ids kept):
          raw counts (scvi-tools skill); S9 cell-level DE on the design comparison when the design says pseudobulk
          (L029); S10 tumour integration without a malignant split (warning); S11 cell-type proportions tested
          without a compositional method (warning; bio-single-cell-differential-abundance)
+  S12-S15 scseq-methods-system review 2026-11-29, warnings: S12 no inference on UMAP/t-SNE coordinates;
+         S13 foundation models need a simple baseline; S14 perturbation predictors need a linear baseline;
+         S15 no deconvolution on raw 2 um spatial bins
   R7     author directive 2026-11-28: every step the packs do not cover is reported as a pack gap
   D9     BRA-L002: read each tool's own docs and paper, show the benchmarks, and give a reason for every
          setting before the tool is used (doublet tools ran at defaults on author-filtered data, although
@@ -422,6 +425,16 @@ MALIGNANT_SPLIT = re.compile(r"infercnv|copykat|scevan|numbat|cnv|non_?malignant
 PROPORTION = re.compile(r"value_counts\s*\([^)]*normalize\s*=\s*True|crosstab\s*\([^)]*normalize|"
                         r"prop\.table|\b(proportion|fraction|abundance)s?\b", re.I)
 COMPOSITIONAL = re.compile(r"sccoda|sccomp|propeller|speckle|milo|pertpy|dirichlet|clr\b|ilr\b|ancom", re.I)
+UMAP_COORDS = re.compile(r"obsm\s*\[\s*['\"]X_(umap|tsne)['\"]\s*\]|Embeddings\s*\([^)]*['\"](umap|tsne)['\"]", re.I)
+COORD_MATH = re.compile(r"\b(KMeans|DBSCAN|AgglomerativeClustering|GaussianMixture|pdist|cdist|euclidean|"
+                        r"pairwise_distances|NearestNeighbors|kmeans|dist\s*\()", re.I)
+FOUNDATION = re.compile(r"\b(scgpt|geneformer|uce|scfoundation|scprint|transcriptformer|nicheformer|c2s|cell2sentence)\b", re.I)
+FM_BASELINE = re.compile(r"baseline|sc\.(tl|pp)\.pca|RunPCA|harmony|scvi\.model\.SC(VI|ANVI)|scib", re.I)
+PERTURB_PRED = re.compile(r"\b(gears|cpa|chemcpa|predict_perturbation|perturbation_prediction|state_model)\b", re.I)
+PERTURB_BASELINE = re.compile(r"linear_baseline|mean_baseline|additive_baseline|ahlmann|baseline", re.I)
+FINE_BINS = re.compile(r"square_002um|bin_size\s*=\s*2\b|002um", re.I)
+DECONV = re.compile(r"cell2location|rctd|spacexr|\bcard\b|stereoscope|destvi|tangram", re.I)
+BIN_TO_CELL = re.compile(r"bin2cell|b2c\.|cellpose|baysor|stardist|segment|square_008um|square_016um", re.I)
 
 
 def _strip_comments(text: str, lang: str) -> list[str]:
@@ -534,6 +547,19 @@ def lint_file(path: Path, design: dict | None) -> Findings:
     if PROPORTION.search(code) and PVAL.search(code) and not COMPOSITIONAL.search(code):
         hit("S11", "tests cell-type proportions with a per-type test; proportions are compositional. Use a method from "
                    "bio-single-cell-differential-abundance (Milo, scCODA, sccomp, propeller)", warn=True)
+
+    # S12-S15 external review 2026-11-29 (scseq-methods-system DAG_04/05/06/10), warnings
+    if UMAP_COORDS.search(code) and (COORD_MATH.search(code) or PVAL.search(code)):
+        hit("S12", "clusters, distances or tests on UMAP/t-SNE coordinates; use the PCA or latent space or the kNN graph",
+            warn=True)
+    if FOUNDATION.search(code) and not FM_BASELINE.search(code):
+        hit("S13", "foundation-model embeddings with no simple baseline (HVG+PCA, Harmony or scVI) on the same data",
+            warn=True)
+    if PERTURB_PRED.search(code) and not PERTURB_BASELINE.search(code):
+        hit("S14", "perturbation predictor with no linear or mean baseline (Ahlmann-Eltze 2025, Nat Methods)", warn=True)
+    if FINE_BINS.search(code) and DECONV.search(code) and not BIN_TO_CELL.search(code):
+        hit("S15", "spot deconvolution on 2 um bins; aggregate or segment bins into cells first (bin2cell, Cellpose)",
+            warn=True)
     return F
 
 
