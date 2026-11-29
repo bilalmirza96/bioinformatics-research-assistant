@@ -272,7 +272,8 @@ Stage N: [Goal description]
 ```
 
 After formatting, present the complete workflow to the user for confirmation before
-proceeding to Phase 2. This is the user's chance to correct course before code is written.
+proceeding to Phase 2. Name every `none (gap)` stage in that message: the step, what was searched in the
+index, and the closest skill and why it does not fit. This is the user's chance to correct course before code is written.
 
 #### Step 8b: SkillAnalyst — Generate Usage Suggestions
 
@@ -625,7 +626,8 @@ raw computational outputs into meaningful biological/clinical insights.
 1. **Executive Summary**: One-paragraph overview of what was done and the key finding
 2. **Analysis Description**: The refined prompt and what analysis was performed
 3. **Workflow Documentation**: The stages executed, the skill and tool used at each stage,
-   and data flow; list every `none (gap)` stage separately so a missing skill is visible
+   and data flow; list every `none (gap)` stage in the Pack gaps section (stage, need, what was
+   searched, closest skill) so a missing skill is always reported
 4. **Key Results and Findings**: The main outputs — metrics, significant results, key
    numbers — with biological/clinical interpretation
 5. **Output Files**: List of all generated files with descriptions of what each contains
