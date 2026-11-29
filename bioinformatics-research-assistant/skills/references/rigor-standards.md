@@ -30,6 +30,7 @@ These override any bioSkills or K-Dense default. Codes match `tools/bra_gate.py`
 | S13 | Foundation-model embeddings are compared with a simple baseline (HVG+PCA, Harmony, scVI) | lint (warning) | DAG_04; Kedzierska 2025 Genome Biol |
 | S14 | Perturbation predictors are compared with a linear baseline | lint (warning) | DAG_05; Ahlmann-Eltze 2025 Nat Methods |
 | S15 | No spot deconvolution on raw 2 um bins; aggregate or segment into cells first | lint (warning) | DAG_10 |
+| S16 | Doublet detection on uncorrected counts before SoupX or DecontX; CellBender may run first. Overrides the bioSkills order | lint | Author decision 2026-11-29; Meier et al., bioRxiv 2026, doi:10.64898/2026.10.13.758369 |
 | R7 | Every step neither pack covers is reported: to the author when found, and in the report's Pack gaps table (stage, need, what was searched, closest skill) | `bra_gate.py report` | Author directive 2026-11-28 |
 | R1-R6 | Dated 14-section report; Stage/Skill table; seed and versions; every registry key from a lint-clean script; every p has a sibling `<id>.q` key | `bra_gate.py report`, `bra_registry.py` | L026, L045, L071 |
 
