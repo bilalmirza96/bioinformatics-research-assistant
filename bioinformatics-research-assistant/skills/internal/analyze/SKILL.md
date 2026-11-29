@@ -19,7 +19,7 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
    stage's files and writing to `data/processed/`, `Reports/` and `figures/`. Results that will be reported
    are written by a script to a JSON in `Reports/`.
 2. **Lint before running.** `python3 <plugin>/tools/bra_gate.py lint --root <project> scripts/NN_<step>.py`.
-   The guard runs the same lint and refuses a failing script. Rules S1-S11 are in
+   The guard runs the same lint and refuses a failing script. Rules S1-S15 are in
    `<plugin>/skills/references/rigor-standards.md`. Use `# bra-lint: allow Sx <reason>` only when the rule
    truly does not apply, and repeat the reason in the report.
 3. **Seeds 42, QC before normalization, pseudobulk or mixed models for group tests, BH-FDR on every family of
