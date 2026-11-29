@@ -1,6 +1,6 @@
 ---
 name: design
-description: BRA design - fix the question, comparison, unit of analysis, test level, multiplicity and validation, then get the author's approval.
+description: BRA design - fix the question, comparison, unit of analysis, test level, multiplicity, validation, and each tool with its settings from the authors' docs and the benchmarks; log the decisions, then get the author's approval.
 ---
 
 # design
@@ -23,10 +23,27 @@ Goal: `bra/design.json` that passes `bra_gate.py design`, then the author's reco
 Check the design against the matching bioSkills skill (for example `bio-experimental-design-*`,
 `bio-single-cell-*`, `bio-differential-expression-*`) and cite it in the design notes.
 
-## 2. Gate and approval
+## 2. Choose each tool and its settings (D9, BRA-L002)
+Do this for every tool before it runs on real data. A default is a setting too.
+1. Read the tool authors' docs or vignette. Then read the tool's original paper.
+2. Write what the authors say about input data, settings and limits.
+3. Compare this with the data: platform, author filtering, sample size, merged captures.
+4. Find the independent benchmarks for the task. Also find the authors' own benchmark, and mark it.
+5. Fill `tools[]`: name, version, task, `author_docs`, `paper`, `benchmarks`, and `settings`.
+6. Give every setting a value and a reason for these data.
+7. Show the author a table of the candidate tools and their benchmark results, with a recommendation.
+8. The author selects the tool. Do not run the full analysis before this.
+
+## 3. Log the decisions (D10, BRA-L002)
+1. `decision_log` names `bra/decisions.md` (`init` makes it).
+2. Add one entry per decision: question, options, evidence, decision, the author's words, tool and settings,
+   code commit, outputs, status.
+3. Leave the reviewer fields empty. An independent bioinformatician fills them before submission.
+
+## 4. Gate and approval
 1. `python3 <plugin>/tools/bra_gate.py design --root <project>` until it passes.
 2. Show the author a short summary: samples per group (patients, not cells), unit, test level, multiplicity,
-   validation, and anything the gate warned about. Ask for approval.
+   validation, the tool table, and anything the gate warned about. Ask for approval.
 3. When they approve, record their words exactly:
    `python3 <plugin>/tools/bra_gate.py approve --root <project> --by "<name>" --quote "<their words>"`.
    The guard checks the quote against what they typed; you cannot approve for them.
