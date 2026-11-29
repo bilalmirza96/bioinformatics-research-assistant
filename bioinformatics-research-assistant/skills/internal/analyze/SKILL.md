@@ -36,5 +36,10 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
    the registry (science-superpowers `verifying-results-before-claiming`).
 7. **Figures for publication** go to CRA `visualize` (House Figure Style) with the registered values;
    exploratory plots may use the skill's defaults in `figures/exploratory/`.
-8. **Memory.** After a successful run append the pattern to `references/memory-log.json` (skills used,
+8. **Pack gaps are always reported.** When no bioSkills or K-Dense skill covers a step, tell the author at
+   once, in the workflow you present for approval before coding: the step, what you searched for in the index,
+   and the closest skill and why it does not fit. The stage is written as project code in `scripts/`, marked
+   `Skill: none (gap)`, and listed in the report's Pack gaps section (`bra_gate.py report` R7 fails otherwise).
+   It never becomes a BRA skill.
+9. **Memory.** After a successful run append the pattern to `references/memory-log.json` (skills used,
    failures and fixes).
