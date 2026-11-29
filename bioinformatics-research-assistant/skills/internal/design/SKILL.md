@@ -34,6 +34,10 @@ Do this for every tool before it runs on real data. A default is a setting too.
 7. Show the author a table of the candidate tools and their benchmark results, with a recommendation.
 8. The author selects the tool. Do not run the full analysis before this.
 
+Standing choice (author decision 2026-11-29, lint S16): call doublets on uncorrected counts before SoupX or
+DecontX; CellBender may run first. The bioSkills scRNA-seq skills say ambient first, so cite Meier et al.
+(bioRxiv 2026, doi:10.64898/2026.10.13.758369, not peer reviewed) in `tools[]` and in `bra/decisions.md`.
+
 ## 3. Log the decisions (D10, BRA-L002)
 1. `decision_log` names `bra/decisions.md` (`init` makes it).
 2. Add one entry per decision: question, options, evidence, decision, the author's words, tool and settings,
