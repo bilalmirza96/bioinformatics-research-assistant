@@ -311,7 +311,8 @@ def test_report_gate(tmp_path):
     (root / "scripts/01_qc.py").write_text(GOOD_PY)
     write_registry(root, "scripts/01_qc.py")
     body = REPORT.replace("## 5. Skills used\ntext", "## 5. Skills used\n| Stage | Script | Skill | Tool |\n|---|---|---|---|\n| 1 | s | bio-x | scanpy |")
-    body = body.replace("## 12. Reproducibility\ntext", "## 12. Reproducibility\nseed 42; scanpy version 1.12.4")
+    body = body.replace("## 13. Reproducibility\ntext", "## 13. Reproducibility\nseed 42; scanpy version 1.12.4")
+    body = body.replace("## 6. Pack gaps\ntext", "## 6. Pack gaps\nNo pack gaps.")
     rp = root / "Reports/analysis_report_test_2026-11-28.md"
     rp.write_text(body)
     F = G.check_report(root, rp)
@@ -322,6 +323,29 @@ def test_report_gate(tmp_path):
     del reg["results"]["DE.x.q"]
     (root / G.REGISTRY).write_text(json.dumps(reg))
     assert any(x.startswith("R6") for x in G.check_report(root, rp).hard)
+
+
+def _gap_report(root: Path, gaps_section: str) -> Path:
+    (root / "scripts/01_qc.py").write_text(GOOD_PY)
+    write_registry(root, "scripts/01_qc.py")
+    body = REPORT.replace("## 5. Skills used\ntext", "## 5. Skills used\n| Stage | Script | Skill | Tool |\n|---|---|---|---|\n"
+                          "| 1 QC | s | bio-x | scanpy |\n| 2 Velocity | s | none (gap) | custom |")
+    body = body.replace("## 13. Reproducibility\ntext", "## 13. Reproducibility\nseed 42; scanpy version 1.12.4")
+    body = body.replace("## 6. Pack gaps\ntext", "## 6. Pack gaps\n" + gaps_section)
+    rp = root / "Reports/analysis_report_gap_2026-11-28.md"
+    rp.write_text(body)
+    return rp
+
+
+def test_pack_gap_must_be_reported(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    r7 = lambda rp: [x for x in G.check_report(root, rp).hard if x.startswith("R7")]  # noqa: E731
+    assert r7(_gap_report(root, "No pack gaps."))                      # gap stage hidden behind 'No pack gaps'
+    assert r7(_gap_report(root, "Velocity was custom."))               # not a table
+    table = "| Stage | What was needed | Searched | Closest skill and why it does not fit |\n|---|---|---|---|\n"
+    assert r7(_gap_report(root, table + "| 3 Other | x | grep velocity | none |"))      # gap stage not listed
+    assert r7(_gap_report(root, table + "| 2 Velocity | velocity | - | none |"))       # no search recorded
+    assert not r7(_gap_report(root, table + "| 2 Velocity | RNA velocity | grep 'velocity' skill-index.tsv | scvelo lacks Y |"))
 
 
 def test_report_missing_sections(tmp_path):
