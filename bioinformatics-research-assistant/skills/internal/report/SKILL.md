@@ -1,0 +1,22 @@
+---
+name: report
+description: BRA report stage - dated analysis report, registry check, report gate, then hand-off to CRA for figures and writing.
+---
+
+# report
+
+1. **Write** `Reports/analysis_report_<slug>_YYYY-MM-DD.md` from
+   `<plugin>/skills/references/report-template.md`. Every number comes from
+   `Reports/OMICS_RESULTS_REGISTRY.json`: effect size, 95% CI, P and BH-FDR q; every percentage with n/N, where N
+   counts patients unless the sentence says cells. Archive an older report of the same slug in
+   `Reports/archive/` when re-running.
+2. **Gate.** `python3 <plugin>/tools/bra_gate.py report --root <project> Reports/analysis_report_<slug>_<date>.md`
+   It re-checks intake, design and approval; the 13 sections; the Stage/Skill table; seed 42 and versions;
+   and that every registry key comes from a lint-clean script under `scripts/`. A failing report is not
+   deliverable.
+3. **Red team.** Before any finding is called real, one adversarial reviewer reads the report, the registry
+   and the scripts (science-superpowers `requesting-red-team-review`); record its findings and the fixes in
+   the report's Limitations or Sensitivity sections.
+4. **Hand-off.** Figures, abstract, manuscript sections, literature and slides go to CRA, as described in
+   `<plugin>/skills/references/handoff-to-cra.md`.
+5. **Close.** Update the project CLAUDE.md Status and the workspace `00_Context/active-projects.md`.
