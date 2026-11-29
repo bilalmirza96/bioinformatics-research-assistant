@@ -27,6 +27,7 @@ Why each check exists (lessons ported from CRA, ids kept):
   S5     L029 / rules/clinical-data.md: paired designs need paired tests
   S6     L059 / L107 myeloid states only through the TAM taxonomy module, never single genes or M1/M2
   S7     L061 GENIE: an off-panel gene is not-tested, not wild-type
+  R7     author directive 2026-11-28: every step the packs do not cover is reported as a pack gap
 """
 from __future__ import annotations
 
@@ -452,9 +453,44 @@ def cmd_lint(a) -> int:
 
 # ----------------------------------------------------------------------------------------------- report
 REPORT_SECTIONS = [
-    "Question", "Data and provenance", "Sample metadata", "Design", "Skills used", "Methods", "Quality control",
+    "Question", "Data and provenance", "Sample metadata", "Design", "Skills used", "Pack gaps", "Methods", "Quality control",
     "Results", "Sensitivity analyses", "Validation", "Limitations", "Reproducibility", "Files",
 ]
+
+
+def _section(text: str, name: str) -> str | None:
+    m = re.search(rf"^#{{2,3}}\s+(?:\d+[.)]\s*)?{name}.*?$(.*?)(?=^#{{2,3}}\s|\Z)", text, re.M | re.S | re.I)
+    return m.group(1) if m else None
+
+
+def _rows(body: str) -> list[list[str]]:
+    """Data rows of the first markdown table in body (header and separator dropped)."""
+    rows = [[c.strip() for c in ln.strip().strip("|").split("|")] for ln in body.splitlines() if ln.strip().startswith("|")]
+    return [r for r in rows[2:] if any(r)] if len(rows) >= 2 else []
+
+
+def check_pack_gaps(F: Findings, text: str, skills_body: str) -> None:
+    """R7: every step neither pack covers is reported as a pack gap (author directive 2026-11-28)."""
+    gaps = [r[0] for r in _rows(skills_body) if any(re.search(r"none \(gap\)", c, re.I) for c in r[1:])]
+    body = _section(text, "Pack gaps")
+    if body is None:
+        return  # R1 already reports the missing section
+    rows = _rows(body)
+    if not gaps:
+        if rows or not re.search(r"\bno pack gaps\b", body, re.I):
+            F.h("R7", "Pack gaps must say 'No pack gaps' when every stage has a skill, or the Skills used table "
+                      "is missing a 'none (gap)' row")
+        return
+    if not re.search(r"\|\s*Stage\s*\|.*\|\s*Search", body, re.I):
+        F.h("R7", "Pack gaps must be a table: | Stage | What was needed | Searched | Closest skill and why it does not fit |")
+        return
+    listed = {r[0].lower(): r for r in rows}
+    for g in gaps:
+        r = listed.get(g.lower())
+        if r is None:
+            F.h("R7", f"stage '{g}' is 'none (gap)' but not listed under Pack gaps")
+        elif len(r) < 3 or not r[2] or r[2] in ("-", "?"):
+            F.h("R7", f"Pack gaps row '{g}' must say what was searched in the skill index")
 
 
 def check_report(root: Path, report: Path) -> Findings:
@@ -477,9 +513,7 @@ def check_report(root: Path, report: Path) -> Findings:
         body = m.group(1)
         if not re.search(r"\|\s*Stage\s*\|.*\|\s*Skill\s*\|", body, re.I):
             F.h("R2", "Skills used must be a table with Stage and Skill columns")
-        lim = re.search(r"^#{2,3}\s+(?:\d+[.)]\s*)?Limitations.*?$(.*?)(?=^#{2,3}\s|\Z)", text, re.M | re.S | re.I)
-        if re.search(r"none \(gap\)", body, re.I) and not (lim and re.search(r"\bgap\b", lim.group(1), re.I)):
-            F.w("R2", "a 'none (gap)' stage is listed; explain it under Limitations")
+        check_pack_gaps(F, text, body)
     if not re.search(r"\b(seed|random_state)\D{0,12}42\b", text):
         F.h("R3", "Reproducibility must state seed 42")
     if not re.search(r"\b(version|v\d+\.\d+|==\d)", text, re.I):
