@@ -1,0 +1,35 @@
+---
+name: design
+description: BRA design - fix the question, comparison, unit of analysis, test level, multiplicity and validation, then get the author's approval.
+---
+
+# design
+
+Goal: `bra/design.json` that passes `bra_gate.py design`, then the author's recorded approval.
+
+## 1. Decide, with a reason for each choice
+| Field | Rule |
+|---|---|
+| `question` | One sentence; say `exploratory: true` if it is hypothesis-generating |
+| `unit_of_analysis` | The independent unit: almost always `patient` (or `sample` when each patient gives one) |
+| `test_level` | `pseudobulk` or `mixed_model` for group comparisons in single-cell data; `cell` only with a written `justification` (L029). Look up the method: `grep -i "pseudobulk\|differential" skill-index.tsv` |
+| `comparison` | `variable` from `samples[]` and its `groups` |
+| `paired` | Must equal intake `pairing != none`; paired designs use paired tests |
+| `multiple_testing` | `BH` by default (L032); `holm` for a small confirmatory family |
+| `seed` | 42 |
+| `small_cohort_sensitivity` | With six or fewer patients: leave-one-patient-out and a dominance check (L030) |
+| `validation` | External dataset if one exists (`type: external`, `datasets`); otherwise `reason` |
+
+Check the design against the matching bioSkills skill (for example `bio-experimental-design-*`,
+`bio-single-cell-*`, `bio-differential-expression-*`) and cite it in the design notes.
+
+## 2. Gate and approval
+1. `python3 <plugin>/tools/bra_gate.py design --root <project>` until it passes.
+2. Show the author a short summary: samples per group (patients, not cells), unit, test level, multiplicity,
+   validation, and anything the gate warned about. Ask for approval.
+3. When they approve, record their words exactly:
+   `python3 <plugin>/tools/bra_gate.py approve --root <project> --by "<name>" --quote "<their words>"`.
+   The guard checks the quote against what they typed; you cannot approve for them.
+4. Any later edit to intake or design reopens the approval.
+
+Next: analyze.
