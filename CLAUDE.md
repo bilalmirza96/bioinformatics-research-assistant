@@ -18,7 +18,8 @@ v0.1.0, built 2026-11-28: router, six stage skills, `bra_gate.py`, guard hook, r
 ## 4. Conventions
 - Stdlib-only Python for gates and hooks; every new check gets a test in `tools/tests/test_bra.py`.
 - Router stays under 1,000 tokens (tested).
-- Lessons are mistakes made during work; new methods go into stage skills.
+- Lessons are mistakes made during work. No analysis skills of our own (author directive 2026-11-28): methods
+  come only from bioSkills and K-Dense; stage skills hold process only; a gap is project code, never a BRA skill.
 - One commit per file (workspace git-hygiene rule); bump version in both manifests together.
 - Never `git init` or clone under iCloud.
 
