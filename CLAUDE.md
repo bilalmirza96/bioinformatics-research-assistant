@@ -6,8 +6,8 @@ Bioinformatics Research Assistant: a Claude Code plugin for gated omics analysis
 figures and clinical statistics. Author: Bilal Mirza.
 
 ## 2. Status
-v0.2.0 (2026-11-29): router, six stage skills, `bra_gate.py` (lint S1-S11), guard hook, registry wrapper,
-47 unit tests, 2 behaviour evals. Gemini audit triaged in `docs/reviews/2026-11-29-gemini-audit-kit.md`.
+v0.2.0 (2026-11-29): router, six stage skills, `bra_gate.py` (lint S1-S15), guard hook, registry wrapper,
+51 unit tests, 2 behaviour evals. Gemini audit triaged in `docs/reviews/2026-11-29-gemini-audit-kit.md`.
 Next: first real project run (HNSCC-TAM or ESCC scRNA-seq).
 
 ## 3. Key paths
