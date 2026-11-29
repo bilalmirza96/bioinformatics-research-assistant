@@ -1,0 +1,452 @@
+{
+ "schema": "same fields as the CRA lessons-log; 'origin' says where the lesson was learned",
+ "lessons": [
+  {
+   "id": "L026-mandatory-analysis-report",
+   "date_added": "2026-04-26",
+   "originating_session": "Bilal Mirza standing rule \u2014 every analysis must end with a structured report",
+   "category": "Process: deliverable discipline",
+   "trigger_patterns": [
+    "any analysis session",
+    "session ending with results but no report",
+    "manuscript Methods being drafted without an upstream report",
+    "future session re-deriving analyses already done"
+   ],
+   "lesson": "Every analysis must end with a date-stamped, structured markdown report. The report is the durable deliverable that future sessions, co-authors, and reviewers can audit. Without it the analysis is incomplete: there is no single source of truth for what was done, the manuscript Methods get re-derived from chat history, and reviewers cannot trace numbers to their generating script.",
+   "action": "Generate a markdown report at the end of every analysis session. Filename pattern: analysis_report_<short-question-slug>_YYYY-MM-DD.md. Save to the project's Analyses/ or Reports/ folder. Required sections (in order, no omissions): header, research question, estimand, data sources, cohort selection cascade, variables, statistical methods, pre-specified sensitivity analyses, results (cohort characteristics + primary + secondary + sensitivity + subgroup + multiple-testing master), diagnostic checks, findings summary in plain language, limitations, reproducibility checklist, files referenced cross-walk, verification trail, next steps. Every claim includes effect size + 95% CI + P value + BH-FDR Q where applicable. Every percentage paired with numerator/denominator. Re-generate when the analysis is re-run; archive prior versions rather than overwriting. Full template lives in analyze/SKILL.md Step 9.",
+   "deprecated": false,
+   "promoted_to": [
+    {
+     "file": "skills/internal/analyze/SKILL.md",
+     "note": "Mandatory 16-section analysis report"
+    }
+   ],
+   "promoted_date": "2026-05-20",
+   "origin": "CRA lessons-log (copied 2026-11-28; CRA keeps the canonical text)"
+  },
+  {
+   "id": "L029-pseudoreplication-in-paired-prepost-cohorts",
+   "date_added": "2026-05-03",
+   "originating_session": "HNSCC-TAM Multi-Cohort Validation",
+   "category": "Statistical methodology: pseudoreplication detection",
+   "trigger_patterns": [
+    "paired pre/post scRNA cohort with small n_patients",
+    "correlation computed on (patient \u00d7 treatment) observations",
+    "claim of n=8 with 4 patients \u00d7 2 timepoints",
+    "discovery cohort cross-compartment correlation",
+    "Spearman rho with degrees of freedom > true patient n"
+   ],
+   "lesson": "When a small discovery cohort (e.g., n=4 patients with paired pre/post sampling) is analyzed by treating each (patient, treatment) pair as an independent observation, the resulting n=8 correlations are pseudoreplicated and overstate statistical certainty. The proper patient-level analysis is n=4 (averaging pre+post within patient or using pre-only). At n=4 the minimum two-sided EXACT Spearman p-value is 2/24 = 0.083 \u2014 a structural floor, NOT a property of the data \u2014 so no patient-level n=4 correlation can reach p<0.05 by exact testing.",
+   "action": "For any correlation in a small discovery cohort with paired timepoints, derive THREE framings: (a) pseudorep n_obs (sanity check vs original number), (b) patient-level n_patients (averaged or pre-only \u2014 addresses pseudoreplication), (c) pre-treatment baseline only. Use scipy.stats.permutation_test with permutation_type='pairings' for n<=5 (full enumeration) or n_resamples=10_000 for n=6-8 (Monte Carlo). The asymptotic Spearman p-value formula breaks at |rho|=1 (returns p=0 spuriously); always use exact / Monte Carlo for small n. Reframe the patient-level finding as HYPOTHESIS-GENERATING in the manuscript.",
+   "deprecated": false,
+   "promoted_to": [
+    {
+     "file": "skills/internal/analyze/SKILL.md",
+     "note": "Phase 3 \u2014 Patient-level pseudoreplication rederivation"
+    },
+    {
+     "file": "skills/internal/write-manuscript/SKILL.md",
+     "note": "Cross-referenced"
+    }
+   ],
+   "promoted_date": "2026-05-20",
+   "origin": "CRA lessons-log (copied 2026-11-28; CRA keeps the canonical text)"
+  },
+  {
+   "id": "L030-one-patient-dominance-flag-for-scrna",
+   "date_added": "2026-05-03",
+   "originating_session": "HNSCC-TAM Multi-Cohort Validation",
+   "category": "Statistical methodology: subject-level sensitivity",
+   "trigger_patterns": [
+    "scRNA-seq cell-type composition analysis",
+    "small discovery cohort (n_patients <= 6)",
+    "rare cell-type analysis",
+    "TREM2+ TAM analysis",
+    "any subtype analysis where N cells >> N patients"
+   ],
+   "lesson": "In small scRNA-seq discovery cohorts, a single patient can dominate a cell-type pool. In the HNSCC-TAM session, Patient_2 contributed 96.66% of all TREM2+ TAM cells (984 of 1,018). Every TREM2+ TAM downstream finding (DEGs, TF activity, metabolic programs, ligand-receptor scores) is mathematically a Patient_2 finding. The dramatic 0.32x post-treatment fold change attenuated to 0.44x with Patient_2 dropped, and the Wilcoxon p-value remained non-significant in either framing.",
+   "action": "For every cell-type / subtype analysis in a discovery cohort with n_patients <= 6, compute per-patient cell-pool contribution (n_cells_patient_X / n_cells_total). If any patient contributes >50% of any subtype, generate an automatic Drop-Patient-X leave-one-out sensitivity analysis covering: (a) per-patient mean proportion with vs without that patient, (b) Pre/Post fold change with vs without, (c) Wilcoxon paired test in each framing. Report both versions in the manuscript and reframe the finding as HYPOTHESIS-GENERATING if the magnitude is patient-dependent.",
+   "deprecated": false,
+   "promoted_to": [
+    {
+     "file": "skills/internal/data-analysis/references/diagnostics-checklist.md",
+     "note": "Small-Cohort / Single-Cell Discovery Diagnostics (NEW, this pass)"
+    },
+    {
+     "file": "skills/internal/analyze/SKILL.md",
+     "note": "Phase 3 \u2014 drop-LOO sensitivity"
+    }
+   ],
+   "promoted_date": "2026-05-20",
+   "origin": "CRA lessons-log (copied 2026-11-28; CRA keeps the canonical text)"
+  },
+  {
+   "id": "L031-bca-bootstrap-cis-on-every-auroc",
+   "date_added": "2026-05-03",
+   "originating_session": "HNSCC-TAM Multi-Cohort Validation",
+   "category": "Statistical methodology: CI reporting standard",
+   "trigger_patterns": [
+    "AUROC reported in clinical research manuscript",
+    "biomarker-response prediction",
+    "any signature-vs-binary-outcome analysis",
+    "small validation cohort (n < 30)",
+    "ICI response prediction"
+   ],
+   "lesson": "Reviewers of biomarker-prediction manuscripts routinely flag 'AUROC without 95% CI' as a critical methodological gap. Point estimates without uncertainty bands are not interpretable, especially at small N. Paired bootstrap with bias-correction-and-acceleration (BCa) 95% CI is the rigorous gold standard. At n=12 (TJU nivolumab stratum), some BCa CIs spanned [0, 1] \u2014 reflecting the true uncertainty.",
+   "action": "Compute paired bootstrap BCa 95% CI on EVERY AUROC reported in the manuscript. Use 500-1000 paired (scores, labels) resamples with random_state=42; skip resamples that lose class diversity. BCa requires bias-correction z0 (from boot empirical distribution) and acceleration a (from jackknife). scipy.stats.bootstrap with method='BCa' and paired=True works; or implement manually with norm.ppf. Report as 'AUROC = X [95% BCa CI, low, high]' uniformly. Flag CIs that span 0.5 as 'not statistically distinguishable from chance.'",
+   "deprecated": false,
+   "promoted_to": [
+    {
+     "file": "skills/internal/analyze/SKILL.md",
+     "note": "Phase 2 \u2014 BCa bootstrap 95% CI mandate"
+    },
+    {
+     "file": "skills/internal/write-abstract/SKILL.md",
+     "note": "Rigor gate criterion (a)"
+    }
+   ],
+   "promoted_date": "2026-05-20",
+   "origin": "CRA lessons-log (copied 2026-11-28; CRA keeps the canonical text)"
+  },
+  {
+   "id": "L032-bh-fdr-and-bonferroni-mandatory",
+   "date_added": "2026-05-03",
+   "originating_session": "HNSCC-TAM Multi-Cohort Validation",
+   "category": "Statistical methodology: multiple-testing correction",
+   "trigger_patterns": [
+    "panel of N signatures tested in same cohort",
+    "cell-type AUROC table",
+    "biomarker signature comparison",
+    "any signature batch >= 5 in single cohort"
+   ],
+   "lesson": "When >=5 signatures are tested against the same outcome in the same cohort, family-wise testing inflates false positives. In GSE159067 (n=102, 14 signatures), three findings survived BH-FDR (CXCL9/10, CYT, CXCL9/CD8A) but only ONE survived Bonferroni (CXCL9/10 at alpha=0.05/14=0.0036). The Bonferroni-survivor is the load-bearing claim; BH-FDR-only survivors should be framed as 'supportive of, not independent confirmation of' the Bonferroni-survivor.",
+   "action": "For every (cohort \u00d7 signature panel) batch >= 5 tests, apply Benjamini-Hochberg FDR using statsmodels.stats.multitest.multipletests(method='fdr_bh'). For the largest validation cohort (typically the manuscript's anchor), additionally apply Bonferroni at alpha = 0.05/n_tests. Report BH_q and Bonferroni_significant columns alongside raw P. Frame manuscript claims by tier: Bonferroni-survivor = lead finding; BH-FDR-only = supporting; raw-P-only = hypothesis-generating.",
+   "deprecated": false,
+   "promoted_to": [
+    {
+     "file": "skills/internal/analyze/SKILL.md",
+     "note": "Phase 2 \u2014 BH-FDR + Bonferroni"
+    },
+    {
+     "file": "skills/internal/write-abstract/SKILL.md",
+     "note": "Rigor gate criterion (a)"
+    },
+    {
+     "file": "skills/internal/write-methods-results/SKILL.md",
+     "note": "Reporting layer"
+    },
+    {
+     "file": "skills/internal/data-analysis/references/method-selection-guide.md",
+     "note": "Multiple testing corrections section"
+    },
+    {
+     "file": "skills/internal/manuscript-qc/references/checks.md",
+     "note": "Statistical rigor checks"
+    }
+   ],
+   "promoted_date": "2026-05-20",
+   "origin": "CRA lessons-log (copied 2026-11-28; CRA keeps the canonical text)"
+  },
+  {
+   "id": "L033-random-state-42-everywhere",
+   "date_added": "2026-05-03",
+   "originating_session": "HNSCC-TAM Multi-Cohort Validation",
+   "category": "Reproducibility: deterministic pipelines",
+   "trigger_patterns": [
+    "scanpy pipeline",
+    "Leiden clustering",
+    "UMAP embedding",
+    "PCA",
+    "train_test_split",
+    "any stochastic call without explicit seed"
+   ],
+   "lesson": "Without random_state=42, scanpy's sc.tl.pca / umap / leiden / neighbors / diffmap calls produce non-deterministic results. Cluster identity may be preserved across runs (Leiden is deterministic given seeded igraph + identical input) but cluster *labels* permute, which can scramble downstream analyses.",
+   "action": "Add a seeded helper `seed_all.py` to every project that imports os, random, numpy, scanpy, torch and sets seed=42 across all of them. At the top of every analysis script, call seed_everything(42) before any stochastic operation. ALSO pass random_state=42 explicitly to every: sc.tl.pca, sc.tl.umap, sc.tl.leiden, sc.tl.tsne, sc.tl.diffmap, sc.tl.dpt, sc.pp.neighbors, sklearn.model_selection.train_test_split, sklearn.cluster.* . Use np.random.default_rng(42) instead of np.random.* for new code. Document this in CLAUDE.md as a project-wide rule.",
+   "deprecated": false,
+   "promoted_to": [
+    {
+     "file": "skills/internal/analyze/SKILL.md",
+     "note": "Phase 2 \u2014 random_state=42 for all stochastic scanpy calls"
+    }
+   ],
+   "promoted_date": "2026-05-20",
+   "origin": "CRA lessons-log (copied 2026-11-28; CRA keeps the canonical text)"
+  },
+  {
+   "id": "L045-single-consolidated-analysis-registry",
+   "date_added": "2026-05-17",
+   "originating_session": "Esophageal Cancer Disparities \u2014 QC audit + analysis consolidation",
+   "category": "analysis-data-management",
+   "trigger_patterns": [
+    "multiple dated analysis output files (V## series)",
+    "which file has which number",
+    "manuscript prose contradicts its own table",
+    "numeric vintage drift / reconciliation",
+    "use the latest analysis",
+    "consolidate analysis results",
+    "stale analysis vintage in a manuscript",
+    "verify manuscript numbers against analysis files"
+   ],
+   "lesson": "Scattered date-stamped analysis outputs (V36/V44/V45/V47/V48/V50/V53/V55/V58 across two dates) make it impossible to know which file holds the current value of a quantity; the manuscript drifts to a stale vintage and prose contradicts its own tables (Esophageal-IO: latest V55 reproduced Table 2b within-NHB CSS HR 0.912 P=.25, NOT the prose 0.934 P=.18 \u2014 prose was the stale, unsourced vintage). 'Use the latest analysis' does not mean 'one latest file is the whole truth': V50 was the newest SEER-treatment file but had no survival/NCDB/genomic/within-ICI, so it could not be the sole source. ~9 contested quantities (2-yr CSS %, adjuvant nivolumab, Stage IV ICI uptake, TMB-High OR, genomic ESCC/MSI) were computed by NO current analysis file and must be flagged, not back-filled from the draft.",
+   "action": "Maintain exactly ONE living registry per project: `<project>/Reports/MASTER_ANALYSIS_REGISTRY.json` (machine, update-in-place) + auto-rendered `MASTER_ANALYSIS_REGISTRY.md` (human). Each result entry carries `current` + a `history[]` of every superseded value IN THE SAME ENTRY (old value/source/date/superseded_by/reason) \u2014 nothing lost, no version hunting. New analyses call `analysis_registry.py upsert` (auto-supersede; never spawn a new scattered file); precedence is latest-file-PER-QUANTITY (supersede only what was recomputed). Quantities no file computes -> `flag` UNSOURCED with the re-derivation action (honesty over impact; never interpolate). On consolidation, MOVE folded outputs to `Archives/Analysis_consolidated_<date>/` (scripts NEVER archived; Rule 2), record `archived_sources[]` + `update_log[]`. Manuscript/abstract/table numeric reconciliation pulls locked values ONLY from this registry; UNSOURCED quantities are reported as blockers needing a fresh analysis or PI decision. Reusable tool: `skills/analyze/scripts/analysis_registry.py`. Full standard: working-rules.md 'Single Consolidated Analysis Registry Standard' + analyze/SKILL.md 'After Analysis'.",
+   "promoted_to": [
+    {
+     "file": "skills/internal/analyze/SKILL.md",
+     "note": "SCAR \u2014 Single Consolidated Analysis Registry"
+    },
+    {
+     "file": "skills/internal/analyze/scripts/analysis_registry.py",
+     "note": "Implementation script"
+    }
+   ],
+   "promoted_date": "2026-05-20",
+   "origin": "CRA lessons-log (copied 2026-11-28; CRA keeps the canonical text)"
+  },
+  {
+   "id": "L059-standardized-tam-taxonomy-module-for-scrna-myeloid",
+   "date_added": "2026-07-13",
+   "originating_session": "HCC-CRLM-TAM \u2014 standardize scRNA myeloid/TAM cell-state assignment",
+   "category": "Reproducibility: standardized cell-state taxonomy for scRNA myeloid analysis",
+   "trigger_patterns": [
+    "scRNA-seq myeloid analysis",
+    "TAM subtype / cell-state assignment",
+    "TREM2+ TAM analysis",
+    "macrophage polarization / M1-M2 labeling",
+    "annotating monocyte / macrophage / DC states",
+    "ad-hoc marker-gating for myeloid clusters",
+    "mapping clusters to Cheng et al. pan-cancer myeloid states",
+    "cross-cohort myeloid cell-state comparison"
+   ],
+   "lesson": "Myeloid/TAM cell-state definitions drift when each session re-derives its own marker panel and cluster labels (e.g., improvised M1/M2 gating or a bespoke TREM2+ gate as in HNSCC-TAM, L030), making cell-state calls non-reproducible and non-comparable across cohorts. A single canonical, versioned taxonomy module (marker sets + assignment logic mapped to published references: Cheng 2021 states, Casanova ontogeny, Bill polarity) removes this drift. In HCC-CRLM-TAM, routing through the module gave clean, ESCC-concordant states; it ALSO revealed that absolute ontogeny %tissue-resident is depth/platform-sensitive and did not replicate across CRLM cohorts (GSE178318 3.7% vs GSE164522 37%), so ontogeny must be reported as within-dataset relative contrasts.",
+   "action": "For any scRNA-seq myeloid/TAM analysis, do NOT hand-define marker panels or cluster-to-state labels inline. Route cell-state assignment through the canonical standardized taxonomy module at templates/tam-taxonomy/{tam_taxonomy.py, standard_taxonomy.json} (workspace root; single source of truth). Assign Cheng states via TAX.score_states (argmax) for macrophage-lineage cells; keep DC/pDC/Mast separate. Report the taxonomy version. If a needed state is missing, extend the module and log it here rather than gating ad-hoc. Report ontogeny as within-dataset relative contrasts, not absolute cross-cohort %TR. Migrate HNSCC-TAM's older inline taxonomy to this module. Pairs with L030 and L033.",
+   "deprecated": false,
+   "promoted_to": [
+    {
+     "file": "00_Context/working-rules.md",
+     "note": "## Standardized Myeloid/TAM Taxonomy (GLOBAL \u2014 NON-NEGOTIABLE)"
+    },
+    {
+     "file": "rules/research-protocol.md",
+     "note": "Non-negotiable minimums \u2014 taxonomy module bullet"
+    },
+    {
+     "file": "templates/tam-taxonomy/",
+     "note": "canonical module + README (source of truth)"
+    }
+   ],
+   "promoted_date": "2026-07-13",
+   "origin": "CRA lessons-log (copied 2026-11-28; CRA keeps the canonical text)"
+  },
+  {
+   "id": "L061-genie-panel-coverage-offpanel-not-wildtype",
+   "date_added": "2026-07-15",
+   "originating_session": "GENIE-BPC-CRC - correctness audit caught a panel-coverage bug (APC/SMAD4 miscoded wild-type)",
+   "category": "Data integrity: GENIE panel-coverage trap (off-panel != wild-type)",
+   "trigger_patterns": [
+    "AACR GENIE mutation status coding",
+    "GENIE BPC or GENIE main clinicogenomic analysis",
+    "coding gene mutation status from a targeted sequencing panel",
+    "off-panel gene / gene not assayed by the patient's panel",
+    "VICC / MSK-IMPACT / DFCI-ONCOPANEL panels; SEQ_ASSAY_ID; data_gene_panel",
+    "wild-type vs not-tested distinction for panel genes",
+    "multi-panel / multi-institution sequenced cohort",
+    "biomarker association attenuated / underpowered in a panel cohort"
+   ],
+   "lesson": "In AACR GENIE (BPC and main), a gene absent from a patient's sequencing panel is NOT wild-type - it is NOT-TESTED. Coding it 0 (wild-type) biases every affected estimate toward the null and PASSES internal reconciliation (numbers are self-consistent, just wrong). In GENIE-BPC-CRC, APC/SMAD4 were coded wild-type for 42 patients sequenced only on VICC-01-SOLIDTUMOR (a 31-gene panel that omits APC/SMAD4), attenuating APC ~13-21% toward null (APC aOR CRLM 1.70 -> 2.05 after fix; single-mediator NIE 0.023 -> 0.028). The project's own pre-registration named this exact trap and applied it correctly to MSI, but never to the 7 mediator genes actually used. Caught only by an adversarial multi-agent audit, not by prior review.",
+   "action": "Build a per-patient gene-coverage map from data_gene_panel_*.txt (each panel's gene_list) joined to samples via SEQ_ASSAY_ID; code gene=1 if mutated, 0 ONLY if the patient's panel covers it, else NaN. Apply to EVERY panel gene used - not just MSI. Mirror the coverage-aware MSI_HIGH_ANY logic. Then add a limitation distinguishing panel-coverage-corrected measured genes from truly unmeasured genes. Verify a code review or audit checks this before any GENIE numbers are locked.",
+   "origin": "CRA lessons-log (copied 2026-11-28; CRA keeps the canonical text)"
+  },
+  {
+   "id": "L071-log-results-in-real-time-and-make-scope-unambiguous",
+   "date_added": "2026-08-23",
+   "originating_session": "Esophageal-Organ-Preservation - histology promoted to a prespecified effect modifier. Results from ~10 analyses were logged to SCAR in batches at the end of the session rather than as each finished; keys for the two arms of one comparison were named asymmetrically; many keys carried no label at all.",
+   "category": "Result logging discipline: log in real time, one token per arm, and make population/design/endpoint/verdict readable off the key and label alone",
+   "trigger_patterns": [
+    "running more than one analysis in a session",
+    "any analysis with two or more arms, strata, histologies, cohorts, or endpoints",
+    "about to write a batch of upserts at the end of a session",
+    "registering a matched, weighted, trimmed, or restricted variant of an existing result",
+    "registering a POOLED estimate alongside stratified ones",
+    "quoting a number into an abstract, manuscript, table, or figure",
+    "reusing a percentage or estimate computed on a different population",
+    "any session that generalises a hard-coded script to take a parameter",
+    "comparing a subgroup estimate in one arm against an estimate in another arm"
+   ],
+   "lesson": "THE FAILURE. Ten analyses ran in one session. Their results were upserted in batches after the fact instead of as each script finished, so for a long window computed values existed only in JSON files and console logs. Three defects followed and none was caught by prose rules.\n(1) ASYMMETRIC KEYS. Adenocarcinoma matched channels were registered as NCDB.adeno.matched.<channel>.* with no matching ratio in the name; squamous as NCDB.scc.matched11.* and .matched13.*. The two arms of one comparison were therefore not comparable by key.\n(2) NO LABELS. Those keys carried label=None, so nothing on the key stated the population, the matching ratio, the endpoint, or the non-inferiority verdict.\n(3) THE CONSEQUENCE. A MATCHED squamous estimate (-0.03 months) was written into an abstract next to an UNMATCHED adenocarcinoma estimate (-5.49, INFERIOR). The like-for-like matched adenocarcinoma value is -4.77 with a CI of -6.89 to -2.63, which is INCONCLUSIVE against the -2.75-month margin, not inferior. The abstract's central claim - that squamous refusers were 'the one group in whom a real cost cannot be demonstrated' - was therefore false: once matched, NEITHER arm demonstrates a cost. The error was invisible because the keys did not say what they were.\nALSO IN THE SAME SESSION: a POOLED all-histology clone-censor-weight result (NCDB.tte_ccw.*, n=34,319) was quoted inside an adenocarcinoma-only abstract as if it were adenocarcinoma-specific; the adenocarcinoma 1:3 matched arm was computed and never registered at all; the whole squamous era analysis was computed and never registered until a linter found it; and the same arm is spelled three ways across the registry (scc, SCC, squamous).\nWHY PROSE RULES DID NOT SAVE IT. L045 already required a single consolidated registry and made it the sole source for manuscript numbers. That was necessary and insufficient: it says WHERE numbers live, not that a key must be self-describing, not that arms must be symmetric, and not that logging happens as work completes. A registry of ambiguous keys is a database of traps.",
+   "rule": "SIX SAFEGUARDS, all mechanical where possible.\nS1 REAL-TIME LOGGING. Every analysis script registers its own results to SCAR before the session moves to the next analysis. No end-of-session batch upserts. A result that exists only in a JSON file or a console log does not exist. If a script computes a variant (1:1 AND 1:3, all-cause AND cancer-specific), it registers ALL of them or states in its docstring which it deliberately omits and why.\nS2 SELF-DESCRIBING KEYS. The KEY names the population and the specification (NCDB.scc.matched11.*, SEER.adeno.cancerspecific.*). Never rely on the label alone for something a reader must know to use the number. One arm gets exactly ONE token everywhere - pick it once and never mix scc/SCC/squamous.\nS3 MANDATORY LABEL. Every key carries a non-empty label naming population, design, endpoint, and - for any margin-tested quantity - the VERDICT (INFERIOR / NON-INFERIOR / INCONCLUSIVE) in the label text. Note that analysis_registry.py stores label at ENTRY level and does not overwrite it on later upserts, so the label must be right the first time.\nS4 PARALLEL-ARM PARITY. If a comparison has arms, every registered suffix exists for every arm, or the absence is explicitly annotated. Check it mechanically.\nS5 SCOPE TAG ON POOLED KEYS. Any pooled/marginal estimate carries an annotation saying POOLED and naming its stratified counterparts. This is what stops a pooled number being quoted as stratum-specific.\nS6 LIKE-FOR-LIKE GATE. Never place an estimate from one design family beside an estimate from another (matched vs unmatched, landmark vs grace-period, all-cause vs cancer-specific, tau=36 vs tau=60). Before any cross-arm comparison enters a deliverable, confirm both sides come from the same design family.\nENFORCEMENT: run `python3 tools/registry_lint.py <registry> --arms 'adeno|adenocarcinoma,scc|SCC|squamous' [--results-dir Reports] [--deliverable <file>]` from the plugin root. Checks H1 label present, H2 effect keys carry a CI, H3 margin implies a stated verdict, H4 specification in the key not only the label, H5 arm parity, H6 pooled keys tagged, H7 no orphan result files, H8 every decimal in a deliverable traces to a registry value, H9 one arm one token. Non-zero exit means hard failures remain and no deliverable ships. Also maintain a REGISTRY_KEY_MAP.md that tags every namespace on five axes (registry, population, endpoint, design, role) and lists the near-homonym traps explicitly.",
+   "applies_to": [
+    "analyze",
+    "data-analysis",
+    "write-abstract",
+    "write-manuscript",
+    "write-methods-results",
+    "manuscript-qc",
+    "visualize",
+    "biomedagent"
+   ],
+   "artifacts": [
+    "tools/registry_lint.py",
+    "skills/internal/analyze/scripts/analysis_registry.py",
+    "Reports/REGISTRY_KEY_MAP.md (+ .json) - per-project namespace dictionary",
+    "Esophageal-Organ-Preservation/analysis/registry_harmonize_matched_2026-08-23.py",
+    "Esophageal-Organ-Preservation/analysis/registry_scope_annotations_2026-08-23.py",
+    "Esophageal-Organ-Preservation/analysis/register_scc_era_full_2026-08-23.py"
+   ],
+   "origin": "CRA lessons-log (copied 2026-11-28; CRA keeps the canonical text)"
+  },
+  {
+   "id": "L073-never-assert-absence-from-memory-prose-is-not-a-source",
+   "date_added": "2026-08-25",
+   "originating_session": "Esophageal-Organ-Preservation, STS 2027 abstract selection. The agent recommended dropping the histology effect-modification story from the abstract, stating in a verdict table that the histology contrast 'was never formally tested' and was therefore a difference-in-significance fallacy. It was not. The interaction had been formally tested days earlier and was registered: NCDB.sano_tte.histology_interaction_E1_diff_pp = 7.23 pp (1.77 to 13.38, bootstrap P=0.013) on the exact endpoint in question; NCDB.histology_interaction.overall.HR_ratio = 0.889 (0.839-0.943), LRT P=9.0e-05, n=43,312; facility-cluster-robust P=7.1e-05; BH-FDR q=0.000185 in a family of 7; and independently replicated in SEER (all-cause P=0.0025, cancer-specific P=0.039). The user challenged the verdict, a single registry grep refuted it, and the recommendation reversed.",
+   "category": "Epistemic discipline: claims of absence are claims about the registry and must be answered by it; generated prose is never evidence",
+   "trigger_patterns": [
+    "about to say something was not tested, not compared, not assessed, or not available",
+    "about to say there is no key, no data, or no result for something",
+    "recommending that a finding be cut, demoted, or excluded from a deliverable",
+    "answering a question about what an analysis did or did not do",
+    "reading a claim out of an abstract, report, summary, or earlier conversation turn",
+    "resuming after a context compaction or in a long session",
+    "writing a hedge or caveat into a draft",
+    "presenting a judgement in a verdict table or with bolded pass/fail language",
+    "any statement that would change a primary endpoint or drop a registered result"
+   ],
+   "lesson": "THE FAILURE. The agent itself wrote the hedge 'the two histologies were not formally compared on this endpoint' into abstract v12 earlier in the same session. The file was written to disk, re-entered context, and was then read back as though it were an independent finding about the state of the analysis. A verdict was built on top of it and formatted in a comparison table as 'Loses. The histology contrast was never formally tested' - the register of someone who had checked. Nothing had been checked.\nCOMPACTION AMPLIFIED IT. The context summary carried v12's TEXT across the boundary but not histology_interaction_2026-08-23.json, not the SEER replication, and not the FDR family. After compaction the agent held the disclaimer without the evidence refuting it. Everything needed was on disk the whole time.\nTHE REAL ERROR IS NOT THE WRONG FACT. It is that the claim was stated with unearned confidence. A recollection was rendered as an adjudicated verdict. Had the user not pushed back, an FDR-surviving, cluster-robust, SEER-replicated interaction would have been cut from a submitted abstract.\nWHY EXISTING RULES DID NOT CATCH IT. L045 says where numbers live. L071 makes keys self-describing and registry_lint H8 traces every number in a deliverable back to a registered value. All of that governs numbers that are PRESENT. A sentence whose entire content is that a number is ABSENT contains no decimal to trace, so H8 is structurally blind to it. The 're-derive, never transcribe' rule covered numbers but not claims.\nSECOND-ORDER POINT. The hedge was a citation loop: the agent generated cautious prose, the prose became a file, the file became context, and the context became evidence. Any generated artifact can close this loop. Prose must be quarantined from the evidence base.",
+   "rule": "THREE RULES, one of them mechanical.\nR1 NEVER ASSERT ABSENCE FROM MEMORY. 'X was never tested', 'there is no key for Y', 'we have no data on Z', 'that was not formally compared' are claims ABOUT the registry and must be answered BY the registry. Grep first, every time, including in conversational answers and recommendations - this failure happened in a recommendation, before any file was edited. One grep is cheaper than one retracted finding.\nR2 GENERATED PROSE IS NEVER A SOURCE. Abstracts, reports, summaries, emails and earlier conversation turns are downstream artifacts, not evidence of what an analysis found. Only registry keys and their source JSONs are evidence. This widens 're-derive, never transcribe' from NUMBERS to CLAIMS: a hedge you wrote yesterday is not a fact today.\nR3 STATE THE EPISTEMIC BASIS WHEN IT MATTERS. For any claim that would kill a finding, change a primary endpoint, or drop a result, say whether it was read from a file this turn, recalled from context, or inferred. Never use verdict formatting - tables, bolded LOSES/FAILS - for a recalled claim; that formatting reads as adjudicated.\nENFORCEMENT: run `python3 tools/claim_audit.py <deliverable> --registry <MASTER_ANALYSIS_REGISTRY.json>` from the plugin root, alongside registry_lint.py and voice_check.py, on every prose deliverable. C1 flags assertions that something was not tested or compared; C2 flags assertions that data are unavailable or not recorded; C3 (soft) flags null claims carrying no number. Candidates are keys whose NAME overlaps the claim's subject, which relies on L071/S2 self-describing keys. Non-zero exit means a claim of absence is contradicted by a registered result and the deliverable does not ship until resolved. It is a lexical screen tuned to over-report; a flagged sentence that survives verification is fine and the reason should be recorded.\nALSO: when a hedge is genuinely warranted, write it as a POSITIVE statement of what was done ('the interaction was tested on the pooled cohort, not on this endpoint') rather than a bare negative ('was not compared'). A positive statement names a key and is checkable; a bare negative names nothing and rots into a false fact.",
+   "applies_to": [
+    "write-abstract",
+    "write-manuscript",
+    "write-methods-results",
+    "write-discussion",
+    "write-introduction",
+    "manuscript-qc",
+    "analyze",
+    "data-analysis",
+    "literature-review",
+    "visualize",
+    "biomedagent"
+   ],
+   "artifacts": [
+    "tools/claim_audit.py",
+    "tools/registry_lint.py (H8 - the check this complements)",
+    "00_Context/working-rules.md -> 'No Unverified Claims of Absence'",
+    "Esophageal-Organ-Preservation/Reports/abstract_STS2027_v12_SANOaligned_2026-08-25.md (the defect: line 13)",
+    "Esophageal-Organ-Preservation/Reports/histology_interaction_2026-08-23.json (the contradicting evidence)"
+   ],
+   "origin": "CRA lessons-log (copied 2026-11-28; CRA keeps the canonical text)"
+  },
+  {
+   "id": "L093-genomic-platform-and-units",
+   "date_added": "2026-09-26",
+   "originating_session": "REPEAT DISPARITIES PROJECT: independent adversarial audit of manuscript v01 and remediation amendment A11 (manuscript v02)",
+   "category": "data-integrity",
+   "severity": "HIGH",
+   "trigger_patterns": [
+    "TMB",
+    "tumor mutational burden",
+    "GENIE",
+    "whole-exome",
+    "WES",
+    "panel",
+    "mut/Mb",
+    "gene enrichment"
+   ],
+   "lesson": "A race difference in TMB-high was an artifact: all 20 whole-exome samples (binary High/Low TMB code) came from Black patients and were pooled with panel bins; within sequencing assay the OR was about 1. The GENIE TMB file stores mutations per base (x 1e6 = per Mb), which an earlier script misread as degenerate, wrongly abandoning the prespecified TMB >= 10 threshold. Off-panel genes were coded wild-type in the harmonized matrix.",
+   "rule": "Never pool TMB across platforms or scales; compare groups within sequencing assay (conditional logistic by SEQ_ASSAY_ID). Gate unit conversions against the source's own bins. Mask off-panel genes as not tested; if panel definitions are missing for most assays, do not report gene-level comparisons.",
+   "origin": "CRA lessons-log (copied 2026-11-28; CRA keeps the canonical text)"
+  },
+  {
+   "id": "L107-no-single-gene-cell-state",
+   "date_added": "2026-10-05",
+   "originating_session": "HCC-CRLM-TAM: onco-fetal FOLR2+ macrophage paired test (pre-registration Amendment 5)",
+   "category": "Reproducibility: standardized cell-state taxonomy for scRNA myeloid analysis",
+   "trigger_patterns": [
+    "FOLR2+ macrophages",
+    "fetal-like / onco-fetal TAM",
+    "calling a cell state from one marker gene",
+    "marker-positive fraction as a cell-state proportion",
+    "X+ cells defined as expression > 0",
+    "single-gene gate for macrophage subsets",
+    "Kupffer vs fetal-like vs monocyte-derived"
+   ],
+   "lesson": "A cell state was called from one gene: the July HCC-CRLM onco-fetal result counted FOLR2 > 0 macrophages as fetal-like TAMs. FOLR2 is also a resident Kupffer-cell gene, so a single-gene gate cannot separate onco-fetal reprogramming from Kupffer retention, and single-gene detection is dropout- and depth-sensitive. Sharma 2020 (Cell, PMID 32976798) itself defines the fetal-like TAM1 by a multi-gene phenotype (FOLR2high/CD163high/CD206high, HES1, a HES1/SPIC/NR1H3/MAF regulon), not by FOLR2 alone.",
+   "action": "Never call a TAM or myeloid state from a single gene. Every state or ontogeny program is a sourced panel of at least 3 genes in the standardized taxonomy module (templates/tam-taxonomy), scored with TAX.score_panel / TAX.score_ontogeny / TAX.score_states, and at least 3 of its genes must be present in the dataset or the program is reported untestable. Ontogeny is read as three programs side by side: tissue_resident_TRM and monocyte_derived_MDM (Casanova-Acebes 2021) and onco_fetal_FTAM (Sharma 2020). State the overlap between related programs (onco-fetal shares 4 of 7 genes with resident). A single gene may be reported only as a descriptive gene-level column, never as a state label or a decision-rule readout. The module enforces this: check_panel raises ValueError on a panel with fewer than 3 genes.",
+   "deprecated": false,
+   "related": [
+    "L059-standardized-tam-taxonomy-module-for-scrna-myeloid",
+    "L030",
+    "L033"
+   ],
+   "promoted_to": [
+    {
+     "file": "00_Context/working-rules.md",
+     "note": "Standardized Myeloid/TAM Taxonomy -> 'Never a single gene (L107)' bullet"
+    },
+    {
+     "file": "rules/research-protocol.md",
+     "note": "Non-negotiable minimums: taxonomy bullet"
+    },
+    {
+     "file": "skills/external/biomedagent/SKILL.md",
+     "note": "Gotcha: no single-gene cell states"
+    },
+    {
+     "file": "templates/tam-taxonomy/tam_taxonomy.py",
+     "note": "check_panel / score_panel / score_ontogeny guard (MIN_GENES=3)"
+    }
+   ],
+   "regression_check": "evals/L107-no-single-gene-cell-state",
+   "origin": "CRA lessons-log (copied 2026-11-28; CRA keeps the canonical text)"
+  },
+  {
+   "id": "L143-shared-datasets-folder-is-pure-source",
+   "date_added": "2026-11-11",
+   "originating_session": "Claude_Research dataset consolidation into Datasets/ (2026-11-11); author directive.",
+   "category": "data-integrity",
+   "severity": "HIGH",
+   "status": "active",
+   "trigger_patterns": [
+    "Datasets/",
+    "raw data",
+    "source file",
+    "NCDB PUF",
+    "SEER export",
+    "write to raw",
+    "recode in place",
+    "to_csv",
+    "data/raw"
+   ],
+   "lesson": "The author keeps every raw dataset in one shared Claude_Research/Datasets/ folder as delivered by its source. A project that filters, recodes or re-saves a file there corrupts the source for every other project, and nothing downstream can tell.",
+   "rule": "Never write, edit, rename, recode, filter or re-save anything inside Datasets/. Copy the needed files into the project's data/raw/, record source path, bytes and SHA-256 of source and copy in source_manifest.json (they must match), and derive only on the copy in data/working/ or data/processed/. No output path may point into Datasets/. Only the investigator adds or retires a release.",
+   "action": "Follow the L143 section of clinical-analysis-policy.md (read at the start of every Phase 1); the workspace locks Datasets/ read-only (chmod a-w), so a Permission denied there means the write belongs in the project copy.",
+   "applies_to": [
+    "skills/internal/analyze/references/clinical-analysis-policy.md"
+   ],
+   "enforced_by": "Prose policy plus filesystem read-only lock on Datasets/ (workspace).",
+   "regression_check": "tools/tests/test_source_purity_rule.py::test_L142_*",
+   "promoted_to": [
+    "skills/internal/analyze/references/clinical-analysis-policy.md",
+    "Claude_Research/00_Context/working-rules.md"
+   ],
+   "promoted_date": "2026-11-11",
+   "origin": "CRA lessons-log (copied 2026-11-28; CRA keeps the canonical text)"
+  },
+  {
+   "id": "BRA-L001-sample-labels-from-metadata-not-filenames",
+   "date_added": "2026-11-28",
+   "originating_session": "Translational GSE195832 (TJU bulk RNA-seq), recorded in Claude_Research/rules/clinical-data.md",
+   "category": "Data integrity: sample identity",
+   "trigger_patterns": [
+    "paired sample suffixes _1/_2",
+    "tumor vs normal inferred from names",
+    "GEO sample naming",
+    "new GEO dataset"
+   ],
+   "lesson": "Samples with _1/_2 suffixes in GSE195832 were assumed to be tumor/normal; they are pre/post treatment. A 'tumor vs normal' DE was in fact pre vs post, and several figures were built on it before anyone noticed.",
+   "action": "Read sample identity from the GEO series matrix or the deposited metadata (for GSE195832: metadata_TJcohort.csv, doi:10.17632/yk8wj7xgdg.1) before any code; record label_source per sample in bra/intake.json; paired pre/post data use paired tests. Enforced by bra_gate.py intake I3 and I6.",
+   "deprecated": false,
+   "promoted_to": "tools/bra_gate.py intake",
+   "promoted_date": "2026-11-28",
+   "origin": "BRA"
+  }
+ ]
+}
