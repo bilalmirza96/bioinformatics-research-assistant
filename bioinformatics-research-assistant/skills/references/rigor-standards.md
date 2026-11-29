@@ -26,6 +26,10 @@ These override any bioSkills or K-Dense default. Codes match `tools/bra_gate.py`
 | S9 | No cell-level DE on the design comparison when the design says pseudobulk or mixed model | lint | L029 |
 | S10 | Tumour integration says where malignant cells are handled (CNV split) | lint (warning) | external review 2026-11-29 |
 | S11 | Cell-type proportions use a compositional method (Milo, scCODA, sccomp, propeller) | lint (warning) | bio-single-cell-differential-abundance |
+| S12 | No clusters, distances or tests on UMAP/t-SNE coordinates | lint (warning) | scseq-methods-system DAG_06 |
+| S13 | Foundation-model embeddings are compared with a simple baseline (HVG+PCA, Harmony, scVI) | lint (warning) | DAG_04; Kedzierska 2025 Genome Biol |
+| S14 | Perturbation predictors are compared with a linear baseline | lint (warning) | DAG_05; Ahlmann-Eltze 2025 Nat Methods |
+| S15 | No spot deconvolution on raw 2 um bins; aggregate or segment into cells first | lint (warning) | DAG_10 |
 | R7 | Every step neither pack covers is reported: to the author when found, and in the report's Pack gaps table (stage, need, what was searched, closest skill) | `bra_gate.py report` | Author directive 2026-11-28 |
 | R1-R6 | Dated 14-section report; Stage/Skill table; seed and versions; every registry key from a lint-clean script; every p has a sibling `<id>.q` key | `bra_gate.py report`, `bra_registry.py` | L026, L045, L071 |
 
