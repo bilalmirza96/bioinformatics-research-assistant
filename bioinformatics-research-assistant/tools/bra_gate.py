@@ -34,6 +34,8 @@ Why each check exists (lessons ported from CRA, ids kept):
   S12-S15 scseq-methods-system review 2026-11-29, warnings: S12 no inference on UMAP/t-SNE coordinates;
          S13 foundation models need a simple baseline; S14 perturbation predictors need a linear baseline;
          S15 no deconvolution on raw 2 um spatial bins
+  S16    author decision 2026-11-29: doublet detection before SoupX/DecontX (Meier et al., bioRxiv 2026,
+         doi:10.64898/2026.10.13.758369); CellBender may run first. Overrides the bioSkills order.
   R7     author directive 2026-11-28: every step the packs do not cover is reported as a pack gap
   D9     BRA-L002: read each tool's own docs and paper, show the benchmarks, and give a reason for every
          setting before the tool is used (doublet tools ran at defaults on author-filtered data, although
@@ -435,6 +437,9 @@ PERTURB_BASELINE = re.compile(r"linear_baseline|mean_baseline|additive_baseline|
 FINE_BINS = re.compile(r"square_002um|bin_size\s*=\s*2\b|002um", re.I)
 DECONV = re.compile(r"cell2location|rctd|spacexr|\bcard\b|stereoscope|destvi|tangram", re.I)
 BIN_TO_CELL = re.compile(r"bin2cell|b2c\.|cellpose|baysor|stardist|segment|square_008um|square_016um", re.I)
+AMBIENT_SOFT = re.compile(r"\b(SoupChannel|autoEstCont|adjustCounts|decontX|decontx|soupx)\b", re.I)
+DOUBLET_CALL = re.compile(r"\b(scDblFinder|scrublet|doubletdetection|BoostClassifier|doubletFinder|DoubletFinder|"
+                          r"cxds|bcds|cxds_bcds_hybrid|scds|SOLO)\b", re.I)
 
 
 def _strip_comments(text: str, lang: str) -> list[str]:
@@ -560,6 +565,18 @@ def lint_file(path: Path, design: dict | None) -> Findings:
     if FINE_BINS.search(code) and DECONV.search(code) and not BIN_TO_CELL.search(code):
         hit("S15", "spot deconvolution on 2 um bins; aggregate or segment bins into cells first (bin2cell, Cellpose)",
             warn=True)
+
+    # S16 author decision 2026-11-29 (Meier et al. 2026, doi:10.64898/2026.10.13.758369): doublets before
+    # SoupX/DecontX. CellBender is exempt and may run first.
+    amb = AMBIENT_SOFT.search(code)
+    if amb:
+        dbl = DOUBLET_CALL.search(code)
+        if not dbl:
+            hit("S16", f"{amb.group(1)} with no doublet call in this script; call doublets on uncorrected counts first. "
+                       "If that ran in an earlier script add '# bra-lint: allow S16 doublets in <script>'")
+        elif dbl.start() > amb.start():
+            hit("S16", f"{amb.group(1)} runs before doublet detection; SoupX and DecontX mask doublets (Meier 2026). "
+                       "Call doublets first, or use CellBender")
     return F
 
 
