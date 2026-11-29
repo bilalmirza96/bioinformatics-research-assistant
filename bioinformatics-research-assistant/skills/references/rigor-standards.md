@@ -12,6 +12,8 @@ These override any bioSkills or K-Dense default. Codes match `tools/bra_gate.py`
 | D5 | At least 2 independent units per group; fewer than 3 is exploratory | `design` | L029 |
 | D6 | Paired design matches intake pairing | `design`, lint S5 | L029 |
 | D7 | Six or fewer patients: leave-one-patient-out and per-patient dominance check | `design`, report | L030 |
+| D9 | Each tool is chosen from its authors' docs, its paper and the benchmarks; every setting, defaults included, has a reason for these data; the author sees the benchmark table and selects the tool | `design` | BRA-L002 |
+| D10 | Every decision goes in `bra/decisions.md`, with reviewer fields for an independent bioinformatician to fill before submission | `design` | BRA-L002 |
 | A1-A2 | The author approves intake and design in their own words; any later edit reopens approval | `approve`, guard G3 | CRA HALT lesson: an assistant must never sign for the author |
 | S1 | `random_state=42` on every stochastic call (PCA, neighbors, UMAP, Leiden, splits, models); `set.seed(42)` in R | lint, guard | L033 |
 | S2 | QC and doublet filtering before normalization | lint, guard | research-protocol.md |
