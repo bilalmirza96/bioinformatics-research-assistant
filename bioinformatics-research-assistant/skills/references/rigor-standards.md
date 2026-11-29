@@ -1,0 +1,29 @@
+# BRA rigor standards
+
+These override any bioSkills or K-Dense default. Codes match `tools/bra_gate.py`; lessons ids match
+`lessons-log.json` (most were learned in CRA projects and keep their CRA ids).
+
+| Code | Rule | Enforced by | Source |
+|---|---|---|---|
+| I1-I6 | Sample identity, pairing and provenance come from the deposited metadata and are recorded in `bra/intake.json` before any analysis script | `bra_gate.py intake`, guard | GSE195832 pre/post misread as tumor/normal; L143 |
+| D1 | Seed 42 | `design`, lint S1 | L033 |
+| D2 | A multiple-testing method for every family of tests (BH by default) | `design`, lint S3 | L032 |
+| D3 | Group comparisons test the independent unit (pseudobulk or mixed model), not cells | `design` | L029 |
+| D5 | At least 2 independent units per group; fewer than 3 is exploratory | `design` | L029 |
+| D6 | Paired design matches intake pairing | `design`, lint S5 | L029 |
+| D7 | Six or fewer patients: leave-one-patient-out and per-patient dominance check | `design`, report | L030 |
+| A1-A2 | The author approves intake and design in their own words; any later edit reopens approval | `approve`, guard G3 | CRA HALT lesson: an assistant must never sign for the author |
+| S1 | `random_state=42` on every stochastic call (PCA, neighbors, UMAP, Leiden, splits, models); `set.seed(42)` in R | lint, guard | L033 |
+| S2 | QC and doublet filtering before normalization | lint, guard | research-protocol.md |
+| S3 | P-values are adjusted (BH-FDR) | lint, guard | L032 |
+| S4 | Bootstrap (BCa) 95% CI on every AUROC | lint, guard | L031 |
+| S5 | Paired tests for paired designs | lint (with the project design) | L029 |
+| S6 | Myeloid/TAM states only via `~/Library/Mobile Documents/com~apple~CloudDocs/Claude/Claude_Research/templates/tam-taxonomy/tam_taxonomy.py`; at least 3 genes per state; no M1/M2 | lint (M1/M2 hard, missing module warn) | L059, L107 |
+| S7 | GENIE: an off-panel gene is NaN (not tested), never wild-type | lint | L061 |
+| R1-R6 | Dated 13-section report; Stage/Skill table; seed and versions; every registry key from a lint-clean script; every p has a sibling `<id>.q` key | `bra_gate.py report`, `bra_registry.py` | L026, L045, L071 |
+
+Not mechanically enforced (the report and red team must cover them):
+- Genomic platform and units are stated and never mixed silently (L093).
+- Claims of absence ("no difference", "not tested") are checked against the registry, never written from memory (L073).
+- Batch and patient are not confounded with condition; if they are, say so and do not claim a condition effect.
+- External validation uses a dataset that played no part in discovery.
