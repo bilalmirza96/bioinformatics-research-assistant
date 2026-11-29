@@ -447,6 +447,26 @@
    "promoted_to": "tools/bra_gate.py intake",
    "promoted_date": "2026-11-28",
    "origin": "BRA"
+  },
+  {
+   "id": "BRA-L002-tool-docs-benchmarks-and-settings-before-use",
+   "date_added": "2026-11-28",
+   "originating_session": "Translational/Metastatic-TME-Atlas, Phase 1 doublet comparison (scRNAseq metastatic TME data preparation)",
+   "category": "Method selection",
+   "trigger_patterns": [
+    "choose a tool",
+    "run a tool at defaults",
+    "doublet detection",
+    "author-filtered public data",
+    "new method",
+    "benchmark"
+   ],
+   "lesson": "scDblFinder and Scrublet ran at defaults on 2,367 author-filtered public libraries. The scDblFinder vignette advises dbr.sd = 1 when the doublet rate is not known, and Scrublet's docs say to check the automatic threshold by eye. This was found only after the full run; the run had to be repeated.",
+   "action": "Before a tool runs on real data: read its authors' docs and its paper, compare their advice with the data, find independent and author benchmarks, show the author a benchmark table, and let the author select. Record each tool in design.json tools[] with a reason for every setting, defaults included. Log every decision in bra/decisions.md with reviewer fields for an independent bioinformatician. Enforced by bra_gate.py design D9 and D10.",
+   "deprecated": false,
+   "promoted_to": "tools/bra_gate.py design",
+   "promoted_date": "2026-11-28",
+   "origin": "BRA"
   }
  ]
 }
