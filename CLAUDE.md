@@ -1,0 +1,28 @@
+# BRA repository
+
+## 1. Overview
+Bioinformatics Research Assistant: a Claude Code plugin for gated omics analysis, sibling of CRA
+(`~/Claude/dev/clinical-research-assistant`). Methods come only from bioSkills and K-Dense; CRA does writing,
+figures and clinical statistics. Author: Bilal Mirza.
+
+## 2. Status
+v0.1.0, built 2026-11-28: router, six stage skills, `bra_gate.py`, guard hook, registry wrapper, 37 unit tests,
+2 behaviour evals. Next: Gemini critique fixes, first real project run (HNSCC-TAM or ESCC scRNA-seq).
+
+## 3. Key paths
+- Plugin: `bioinformatics-research-assistant/` (router `skills/bioinformatics-research-assistant/SKILL.md`)
+- Gates: `tools/bra_gate.py`; guard: `hooks/bra_guard.py`; registry: `tools/bra_registry.py`
+- Skill index: `skills/references/skill-index.tsv` (`tools/build_skill_index.py`)
+- Lessons: `skills/references/lessons-log.json`; rigor table: `skills/references/rigor-standards.md`
+
+## 4. Conventions
+- Stdlib-only Python for gates and hooks; every new check gets a test in `tools/tests/test_bra.py`.
+- Router stays under 1,000 tokens (tested).
+- Lessons are mistakes made during work; new methods go into stage skills.
+- One commit per file (workspace git-hygiene rule); bump version in both manifests together.
+- Never `git init` or clone under iCloud.
+
+## 5. Open questions / blockers
+- Mixed projects (omics features plus clinical outcomes): BRA project as a sibling folder, its feature table
+  copied into the CRA project. Not yet tried on a real project.
+- Inline code (python -c, heredocs) is not guarded by design; the registry and report gates are the backstop.
