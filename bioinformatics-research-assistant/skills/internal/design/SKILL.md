@@ -38,6 +38,12 @@ Standing choice (author decision 2026-11-29, lint S16): call doublets on uncorre
 DecontX; CellBender may run first. The bioSkills scRNA-seq skills say ambient first, so cite Meier et al.
 (bioRxiv 2026, doi:10.64898/2026.10.13.758369, not peer reviewed) in `tools[]` and in `bra/decisions.md`.
 
+Ambient-RNA tool (author decision 2026-11-29): choose CellBender (raw droplet matrix), SoupX, or DecontX (also
+when no raw matrix exists). scAR and CellClear are pack gaps and can create counts absent from the data (Nie et
+al., Nat Commun 2026, doi:10.1038/s41467-026-77458-4; Schroeder et al., bioRxiv 2026,
+doi:10.64898/2026.04.08.717130, not peer reviewed). If one is used anyway, record the reason in
+`bra/decisions.md` and compare cell types against the uncorrected data before analysis.
+
 ## 3. Log the decisions (D10, BRA-L002)
 1. `decision_log` names `bra/decisions.md` (`init` makes it).
 2. Add one entry per decision: question, options, evidence, decision, the author's words, tool and settings,
