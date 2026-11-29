@@ -22,6 +22,10 @@ v0.1.0, built 2026-11-28: router, six stage skills, `bra_gate.py`, guard hook, r
   come only from bioSkills and K-Dense; stage skills hold process only; a gap is project code, never a BRA skill.
 - One commit per file (workspace git-hygiene rule); bump version in both manifests together.
 - Never `git init` or clone under iCloud.
+- Evals (learned 2026-11-29, first smoke runs 0/2 while BRA behaved correctly): graders accept every route to the
+  same behaviour (Read, cat/head in Bash, the Skill tool) and match a runner before a script name, not the name
+  alone; the eval sandbox has its own HOME, so a case that needs the skill packs copies them in its setup.sh.
+  `tools/run_evals.sh` keeps each trace in `evals/results/<stamp>/traces/`; read the trace before changing BRA.
 
 ## 5. Open questions / blockers
 - Mixed projects (omics features plus clinical outcomes): BRA project as a sibling folder, its feature table
