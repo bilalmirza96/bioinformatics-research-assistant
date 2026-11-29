@@ -1,0 +1,24 @@
+{
+  "name": "bra-marketplace",
+  "owner": {
+    "name": "Muhammad Bilal Mirza"
+  },
+  "metadata": {
+    "description": "Bioinformatics research assistant, the omics sibling of the Clinical Research Assistant",
+    "version": "0.1.0"
+  },
+  "plugins": [
+    {
+      "name": "bioinformatics-research-assistant",
+      "source": "./bioinformatics-research-assistant",
+      "description": "Gated omics analysis pipeline built on the bioSkills and K-Dense skill packs; hands writing and figures to CRA.",
+      "version": "0.1.0",
+      "category": "research",
+      "tags": ["bioinformatics", "omics", "single-cell", "rna-seq", "reproducibility"],
+      "author": {
+        "name": "Muhammad Bilal Mirza"
+      },
+      "license": "MIT"
+    }
+  ]
+}
