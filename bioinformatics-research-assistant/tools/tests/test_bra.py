@@ -357,6 +357,16 @@ def test_router_is_small_and_routes_every_stage():
         assert (PLUGIN / f"skills/internal/{stage}/SKILL.md").is_file()
 
 
+def test_no_analysis_skills_of_our_own():
+    # Author directive 2026-11-28: methods come only from bioSkills and K-Dense. BRA's skills are the router and
+    # the six process stages; any other SKILL.md would be a home-grown analysis skill.
+    found = sorted(p.parent.name for p in (PLUGIN / "skills").rglob("SKILL.md"))
+    assert found == sorted(["bioinformatics-research-assistant", "project-init", "intake", "design", "analyze",
+                            "report", "resume-project"]), found
+    router = (PLUGIN / "skills/bioinformatics-research-assistant/SKILL.md").read_text()
+    assert "BRA writes no analysis skills of its own" in router
+
+
 def test_engine_uses_only_the_two_packs():
     text = (PLUGIN / "skills/internal/analyze/biomedagent-engine.md").read_text()
     assert "<plugin>/skills/references/skill-index.tsv" in text
