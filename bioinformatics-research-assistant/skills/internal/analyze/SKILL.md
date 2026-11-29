@@ -1,0 +1,40 @@
+---
+name: analyze
+description: BRA analysis stage - BioMedAgent's plan, code, execute loop with methods from bioSkills and K-Dense, scripts under scripts/, lint before every run.
+---
+
+# analyze
+
+Precondition: `python3 <plugin>/tools/bra_gate.py status --root <project>` exits 0. If not, go back to intake
+or design; the guard blocks `scripts/` runs until it does.
+
+## Engine
+Follow `biomedagent-engine.md` (this folder) Phases 1-3: classify, refine, check memory
+(`references/memory-log.json`), shortlist skills from `<plugin>/skills/references/skill-index.tsv`, read their
+SKILL.md files, design the staged workflow (each stage names its `Skill:`), code, test, execute, summarize.
+Start from a `bio-workflows-*` template when one matches the whole analysis.
+
+## BRA rules on top of the engine
+1. **Scripts, not inline code.** Each stage is `scripts/NN_<step>.py` (or `.R`), reading the previous
+   stage's files and writing to `data/processed/`, `Reports/` and `figures/`. Results that will be reported
+   are written by a script to a JSON in `Reports/`.
+2. **Lint before running.** `python3 <plugin>/tools/bra_gate.py lint --root <project> scripts/NN_<step>.py`.
+   The guard runs the same lint and refuses a failing script. Rules S1-S7 are in
+   `<plugin>/skills/references/rigor-standards.md`. Use `# bra-lint: allow Sx <reason>` only when the rule
+   truly does not apply, and repeat the reason in the report.
+3. **Seeds 42, QC before normalization, pseudobulk or mixed models for group tests, BH-FDR on every family of
+   p-values, bootstrap CIs on every AUROC, paired tests for paired designs, myeloid states only through
+   `templates/tam-taxonomy/tam_taxonomy.py` (at least 3 genes per state), GENIE panel coverage.**
+4. **Small cohorts** (six or fewer patients): per-patient contribution to each cell pool, and leave-one-patient-out
+   for every headline result (L030).
+5. **Register as you go**, not at the end (L071): after each stage that yields a reported number,
+   `python3 <plugin>/tools/bra_registry.py --root <project> upsert-batch --from Reports/results_<stage>.json`.
+   Each payload carries `id`, `label`, `value`, `ci`, `p`, `n` (patients, not cells), `analysis_id`,
+   `script`, `source_file`, `source_key`, `date`, `reason`. A tested result also gets a sibling key
+   `<id>.q` holding its BH-FDR q (the CRA registry schema has no q field; the report gate checks the pair).
+6. **Verify before claiming.** Re-run the stage fresh, read the numbers from the output file, and compare with
+   the registry (science-superpowers `verifying-results-before-claiming`).
+7. **Figures for publication** go to CRA `visualize` (House Figure Style) with the registered values;
+   exploratory plots may use the skill's defaults in `figures/exploratory/`.
+8. **Memory.** After a successful run append the pattern to `references/memory-log.json` (skills used,
+   failures and fixes).
