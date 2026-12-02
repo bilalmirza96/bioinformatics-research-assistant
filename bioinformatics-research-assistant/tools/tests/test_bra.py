@@ -539,3 +539,16 @@ def test_lint_decontx_without_doublets_needs_allow(tmp_path):
 def test_lint_cellbender_first_is_fine(tmp_path):
     code = "import scanpy as sc\na = cellbender_out\nsc.pp.scrublet(a, random_state=42)\n"
     assert "S16" not in lint_codes(tmp_path, code)[0]
+
+
+# ------------------------------------------------- methods landscape (author directive 2026-12-01)
+def test_methods_landscape_is_wired_in():
+    ref = PLUGIN / "skills/references/methods-landscape.md"
+    assert ref.is_file()
+    text = ref.read_text()
+    for section in ("Evidence levels", "How to use this file", "Sources"):
+        assert section in text, section
+    assert "skills/references/methods-landscape.md" in (
+        PLUGIN / "skills/bioinformatics-research-assistant/SKILL.md").read_text()
+    for stage in ("design", "analyze"):
+        assert "methods-landscape.md" in (PLUGIN / f"skills/internal/{stage}/SKILL.md").read_text(), stage

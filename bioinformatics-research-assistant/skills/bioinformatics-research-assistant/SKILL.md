@@ -31,7 +31,8 @@ starts while an earlier one fails `python3 <plugin>/tools/bra_gate.py status --r
 1. **Methods come only from bioSkills and K-Dense**, found through `skills/references/skill-index.tsv`
    (grep it; never read it whole). bioSkills decides the method; K-Dense gives the library API. No other
    plugin's analysis skills, no methods from memory. A step no skill covers is `Skill: none (gap)` and is
-   reported.
+   reported. **Methods knowledge** (author directive 2026-12-01): `skills/references/methods-landscape.md`
+   maps each step to atlas practice, independent benchmarks and newer ML/AI tools; design reads it for every tool.
 2. **Rigor rules override any skill default**: `skills/references/rigor-standards.md`. The guard and the
    gates enforce most of them mechanically.
 3. **Metadata before code.** Sample identity comes from the deposited metadata, never filenames.

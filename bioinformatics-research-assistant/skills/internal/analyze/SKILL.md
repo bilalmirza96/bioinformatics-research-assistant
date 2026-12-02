@@ -40,6 +40,7 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
    once, in the workflow you present for approval before coding: the step, what you searched for in the index,
    and the closest skill and why it does not fit. The stage is written as project code in `scripts/`, marked
    `Skill: none (gap)`, and listed in the report's Pack gaps section (`bra_gate.py report` R7 fails otherwise).
-   It never becomes a BRA skill.
+   It never becomes a BRA skill. For the gap, `<plugin>/skills/references/methods-landscape.md` names the
+   published tools, their docs and their benchmarks; write the glue code from the tool authors' own docs.
 9. **Memory.** After a successful run append the pattern to `references/memory-log.json` (skills used,
    failures and fixes).

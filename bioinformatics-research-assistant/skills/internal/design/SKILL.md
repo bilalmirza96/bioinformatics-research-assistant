@@ -29,9 +29,15 @@ Do this for every tool before it runs on real data. A default is a setting too.
 2. Write what the authors say about input data, settings and limits.
 3. Compare this with the data: platform, author filtering, sample size, merged captures.
 4. Find the independent benchmarks for the task. Also find the authors' own benchmark, and mark it.
+   Start from `<plugin>/skills/references/methods-landscape.md` (author directive 2026-12-01): its section for
+   the step lists what large atlases did, the benchmarks with their rankings, and newer ML and AI methods with
+   their evidence level. Check each entry you use against its source; the file is a map, not proof.
 5. Fill `tools[]`: name, version, task, `author_docs`, `paper`, `benchmarks`, and `settings`.
 6. Give every setting a value and a reason for these data.
 7. Show the author a table of the candidate tools and their benchmark results, with a recommendation.
+   Include the landscape's newer methods that fit the data, each marked: independent benchmark, authors' own
+   benchmark only, or preprint. A foundation model or other new tool runs only beside a classical baseline
+   (lint S13/S14). A chosen tool that no pack covers is a pack gap (analyze rule 8).
 8. The author selects the tool. Do not run the full analysis before this.
 
 Standing choice (author decision 2026-11-29, lint S16): call doublets on uncorrected counts before SoupX or
