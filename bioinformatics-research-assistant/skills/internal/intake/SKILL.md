@@ -25,6 +25,10 @@ For every raw file record `path` (inside the project), `sha256`, and `copied_fro
   protocol and design for each subseries.
 - Fill one `samples[]` row per sample: `patient_id` (the independent unit), `condition`, `timepoint`, `tissue`,
   `batch`, and `label_source` naming the exact field or file each label came from.
+- A placeholder word is a missing value, not a label: "not stated", "unknown", "unclear", "NA", "missing", an
+  unnamed "other distant site". Search the paper, its supplementary tables and the deposit for the real value.
+  When no public source gives it, add a `label_exceptions` entry with the sources searched. Gate check I7 stops on
+  any other placeholder (BRA-L003). "unknown primary" is a real clinical category and passes.
 - Set `pairing` (`none`, `paired`, `longitudinal`) from the metadata.
 - Set `metadata_verified: true` only after the labels were read from source.
 
