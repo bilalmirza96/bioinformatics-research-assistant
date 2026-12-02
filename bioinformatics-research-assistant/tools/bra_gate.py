@@ -148,6 +148,8 @@ INTAKE_TEMPLATE = {
                  "tissue": "", "batch": "", "label_source": ""}],
     "pairing": "none",
     "metadata_verified": False,
+    # I7: a placeholder value ("not stated", "unknown") needs an entry here, with the source that was searched
+    "label_exceptions": [],   # [{"sample_id": "", "field": "", "source": "", "reason": ""}]
 }
 DESIGN_TEMPLATE = {
     "question": "", "exploratory": False,
@@ -188,6 +190,15 @@ An independent bioinformatician fills the reviewer fields before submission.
 
 # ----------------------------------------------------------------------------------------------- intake
 FILENAME_ONLY = re.compile(r"^[\w.\-]+$")
+# I7 (BRA-L003, 2026-12-02): a placeholder word is a missing value, not a label. In the metastatic atlas, 18
+# libraries reached a finished QC with cancer of origin "not stated", because every check only tested presence.
+# Whole-value match, case-insensitive. "unknown primary" and "none" (e.g. no treatment) are real values and pass.
+PLACEHOLDER = re.compile(r"^(nan|na|n/a|null|not stated|not reported|unknown|unclear|missing|tbd|\?|-|"
+                         r"not labell?ed.*|other distant site|organ other)$", re.I)
+
+
+def is_placeholder(v) -> bool:
+    return v is not None and bool(PLACEHOLDER.match(str(v).strip()))
 
 
 def check_intake(root: Path) -> Findings:
@@ -226,8 +237,14 @@ def check_intake(root: Path) -> Findings:
                 F.w("I4", f"dataset {did}: {p} not found on disk (external drive unplugged?)")
     if not samples:
         F.h("I0", "no samples listed")
+    excused = {(str(e.get("sample_id")), str(e.get("field"))) for e in doc.get("label_exceptions") or []
+               if str(e.get("source") or "").strip()}
     for s in samples:
         sid = s.get("sample_id") or "?"
+        for k, v in s.items():
+            if k != "label_source" and is_placeholder(v) and (str(sid), k) not in excused:
+                F.h("I7", f"sample {sid}: {k} = '{v}' is a placeholder, not a label. Read the value from the paper or "
+                          f"deposit, or add a label_exceptions entry with its source (BRA-L003)")
         if not s.get("patient_id"):
             F.h("I2", f"sample {sid}: patient_id is empty (the unit of independence must be known)")
         if not str(s.get("label_source") or "").strip():
