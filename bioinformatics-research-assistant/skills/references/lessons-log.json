@@ -467,6 +467,28 @@
    "promoted_to": "tools/bra_gate.py design",
    "promoted_date": "2026-11-28",
    "origin": "BRA"
+  },
+  {
+   "id": "BRA-L003-placeholder-labels-are-missing-values",
+   "date_added": "2026-12-02",
+   "originating_session": "Translational/Metastatic-TME-Atlas, QC summary PDF for co-authors (D-2026-12-02-01)",
+   "category": "Sample metadata",
+   "trigger_patterns": [
+    "not stated",
+    "unknown",
+    "placeholder",
+    "cancer of origin",
+    "metastatic site",
+    "sample labels",
+    "curation sheet",
+    "intake"
+   ],
+   "lesson": "18 libraries reached a finished QC with cancer of origin 'not stated', and 17 metastases had an unnamed site. The placeholder was a real string, so every check that tested only presence passed it. The label went into a co-author PDF before anyone questioned it. Public sources gave the real value for all but 11 specimens.",
+   "action": "Treat a placeholder word as a missing value at intake and at every table build. Search the paper, supplementary tables and deposit for the value. Record each fix in one correction row with its source. A value that no public source gives is labelled explicitly (for example 'organ not reported by the source') with the sources searched. Enforced by bra_gate.py intake I7 and, in the atlas pipeline, mtme.metadata_labels (r21, r22, r23) and script 93.",
+   "deprecated": false,
+   "promoted_to": "tools/bra_gate.py intake",
+   "promoted_date": "2026-12-02",
+   "origin": "BRA"
   }
  ]
 }
