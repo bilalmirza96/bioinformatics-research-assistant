@@ -112,6 +112,24 @@ def test_intake_filename_label_and_missing_patient(tmp_path):
     assert {"I2", "I3", "I6"} <= codes
 
 
+def test_intake_placeholder_labels_count_as_missing(tmp_path):
+    """BRA-L003: 18 libraries reached a finished QC with cancer of origin "not stated"; presence checks passed it."""
+    root = make_project(tmp_path)
+    doc = json.loads((root / "bra/intake.json").read_text())
+    doc["samples"][0]["tissue"] = "Not stated"
+    doc["samples"][1]["patient_id"] = "unknown"
+    doc["samples"][2]["tissue"] = "unknown primary"          # a real clinical category
+    (root / "bra/intake.json").write_text(json.dumps(doc))
+    hard = [x for x in G.check_intake(root).hard if x.startswith("I7")]
+    assert len(hard) == 2 and any("tissue" in x for x in hard) and any("patient_id" in x for x in hard)
+    doc["label_exceptions"] = [{"sample_id": doc["samples"][0]["sample_id"], "field": "tissue",
+                                "source": "paper and GEO searched; no site given", "reason": "not reported"},
+                               {"sample_id": doc["samples"][1]["sample_id"], "field": "patient_id", "source": ""}]
+    (root / "bra/intake.json").write_text(json.dumps(doc))
+    hard = [x for x in G.check_intake(root).hard if x.startswith("I7")]
+    assert len(hard) == 1 and "patient_id" in hard[0]          # an exception without a source does not count
+
+
 def test_intake_datasets_path_and_sha_drift(tmp_path):
     root = make_project(tmp_path)
     doc = json.loads((root / "bra/intake.json").read_text())
