@@ -5,8 +5,11 @@
  "stage_id": "S00",
  "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
  "question_types": [],
- "answers": "R/Seurat v5 bit-packed disk-backed matrices enabling million-cell PCA/clustering on standard HPC RAM.",
- "extends": [],
+ "answers": "Writes counts to bit-packed files on disk so R and Seurat v5 can analyse matrices larger than memory.",
+ "extends": [
+  "seurat_v3_hvg",
+  "seurat_rpca"
+ ],
  "input_contract": [
   "count_matrix"
  ],
@@ -14,23 +17,25 @@
   "bitpacked_disk_matrix"
  ],
  "contraindications": [
-  "Python-only scverse pipelines."
+  "Python-only scverse pipelines (the BPCells README calls its Python package experimental).",
+  "Needs the HDF5 library on the system to install (BPCells README).",
+  "Seurat on-disk layers need v5 assays (Seurat BPCells vignette)."
  ],
  "ecosystem": "R",
  "package": {
-  "name": "BPCells (Seurat v5 on-disk)",
-  "url": "",
-  "install": "",
+  "name": "BPCells",
+  "url": "https://github.com/bnprks/BPCells",
+  "install": "remotes::install_github(\"bnprks/BPCells/r\")",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1101/2025.03.27.645853",
+  "pmid": "40236161",
+  "title": "Scalable high-performance single cell data analysis with BPCells",
+  "journal": "bioRxiv",
+  "year": "2025"
  },
- "evidence_level": "unverified",
+ "evidence_level": "preprint",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -38,20 +43,21 @@
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://github.com/bnprks/BPCells",
+  "licence": "Apache-2.0 or MIT (BPCells r/DESCRIPTION, version 0.3.1). The Seurat vignette used for the Seurat v5 lines is MIT + file LICENSE (Seurat DESCRIPTION).",
+  "retrieved": "2026-12-02"
  },
  "author_decisions": [],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1101/2025.03.27.645853 type posted-content; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "R Out-of-Core Storage",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://www.sc-best-practices.org/"
- }
+ },
+ "notes": "Paper is a bioRxiv preprint (the README links it); no journal version is listed on its Crossref record. Example follows r/vignettes/pbmc3k.Rmd (Data Loading) and Seurat's vignettes/bpcells_interaction_vignette.Rmd. Parsed with R but not run: BPCells is not installed on the build machine. The registry benchmark citation (Hao et al. 2024, Seurat v5, doi:10.1038/s41587-023-01767-y, opened on Crossref) is the Seurat v5 paper, not an independent benchmark, so benchmark.doi stays empty."
 }
