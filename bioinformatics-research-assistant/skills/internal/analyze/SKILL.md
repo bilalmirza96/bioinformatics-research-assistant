@@ -51,12 +51,14 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
    the registry (science-superpowers `verifying-results-before-claiming`).
 8. **Figures for publication** go to CRA `visualize` (House Figure Style) with the registered values;
    exploratory plots may use the skill's defaults in `figures/exploratory/`.
-9. **Pack gaps are always reported.** When no bioSkills or K-Dense skill covers a step, tell the author at
-   once, in the workflow you present for approval before coding: the step, what you searched for in the index,
-   and the closest skill and why it does not fit. The stage is written as project code in `scripts/`, marked
-   `Skill: none (gap)`, and listed in the report's Pack gaps section (`bra_gate.py report` R7 fails otherwise).
-   It never becomes a BRA skill. For the gap, `<plugin>/skills/references/methods-landscape.md` names the
-   published tools, their docs and their benchmarks; write the glue code from the tool authors' own docs.
+9. **Pack skill first, then a BRA module; gaps are always reported.** When no bioSkills or K-Dense skill
+   covers a step, look in `<plugin>/skills/references/methods-landscape.md` for a full module. If one fits, read
+   `<plugin>/modules/<id>/MODULE.md` and its example, and mark the stage `Skill: BRA module <id>` with its
+   evidence level. If none fits, tell the author at once, in the workflow you present for approval before
+   coding: the step, what you searched for in the index and the catalog, and the closest skill or module and
+   why it does not fit. The stage is written as project code in `scripts/` from the tool authors' own docs,
+   marked `Skill: none (gap)`, and listed in the report's Pack gaps section (`bra_gate.py report` R7 fails
+   otherwise). BRA never writes a new algorithm (author directive A4, 2026-12-02).
 10. **Memory.** After a successful run append the pattern to `references/memory-log.json` (skills used,
    failures and fixes).
 11. **Check each method's inputs before running it.** For every planned method that is a catalog module
