@@ -390,7 +390,25 @@ def test_guard_blocks_file_tool_write_to_approvals(tmp_path):
 
 
 # ------------------------------------------------------------------------------------------- report
-REPORT = "\n".join(f"## {i}. {s}\ntext\n" for i, s in enumerate(G.REPORT_SECTIONS, 1))
+HEADLINE_ROWS = {"Finding": "The x score is higher after treatment (association)",
+                 "Effect (95% CI)": "log2 fold change 1.2 (95% CI 0.1 to 2.0), q = 0.04 [DE.x]",
+                 "Denominator": "4 patients, 4 complete pairs; 1,900 cells",
+                 "Strongest alternative explanation": "Fewer cells were recovered from treated tissue",
+                 "Positive control": "Known treatment-induced genes rise in the same contrast",
+                 "Negative control": "Not run: housekeeping-gene scores should not differ",
+                 "Claim ceiling": "association",
+                 "Method evidence": "pseudobulk_deseq2_edger: peer_reviewed; project scoring script: not in catalog",
+                 "Next decision": "report as exploratory"}
+
+
+def headline(**over) -> str:
+    """One headline table (report section 12). A value of None drops the row."""
+    rows = {**HEADLINE_ROWS, **{k.replace("_", " "): v for k, v in over.items()}}
+    return "| Item | Entry |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in rows.items() if v is not None)
+
+
+REPORT = "\n".join(f"## {i}. {s}\n{headline() if s == 'Headline review' else 'text'}\n"
+                   for i, s in enumerate(G.REPORT_SECTIONS, 1))
 
 
 def write_registry(root: Path, script: str) -> None:
@@ -423,7 +441,7 @@ def status_table(*rows: str) -> str:
 
 def report_body(results: str) -> str:
     body = REPORT.replace("## 5. Skills used\ntext", "## 5. Skills used\n| Stage | Script | Skill | Tool |\n|---|---|---|---|\n| 1 | s | bio-x | scanpy |")
-    body = body.replace("## 13. Reproducibility\ntext", "## 13. Reproducibility\nseed 42; scanpy version 1.12.4")
+    body = body.replace("## 14. Reproducibility\ntext", "## 14. Reproducibility\nseed 42; scanpy version 1.12.4")
     body = body.replace("## 6. Pack gaps\ntext", "## 6. Pack gaps\nNo pack gaps.")
     return body.replace("## 9. Results\ntext", "## 9. Results\n" + results)
 
@@ -452,7 +470,7 @@ def _gap_report(root: Path, gaps_section: str) -> Path:
     body = REPORT.replace("## 5. Skills used\ntext", "## 5. Skills used\n| Stage | Script | Skill | Tool |\n|---|---|---|---|\n"
                           "| 1 QC | s | bio-x | scanpy |\n| 2 Velocity | s | none (gap) | custom |")
     body = body.replace("## 9. Results\ntext", "## 9. Results\n" + status_table(f"| DE x | yes | {rid} | DE.x |"))
-    body = body.replace("## 13. Reproducibility\ntext", "## 13. Reproducibility\nseed 42; scanpy version 1.12.4")
+    body = body.replace("## 14. Reproducibility\ntext", "## 14. Reproducibility\nseed 42; scanpy version 1.12.4")
     body = body.replace("## 6. Pack gaps\ntext", "## 6. Pack gaps\n" + gaps_section)
     rp = root / "Reports/analysis_report_gap_2026-11-28.md"
     rp.write_text(body)
@@ -504,14 +522,21 @@ def test_router_is_small_and_routes_every_stage():
 
 
 def test_no_analysis_skills_of_our_own():
-    # Author directive 2026-11-28: methods come only from bioSkills and K-Dense. BRA's skills are the router and
-    # the eight process stages (survival added 2026-12-02, author directive A1: process only, the methods are
-    # pack skills and modules); any other SKILL.md would be a home-grown analysis skill.
+    # Author directive A4 (2026-12-02) replaces "methods come only from bioSkills and K-Dense" (2026-11-28): pack
+    # skills first, then BRA modules built from published code, each labelled. Modules live in modules/, never in
+    # skills/: BRA's skills are still the router and the eight process stages (survival added 2026-12-02, A1), so
+    # 112 modules add no skill descriptions to a session.
     found = sorted(p.parent.name for p in (PLUGIN / "skills").rglob("SKILL.md"))
     assert found == sorted(["bioinformatics-research-assistant", "project-init", "intake", "question", "design", "analyze",
                             "survival", "report", "resume-project"]), found
     router = (PLUGIN / "skills/bioinformatics-research-assistant/SKILL.md").read_text()
-    assert "BRA writes no analysis skills of its own" in router
+    for needle in ("Pack skills first, then BRA modules", "BRA writes no new algorithm", "`BRA module`",
+                   "`peer_reviewed`, `preprint`,", "A preprint is allowed and labelled", "modules/SCHEMA.md",
+                   "Cap every claim"):
+        assert needle in router, needle
+    assert "come only from" not in router
+    analyze = (PLUGIN / "skills/internal/analyze/SKILL.md").read_text()
+    assert "Skill: BRA module <id>" in analyze and "Skill: none (gap)" in analyze
 
 
 def test_engine_uses_only_the_two_packs():
@@ -1855,3 +1880,185 @@ def test_survival_stage_is_wired_into_the_skills():
     assert "frozen patient-level feature table" in handoff
     examples = (PLUGIN / "skills/internal/analyze/references/workflow-examples.md").read_text()
     assert "skills/internal/survival/SKILL.md" in examples and "Tool: survival_curve" not in examples
+
+
+# ------------------------------------------------- headline review (plan section 7, Astra C and D4)
+def headline_project(tmp: Path) -> tuple[Path, Path]:
+    root = make_project(tmp, approve=True)
+    (root / "scripts/01_qc.py").write_text(GOOD_PY)
+    write_registry(root, "scripts/01_qc.py")
+    rid = fake_receipt(root, "scripts/01_qc.py")
+    rp = root / "Reports/analysis_report_test_2026-12-02.md"
+    rp.write_text(report_body(status_table(f"| DE x | yes | {rid} | DE.x |")))
+    return root, rp
+
+
+def with_headline(rp: Path, *tables: str) -> None:
+    text = report_body("X")                      # only to find the default section body
+    default = headline()
+    assert default in rp.read_text() and default in text
+    rp.write_text(rp.read_text().replace(default, "\n\n".join(tables)))
+
+
+def r10(root: Path, rp: Path) -> list:
+    return [x for x in G.check_report(root, rp).hard if x.startswith("R10")]
+
+
+def test_headline_table_present_and_complete(tmp_path):
+    root, rp = headline_project(tmp_path)
+    assert not G.check_report(root, rp).hard
+    good = rp.read_text()
+    with_headline(rp, "The x score went up.")                                   # prose, no table
+    assert any("one table per headline finding" in x for x in r10(root, rp))
+    for drop in ("Strongest_alternative_explanation", "Positive_control", "Negative_control", "Claim_ceiling",
+                 "Method_evidence", "Next_decision", "Denominator"):
+        rp.write_text(good)
+        with_headline(rp, headline(), headline(**{drop: None}))
+        hard = r10(root, rp)
+        assert hard and all("headline table 2" in x for x in hard), (drop, hard)
+    rp.write_text(good)
+    with_headline(rp, headline().replace("| Claim ceiling | association |", "| Claim ceiling | |"))
+    assert any("'claim ceiling' is empty" in x for x in r10(root, rp))
+    for key, bad in (("Negative_control", "none"), ("Positive_control", "TBD"), ("Denominator", "all cells"),
+                     ("Effect_(95%_CI)", "higher in responders"), ("Effect_(95%_CI)", "log2 fold change 1.2"),
+                     ("Method_evidence", "DESeq2"), ("Next_decision", "publish"), ("Next_decision", "advance to")):
+        rp.write_text(good)
+        with_headline(rp, headline(**{key: bad}))
+        assert r10(root, rp), (key, bad)
+    rp.write_text(good)                           # every allowed decision, a descriptive finding, a ### heading
+    with_headline(rp, "### H1\n" + headline(Next_decision="stop"),
+                  "### H2\n" + headline(Next_decision="advance to multiplex immunofluorescence on the paired blocks",
+                                        Claim_ceiling="**mechanism needs experiment**"),
+                  headline(**{"Effect_(95%_CI)": "descriptive: three clusters share the marker set",
+                              "Claim_ceiling": "`putative state`"}))
+    assert not G.check_report(root, rp).hard, G.check_report(root, rp).hard
+
+
+def test_headline_claim_ceiling_is_from_the_list(tmp_path):
+    root, rp = headline_project(tmp_path)
+    good = rp.read_text()
+    for ceiling in ("mechanism", "practice-changing", "causal", "validated"):
+        rp.write_text(good)
+        with_headline(rp, headline(Claim_ceiling=ceiling))
+        assert any("must be one of" in x for x in r10(root, rp)), ceiling
+    for ceiling in G.CLAIM_CEILINGS[:3]:
+        rp.write_text(good)
+        with_headline(rp, headline(Claim_ceiling=ceiling))
+        assert not r10(root, rp), ceiling
+    rp.write_text(good)                           # the top ceiling needs an external cohort in the design
+    with_headline(rp, headline(Claim_ceiling="validated in independent cohort"))
+    assert any("external validation" in x for x in r10(root, rp))
+
+
+def test_headline_method_evidence_matches_the_catalog_and_wording_warns(tmp_path):
+    root, rp = headline_project(tmp_path)
+    good = rp.read_text()
+    with_headline(rp, headline(Method_evidence="pseudobulk_deseq2_edger: preprint"))
+    assert any("'peer_reviewed' in the methods catalog" in x for x in r10(root, rp))
+    rp.write_text(good)
+    assert not G.check_report(root, rp).warn or not any(x.startswith("R11") for x in G.check_report(root, rp).warn)
+    with_headline(rp, headline(Finding="SPP1 macrophages drive resistance through SPP1-CD44 signalling"))
+    F = G.check_report(root, rp)
+    assert not F.hard and any(x.startswith("R11") and "drive" in x for x in F.warn)
+    rp.write_text(good.replace("## 13. Limitations\ntext", "## 13. Limitations\nThis is practice-changing."))
+    F = G.check_report(root, rp)
+    assert not F.hard and any(x.startswith("R11") and "practice-changing" in x for x in F.warn)
+
+
+def test_report_template_headline_example_passes_the_gate(tmp_path):
+    template = (PLUGIN / "skills/references/report-template.md").read_text()
+    for needle in ("## 12. Headline review", *G.CLAIM_CEILINGS, "`stop`, `report as exploratory`",
+                   "putative state", "not pathway activation", "motivates an experiment", "never the default"):
+        assert needle in template, needle
+    body = G._section_deep(template, "Headline review")
+    example = "\n".join(ln for ln in body.splitlines() if ln.startswith("|"))
+    root, rp = headline_project(tmp_path)
+    with_headline(rp, example)
+    assert not r10(root, rp), r10(root, rp)
+    skill = (PLUGIN / "skills/internal/report/SKILL.md").read_text()
+    for needle in ("Headline review", "claim ceiling", "strongest alternative explanation", "positive control",
+                   "negative control", "attacks each headline table", "R10"):
+        assert needle in skill, needle
+    assert "Limitations or Sensitivity sections" not in skill       # the old, separate red-team record is gone
+    assert len(skill.split()) < 520, "the report stage stays short"
+    assert "| R10 |" in (PLUGIN / "skills/references/rigor-standards.md").read_text()
+
+
+# ------------------------------------------------- Kang 2018 fixture (plan section 8, Astra D8)
+KANG = Path(__file__).resolve().parent / "fixtures" / "kang2018"
+
+
+def kang_project(tmp: Path) -> Path:
+    """A project built from the public-metadata fixture: intake, question and design copied in, both approved."""
+    root = tmp / "kang"
+    assert G.main(["init", "--root", str(root), "--name", "Kang 2018 fixture", "--modality", "scrna",
+                   "--question", "Which genes change in each blood cell type after IFN-beta?"]) == 0
+    for name in ("intake.json", "question.json", "design.json"):
+        (root / "bra" / name).write_text((KANG / name).read_text())
+    return root
+
+
+def test_kang_fixture_files_and_table():
+    for name in ("SOURCE.md", "build_fixture.py", "contrast_table.csv", "intake.json", "question.json",
+                 "design.json", "broken/contrast_table.csv"):
+        assert (KANG / name).is_file(), name
+    assert not list(KANG.rglob("*.gz")) and not list(KANG.rglob("*.mtx*")), "no downloaded data in the repository"
+    source = (KANG / "SOURCE.md").read_text()
+    intake = json.loads((KANG / "intake.json").read_text())
+    digest = intake["datasets"][0]["raw_files"][0]["sha256"]
+    assert digest in source and digest in (KANG / "build_fixture.py").read_text()
+    assert "GSE96583" in source and "2026-12-02" in source and "Terms" in source
+    import csv
+    rows = list(csv.DictReader((KANG / "contrast_table.csv").open()))
+    types = [c for c in rows[0] if c not in G.CONTRAST_FIXED]
+    assert len(rows) == 16 and len({r["patient"] for r in rows}) == 8 and len(types) == 8
+    assert {r["group"] for r in rows} == {"ctrl", "stim"}
+    assert all(sum(r["patient"] == p for r in rows) == 2 for p in {r["patient"] for r in rows})
+    assert sum(int(r[t]) for r in rows for t in types) == 24673          # singlets with a cell-type label
+    assert [s["sample_id"] for s in intake["samples"]] == [r["sample"] for r in rows]
+    broken = list(csv.DictReader((KANG / "broken/contrast_table.csv").open()))
+    assert len(broken) == 15 and all(r["site"] == {"ctrl": "site_A", "stim": "site_B"}[r["group"]] for r in broken)
+
+
+def test_kang_fixture_valid_set_passes_question_design_and_contrast(tmp_path):
+    root = kang_project(tmp_path)
+    F = G.check_intake(root)
+    assert not F.hard and all(x.startswith("I4") for x in F.warn)       # the raw download is not in the repository
+    assert not G.check_question(root).hard
+    assert G.main(["approve", "--root", str(root), "--stage", "question", "--by", "Author",
+                   "--quote", QUESTION_QUOTE]) == 0
+    assert not G.check_design(root).hard, G.check_design(root).hard
+    assert G.main(["approve", "--root", str(root), "--by", "Author", "--quote", QUOTE]) == 0
+    assert G.main(["status", "--root", str(root)]) == 0
+    (root / "Reports/contrast_table.csv").write_text((KANG / "contrast_table.csv").read_text())
+    assert G.main(["contrast", "--root", str(root), "Reports/contrast_table.csv"]) == 0
+    rec = json.loads((root / "bra/contrast.json").read_text())
+    assert not rec["hard"] and not G.check_contrast(root).hard
+    # the real study ran one 10x lane per condition: recorded as an accepted exception, shown as a warning
+    assert any(x.startswith("C3") and "batch" in x for x in rec["warn"])
+    assert all(v["ctrl"]["patients"] == 8 and v["stim"]["patients"] == 8 and v["complete_pairs"] == 8
+               for v in rec["targets"].values())
+    assert rec["targets"]["cd4_t_cells"]["ctrl"]["cells"] == 5161
+
+
+def test_kang_fixture_broken_copy_fails_with_pair_lost_and_confounding(tmp_path):
+    root = kang_project(tmp_path)
+    assert G.main(["approve", "--root", str(root), "--stage", "question", "--by", "Author",
+                   "--quote", QUESTION_QUOTE]) == 0
+    assert G.main(["approve", "--root", str(root), "--by", "Author", "--quote", QUOTE]) == 0
+    (root / "Reports/contrast_table.csv").write_text((KANG / "broken/contrast_table.csv").read_text())
+    assert G.main(["contrast", "--root", str(root), "Reports/contrast_table.csv"]) == 1
+    hard = json.loads((root / "bra/contrast.json").read_text())["hard"]
+    assert {x.split(":")[0] for x in hard} == {"C2", "C3"}, hard
+    assert any("pair '1039' lost its stim member" in x for x in hard)
+    assert any(x.startswith("C3") and "site perfectly separates the groups" in x for x in hard)
+    assert not any(x.startswith("C3") and x.split(": ", 1)[1].startswith("batch") for x in hard)
+    assert any(x.startswith("C0") or x.startswith("C2") for x in G.check_contrast(root).hard)
+    # without the recorded exception, the true lane = condition overlap stops the valid table too
+    d = json.loads((root / "bra/design.json").read_text())
+    d["contrast_exceptions"] = []
+    (root / "bra/design.json").write_text(json.dumps(d))
+    (root / "Reports/contrast_table.csv").write_text((KANG / "contrast_table.csv").read_text())
+    assert G.main(["contrast", "--root", str(root), "Reports/contrast_table.csv"]) == 1
+    hard = json.loads((root / "bra/contrast.json").read_text())["hard"]
+    assert {x.split(":")[0] for x in hard} == {"C3"} and "batch perfectly separates" in hard[0]
