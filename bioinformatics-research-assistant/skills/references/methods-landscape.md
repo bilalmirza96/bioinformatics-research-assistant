@@ -118,7 +118,7 @@ The level comes from a lookup (`verified` names who, when and how), never from m
 | `nebula_glmm` | NEBULA (Single-Cell Negative Binomial Mixed Model) | full | peer_reviewed | differential_expression | Fits a cell-level negative binomial mixed model with a donor random effect; use when cell-level covariates must be modelled and the cohort has many donors. | https://github.com/lhe17/nebula |
 | `pseudobulk_deseq2_edger` | Pseudobulk DE (decoupleR + PyDESeq2 / DESeq2 / edgeR) | pointer | peer_reviewed | differential_expression | Default test for differential expression between conditions: sum raw counts per donor and cell type, then fit DESeq2, PyDESeq2 or edgeR on the donor-level profiles. | pack skill `pydeseq2` |
 | `sccoda_sccomp` | scCODA / tascCODA / sccomp | pointer | peer_reviewed | composition_change | Tests shifts in cell-type proportions between conditions with compositional Bayesian models on per-sample cell-type counts; use for labelled clusters and three or more samples per group. | pack skill `bio-single-cell-differential-abundance` |
-| `scratio` | scRatio (Flow-Based Density Ratio DA) | full | unverified | composition_change | Estimates a per-cell log density ratio between two conditions with one conditional flow-matching model; exploratory, cell-level, and to be checked against Milo or sccomp. | https://github.com/theislab/scRatio |
+| `scratio` | scRatio (Flow-Based Density Ratio DA) | full | preprint | composition_change | Estimates a per-cell log density ratio between two conditions with one conditional flow-matching model; exploratory, cell-level, and to be checked against Milo or sccomp. | https://github.com/theislab/scRatio |
 
 ## S08 Gene Programs, Pathway Activity & Gene Regulatory Networks
 
