@@ -40,7 +40,7 @@ All fields are required unless marked optional. Text fields that have no value h
 | `id` | string | folder name; lower case letters, digits, underscores |
 | `name` | string | display name of the method |
 | `kind` | string | `full` or `pointer` |
-| `stage_id` | string | registry stage, `S00` to `S15` (form `Snn`) |
+| `stage_id` | string | registry stage `S00` to `S15`, or `S16` (survival, response and signature validation on patient-level omics features; BRA's own stage, added 2026-12-02) (form `Snn`) |
 | `stage_name` | string | stage title; the same for every module of a stage |
 | `question_types` | list | which questions the method answers, from the controlled list below. `[]` means a supporting step that serves every question (storage, alignment, QC, normalization) |
 | `answers` | string | one line: what the method answers and when to use it |
