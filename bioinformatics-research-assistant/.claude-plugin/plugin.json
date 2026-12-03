@@ -1,7 +1,7 @@
 {
   "name": "bioinformatics-research-assistant",
-  "description": "Bioinformatics research assistant. Gated omics analysis (intake, design, analysis, report) that takes its methods only from the bioSkills and K-Dense skill packs, enforces seeds, QC order, pseudoreplication and multiplicity checks, and hands writing, figures and literature to the Clinical Research Assistant.",
-  "version": "0.2.0",
+  "description": "Bioinformatics research assistant. Question-first, gated omics analysis (intake, question, design, analysis, survival, report): it checks what the data can answer and offers the narrower question when they cannot, takes methods from the bioSkills and K-Dense skill packs first and then from BRA modules built on published code, labels every method with its evidence level, enforces seeds, QC order, pseudoreplication, multiplicity and post-QC contrast checks, caps each claim in a headline review, and hands writing, figures and literature to the Clinical Research Assistant.",
+  "version": "0.3.0",
   "license": "MIT",
   "author": {
     "name": "Muhammad Bilal Mirza"
