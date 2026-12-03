@@ -67,9 +67,37 @@ def fetch(url: str, accept: str = "*/*") -> tuple:
     return status, body
 
 
+DATACITE = "https://api.datacite.org/dois/"
+DATACITE_TO_TYPE = {"Preprint": "posted-content", "JournalArticle": "journal-article"}
+
+
+def datacite(doi: str) -> tuple:
+    """DataCite fallback (arXiv and Zenodo DOIs are registered there, not on Crossref).
+    Return (Crossref-shaped record or None, note)."""
+    status, body = fetch(DATACITE + urllib.parse.quote(doi, safe="/"), accept="application/vnd.api+json")
+    if status != 200:
+        return None, f"DataCite HTTP {status or 'no answer'} for doi:{doi}"
+    try:
+        attrs = json.loads(body.decode("utf-8"))["data"]["attributes"]
+    except (ValueError, KeyError, TypeError):
+        return None, f"DataCite answer for doi:{doi} was not readable"
+    general = (attrs.get("types") or {}).get("resourceTypeGeneral") or ""
+    rec = {"type": DATACITE_TO_TYPE.get(general, "datacite-" + (general or "unknown")),
+           "title": [t.get("title", "") for t in attrs.get("titles") or []][:1],
+           "container-title": [attrs.get("publisher") or ""],
+           "issued": {"date-parts": [[attrs.get("publicationYear")]]},
+           "_registry": "DataCite"}
+    return rec, ""
+
+
 def crossref(doi: str) -> tuple:
-    """Return (record dict or None, note)."""
+    """Return (record dict or None, note). Falls back to DataCite when Crossref has no record."""
     status, body = fetch(CROSSREF + urllib.parse.quote(doi, safe="/"), accept="application/json")
+    if status == 404:
+        rec, note = datacite(doi)
+        if rec is not None:
+            return rec, ""
+        return None, f"Crossref HTTP 404 and {note}"
     if status != 200:
         return None, f"Crossref HTTP {status or 'no answer'} for doi:{doi}"
     try:
@@ -109,7 +137,7 @@ def verify_one(folder: Path, today: str, dry_run: bool) -> dict:
         return row
     ctype = rec.get("type") or "unknown"
     level = TYPE_TO_LEVEL.get(ctype)
-    how.insert(0, f"Crossref doi:{doi} type {ctype}")
+    how.insert(0, f"{rec.get('_registry', 'Crossref')} doi:{doi} type {ctype}")
     if level is None:
         row["notes"].append(f"Crossref type '{ctype}' maps to no level; evidence_level left unchanged")
         return row
