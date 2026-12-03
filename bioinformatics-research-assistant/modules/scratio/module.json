@@ -5,11 +5,13 @@
  "stage_id": "S07",
  "stage_name": "Differential Expression & Compositional/Differential Abundance",
  "question_types": [
-  "differential_expression",
   "composition_change"
  ],
- "answers": "Condition-aware flow matching for exact-likelihood cell-level density ratio estimation across experimental conditions (Feb 2026).",
- "extends": [],
+ "answers": "Estimates a per-cell log density ratio between two conditions with one conditional flow-matching model; exploratory, cell-level, and to be checked against Milo or sccomp.",
+ "extends": [
+  "milo",
+  "sccoda_sccomp"
+ ],
  "input_contract": [
   "integrated_latent_space",
   "condition_labels"
@@ -18,21 +20,24 @@
   "cell_level_log_density_ratios"
  ],
  "contraindications": [
-  "Emerging method (arXiv Feb 2026); validate findings against Milo / scCODA."
+  "Emerging method (arXiv Feb 2026); validate findings against Milo / scCODA.",
+  "Returns cell-level log density ratios with no donor-level test and no error control; do not report it as a differential abundance test.",
+  "Not on PyPI; installed from a git clone with pinned dependencies (torch 2.5.1, lightning 2.4.0). Training needs a GPU in practice (the README trains for 100,000 steps).",
+  "Preprint only; evidence level is unverified in BRA because the arXiv DOI is not on Crossref."
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "scRatio (Flow-Based Density Ratio DA)",
-  "url": "",
-  "install": "",
+  "name": "scRatio",
+  "url": "https://github.com/theislab/scRatio",
+  "install": "git clone https://github.com/theislab/scRatio && cd scRatio && pip install -e .",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
+  "doi": "10.48550/arXiv.2602.24201",
   "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "title": "Flow-Based Density Ratio Estimation for Intractable Distributions with Applications in Genomics",
+  "journal": "arXiv",
+  "year": "2026"
  },
  "evidence_level": "unverified",
  "benchmark": {
@@ -42,9 +47,9 @@
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://github.com/theislab/scRatio",
+  "licence": "Stated two ways upstream: the LICENSE file is Apache License 2.0; README.md and pyproject.toml say MIT",
+  "retrieved": "2026-12-02"
  },
  "author_decisions": [],
  "verified": {
@@ -57,5 +62,6 @@
   "evidence_tier": "Tier3_AuthorOrContested",
   "evidence_status": "verified",
   "source_url": "https://arxiv.org/html/2602.24201v1"
- }
+ },
+ "notes": "paper.doi is the arXiv DOI (arXiv:2602.24201). It is registered with DataCite, not Crossref: the DataCite record and the arXiv API record were opened on 2026-12-02 (type Preprint, publisher arXiv, 2026, Antipov, Palma, Consoli, Gunnemann, Dittadi, Theis). tools/verify_evidence.py reads Crossref only, so evidence_level stays unverified and BRA does not suggest this module as a first choice. The repository README also cites an ICML 2026 OpenReview entry (https://openreview.net/forum?id=5zbPdMNcl9, not opened). Licence conflict upstream: LICENSE is Apache-2.0, README and pyproject.toml say MIT. example.py was syntax-checked with Python's ast parser but not run (scRatio is not installed on the build machine)."
 }
