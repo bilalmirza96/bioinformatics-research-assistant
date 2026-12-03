@@ -1,0 +1,64 @@
+{
+ "id": "landmark_analysis",
+ "name": "Landmark data set for features measured after the time origin (dynpred)",
+ "kind": "full",
+ "stage_id": "S16",
+ "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+ "question_types": [
+  "outcome_association"
+ ],
+ "answers": "Restarts the clock at a fixed landmark time for a feature measured after the time origin (for example a resection specimen), keeping only patients still at risk then, so the feature is known when follow-up starts.",
+ "extends": [
+  "cox_lifelines"
+ ],
+ "input_contract": [
+  "patient_feature_table",
+  "frozen_feature",
+  "time_and_event_columns",
+  "landmark_time"
+ ],
+ "output_contract": [
+  "landmark_data_set"
+ ],
+ "contraindications": [
+  "The claim is conditional: it holds for patients alive and event-free at the landmark, not for all patients at diagnosis.",
+  "Fix the landmark time before reading outcomes; do not try several and keep the best.",
+  "Patients with an event or censored before the landmark are dropped; report how many.",
+  "It does not make a post-treatment feature predictive of treatment benefit (gate Q2, Q3).",
+  "If the feature exists at the time origin, no landmark is needed."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "dynpred",
+  "url": "https://cran.r-project.org/package=dynpred",
+  "install": "install.packages('dynpred')",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "software_only",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://cran.r-project.org/package=dynpred",
+  "licence": "GPL (>= 2) (dynpred DESCRIPTION, version 0.1.2)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`)."
+ ],
+ "verified": {
+  "by": "build agent",
+  "date": "2026-12-02",
+  "how": "Opened dynpred DESCRIPTION 0.1.2 and man/cutLM.Rd (CRAN mirror on GitHub): the package is the companion to the book van Houwelingen & Putter, Dynamic Prediction in Clinical Survival Analysis (Chapman & Hall, 2012) and names no journal article, so software_only. package.url HTTP 200"
+ },
+ "notes": "The plan named the survival package's vignette on time-dependent covariates; that vignette is not in survival 3.8-13 (CRAN lists adjcurve, approximate, compete, concordance, matrix, methods, modelframe, multi, other, population, redistribute, splines, survival, tiedtimes, timeline, validate; none mentions landmarking), so the published dynpred package is used instead. Method reference, not opened on Crossref (the request returned an empty body): van Houwelingen HC. Dynamic prediction by landmarking in event history analysis. Scand J Stat 2007;34:70-85. The package has no vignette; the example follows the Examples of the help page cutLM. Parsed with R but not run: dynpred is not installed on the build machine, so package.version_tested is empty. The model on the landmark data set is fitted with cox_lifelines or km_logrank_survival."
+}
