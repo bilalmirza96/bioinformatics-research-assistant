@@ -5,8 +5,11 @@
  "stage_id": "S02",
  "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
  "question_types": [],
- "answers": "Deep generative model for joint empty-droplet calling and ambient RNA removal; ONLY ambient tool shown to preserve/improve downstream doublet detection.",
- "extends": [],
+ "answers": "Calls cells and removes ambient RNA and barcode-swapping noise from the raw droplet matrix of one capture; the one ambient tool BRA allows before doublet detection.",
+ "extends": [
+  "scdblfinder",
+  "mad_qc"
+ ],
  "input_contract": [
   "unfiltered_droplets"
  ],
@@ -15,46 +18,51 @@
   "called_cells"
  ],
  "contraindications": [
-  "Cannot run on pre-filtered count matrices/.h5ad lacking empty droplets; requires GPU for practical speed."
+  "Needs the raw droplet matrix: it cannot run on a filtered matrix or an h5ad without empty droplets.",
+  "Do no preprocessing, feature selection or barcode selection first (CellBender tutorial).",
+  "A CUDA GPU is highly recommended; a full dataset is slow on CPU (CellBender documentation).",
+  "Seurat's Read10X_h5 cannot read the output file directly; the tutorial gives a ptrepack step.",
+  "Janssen et al. 2023: background removal changes clustering little and can distort fine structure."
  ],
  "ecosystem": "Python",
  "package": {
   "name": "CellBender",
   "url": "https://github.com/broadinstitute/CellBender",
-  "install": "",
+  "install": "pip install cellbender",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41592-023-01943-7",
+  "pmid": "37550580",
+  "title": "Unsupervised removal of systematic background noise from droplet-based single-cell experiments using CellBender",
+  "journal": "Nature Methods",
+  "year": "2023"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1186/s13059-023-02978-x",
+  "finding": "Janssen et al., Genome Biology 2023 compared CellBender, DecontX and SoupX against genotype-based truth in mouse kidney: CellBender gave the most precise background estimates and the largest gain in marker gene detection; clustering and classification changed little.",
   "citation": "Fleming et al. Nat Methods 2023 (doi:10.1038/s41592-023-01943-7); Meier et al. bioRxiv 2026.10.13.758369 (Posted Oct 17, 2026, doi:10.64898/2026.10.13.758369)"
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://github.com/broadinstitute/CellBender",
+  "licence": "BSD 3-Clause (CellBender LICENSE file; copyright Broad Institute, Inc. 2019)",
+  "retrieved": "2026-12-02"
  },
  "author_decisions": [
   "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
  ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-023-01943-7 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Joint Cell Calling & Ambient Removal",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
   "evidence_status": "verified",
   "source_url": "https://doi.org/10.64898/2026.10.13.758369"
- }
+ },
+ "notes": "Paper is the one the CellBender documentation asks users to cite. Needs a GPU for practical speed. Example follows docs/source/usage/index.rst and docs/source/tutorial/index.rst, with scanpy's Scrublet call added after CellBender as the author decision requires; compiled with Python but not run. CellBender's own seed option was not checked. The registry's claim that CellBender is the only ambient tool shown to preserve doublet detection rests on Meier et al., bioRxiv 2026, doi:10.64898/2026.10.13.758369, which was not opened here."
 }
