@@ -5,10 +5,15 @@
  "stage_id": "S04",
  "stage_name": "Dimensionality Reduction, Manifold Learning & Clustering",
  "question_types": [
-  "cell_state_discovery"
+  "cell_state_discovery",
+  "trajectory_fate"
  ],
- "answers": "Diffusion-potential embedding preserving continuous progression and branching structure better than UMAP/t-SNE.",
- "extends": [],
+ "answers": "Low-dimensional embedding built from diffusion potential distances; shows continuous progressions and branches as well as clusters. For visualization and hypothesis generation, not for inference.",
+ "extends": [
+  "palantir_cytotrace2",
+  "slingshot_paga",
+  "cellrank2"
+ ],
  "input_contract": [
   "pca_embedding"
  ],
@@ -20,19 +25,19 @@
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "PHATE",
-  "url": "",
-  "install": "",
+  "name": "phate",
+  "url": "https://pypi.org/project/phate/",
+  "install": "pip install --user phate",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41587-019-0336-3",
+  "pmid": "31796933",
+  "title": "Visualizing structure and transitions in high-dimensional biological data",
+  "journal": "Nature Biotechnology",
+  "year": "2019"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -44,12 +49,16 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call.",
+  "Standing rule (BRA lint S12): no clustering, distances or tests on UMAP or t-SNE coordinates."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-019-0336-3 type journal-article; package.url HTTP 200"
  },
+ "notes": "PubMed lists an erratum to the paper, doi:10.1038/s41587-019-0395-5 (not opened). Install line from the PHATE GitHub README (KrishnaswamyLab/PHATE). No independent benchmark was opened; the registry's citation (Open Problems) is a lead.",
  "registry": {
   "sub_role": "Trajectory Visualization",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
