@@ -7,8 +7,11 @@
  "question_types": [
   "trajectory_fate"
  ],
- "answers": "Topology-first trajectory inference: PAGA for global graph abstraction/connectivity, Slingshot for smooth principal curves, Monocle 3 for large-scale branching trajectories.",
- "extends": [],
+ "answers": "Orders cells along lineages from clusters and a low-dimensional space: PAGA for the coarse graph of cluster connections, Slingshot for smooth lineage curves, Monocle 3 for large branching graphs.",
+ "extends": [
+  "cellrank2",
+  "palantir_cytotrace2"
+ ],
  "input_contract": [
   "integrated_latent_space",
   "cluster_labels"
@@ -22,22 +25,22 @@
  ],
  "ecosystem": "Hybrid",
  "package": {
-  "name": "Slingshot / PAGA / Monocle 3",
-  "url": "",
-  "install": "",
+  "name": "slingshot",
+  "url": "https://bioconductor.org/packages/release/bioc/html/slingshot.html",
+  "install": "BiocManager::install(\"slingshot\")",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1186/s12864-018-4772-0",
+  "pmid": "29914354",
+  "title": "Slingshot: cell lineage and pseudotime inference for single-cell transcriptomics",
+  "journal": "BMC Genomics",
+  "year": "2018"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1038/s41587-019-0071-9",
+  "finding": "45 trajectory methods on 110 real and 229 synthetic datasets: tools are complementary and the choice should depend mostly on dataset dimensions and trajectory topology (Saelens 2019, abstract).",
   "citation": "Saelens et al. Nat Biotechnol 2019; Heumos et al. 2023"
  },
  "pack_skill": "bio-single-cell-trajectory-inference",
@@ -48,14 +51,15 @@
  },
  "author_decisions": [],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1186/s12864-018-4772-0 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Classical Trajectory Inference",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
- }
+ },
+ "notes": "Three tools under one id. paper.doi is Slingshot (Street 2018). Other papers, each opened on Crossref 2026-12-02 as journal-article: PAGA doi:10.1186/s13059-019-1663-x (PMID 30890159; it runs inside scanpy, sc.tl.paga); Monocle 3 doi:10.1038/s41586-019-0969-x (PMID 30787437), package page https://cole-trapnell-lab.github.io/monocle3/ (HTTP 200; monocle3 has no Bioconductor release page, that URL returned 404). The benchmark finding is taken from the abstract, which does not rank single methods."
 }
