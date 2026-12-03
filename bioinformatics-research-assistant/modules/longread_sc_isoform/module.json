@@ -7,8 +7,10 @@
  "question_types": [
   "multiomic_regulation"
  ],
- "answers": "Full-length single-cell isoform discovery and splicing quantification from PacBio Kinnex/MAS-Iso-Seq or ONT R10.4.1 long-read scRNA-seq.",
- "extends": [],
+ "answers": "Discovers and quantifies full-length isoforms per cell from PacBio Kinnex or ONT long-read single-cell data: wf-single-cell processes ONT reads, IsoQuant builds and counts isoforms, SQANTI3 curates the isoform models.",
+ "extends": [
+  "pseudobulk_deseq2_edger"
+ ],
  "input_contract": [
   "long_read_fastq_bam"
  ],
@@ -20,19 +22,19 @@
  ],
  "ecosystem": "CLI",
  "package": {
-  "name": "IsoQuant / wf-single-cell / SQANTI3",
-  "url": "",
-  "install": "",
+  "name": "IsoQuant",
+  "url": "https://github.com/ablab/IsoQuant",
+  "install": "conda create -c conda-forge -c bioconda -n isoquant python=3.12 isoquant",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41587-022-01565-y",
+  "pmid": "36593406",
+  "title": "Accurate isoform discovery with IsoQuant using long reads",
+  "journal": "Nature Biotechnology",
+  "year": "2023"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -44,16 +46,19 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Author decision (L029; BRA lint S9): between-condition differential expression uses pseudobulk or donor-level mixed models, never cells as replicates."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-022-01565-y type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Long-Read Single-Cell Isoforms",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13053676/"
- }
+ },
+ "notes": "Combined id (three tools). paper is IsoQuant. SQANTI3: doi:10.1038/s41592-024-02229-2 (Nat Methods 2024, PMID 38509328; Crossref journal-article, opened 2026-12-02), package https://github.com/ConesaLab/SQANTI3 (install by its wiki, conda environment). wf-single-cell: Oxford Nanopore EPI2ME workflow, software only, no paper found; package https://github.com/epi2me-labs/wf-single-cell (nextflow run epi2me-labs/wf-single-cell). IsoQuant README states licence GPLv2. The pack skill bio-long-read-sequencing-isoseq-analysis mentions IsoQuant and SQANTI but not wf-single-cell (grep 2026-12-02). The registry's benchmark citation (PMC13053676) was not opened."
 }
