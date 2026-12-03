@@ -40,8 +40,10 @@ report. A later stage never starts while an earlier one fails
 3. **Metadata before code.** Sample identity comes from the deposited metadata, never filenames.
 4. **Only the author approves a question or a design.** Show the files, ask, and record their exact words
    with `bra_gate.py approve --stage question|design --quote`. Never approve on their behalf.
-5. **Every reported number comes from a lint-clean script under `scripts/`**, is registered with
-   `tools/bra_registry.py` in `Reports/OMICS_RESULTS_REGISTRY.json`, and appears in the dated report.
+5. **Every reported number comes from a lint-clean script under `scripts/`** that ran through
+   `tools/bra_registry.py run` (receipt in `bra/runs/`), is registered with `tools/bra_registry.py` in
+   `Reports/OMICS_RESULTS_REGISTRY.json`, and appears in the dated report. A script that has not run is
+   planned, not a result.
 6. **BRA writes no analysis skills of its own.** Stage skills hold process (order, gates, records), never
    methods. A method neither pack covers is custom code in the project's `scripts/`, marked `none (gap)`;
    it never becomes a BRA skill. **Every pack gap is reported**: to the author when found, and in the
