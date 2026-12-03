@@ -5,32 +5,40 @@
  "stage_id": "S00",
  "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
  "question_types": [],
- "answers": "Drop-in GPU acceleration for Scanpy preprocessing, PCA, Harmony, neighbors, UMAP, and Leiden on >500k cells.",
- "extends": [],
+ "answers": "Runs the Scanpy preprocessing, PCA, neighbours, UMAP and Leiden steps on an NVIDIA GPU; use it when a dataset is too large for comfortable CPU runs.",
+ "extends": [
+  "harmony",
+  "leiden",
+  "scvi"
+ ],
  "input_contract": [
-  "h5ad_or_zarr"
+  "h5ad_or_zarr",
+  "nvidia_gpu"
  ],
  "output_contract": [
   "gpu_anndata"
  ],
  "contraindications": [
-  "No NVIDIA GPU available; small datasets (<50k cells) where CPU overhead is negligible."
+  "No NVIDIA GPU with CUDA available.",
+  "Small datasets, where the CPU run is already fast.",
+  "The GPU neighbour search is exact while Scanpy's CPU search is approximate, so results differ slightly from a CPU run (tutorial notebook).",
+  "Argument names follow the current API (rng); older releases use random_state."
  ],
  "ecosystem": "Python",
  "package": {
   "name": "rapids-singlecell",
   "url": "https://pypi.org/project/rapids-singlecell/",
-  "install": "",
+  "install": "pip install rapids-singlecell-cu13  (or rapids-singlecell-cu12; match the CUDA version)",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
+  "doi": "10.48550/arXiv.2603.02402",
   "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "title": "GPU-accelerated single-cell analysis at scale with rapids-singlecell",
+  "journal": "arXiv",
+  "year": "2026"
  },
- "evidence_level": "unverified",
+ "evidence_level": "preprint",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -38,20 +46,21 @@
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://github.com/scverse/rapids_singlecell-notebooks",
+  "licence": "MIT (LICENSE files of scverse/rapids_singlecell and scverse/rapids_singlecell-notebooks)",
+  "retrieved": "2026-12-02"
  },
  "author_decisions": [],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "build agent",
+  "date": "2026-12-02",
+  "how": "DataCite record of doi:10.48550/arXiv.2603.02402 opened (resourceTypeGeneral Preprint, publisher arXiv, 2026); Crossref returns 404 because arXiv DOIs are registered with DataCite; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "GPU Scanpy Acceleration",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://www.sc-best-practices.org/"
- }
+ },
+ "notes": "Paper is an arXiv preprint (the README asks users to cite it). arXiv DOIs are registered with DataCite, not Crossref, so tools/verify_evidence.py cannot resolve it; the DataCite record (api.datacite.org) was opened by hand: resourceTypeGeneral Preprint, publisher arXiv, 2026, first author Dicks. evidence_level preprint was therefore set by the build agent, not by the tool. Needs an NVIDIA GPU. Example follows the tutorial notebook 01_basic_workflow.ipynb; compiled with Python but not run (no GPU or package on the build machine)."
 }
