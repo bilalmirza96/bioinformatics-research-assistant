@@ -1,22 +1,51 @@
 # Bioinformatics Research Assistant (BRA)
 
 The omics sibling of the [Clinical Research Assistant](https://github.com/bilalmirza96/clinical-research-assistant)
-(CRA). BRA runs bioinformatics analyses (single-cell, spatial, bulk RNA-seq, epigenomics, variants, proteomics)
-as a gated pipeline. CRA stays the home of clinical and registry statistics and of all writing and figures.
+(CRA). BRA works like one person who is both a clinical scientist and a bioinformatician: it starts from the
+question, says what the data can and cannot answer, suggests methods that answer it, runs them with published
+code, and caps every claim at what the evidence supports. It covers single-cell, spatial, bulk RNA-seq,
+epigenomics, variants and proteomics, and survival or response models on omics-derived patient features. CRA
+stays the home of registry and clinical-cohort statistics and of all writing and figures.
 
 ## How it works
 
 ```
-project-init -> intake -> design -> [author approves] -> analyze -> report -> CRA (figures, writing, slides)
+project-init -> intake -> question -> [author approves] -> design -> [author approves]
+             -> analyze -> survival (outcome questions only) -> report -> CRA (figures, writing, slides)
 ```
 
 | Layer | What | Where |
 |---|---|---|
-| Methods | **bioSkills** (561 `bio-*` skills: which method, pitfalls, thresholds) and **K-Dense Scientific Agent Skills** (177: library APIs). Nothing else. | `skills/references/skill-index.tsv`, built from the installed packs |
+| Question | Records the decision, population, specimen, time point, comparison and endpoint. Rules Q1-Q5 check them against the data: post-treatment specimens cannot predict, treated-only data cannot show benefit. When the data cannot answer the question, BRA offers the narrower one. The suggester lists methods that answer the question and methods that extend it | `skills/internal/question/`, `tools/bra_suggest.py` |
+| Methods | Pack skills first: **bioSkills** (561 `bio-*` skills: which method, pitfalls, thresholds) and **K-Dense Scientific Agent Skills** (177: library APIs). Then **BRA modules**: 112, of which 65 point to a pack skill and 46 hold published code for a method no pack covers. No new algorithm is written here | `skills/references/skill-index.tsv`, `modules/`, `skills/references/methods-landscape.md` |
 | Engine | BioMedAgent's plan, code, execute loop: shortlist skills, read them, design staged workflow, code, test, run | `skills/internal/analyze/` |
-| Gates | Intake (metadata before code, provenance), design (unit of analysis, pseudobulk, pairing, multiplicity, small-cohort sensitivity), author approval, script lint, report | `tools/bra_gate.py` |
-| Guard | Blocks `scripts/` runs and pipelines before approval or when the script fails lint; only the author's typed words approve a design | `hooks/bra_guard.py` |
-| Registry | Results go through CRA's registry tool into `Reports/OMICS_RESULTS_REGISTRY.json`, only from lint-clean scripts | `tools/bra_registry.py` |
+| Gates | Intake (metadata before code), question, design (unit of analysis, pseudobulk, pairing, multiplicity), author approvals, input inspection, post-QC contrast check, feature freeze before outcomes, script lint S1-S18, report | `tools/bra_gate.py`, `tools/bra_inspect.py` |
+| Guard | Blocks `scripts/` runs and pipelines before approval or when the script fails lint; only the author's typed words approve a question or a design | `hooks/bra_guard.py` |
+| Registry | Results go through CRA's registry tool into `Reports/OMICS_RESULTS_REGISTRY.json`, only from lint-clean scripts with a successful run receipt | `tools/bra_registry.py` |
+| Report | 15 sections. The headline review gives each finding one table: effect with CI, denominator, strongest alternative explanation, positive and negative control, claim ceiling, evidence level of each method, next decision | `skills/references/report-template.md` |
+
+## Modules and evidence levels
+
+A module is a folder `modules/<id>/` with `module.json`, `MODULE.md` and, for a full module, an example copied
+or adapted from the package's official tutorial. Each records the paper, the code source and its licence
+(`modules/SCHEMA.md`). `tools/build_catalog.py` validates every module and writes the catalog.
+
+| Level | Meaning |
+|---|---|
+| `peer_reviewed` | the method paper is a journal article |
+| `preprint` | the method paper is a preprint; allowed and labelled |
+| `software_only` | released software with no paper; code source and licence recorded |
+| `unverified` | not yet looked up; never suggested as a first choice |
+
+A level comes from a lookup (`tools/verify_evidence.py`), never from memory. Author decisions win over any
+module or pack skill: for example, doublets are called before SoupX or DecontX (lint S16).
+
+## Claim ceilings
+
+Each headline finding ends at one of four ceilings: `putative state`, `association`, `mechanism needs
+experiment`, `validated in independent cohort`. Marker patterns support a putative state. Pathway enrichment is
+a gene pattern, not activation. Ligand-receptor co-expression motivates an experiment. Each finding closes with
+a decision: stop, report as exploratory, or advance to a named validation.
 
 ## What it learned from CRA
 
@@ -28,8 +57,7 @@ project-init -> intake -> design -> [author approves] -> analyze -> report -> CR
 - One registry per project, updated as each stage runs (L045, L071), in CRA's schema so CRA's writing checks
   work unchanged.
 - An assistant never signs for the author (CRA HALT review, 2026-10-18).
-- Lessons are mistakes. BRA writes no analysis skills of its own: methods come only from bioSkills and K-Dense,
-  and a method neither covers is project code marked `none (gap)`, never a new BRA skill.
+- Lessons are mistakes. New methods are modules, not lessons.
 
 ## Install
 
@@ -40,13 +68,18 @@ claude plugin install bioinformatics-research-assistant@bra-marketplace
 
 Needs the CRA plugin (registry tool, writing, figures), bioSkills in
 `Claude_Research/.claude/skills/` and K-Dense in `~/.claude/skills/`. After updating either pack run
-`python3 bioinformatics-research-assistant/tools/build_skill_index.py`.
+`python3 bioinformatics-research-assistant/tools/build_skill_index.py`. After editing a module run
+`python3 bioinformatics-research-assistant/tools/build_catalog.py`.
 
 ## Tests
 
 ```bash
 cd bioinformatics-research-assistant && python3 -m pytest -q tools/tests
+python3 tools/build_catalog.py --check
 ```
+
+The unit tests include a public-metadata fixture (`tools/tests/fixtures/kang2018/`, GSE96583: 8 donors,
+control vs IFN-beta, paired) that passes the question, design and contrast gates, and a broken copy that fails.
 
 ```bash
 tools/run_evals.sh smoke
