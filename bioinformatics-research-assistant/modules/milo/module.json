@@ -5,11 +5,13 @@
  "stage_id": "S07",
  "stage_name": "Differential Expression & Compositional/Differential Abundance",
  "question_types": [
-  "differential_expression",
   "composition_change"
  ],
- "answers": "Cluster-free differential abundance testing on overlapping kNN graph neighborhoods with spatial FDR control; detects fine state shifts missed by discrete clustering.",
- "extends": [],
+ "answers": "Tests differential abundance between conditions on overlapping kNN-graph neighbourhoods with sample-level counts and spatial FDR; use when state shifts do not follow cluster borders.",
+ "extends": [
+  "sccoda_sccomp",
+  "pseudobulk_deseq2_edger"
+ ],
  "input_contract": [
   "knn_graph",
   "donor_id_replicates>=3"
@@ -22,19 +24,19 @@
  ],
  "ecosystem": "Hybrid",
  "package": {
-  "name": "Milo (miloR / milopy)",
-  "url": "",
-  "install": "",
+  "name": "miloR",
+  "url": "https://bioconductor.org/packages/release/bioc/html/miloR.html",
+  "install": "BiocManager::install(\"miloR\")",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41587-021-01033-z",
+  "pmid": "34594043",
+  "title": "Differential abundance testing on single-cell data using k-nearest neighbor graphs",
+  "journal": "Nature Biotechnology",
+  "year": "2021"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -48,14 +50,15 @@
  },
  "author_decisions": [],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-021-01033-z type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Cluster-Free Differential Abundance",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
- }
+ },
+ "notes": "package.url is the R package miloR (Bioconductor). The pack skill covers the R and Python routes. No independent benchmark DOI was opened for this module; the registry's citation text is a lead only."
 }
