@@ -5,8 +5,12 @@
  "stage_id": "S00",
  "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
  "question_types": [],
- "answers": "Out-of-core querying, sharding, and ML dataloader streaming for multi-million-cell atlases (e.g., CZI Census).",
- "extends": [],
+ "answers": "Queries and streams slices of multi-million-cell collections stored as SOMA (for example the CZ CELLxGENE Census) without loading them into memory.",
+ "extends": [
+  "scarches",
+  "scvi",
+  "celltypist"
+ ],
  "input_contract": [
   "h5ad_or_zarr"
  ],
@@ -19,18 +23,18 @@
  "ecosystem": "Hybrid",
  "package": {
   "name": "TileDB-SOMA (CELLxGENE Census)",
-  "url": "",
-  "install": "",
+  "url": "https://pypi.org/project/tiledbsoma/",
+  "install": "python -m pip install tiledbsoma",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1093/nar/gkae1142",
+  "pmid": "39607691",
+  "title": "CZ CELLxGENE Discover: a single-cell data platform for scalable exploration, analysis and modeling of aggregated data",
+  "journal": "Nucleic Acids Research",
+  "year": "2024"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -44,14 +48,15 @@
  },
  "author_decisions": [],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1093/nar/gkae1142 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Atlas-Scale Storage",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://www.sc-best-practices.org/"
- }
+ },
+ "notes": "Combined id: TileDB-SOMA and the CZ CELLxGENE Census. Paper is the CZ CELLxGENE Discover article (Nucleic Acids Research; Crossref record opened), which is the platform paper for the Census; the Census FAQ sends users to the CZ CELLxGENE citation guidelines page, which was not opened. TileDB-SOMA itself: no paper found in its README (software). Second package: cellxgene-census, https://pypi.org/project/cellxgene-census/ (HTTP 200), install: pip install -U cellxgene-census (Census installation page). Census code is MIT and Census data CC-BY (Census README)."
 }
