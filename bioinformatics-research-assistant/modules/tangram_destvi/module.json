@@ -7,8 +7,12 @@
  "question_types": [
   "spatial_niche"
  ],
- "answers": "Deep-learning mapping of full scRNA-seq transcriptomes to space (Tangram, ~16 min) and continuous within-cell-type state deconvolution (DestVI).",
- "extends": [],
+ "answers": "Tangram maps single cells or cell clusters onto spatial spots to project genes and cell types into space; DestVI estimates cell-type proportions per spot and continuous within-type states. Use with a matched scRNA-seq reference.",
+ "extends": [
+  "cell2location",
+  "rctd",
+  "squidpy"
+ ],
  "input_contract": [
   "spatial_spot_counts",
   "scrna_reference"
@@ -18,44 +22,53 @@
   "continuous_spatial_states"
  ],
  "contraindications": [
-  "Tangram can overfit noisy genes; DestVI is compute-heavy (~4.5h in Open Problems)."
+  "Never on raw 2 um Visium HD bins: aggregate to 8 or 16 um bins or segment into cells first (BRA lint S15).",
+  "Needs a scRNA-seq reference from the same tissue type that shares genes with the spatial data.",
+  "Tangram can overfit noisy training genes; choose marker genes (README: about 1,000 unique markers) and check held-out genes.",
+  "DestVI assumes one state per cell type per spot and needs raw counts; it is compute-heavy and the tutorial warns against few epochs (stLVM max_epochs below 1000).",
+  "Tangram returns mapping probabilities, not counts of cells; deconvolving to single cells needs segmentation (README FAQ)."
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "Tangram / DestVI",
-  "url": "",
-  "install": "",
+  "name": "tangram-sc",
+  "url": "https://pypi.org/project/tangram-sc/",
+  "install": "pip install tangram-sc",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41592-021-01264-7",
+  "pmid": "34711971",
+  "title": "Deep learning and alignment of spatially resolved single-cell transcriptomes with Tangram",
+  "journal": "Nature Methods",
+  "year": "2021"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1038/s41467-023-37168-7",
+  "finding": "Li H et al., Nat Commun 2023: 18 deconvolution methods on 50 real and simulated datasets; CARD, Cell2location and Tangram performed best (abstract). DestVI's rank was not read from the full text.",
   "citation": "Biancalani et al. Nat Methods 2021; Lopez et al. Nat Biotechnol 2022; Open Problems"
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://github.com/broadinstitute/Tangram",
+  "licence": "BSD-3-Clause (Tangram LICENSE.md). DestVI part: scvi-tools tutorial, BSD-3-Clause (scverse/scvi-tutorials LICENSE)",
+  "retrieved": "2026-12-02"
  },
- "author_decisions": [],
+ "author_decisions": [
+  "BRA lint S15 (review 2026-11-29; restated in the 2026-12-02 build brief): spot deconvolution never runs on raw 2 um Visium HD bins; aggregate bins (8 or 16 um) or segment them into cells first.",
+  "Author decision 2026-12-02 (brief; scvi-tools docs): scVI-family models take raw counts (layer=\"counts\"). Enforced by BRA lint S8.",
+  "Author decision (research-protocol.md; BRA lint S2): QC filtering runs before normalization."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-021-01264-7 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Deep Spatial Mapping",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://openproblems.bio/benchmarks/spatial_decomposition"
- }
+ },
+ "notes": "Combined id (two tools). paper is Tangram. DestVI: doi:10.1038/s41587-022-01272-8 (Lopez et al., Nat Biotechnol 2022, PMID 35449415; Crossref journal-article, opened 2026-12-02); package https://pypi.org/project/scvi-tools/ (pip install -U scvi-tools); code source https://github.com/scverse/scvi-tutorials/blob/main/spatial/DestVI_tutorial.ipynb. Li B et al., Nat Methods 2022 (doi:10.1038/s41592-022-01480-9) also found Tangram among the best for predicting spatial transcript distribution. Tangram cell mode and DestVI want a GPU; Tangram cluster mode runs on a laptop (README FAQ). Example parsed with Python but not run. The Open Problems run times in the registry text were not checked."
 }
