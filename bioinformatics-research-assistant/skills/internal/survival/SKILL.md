@@ -67,8 +67,8 @@ handled.
 7. Effect size with 95% CI and P for every claim; BH-FDR across the features or signatures tested.
 
 ## 4. Say what the result supports
-A bulk signature association does not show which cell expresses the signature. An association in the
-discovery cohort is a hypothesis. Close each finding with: stop, report as exploratory, or advance to a named
+An association in the discovery cohort is a hypothesis. The report's headline table (report stage, R10) sets
+each finding's claim ceiling and its next decision: stop, report as exploratory, or advance to a named
 validation cohort.
 
 ## 5. Route to the method
