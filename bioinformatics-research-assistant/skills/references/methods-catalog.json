@@ -1,0 +1,6305 @@
+{
+ "catalog_version": 1,
+ "built_by": "tools/build_catalog.py",
+ "author_note": "Author decisions win over any module, pack skill or registry text. Example: doublet detection runs before SoupX or DecontX (author decision 2026-11-29, BRA lint S16); CellBender may still run first on the raw droplet matrix. A module lists the decisions that bind it in `author_decisions`.",
+ "counts": {
+  "full": 1,
+  "pointer": 62,
+  "stub": 40,
+  "total": 103
+ },
+ "modules": [
+  {
+   "id": "anndata_zarr",
+   "name": "AnnData / Zarr",
+   "kind": "pointer",
+   "stage_id": "S00",
+   "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+   "question_types": [],
+   "answers": "Default scverse container for Python single-cell workflows; use Zarr/backed mode for >200k cells.",
+   "extends": [],
+   "input_contract": [
+    "count_matrix"
+   ],
+   "output_contract": [
+    "h5ad_or_zarr"
+   ],
+   "contraindications": [
+    "Avoid dense in-memory conversion on >100k cells."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "AnnData / Zarr",
+    "url": "https://pypi.org/project/anndata/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Heumos et al. Nat Rev Genet 2023; sc-best-practices 2026"
+   },
+   "pack_skill": "anndata",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Core Data Container",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "bpcells",
+   "name": "BPCells (Seurat v5 on-disk)",
+   "kind": "full",
+   "stage_id": "S00",
+   "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+   "question_types": [],
+   "answers": "R/Seurat v5 bit-packed disk-backed matrices enabling million-cell PCA/clustering on standard HPC RAM.",
+   "extends": [],
+   "input_contract": [
+    "count_matrix"
+   ],
+   "output_contract": [
+    "bitpacked_disk_matrix"
+   ],
+   "contraindications": [
+    "Python-only scverse pipelines."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "BPCells (Seurat v5 on-disk)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Hao et al. Nat Biotechnol 2024 (Seurat v5)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "R Out-of-Core Storage",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "lamindb",
+   "name": "LaminDB",
+   "kind": "pointer",
+   "stage_id": "S00",
+   "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+   "question_types": [],
+   "answers": "Ontology-validated (Bionty) dataset lineage, schema curation, and multi-cohort atlas governance.",
+   "extends": [],
+   "input_contract": [
+    "h5ad_or_zarr",
+    "metadata_table"
+   ],
+   "output_contract": [
+    "versioned_artifact_registry"
+   ],
+   "contraindications": [
+    "Requires schema discipline; unnecessary for one-off exploratory scripts."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "LaminDB",
+    "url": "https://pypi.org/project/lamindb/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "sc-best-practices 2026 (integrated in tutorials)"
+   },
+   "pack_skill": "lamindb",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Lineage & Ontology Governance",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "rapids_singlecell",
+   "name": "rapids-singlecell",
+   "kind": "full",
+   "stage_id": "S00",
+   "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+   "question_types": [],
+   "answers": "Drop-in GPU acceleration for Scanpy preprocessing, PCA, Harmony, neighbors, UMAP, and Leiden on >500k cells.",
+   "extends": [],
+   "input_contract": [
+    "h5ad_or_zarr"
+   ],
+   "output_contract": [
+    "gpu_anndata"
+   ],
+   "contraindications": [
+    "No NVIDIA GPU available; small datasets (<50k cells) where CPU overhead is negligible."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "rapids-singlecell",
+    "url": "https://pypi.org/project/rapids-singlecell/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "sc-best-practices 2026 GPU chapter"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "GPU Scanpy Acceleration",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "spatialdata",
+   "name": "SpatialData",
+   "kind": "pointer",
+   "stage_id": "S00",
+   "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+   "question_types": [],
+   "answers": "Unified Zarr-based scverse standard for images, polygons, points, shapes, and tables across spatial platforms.",
+   "extends": [],
+   "input_contract": [
+    "spatial_raw_outputs"
+   ],
+   "output_contract": [
+    "spatialdata_zarr"
+   ],
+   "contraindications": [
+    "Pure dissociated scRNA-seq without spatial coordinates."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "SpatialData",
+    "url": "https://pypi.org/project/spatialdata/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Marconato et al. Nat Methods 2025; sc-best-practices 2026"
+   },
+   "pack_skill": "bio-spatial-transcriptomics-spatial-data-io",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Spatial Data Standard",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "tiledb_soma",
+   "name": "TileDB-SOMA (CELLxGENE Census)",
+   "kind": "pointer",
+   "stage_id": "S00",
+   "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+   "question_types": [],
+   "answers": "Out-of-core querying, sharding, and ML dataloader streaming for multi-million-cell atlases (e.g., CZI Census).",
+   "extends": [],
+   "input_contract": [
+    "h5ad_or_zarr"
+   ],
+   "output_contract": [
+    "soma_collection"
+   ],
+   "contraindications": [
+    "Overkill for <100k cells."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "TileDB-SOMA (CELLxGENE Census)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "CZI CELLxGENE Census; sc-best-practices 2026"
+   },
+   "pack_skill": "cellxgene-census",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Atlas-Scale Storage",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "alevin_fry",
+   "name": "alevin-fry / simpleaf (piscem)",
+   "kind": "full",
+   "stage_id": "S01",
+   "stage_name": "Read Alignment, Quantification & Demultiplexing",
+   "question_types": [],
+   "answers": "Ultra-fast, low-memory selective pseudoalignment with accurate multi-mapping resolution and splici velocity counts.",
+   "extends": [],
+   "input_contract": [
+    "raw_fastq",
+    "splici_index"
+   ],
+   "output_contract": [
+    "unfiltered_droplets",
+    "spliced_unspliced_counts"
+   ],
+   "contraindications": [
+    "When coordinate-sorted BAMs are required for somatic variant/SNV calling (e.g., SComatic, Numbat allele phasing)."
+   ],
+   "ecosystem": "CLI",
+   "package": {
+    "name": "alevin-fry / simpleaf (piscem)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Heumos et al. Nat Rev Genet 2023"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Fast Pseudoalignment",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "cellranger",
+   "name": "10x Cell Ranger / Cell Ranger ARC",
+   "kind": "full",
+   "stage_id": "S01",
+   "stage_name": "Read Alignment, Quantification & Demultiplexing",
+   "question_types": [],
+   "answers": "Vendor-validated default for 10x Chromium 3'/5', Flex (probe-based FFPE), VDJ, and Multiome assays.",
+   "extends": [],
+   "input_contract": [
+    "raw_fastq",
+    "10x_reference"
+   ],
+   "output_contract": [
+    "unfiltered_droplets",
+    "filtered_counts",
+    "aligned_bam"
+   ],
+   "contraindications": [
+    "Non-10x chemistries; tight HPC CPU-hour budgets where STARsolo/alevin-fry is 5-10x faster."
+   ],
+   "ecosystem": "CLI",
+   "package": {
+    "name": "10x Cell Ranger / Cell Ranger ARC",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "sc-best-practices 2026"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "10x Vendor Pipeline",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "htodemux_hashsolo",
+   "name": "HTODemux / HashSolo / DemuxEM",
+   "kind": "pointer",
+   "stage_id": "S01",
+   "stage_name": "Read Alignment, Quantification & Demultiplexing",
+   "question_types": [],
+   "answers": "Demultiplexing cell/nucleus hashing (CITE-seq HTOs, MULTI-seq, CellPlex) to assign samples and flag cross-sample doublets.",
+   "extends": [],
+   "input_contract": [
+    "hto_counts",
+    "filtered_counts"
+   ],
+   "output_contract": [
+    "sample_assignments",
+    "hash_doublets"
+   ],
+   "contraindications": [
+    "Unhashed single-sample captures."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "HTODemux / HashSolo / DemuxEM",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "sc-best-practices 2026"
+   },
+   "pack_skill": "bio-single-cell-hashing-demultiplexing",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Hashing Demultiplexing",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "kb_python",
+   "name": "kallisto | bustools (kb-python)",
+   "kind": "full",
+   "stage_id": "S01",
+   "stage_name": "Read Alignment, Quantification & Demultiplexing",
+   "question_types": [],
+   "answers": "Lightweight, ultra-fast pseudoalignment for standard 10x and nascent/mature RNA workflows.",
+   "extends": [],
+   "input_contract": [
+    "raw_fastq",
+    "transcriptome_index"
+   ],
+   "output_contract": [
+    "unfiltered_droplets",
+    "spliced_unspliced_counts"
+   ],
+   "contraindications": [
+    "When BAM-level variant calling or probe-based 10x Flex alignment is required."
+   ],
+   "ecosystem": "CLI",
+   "package": {
+    "name": "kallisto | bustools (kb-python)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Heumos et al. Nat Rev Genet 2023"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Lightweight Pseudoalignment",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "souporcell",
+   "name": "Souporcell / Vireo",
+   "kind": "full",
+   "stage_id": "S01",
+   "stage_name": "Read Alignment, Quantification & Demultiplexing",
+   "question_types": [],
+   "answers": "Genotype-free or reference-SNP genetic demultiplexing of pooled donors and ground-truth cross-donor doublet detection.",
+   "extends": [],
+   "input_contract": [
+    "aligned_bam",
+    "filtered_counts"
+   ],
+   "output_contract": [
+    "donor_assignments",
+    "genetic_doublets"
+   ],
+   "contraindications": [
+    "Single-donor captures; datasets lacking BAM files."
+   ],
+   "ecosystem": "CLI",
+   "package": {
+    "name": "Souporcell / Vireo",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Heumos et al. Nat Rev Genet 2023"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Genetic Demultiplexing",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "starsolo",
+   "name": "STARsolo",
+   "kind": "pointer",
+   "stage_id": "S01",
+   "stage_name": "Read Alignment, Quantification & Demultiplexing",
+   "question_types": [],
+   "answers": "Gold-standard open-source drop-in replacement for Cell Ranger; produces BAMs + spliced/unspliced counts for RNA velocity.",
+   "extends": [],
+   "input_contract": [
+    "raw_fastq",
+    "reference_genome"
+   ],
+   "output_contract": [
+    "unfiltered_droplets",
+    "spliced_unspliced_counts",
+    "aligned_bam"
+   ],
+   "contraindications": [
+    "Starting from pre-computed count matrices/.h5ad; low-RAM machines (<32 GB)."
+   ],
+   "ecosystem": "CLI",
+   "package": {
+    "name": "STARsolo",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Heumos et al. Nat Rev Genet 2023"
+   },
+   "pack_skill": "bio-read-alignment-star-alignment",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Splice-Aware Alignment",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "cellbender",
+   "name": "CellBender",
+   "kind": "full",
+   "stage_id": "S02",
+   "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+   "question_types": [],
+   "answers": "Deep generative model for joint empty-droplet calling and ambient RNA removal; ONLY ambient tool shown to preserve/improve downstream doublet detection.",
+   "extends": [],
+   "input_contract": [
+    "unfiltered_droplets"
+   ],
+   "output_contract": [
+    "decontaminated_counts",
+    "called_cells"
+   ],
+   "contraindications": [
+    "Cannot run on pre-filtered count matrices/.h5ad lacking empty droplets; requires GPU for practical speed."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "CellBender",
+    "url": "https://github.com/broadinstitute/CellBender",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Fleming et al. Nat Methods 2023 (doi:10.1038/s41592-023-01943-7); Meier et al. bioRxiv 2026.10.13.758369 (Posted Oct 17, 2026, doi:10.64898/2026.10.13.758369)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [
+    "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+   ],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Joint Cell Calling & Ambient Removal",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://doi.org/10.64898/2026.10.13.758369"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "decontx",
+   "name": "DecontX",
+   "kind": "full",
+   "stage_id": "S02",
+   "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+   "question_types": [],
+   "answers": "Bayesian ambient RNA decontamination usable on filtered count matrices/.h5ad without empty droplets. In BRA it runs after doublet detection.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "decontaminated_counts"
+   ],
+   "contraindications": [
+    "See DAG_01 conflict between bioSkills packs (ambient first) and Meier et al. 2026 (doublets first)."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "DecontX",
+    "url": "https://bioconductor.org/packages/devel/bioc/html/decontX.html",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Yang et al. Genome Biol 2020; Meier et al. bioRxiv 2026.10.13.758369 (Posted Oct 17, 2026, doi:10.64898/2026.10.13.758369)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [
+    "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+   ],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Filtered-Matrix Ambient Removal",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://doi.org/10.64898/2026.10.13.758369"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "doubletfinder",
+   "name": "DoubletFinder",
+   "kind": "pointer",
+   "stage_id": "S02",
+   "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+   "question_types": [],
+   "answers": "Seurat-integrated artificial-doublet detector using pANN neighborhoods.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "doublet_calls"
+   ],
+   "contraindications": [
+    "Slower and requires pK parameter sweeps; outperformed by scDblFinder in speed and accuracy."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "DoubletFinder",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Germain et al. 2022"
+   },
+   "pack_skill": "bio-single-cell-doublet-detection",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [
+    "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+   ],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Seurat Doublet Detection",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "dropletqc_miqc",
+   "name": "DropletQC / miQC",
+   "kind": "full",
+   "stage_id": "S02",
+   "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+   "question_types": [],
+   "answers": "Detect damaged/empty cells via nuclear fraction (DropletQC, needs unspliced counts) or mixture-model MT% vs gene count (miQC).",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "damaged_cell_flags"
+   ],
+   "contraindications": [
+    "DropletQC requires intronic/exonic counts; miQC can misclassify metabolically active cells (e.g., hepatocytes, cardiomyocytes)."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "DropletQC / miQC",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Heumos et al. Nat Rev Genet 2023"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Damaged Cell Detection",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "mad_qc",
+   "name": "MAD-Adaptive Per-Sample QC (Scanpy/scater)",
+   "kind": "pointer",
+   "stage_id": "S02",
+   "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+   "question_types": [],
+   "answers": "Mandatory tissue- and sample-adaptive outlier filtering (3-5 MAD on log1p total counts, n_genes, pct_mt) rather than fixed hard cutoffs.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "qc_filtered_counts"
+   ],
+   "contraindications": [
+    "Never apply one global fixed MT% threshold across heterogeneous tissues or tumor vs normal without inspecting distributions."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "MAD-Adaptive Per-Sample QC (Scanpy/scater)",
+    "url": "https://pypi.org/project/scanpy/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Heumos et al. Nat Rev Genet 2023 (PMC10066026, Section 'Filtering low-quality cells and noise correction')"
+   },
+   "pack_skill": "bio-single-cell-preprocessing",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Adaptive Cell QC",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "scdblfinder",
+   "name": "scDblFinder",
+   "kind": "pointer",
+   "stage_id": "S02",
+   "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+   "question_types": [],
+   "answers": "Calls doublets per capture on raw counts; a top-ranked general doublet detector in the registry's cited benchmarks. In BRA it runs before SoupX or DecontX.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "doublet_calls"
+   ],
+   "contraindications": [
+    "Never run pooled across multiple batches/lanes simultaneously; run per capture lane."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "scDblFinder",
+    "url": "https://bioconductor.org/packages/release/bioc/html/scDblFinder.html",
+    "install": "BiocManager::install(\"scDblFinder\")",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "10.12688/f1000research.73600.2",
+    "pmid": "35814628",
+    "title": "Doublet identification in single-cell sequencing data using scDblFinder",
+    "journal": "F1000Research",
+    "year": "2022"
+   },
+   "evidence_level": "peer_reviewed",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Germain et al. F1000Research 2021;10:979 (doi:10.12688/f1000research.73600.2); Heumos et al. PMC10066026; Meier et al. bioRxiv 2026.10.13.758369"
+   },
+   "pack_skill": "bio-single-cell-doublet-detection",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [
+    "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+   ],
+   "verified": {
+    "by": "verify_evidence.py",
+    "date": "2026-12-02",
+    "how": "Crossref doi:10.12688/f1000research.73600.2 type journal-article; package.url HTTP 200"
+   },
+   "notes": "paper.doi is version 2 (2022-05-16), which Crossref records as the new version of 10.12688/f1000research.73600.1 (2021-09-28). F1000Research publishes first and reviews after; Crossref types both versions journal-article.",
+   "registry": {
+    "sub_role": "Gold-Standard Doublet Detection",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://doi.org/10.64898/2026.10.13.758369"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "scrublet",
+   "name": "Scrublet",
+   "kind": "pointer",
+   "stage_id": "S02",
+   "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+   "question_types": [],
+   "answers": "Fast Python-native kNN simulated-doublet detector when staying purely in Scanpy/Python.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "doublet_calls"
+   ],
+   "contraindications": [
+    "Lower accuracy than scDblFinder in benchmarks; sensitive to manual threshold selection."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "Scrublet",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Germain et al. 2022; Oct 2026 bioRxiv"
+   },
+   "pack_skill": "bio-single-cell-doublet-detection",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [
+    "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+   ],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Python Doublet Detection",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.biorxiv.org/content/10.64898/2026.10.13.758369v1.full-text"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "solo_scvi",
+   "name": "SOLO (scvi-tools)",
+   "kind": "full",
+   "stage_id": "S02",
+   "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+   "question_types": [],
+   "answers": "Semi-supervised deep generative doublet classifier built on a trained scVI latent space.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "scvi_model"
+   ],
+   "output_contract": [
+    "doublet_calls"
+   ],
+   "contraindications": [
+    "Overkill if scVI is not already being trained per sample."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "SOLO (scvi-tools)",
+    "url": "https://pypi.org/project/scvi-tools/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "scvi-tools; sc-best-practices 2026"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [
+    "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+   ],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Deep Generative Doublet Detection",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "soupx",
+   "name": "SoupX",
+   "kind": "full",
+   "stage_id": "S02",
+   "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+   "question_types": [],
+   "answers": "Estimates and removes ambient RNA counts from one droplet channel when the unfiltered droplet matrix is available; CPU only. In BRA it runs after doublet detection.",
+   "extends": [],
+   "input_contract": [
+    "unfiltered_droplets",
+    "preliminary_clusters"
+   ],
+   "output_contract": [
+    "decontaminated_counts"
+   ],
+   "contraindications": [
+    "Needs the unfiltered droplet matrix (empty droplets) to estimate the soup profile.",
+    "autoEstCont needs cluster labels (loaded by load10X from Cell Ranger output, otherwise set with setClusters).",
+    "autoEstCont can fail or give unrealistic estimates on very homogeneous data (one cell type, a cell line) or a few hundred cells or fewer (SoupX README, FAQ).",
+    "adjustCounts returns non-integer counts by default; use roundToInt=TRUE or round when a later step needs integers (SoupX vignette).",
+    "Never run before doublet detection (author decision 2026-11-29)."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "SoupX",
+    "url": "https://cran.r-project.org/package=SoupX",
+    "install": "install.packages('SoupX')",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "10.1093/gigascience/giaa151",
+    "pmid": "33367645",
+    "title": "SoupX removes ambient RNA contamination from droplet-based single-cell RNA sequencing data",
+    "journal": "GigaScience",
+    "year": "2020"
+   },
+   "evidence_level": "peer_reviewed",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Young & Behjati GigaScience 2020; Meier et al. bioRxiv 2026.10.13.758369 (Posted Oct 17, 2026, doi:10.64898/2026.10.13.758369)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://github.com/constantAmateur/SoupX",
+    "licence": "GPL-2 (SoupX DESCRIPTION, CRAN 1.6.2 and GitHub master). The GitHub README licence section says GPL version 3; the DESCRIPTION is taken as the stated licence.",
+    "retrieved": "2026-12-02"
+   },
+   "author_decisions": [
+    "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+   ],
+   "verified": {
+    "by": "verify_evidence.py",
+    "date": "2026-12-02",
+    "how": "Crossref doi:10.1093/gigascience/giaa151 type journal-article; package.url HTTP 200"
+   },
+   "notes": "Example follows the README Quickstart and vignettes/pbmcTutorial.Rmd. Parsed with R but not run: SoupX is not installed on the build machine, so package.version_tested is empty.",
+   "registry": {
+    "sub_role": "Post-Doublet Ambient Removal",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://doi.org/10.64898/2026.10.13.758369"
+   },
+   "status": "full"
+  },
+  {
+   "id": "analytic_pearson",
+   "name": "Analytic Pearson Residuals (Scanpy / SCTransform v2)",
+   "kind": "full",
+   "stage_id": "S03",
+   "stage_name": "Normalization, Variance Stabilization & Feature Selection",
+   "question_types": [],
+   "answers": "Preserves biological variance of rare cell types and highly expressed genes without over-inflating low-count noise; strong for HVG selection and rare-population detection.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "pearson_residuals"
+   ],
+   "contraindications": [
+    "Do not use as input to count-based DE or scVI; memory-intensive if densified across all genes."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "Analytic Pearson Residuals (Scanpy / SCTransform v2)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Lause et al. Genome Biol 2021; Ahlmann-Eltze & Huber Nat Methods 2023"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Residual Normalization",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "seurat_v3_hvg",
+   "name": "Batch-Aware HVG Selection (seurat_v3 / deviance)",
+   "kind": "pointer",
+   "stage_id": "S03",
+   "stage_name": "Normalization, Variance Stabilization & Feature Selection",
+   "question_types": [],
+   "answers": "Mandatory batch-aware HVG selection (2,000-5,000 genes) before PCA/integration so batch-specific genes do not dominate latent space.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "hvg_gene_set"
+   ],
+   "contraindications": [
+    "Never select HVGs on log-normalized data with seurat_v3 flavor (expects raw counts)."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "Batch-Aware HVG Selection (seurat_v3 / deviance)",
+    "url": "https://pypi.org/project/scanpy/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Luecken et al. Nat Methods 2022 (scIB); sc-best-practices 2026"
+   },
+   "pack_skill": "scanpy",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Feature Selection",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "shifted_log",
+   "name": "Shifted Logarithm (log1p CP10k / scran pooling)",
+   "kind": "pointer",
+   "stage_id": "S03",
+   "stage_name": "Normalization, Variance Stabilization & Feature Selection",
+   "question_types": [],
+   "answers": "Top-performing general transformation in Ahlmann-Eltze & Huber (Nat Methods 2023) for PCA, kNN, and clustering; pair with scran size factors when library sizes vary widely.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "log1p_matrix"
+   ],
+   "contraindications": [
+    "NEVER pass log1p values into raw-count models (scVI, MrVI, DESeq2, edgeR, CellBender)."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "Shifted Logarithm (log1p CP10k / scran pooling)",
+    "url": "https://pypi.org/project/scanpy/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Ahlmann-Eltze & Huber Nat Methods 2023; sc-best-practices 2026"
+   },
+   "pack_skill": "scanpy",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Default Variance Stabilization",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "tricycle",
+   "name": "Tricycle / Scanpy score_genes_cell_cycle",
+   "kind": "full",
+   "stage_id": "S03",
+   "stage_name": "Normalization, Variance Stabilization & Feature Selection",
+   "question_types": [],
+   "answers": "Estimate cell cycle phase; use Tricycle for heterogeneous tissues/tumors. Inspect before regressing—in cancer, proliferation is often biological signal, not noise.",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix"
+   ],
+   "output_contract": [
+    "cell_cycle_phase"
+   ],
+   "contraindications": [
+    "Blindly regressing out cell cycle in tumor cohorts destroys malignant cycling states."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "Tricycle / Scanpy score_genes_cell_cycle",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Heumos et al. Nat Rev Genet 2023"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Cell Cycle Scoring",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "leiden",
+   "name": "Leiden Community Detection",
+   "kind": "pointer",
+   "stage_id": "S04",
+   "stage_name": "Dimensionality Reduction, Manifold Learning & Clustering",
+   "question_types": [
+    "cell_state_discovery"
+   ],
+   "answers": "Default graph-based clustering (guarantees well-connected communities, replacing Louvain); sweep resolutions and validate cluster stability.",
+   "extends": [],
+   "input_contract": [
+    "knn_graph"
+   ],
+   "output_contract": [
+    "cluster_labels"
+   ],
+   "contraindications": [
+    "Never treat clusters as ground-truth biological types without marker/reference validation; avoid Louvain (can yield disconnected communities)."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "Leiden Community Detection",
+    "url": "https://pypi.org/project/scanpy/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Heumos et al. Nat Rev Genet 2023; sc-best-practices 2026"
+   },
+   "pack_skill": "bio-single-cell-clustering",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Graph Clustering",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "pca",
+   "name": "Truncated PCA (on HVGs)",
+   "kind": "pointer",
+   "stage_id": "S04",
+   "stage_name": "Dimensionality Reduction, Manifold Learning & Clustering",
+   "question_types": [
+    "cell_state_discovery"
+   ],
+   "answers": "Standard linear reduction (30-50 PCs) feeding kNN graphs, Harmony, and clustering; unexpectedly beats many zero-shot foundation models as a baseline.",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix",
+    "hvg_gene_set"
+   ],
+   "output_contract": [
+    "pca_embedding"
+   ],
+   "contraindications": [
+    "Sensitive to strong multi-study batch effects if unintegrated."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "Truncated PCA (on HVGs)",
+    "url": "https://pypi.org/project/scanpy/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Open Problems Nat Biotechnol 2025; Kedzierska et al. Genome Biol 2025"
+   },
+   "pack_skill": "scanpy",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Linear Dimensionality Reduction",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12007350/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "phate",
+   "name": "PHATE",
+   "kind": "pointer",
+   "stage_id": "S04",
+   "stage_name": "Dimensionality Reduction, Manifold Learning & Clustering",
+   "question_types": [
+    "cell_state_discovery"
+   ],
+   "answers": "Diffusion-potential embedding preserving continuous progression and branching structure better than UMAP/t-SNE.",
+   "extends": [],
+   "input_contract": [
+    "pca_embedding"
+   ],
+   "output_contract": [
+    "2d_trajectory_visualization"
+   ],
+   "contraindications": [
+    "Not ideal for discrete, disconnected immune/stromal compartments."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "PHATE",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Open Problems Dimensionality Reduction"
+   },
+   "pack_skill": "bio-data-visualization-dimensionality-reduction-plots",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Trajectory Visualization",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11030530/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "umap_tsne",
+   "name": "UMAP / t-SNE (Visualization Only)",
+   "kind": "pointer",
+   "stage_id": "S04",
+   "stage_name": "Dimensionality Reduction, Manifold Learning & Clustering",
+   "question_types": [
+    "cell_state_discovery"
+   ],
+   "answers": "2D visual exploration of local neighborhoods ONLY; never cluster on 2D UMAP or interpret inter-cluster distances as biological similarity.",
+   "extends": [],
+   "input_contract": [
+    "pca_embedding"
+   ],
+   "output_contract": [
+    "2d_visualization"
+   ],
+   "contraindications": [
+    "NEVER compute distances, pseudotime, or differential statistics on 2D UMAP/t-SNE coordinates."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "UMAP / t-SNE (Visualization Only)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Chari & Pachter PLoS Comput Biol 2023; sc-best-practices 2026"
+   },
+   "pack_skill": "umap-learn",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "2D Visualization",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "harmony",
+   "name": "Harmony",
+   "kind": "pointer",
+   "stage_id": "S05",
+   "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+   "question_types": [
+    "atlas_mapping"
+   ],
+   "answers": "Fast, CPU-friendly default for simple-to-moderate batch correction (same assay/tissue) and mandatory simple baseline before complex deep models.",
+   "extends": [],
+   "input_contract": [
+    "pca_embedding",
+    "batch_key"
+   ],
+   "output_contract": [
+    "integrated_latent_space"
+   ],
+   "contraindications": [
+    "Underperforms scVI/scANVI on complex cross-technology or atlas-scale nested batches; does not output corrected counts."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "Harmony",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Luecken et al. Nat Methods 2022 (scIB); Heumos et al. 2023"
+   },
+   "pack_skill": "bio-single-cell-batch-integration",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Fast Linear-Embedding Integration",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "ldvae",
+   "name": "LDVAE (Linearly Decoded VAE)",
+   "kind": "full",
+   "stage_id": "S05",
+   "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+   "question_types": [
+    "atlas_mapping"
+   ],
+   "answers": "Interpretable VAE where each latent factor maps linearly to gene co-expression programs; strong biology conservation with HVG + n_latent=30, n_layers=2.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "batch_key"
+   ],
+   "output_contract": [
+    "integrated_latent_space",
+    "interpretable_gene_loadings"
+   ],
+   "contraindications": [
+    "Lower reconstruction accuracy than nonlinear scVI on extreme batch shifts."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "LDVAE (Linearly Decoded VAE)",
+    "url": "https://pypi.org/project/scvi-tools/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Svensson et al. Bioinformatics 2020; Kassab et al. bioRxiv 2026.02.10.705093 (Posted Feb 12, 2026, doi:10.64898/2026.02.10.705093)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Interpretable Generative Integration",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://doi.org/10.64898/2026.02.10.705093"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "mrvi",
+   "name": "MrVI (Multi-Resolution Variational Inference)",
+   "kind": "full",
+   "stage_id": "S05",
+   "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+   "question_types": [
+    "atlas_mapping"
+   ],
+   "answers": "Cohort-level deep generative model separating cell-state space (u) from sample-specific variation (z). Preprint Kassab et al. (2026.02.10.705093) recommends HVG, n_latent in [20,40], u=20, n_layers=1, n_hidden=128.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "sample_key",
+    "batch_key"
+   ],
+   "output_contract": [
+    "sample_invariant_u",
+    "sample_aware_z",
+    "sample_distance_matrices"
+   ],
+   "contraindications": [
+    "Avoid n_layers=3 (steeply degrades biology conservation per Feb 2026 benchmark); highest compute cost among VAEs."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "MrVI (Multi-Resolution Variational Inference)",
+    "url": "https://pypi.org/project/scvi-tools/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Boyeau et al. Nat Methods 2025; Kassab, Maniero & da Veiga Beltrame bioRxiv 2026.02.10.705093 (DOI date 2026.02.10, Posted Feb 12, 2026, doi:10.64898/2026.02.10.705093)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Cohort-Level Sample-Aware Integration",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://doi.org/10.64898/2026.02.10.705093"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "scanorama",
+   "name": "Scanorama",
+   "kind": "pointer",
+   "stage_id": "S05",
+   "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+   "question_types": [
+    "atlas_mapping"
+   ],
+   "answers": "Panoramic MNN stitching for heterogeneous datasets with partially overlapping cell types; strong linear-embedding baseline in scIB.",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix",
+    "batch_key"
+   ],
+   "output_contract": [
+    "integrated_latent_space",
+    "corrected_expression"
+   ],
+   "contraindications": [
+    "Can over-correct or struggle at >500k cells compared to scVI."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "Scanorama",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Luecken et al. Nat Methods 2022 (scIB)"
+   },
+   "pack_skill": "bio-single-cell-batch-integration",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "MNN Panoramic Integration",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "scanvi",
+   "name": "scANVI",
+   "kind": "pointer",
+   "stage_id": "S05",
+   "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+   "question_types": [
+    "atlas_mapping"
+   ],
+   "answers": "Highest overall scIB/Open Problems integration performer when partial or reference cell-type labels are available; preserves fine biological subtypes while removing strong batch effects.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "batch_key",
+    "partial_cell_labels"
+   ],
+   "output_contract": [
+    "integrated_latent_space",
+    "predicted_cell_types"
+   ],
+   "contraindications": [
+    "Requires RAW COUNTS and reliable partial/reference labels; mislabeled references propagate error."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "scANVI",
+    "url": "https://pypi.org/project/scvi-tools/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Luecken et al. Nat Methods 2022 (scIB); Open Problems 2025"
+   },
+   "pack_skill": "scvi-tools",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Semi-Supervised Integration & Label Transfer",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11030530/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "scarches",
+   "name": "scArches (Architectural Surgery)",
+   "kind": "pointer",
+   "stage_id": "S05",
+   "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+   "question_types": [
+    "atlas_mapping"
+   ],
+   "answers": "Map new query cohorts onto an existing frozen reference atlas (scVI/scANVI/totalVI/scPoli) without sharing raw reference data or retraining from scratch.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "pretrained_reference_model"
+   ],
+   "output_contract": [
+    "mapped_query_latent",
+    "predicted_cell_types"
+   ],
+   "contraindications": [
+    "Query gene space must match reference model features."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "scArches (Architectural Surgery)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Lotfollahi et al. Nat Biotechnol 2022; sc-best-practices 2026"
+   },
+   "pack_skill": "bio-machine-learning-atlas-mapping",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Query-to-Reference Surgery",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "scib_metrics",
+   "name": "scib-metrics (GPU-accelerated)",
+   "kind": "full",
+   "stage_id": "S05",
+   "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+   "question_types": [
+    "atlas_mapping"
+   ],
+   "answers": "Mandatory quantitative audit of every integration run (Batch ASW, iLISI, PCR, cLISI, NMI, ARI, Isolated Label F1/ASW) against unintegrated/PCA baselines.",
+   "extends": [],
+   "input_contract": [
+    "integrated_latent_space",
+    "batch_key",
+    "cell_type_labels"
+   ],
+   "output_contract": [
+    "batch_bio_scorecard"
+   ],
+   "contraindications": [
+    "Requires at least coarse cell labels for biological conservation metrics."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "scib-metrics (GPU-accelerated)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Luecken et al. Nat Methods 2022;19(1):41-50 (doi:10.1038/s41592-021-01336-8); Kassab et al. bioRxiv 2026.02.10.705093"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Integration Quality Audit",
+    "evidence_tier": "Metrics_Library",
+    "evidence_status": "verified",
+    "source_url": "https://doi.org/10.64898/2026.02.10.705093"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "scvi",
+   "name": "scVI (Single-Cell Variational Inference)",
+   "kind": "pointer",
+   "stage_id": "S05",
+   "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+   "question_types": [
+    "atlas_mapping"
+   ],
+   "answers": "Top unsupervised integration method for complex multi-study/multi-protocol atlases (scIB & Open Problems); models raw counts via ZINB/NB VAE.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "batch_key"
+   ],
+   "output_contract": [
+    "integrated_latent_space",
+    "scvi_model"
+   ],
+   "contraindications": [
+    "Requires RAW COUNTS (never log1p); overkill for simple 2-sample same-chemistry batches where Harmony suffices."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "scVI (Single-Cell Variational Inference)",
+    "url": "https://pypi.org/project/scvi-tools/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Lopez et al. Nat Methods 2018 (doi:10.1038/s41592-018-0229-2); Luecken et al. Nat Methods 2022; Kassab et al. bioRxiv 2026.02.10.705093 (Posted Feb 12, 2026, doi:10.64898/2026.02.10.705093)"
+   },
+   "pack_skill": "scvi-tools",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Atlas-Scale Unsupervised Integration",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://doi.org/10.64898/2026.02.10.705093"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "seurat_rpca",
+   "name": "Seurat v5 RPCA / Bridge Integration",
+   "kind": "pointer",
+   "stage_id": "S05",
+   "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+   "question_types": [
+    "atlas_mapping"
+   ],
+   "answers": "Scalable R/Seurat v5 default integration (faster and less prone to over-correction than CCA).",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix",
+    "batch_key"
+   ],
+   "output_contract": [
+    "integrated_latent_space"
+   ],
+   "contraindications": [
+    "Avoid Seurat CCA on large/heterogeneous cancer cohorts (slow, over-mixes distinct tumor states)."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "Seurat v5 RPCA / Bridge Integration",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Hao et al. Nat Biotechnol 2024; scIB"
+   },
+   "pack_skill": "bio-single-cell-batch-integration",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "R Scalable Integration",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "symphony",
+   "name": "Symphony",
+   "kind": "pointer",
+   "stage_id": "S05",
+   "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+   "question_types": [
+    "atlas_mapping"
+   ],
+   "answers": "Ultra-fast CPU query-to-reference mapping into a pre-built Harmony reference embedding.",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix",
+    "harmony_reference"
+   ],
+   "output_contract": [
+    "mapped_query_latent",
+    "predicted_cell_types"
+   ],
+   "contraindications": [
+    "Less flexible for nonlinear cross-modality shifts than scArches."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "Symphony",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Kang et al. Nat Commun 2021"
+   },
+   "pack_skill": "bio-machine-learning-atlas-mapping",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Fast CPU Reference Mapping",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "azimuth_singler",
+   "name": "Azimuth / SingleR",
+   "kind": "pointer",
+   "stage_id": "S06",
+   "stage_name": "Cell Type Annotation & Foundation Model Representations",
+   "question_types": [
+    "cell_state_discovery",
+    "atlas_mapping"
+   ],
+   "answers": "R-native reference-based label transfer (Azimuth for Seurat/HuBMAP references; SingleR for correlation-based bulk/SC references).",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix",
+    "reference_atlas"
+   ],
+   "output_contract": [
+    "predicted_cell_types"
+   ],
+   "contraindications": [
+    "Reference mismatch can force unknown malignant/rare cells into nearest normal label without rejection thresholds."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "Azimuth / SingleR",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Heumos et al. Nat Rev Genet 2023"
+   },
+   "pack_skill": "bio-single-cell-cell-annotation",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "R Reference Annotation",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "c2s_scale",
+   "name": "Cell2Sentence-Scale (C2S-Scale 27B)",
+   "kind": "full",
+   "stage_id": "S06",
+   "stage_name": "Cell Type Annotation & Foundation Model Representations",
+   "question_types": [
+    "cell_state_discovery",
+    "atlas_mapping"
+   ],
+   "answers": "27B-parameter LLM unifying rank-ordered cell sentences with biomedical text/RL fine-tuning (Yale/Google 2025-2026); experimentally validated dual-context virtual screen (silmitasertib/CX-4945).",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "text_metadata"
+   ],
+   "output_contract": [
+    "natural_language_reasoning",
+    "perturbation_predictions"
+   ],
+   "contraindications": [
+    "Heavy multi-GPU inference/fine-tuning cost; requires experimental or baseline validation for novel claims."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "Cell2Sentence-Scale (C2S-Scale 27B)",
+    "url": "https://github.com/vandijklab/cell2sentence",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Rizvi et al. bioRxiv 2025/2026 (PMC12632461)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Multimodal Text-Transcriptome LLM",
+    "evidence_tier": "Tier3_AuthorOrContested",
+    "evidence_status": "unverified",
+    "source_url": "https://www.biorxiv.org/content/10.1101/2025.04.14.648850v4.full-text"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "celltypist",
+   "name": "CellTypist",
+   "kind": "pointer",
+   "stage_id": "S06",
+   "stage_name": "Cell Type Annotation & Foundation Model Representations",
+   "question_types": [
+    "cell_state_discovery",
+    "atlas_mapping"
+   ],
+   "answers": "Fast, calibrated logistic-regression classifier with curated immune/tissue models; strong baseline for automated annotation.",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix"
+   ],
+   "output_contract": [
+    "predicted_cell_types",
+    "annotation_confidence"
+   ],
+   "contraindications": [
+    "Malignant tumor cells lacking a matching reference model (annotate malignant cells via CNV + epithelial markers, not CellTypist alone)."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "CellTypist",
+    "url": "https://pypi.org/project/celltypist/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Dominguez Conde et al. Science 2022; Open Problems Label Projection"
+   },
+   "pack_skill": "bio-single-cell-cell-annotation",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Fast Supervised Annotation",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11030530/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "geneformer",
+   "name": "Geneformer (v1/v2)",
+   "kind": "full",
+   "stage_id": "S06",
+   "stage_name": "Cell Type Annotation & Foundation Model Representations",
+   "question_types": [
+    "cell_state_discovery",
+    "atlas_mapping"
+   ],
+   "answers": "Rank-value-encoded transformer useful for fine-tuned network/dosage-sensitivity tasks when labeled training data is scarce.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "fm_embeddings",
+    "in_silico_perturbation_rank"
+   ],
+   "contraindications": [
+    "Zero-shot embeddings often fail to beat simple baselines (Kedzierska 2025); discards absolute count magnitudes."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "Geneformer (v1/v2)",
+    "url": "https://huggingface.co/ctheodoris/Geneformer",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Theodoris et al. Nature 2023;618:616-624; Kedzierska et al. Genome Biol 2025;26:101 (PMC12007350; zero-shot underperforms baselines); Xu et al. CellBench-LS bioRxiv 2026.04.01.714123 (Posted Apr 5, 2026)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Rank-Encoded Transformer FM",
+    "evidence_tier": "Tier3_AuthorOrContested",
+    "evidence_status": "verified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12007350/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "gptcelltype",
+   "name": "GPTCelltype / LLM Marker Annotation",
+   "kind": "full",
+   "stage_id": "S06",
+   "stage_name": "Cell Type Annotation & Foundation Model Representations",
+   "question_types": [
+    "cell_state_discovery",
+    "atlas_mapping"
+   ],
+   "answers": "Rapid hypothesis-generating annotation from top marker genes for non-canonical tissues.",
+   "extends": [],
+   "input_contract": [
+    "cluster_marker_genes",
+    "tissue_context"
+   ],
+   "output_contract": [
+    "draft_cell_type_labels"
+   ],
+   "contraindications": [
+    "NEVER use as sole final annotation without canonical marker verification and ontology grounding (hallucination risk on rare/tumor states)."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "GPTCelltype / LLM Marker Annotation",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Hou & Ji Nat Methods 2024"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "LLM Marker-Based Annotation",
+    "evidence_tier": "Tier3_AuthorOrContested",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "popv",
+   "name": "PopV (Popular Vote Consensus)",
+   "kind": "pointer",
+   "stage_id": "S06",
+   "stage_name": "Cell Type Annotation & Foundation Model Representations",
+   "question_types": [
+    "cell_state_discovery",
+    "atlas_mapping"
+   ],
+   "answers": "Ensemble of 7-8 orthogonal classifiers (scANVI, CellTypist, OnClass, RF, SVM, BBKNN, Scanorama) with majority-vote confidence and Cell Ontology awareness; gold standard for high-stakes atlas annotation.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "reference_atlas"
+   ],
+   "output_contract": [
+    "consensus_cell_types",
+    "ontology_uncertainty"
+   ],
+   "contraindications": [
+    "Heavier compute than single classifiers; requires matching reference ontology."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "PopV (Popular Vote Consensus)",
+    "url": "https://pypi.org/project/popV/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Ergen et al. Nat Genet 2024;56(12):2731-2738 (doi:10.1038/s41588-024-01993-3; PMC11631762)"
+   },
+   "pack_skill": "bio-machine-learning-atlas-mapping",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Consensus Ensemble Annotation",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11631762/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "scfoundation",
+   "name": "scFoundation",
+   "kind": "full",
+   "stage_id": "S06",
+   "stage_name": "Cell Type Annotation & Foundation Model Representations",
+   "question_types": [
+    "cell_state_discovery",
+    "atlas_mapping"
+   ],
+   "answers": "100M-parameter asymmetric encoder-decoder foundation model for read-depth-enhanced embeddings and few-shot fine-tuning.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "fm_embeddings"
+   ],
+   "contraindications": [
+    "Dataset-sensitive in low-supervision benchmarks (CellBench-LS 2026); validate against HVG+PCA/scVI baseline (DAG_04)."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "scFoundation",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Hao, Gong, Zeng, Liu, Guo, Cheng, Wang, Ma, Zhang & Song, Nat Methods 2024;21(8):1481-1491; Xu et al. CellBench-LS bioRxiv 2026.04.01.714123 (Posted Apr 5, 2026)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Asymmetric Transformer FM",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://doi.org/10.64898/2026.04.01.714123"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "scgpt",
+   "name": "scGPT",
+   "kind": "full",
+   "stage_id": "S06",
+   "stage_name": "Cell Type Annotation & Foundation Model Representations",
+   "question_types": [
+    "cell_state_discovery",
+    "atlas_mapping"
+   ],
+   "answers": "Generative pre-trained transformer (33M cells) useful when fine-tuned for specific annotation or multi-omic tasks.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "fm_embeddings",
+    "predicted_cell_types"
+   ],
+   "contraindications": [
+    "Independent benchmarks (Kedzierska Genome Biol 2025; sc-best-practices 2026) show zero-shot scGPT often underperforms scVI/Harmony/PCA; fine-tuning and baseline checks required."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "scGPT",
+    "url": "https://github.com/bowang-lab/scgpt",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Cui et al. Nat Methods 2024;21(8):1470-1480; Kedzierska et al. Genome Biol 2025;26:101 (PMC12007350; zero-shot often underperforms HVG/scVI); Xu et al. CellBench-LS bioRxiv 2026.04.01.714123 (Posted Apr 5, 2026)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Generative Transformer FM",
+    "evidence_tier": "Tier3_AuthorOrContested",
+    "evidence_status": "verified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12007350/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "scprint2",
+   "name": "scPRINT-2",
+   "kind": "full",
+   "stage_id": "S06",
+   "stage_name": "Cell Type Annotation & Foundation Model Representations",
+   "question_types": [
+    "cell_state_discovery",
+    "atlas_mapping"
+   ],
+   "answers": "Next-gen single-cell foundation model pre-trained on 350M cells across 16 organisms (Feb 2026); strong in expression denoising, embedding, cell-type prediction, and cross-species/modality transfer. MUST benchmark against scVI/PCA baseline.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "fm_embeddings",
+    "denoised_counts",
+    "predicted_cell_types",
+    "inferred_grn"
+   ],
+   "contraindications": [
+    "Never deploy zero-shot without comparing against HVG+PCA / scVI on target cohort; high GPU VRAM requirement."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "scPRINT-2",
+    "url": "https://github.com/cantinilab/scPRINT",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Kalfon, Peyre & Cantini bioRxiv 2025.12.11.693702 (v3 Posted Feb 11, 2026, doi:10.64898/2025.12.11.693702)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Multi-Organism Cell Foundation Model",
+    "evidence_tier": "Tier3_AuthorOrContested",
+    "evidence_status": "verified",
+    "source_url": "https://doi.org/10.64898/2025.12.11.693702"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "transcriptformer",
+   "name": "TranscriptFormer (CZI)",
+   "kind": "full",
+   "stage_id": "S06",
+   "stage_name": "Cell Type Annotation & Foundation Model Representations",
+   "question_types": [
+    "cell_state_discovery",
+    "atlas_mapping"
+   ],
+   "answers": "CZI generative cross-species foundation model trained on 112M cells across 12 species (1.5B years evolution, Apr 2025) for cross-species transfer and generative modeling.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "fm_embeddings",
+    "generative_expression"
+   ],
+   "contraindications": [
+    "Requires GPU; always validate zero-shot embeddings against simple baselines (Kedzierska 2025)."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "TranscriptFormer (CZI)",
+    "url": "https://github.com/czi-ai/transcriptformer",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "CZI / bioRxiv Apr 2025"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Cross-Species Generative FM",
+    "evidence_tier": "Tier3_AuthorOrContested",
+    "evidence_status": "unverified",
+    "source_url": "https://chanzuckerberg.com/blog/transcriptformer-model-overview/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "uce",
+   "name": "UCE (Universal Cell Embeddings)",
+   "kind": "full",
+   "stage_id": "S06",
+   "stage_name": "Cell Type Annotation & Foundation Model Representations",
+   "question_types": [
+    "cell_state_discovery",
+    "atlas_mapping"
+   ],
+   "answers": "Zero-shot cross-species cell representation using ESM2 protein embeddings to align genes across organisms.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "fm_embeddings"
+   ],
+   "contraindications": [
+    "Must pass baseline comparison against HVG+PCA/scVI on target cohort (DAG_04)."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "UCE (Universal Cell Embeddings)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Rosen, Roohani, Agarwal, Samotorcan, Tabula Sapiens Consortium, Quake & Leskovec, bioRxiv 2023.11.28.568918 (doi:10.1101/2023.11.28.568918; cited in Kedzierska et al. PMC12007350 Ref 11)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Cross-Species Protein-Anchored FM",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12007350/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "dreamlet_dreampy",
+   "name": "dreamlet (R) / dreampy (Python)",
+   "kind": "full",
+   "stage_id": "S07",
+   "stage_name": "Differential Expression & Compositional/Differential Abundance",
+   "question_types": [
+    "differential_expression",
+    "composition_change"
+   ],
+   "answers": "Pseudobulk voom precision-weighted linear mixed models with empirical Bayes moderation for paired/repeated-measures, nested donor-batch, or longitudinal designs (e.g., ~ condition + (1|donor_id) + (1|batch)).",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "cell_type_labels",
+    "hierarchical_donor_design"
+   ],
+   "output_contract": [
+    "mixed_model_de_table"
+   ],
+   "contraindications": [
+    "Unnecessary for simple 2-group unpaired designs without random effects; exclude cell types with <3 donors/group."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "dreamlet (R) / dreampy (Python)",
+    "url": "https://github.com/sbwells22/dreampy",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Hoffman et al. bioRxiv 2023.03.17.533005 (dreamlet); Wells, Shahnawaz & Jones bioRxiv 2026.03.21.713408 (Posted Mar 24, 2026, doi:10.64898/2026.03.21.713408; CD4 Treg adjusted p-value Pearson r=0.9999997 vs R dreamlet)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Paired / Hierarchical Pseudobulk Mixed-Model DE",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://doi.org/10.64898/2026.03.21.713408"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "milo",
+   "name": "Milo (miloR / milopy)",
+   "kind": "pointer",
+   "stage_id": "S07",
+   "stage_name": "Differential Expression & Compositional/Differential Abundance",
+   "question_types": [
+    "differential_expression",
+    "composition_change"
+   ],
+   "answers": "Cluster-free differential abundance testing on overlapping kNN graph neighborhoods with spatial FDR control; detects fine state shifts missed by discrete clustering.",
+   "extends": [],
+   "input_contract": [
+    "knn_graph",
+    "donor_id_replicates>=3"
+   ],
+   "output_contract": [
+    "da_neighborhoods"
+   ],
+   "contraindications": [
+    "Requires >=3 biological replicates per condition; sensitive to under-integrated batch effects in the kNN graph."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "Milo (miloR / milopy)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Dann et al. Nat Biotechnol 2022; Heumos et al. 2023"
+   },
+   "pack_skill": "bio-single-cell-differential-abundance",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Cluster-Free Differential Abundance",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "nebula_glmm",
+   "name": "NEBULA (Single-Cell Negative Binomial Mixed Model)",
+   "kind": "full",
+   "stage_id": "S07",
+   "stage_name": "Differential Expression & Compositional/Differential Abundance",
+   "question_types": [
+    "differential_expression",
+    "composition_change"
+   ],
+   "answers": "Fast single-cell negative-binomial mixed model when cell-level covariates (e.g., continuous pseudotime or spatial distance) must be modeled alongside donor random effects in large cohorts (>=10 donors/group).",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "donor_id_replicates>=10"
+   ],
+   "output_contract": [
+    "sc_mixed_model_de_table"
+   ],
+   "contraindications": [
+    "Avoid with <10 biological replicates per group (use pseudobulk DESeq2/edgeR/dreamlet instead); verify against pseudobulk."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "NEBULA (Single-Cell Negative Binomial Mixed Model)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "He et al. Commun Biol 2021;4(1):629 (doi:10.1038/s42003-021-02146-6); Heumos et al. PMC10066026 Section 'Differential gene expression analysis' (mixed models with donor random effects)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Single-Cell Mixed-Model DE",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "pseudobulk_deseq2_edger",
+   "name": "Pseudobulk DE (decoupleR + PyDESeq2 / DESeq2 / edgeR)",
+   "kind": "pointer",
+   "stage_id": "S07",
+   "stage_name": "Differential Expression & Compositional/Differential Abundance",
+   "question_types": [
+    "differential_expression",
+    "composition_change"
+   ],
+   "answers": "MANDATORY default for multi-sample condition comparisons (disease vs control, treated vs untreated, or paired tissue states); sum raw counts per donor x cell_type to eliminate cell-level pseudoreplication.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "cell_type_labels",
+    "donor_id_replicates>=3"
+   ],
+   "output_contract": [
+    "de_gene_table"
+   ],
+   "contraindications": [
+    "NEVER average or use log1p counts before summing; NEVER run Wilcoxon/t-test across pooled cells from multiple patients for between-group inference (Squair 2021)."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "Pseudobulk DE (decoupleR + PyDESeq2 / DESeq2 / edgeR)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Squair et al. Nat Commun 2021;12(1):5692 (PMID:34584091, doi:10.1038/s41467-021-25960-2); Heumos et al. PMC10066026 Section 'Differential gene expression analysis'"
+   },
+   "pack_skill": "pydeseq2",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Gold-Standard Multi-Sample DE",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/34584091/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "sccoda_sccomp",
+   "name": "scCODA / tascCODA / sccomp",
+   "kind": "pointer",
+   "stage_id": "S07",
+   "stage_name": "Differential Expression & Compositional/Differential Abundance",
+   "question_types": [
+    "differential_expression",
+    "composition_change"
+   ],
+   "answers": "Compositionally aware Bayesian models (Dirichlet-multinomial / beta-binomial) for discrete cell-type proportion shifts, solving the sum-to-1 simplex constraint trap.",
+   "extends": [],
+   "input_contract": [
+    "cell_type_counts_per_sample",
+    "donor_id_replicates>=3"
+   ],
+   "output_contract": [
+    "compositional_da_results"
+   ],
+   "contraindications": [
+    "Never use naive t-tests or chi-square on cell-type percentages (violates compositional closure)."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "scCODA / tascCODA / sccomp",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Buttner et al. Nat Commun 2021; Mangiola et al. PNAS 2023; sc-best-practices 2026"
+   },
+   "pack_skill": "bio-single-cell-differential-abundance",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Compositional Differential Abundance",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "scratio",
+   "name": "scRatio (Flow-Based Density Ratio DA)",
+   "kind": "full",
+   "stage_id": "S07",
+   "stage_name": "Differential Expression & Compositional/Differential Abundance",
+   "question_types": [
+    "differential_expression",
+    "composition_change"
+   ],
+   "answers": "Condition-aware flow matching for exact-likelihood cell-level density ratio estimation across experimental conditions (Feb 2026).",
+   "extends": [],
+   "input_contract": [
+    "integrated_latent_space",
+    "condition_labels"
+   ],
+   "output_contract": [
+    "cell_level_log_density_ratios"
+   ],
+   "contraindications": [
+    "Emerging method (arXiv Feb 2026); validate findings against Milo / scCODA."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "scRatio (Flow-Based Density Ratio DA)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Antipov, Palma, Consoli, Gunnemann, Dittadi & Theis, arXiv:2602.24201v1 (Feb 27, 2026)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Flow-Matching Differential Abundance",
+    "evidence_tier": "Tier3_AuthorOrContested",
+    "evidence_status": "verified",
+    "source_url": "https://arxiv.org/html/2602.24201v1"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "celloracle",
+   "name": "CellOracle",
+   "kind": "pointer",
+   "stage_id": "S08",
+   "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+   "question_types": [
+    "pathway_program"
+   ],
+   "answers": "Linearized GRN perturbation simulator predicting cell-identity shift vectors after TF knockout/overexpression.",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix",
+    "base_grn_or_scatac"
+   ],
+   "output_contract": [
+    "in_silico_tf_ko_shifts"
+   ],
+   "contraindications": [
+    "Assumes local linear propagation on observed manifold; cannot predict truly novel states outside training manifold."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "CellOracle",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Kamimoto et al. Nature 2023"
+   },
+   "pack_skill": "bio-gene-regulatory-networks-perturbation-simulation",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "GRN-Based TF Perturbation",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "cnmf",
+   "name": "cNMF (Consensus Non-Negative Matrix Factorization)",
+   "kind": "full",
+   "stage_id": "S08",
+   "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+   "question_types": [
+    "pathway_program"
+   ],
+   "answers": "Unsupervised discovery of continuous cell-identity and activity gene programs (especially malignant meta-programs across tumors) via consensus NMF across restarts.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "gene_expression_programs",
+    "program_usages"
+   ],
+   "contraindications": [
+    "Computationally intensive across K sweeps; requires manual K selection via stability vs error plot."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "cNMF (Consensus Non-Negative Matrix Factorization)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Kotliar et al. eLife 2019"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Unsupervised Gene Programs",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "decoupler",
+   "name": "decoupleR (ULM / CollecTRI / PROGENy)",
+   "kind": "full",
+   "stage_id": "S08",
+   "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+   "question_types": [
+    "pathway_program"
+   ],
+   "answers": "Unified framework for TF activity (CollecTRI), pathway activity (PROGENy), and pseudobulk aggregation; decouples statistical method from prior knowledge network.",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix_or_de_stats"
+   ],
+   "output_contract": [
+    "tf_pathway_activities"
+   ],
+   "contraindications": [
+    "Prior-knowledge-dependent; cannot discover novel unannotated regulons."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "decoupleR (ULM / CollecTRI / PROGENy)",
+    "url": "https://pypi.org/project/decoupler/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Badia-i-Mompel et al. Bioinform Adv 2022; sc-best-practices 2026"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "TF & Pathway Activity Inference",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "pyscenic",
+   "name": "pySCENIC (GRNBoost2 + cisTarget + AUCell)",
+   "kind": "pointer",
+   "stage_id": "S08",
+   "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+   "question_types": [
+    "pathway_program"
+   ],
+   "answers": "Standard RNA-only GRN inference pruning co-expression modules with cis-regulatory motif enrichment.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "cistarget_motif_dbs"
+   ],
+   "output_contract": [
+    "tf_regulons",
+    "aucell_scores"
+   ],
+   "contraindications": [
+    "High false-positive rate without chromatin accessibility; run multi-seed stability consensus or use SCENIC+ if ATAC is available."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "pySCENIC (GRNBoost2 + cisTarget + AUCell)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Van de Sande et al. Nat Protoc 2020; sc-best-practices 2026"
+   },
+   "pack_skill": "bio-gene-regulatory-networks-scenic-regulons",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "RNA-Only GRN Inference",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "scenic_plus",
+   "name": "SCENIC+",
+   "kind": "pointer",
+   "stage_id": "S08",
+   "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+   "question_types": [
+    "pathway_program"
+   ],
+   "answers": "Gold-standard enhancer-driven GRN (eGRN) inference linking TFs -> accessible enhancers -> target genes from paired/matched scRNA + scATAC.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "scatac_fragments",
+    "cistarget_motif_dbs"
+   ],
+   "output_contract": [
+    "enhancer_driven_grns"
+   ],
+   "contraindications": [
+    "Requires scATAC-seq alongside scRNA-seq; heavy compute and database setup."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "SCENIC+",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Bravo Gonzalez-Blas et al. Nat Methods 2023"
+   },
+   "pack_skill": "bio-gene-regulatory-networks-multiomics-grn",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Multi-Omic Enhancer GRN",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "spectra",
+   "name": "Spectra",
+   "kind": "full",
+   "stage_id": "S08",
+   "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+   "question_types": [
+    "pathway_program"
+   ],
+   "answers": "Supervised-plus-de-novo factor analysis jointly adapting known biological gene sets and discovering novel cell-type-specific & global programs (strong in tumor-immune TME).",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix",
+    "cell_type_labels",
+    "prior_gene_sets"
+   ],
+   "output_contract": [
+    "interpretable_gene_programs"
+   ],
+   "contraindications": [
+    "Requires cell-type labels and curated seed gene sets."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "Spectra",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Kunes et al. Nat Biotechnol 2024"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Guided Gene Program Discovery",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "cellrank2",
+   "name": "CellRank 2",
+   "kind": "pointer",
+   "stage_id": "S09",
+   "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+   "question_types": [
+    "trajectory_fate"
+   ],
+   "answers": "Modular Markov-chain fate mapping combining arbitrary kernels (Pseudotime, CytoTRACE, RealTime/Moscot, Velocity, Connectivity) without relying solely on fragile RNA velocity.",
+   "extends": [],
+   "input_contract": [
+    "integrated_latent_space",
+    "multi_view_kernels"
+   ],
+   "output_contract": [
+    "macrostates",
+    "fate_probabilities",
+    "driver_genes"
+   ],
+   "contraindications": [
+    "Velocity kernel alone inherits scVelo failure modes on multi-rate kinetics or steady-state tissues."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "CellRank 2",
+    "url": "https://pypi.org/project/cellrank/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Weiler et al. Nat Methods 2024; sc-best-practices 2026"
+   },
+   "pack_skill": "bio-single-cell-trajectory-inference",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Modular Fate Mapping",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "moscot",
+   "name": "Moscot (Multi-Scale Optimal Transport)",
+   "kind": "full",
+   "stage_id": "S09",
+   "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+   "question_types": [
+    "trajectory_fate"
+   ],
+   "answers": "Scalable JAX-accelerated optimal transport for time-series single-cell lineage coupling, spatial-to-spatial alignment, and cross-modality mapping across millions of cells.",
+   "extends": [],
+   "input_contract": [
+    "integrated_latent_space",
+    "timepoints_or_spatial_coords"
+   ],
+   "output_contract": [
+    "ot_transport_maps",
+    "descendant_ancestors"
+   ],
+   "contraindications": [
+    "Requires real temporal or spatial/lineage structure to anchor transport plans."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "Moscot (Multi-Scale Optimal Transport)",
+    "url": "https://github.com/theislab/moscot",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Klein et al. Nature 2025"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Optimal Transport Coupling",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "palantir_cytotrace2",
+   "name": "Palantir / CytoTRACE 2",
+   "kind": "full",
+   "stage_id": "S09",
+   "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+   "question_types": [
+    "trajectory_fate"
+   ],
+   "answers": "Markov-chain fate probabilities from a root cell (Palantir) and deep-learning developmental potency / root-cell identification (CytoTRACE 2).",
+   "extends": [],
+   "input_contract": [
+    "pca_embedding_or_counts"
+   ],
+   "output_contract": [
+    "pseudotime",
+    "differentiation_potency"
+   ],
+   "contraindications": [
+    "Palantir requires selecting a biologically valid root cell."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "Palantir / CytoTRACE 2",
+    "url": "https://pypi.org/project/cytotrace2-py/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Setty et al. Nat Biotechnol 2019 (Palantir); Kang et al. Nat Methods 2025 Nov;22(11):2258-2263 (CytoTRACE 2, PMID:41145665, doi:10.1038/s41592-025-02857-2)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Potency & Markov Fate",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/41145665/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "scvelo_velovi",
+   "name": "scVelo / VeloVI",
+   "kind": "pointer",
+   "stage_id": "S09",
+   "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+   "question_types": [
+    "trajectory_fate"
+   ],
+   "answers": "Splicing-kinetics RNA velocity (VeloVI adds Bayesian uncertainty and gene-specific likelihoods via VAE).",
+   "extends": [],
+   "input_contract": [
+    "spliced_unspliced_counts"
+   ],
+   "output_contract": [
+    "velocity_vectors",
+    "latent_time"
+   ],
+   "contraindications": [
+    "Fails on mature/steady-state tissues, multi-rate kinetic genes, or datasets lacking unspliced counts; ALWAYS inspect gene phase portraits and cross-check with CellRank 2 / CytoTRACE."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "scVelo / VeloVI",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Bergen et al. Nat Biotechnol 2020; Gayoso et al. Nat Biotechnol 2024 (VeloVI)"
+   },
+   "pack_skill": "scvelo",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "RNA Velocity Kinetics",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "slingshot_paga",
+   "name": "Slingshot / PAGA / Monocle 3",
+   "kind": "pointer",
+   "stage_id": "S09",
+   "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+   "question_types": [
+    "trajectory_fate"
+   ],
+   "answers": "Topology-first trajectory inference: PAGA for global graph abstraction/connectivity, Slingshot for smooth principal curves, Monocle 3 for large-scale branching trajectories.",
+   "extends": [],
+   "input_contract": [
+    "integrated_latent_space",
+    "cluster_labels"
+   ],
+   "output_contract": [
+    "pseudotime",
+    "lineage_curves"
+   ],
+   "contraindications": [
+    "Never force a trajectory onto disconnected mature cell types without biological continuity evidence."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "Slingshot / PAGA / Monocle 3",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Saelens et al. Nat Biotechnol 2019; Heumos et al. 2023"
+   },
+   "pack_skill": "bio-single-cell-trajectory-inference",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Classical Trajectory Inference",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "cellchat_v2",
+   "name": "CellChat v2",
+   "kind": "pointer",
+   "stage_id": "S10",
+   "stage_name": "Cell-Cell & Metabolite Communication",
+   "question_types": [
+    "cell_communication"
+   ],
+   "answers": "Pathway-level mass-action L-R communication with subunit/cofactor awareness and spatial extension (v2); rich comparative network visualization across conditions.",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix",
+    "cell_type_labels"
+   ],
+   "output_contract": [
+    "pathway_lr_networks"
+   ],
+   "contraindications": [
+    "Single-method bias; cross-check top hits with LIANA+ consensus."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "CellChat v2",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Jin et al. Nat Protoc 2025"
+   },
+   "pack_skill": "bio-single-cell-cell-communication",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Pathway-Aware CCC",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "cellphonedb_v5",
+   "name": "CellPhoneDB v5",
+   "kind": "pointer",
+   "stage_id": "S10",
+   "stage_name": "Cell-Cell & Metabolite Communication",
+   "question_types": [
+    "cell_communication"
+   ],
+   "answers": "Manually curated heteromeric L-R database (including non-peptide/metabolite-mediated signals in v5) with permutation specificity testing and microenvironment spatial constraints.",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix",
+    "cell_type_labels"
+   ],
+   "output_contract": [
+    "specific_lr_interactions"
+   ],
+   "contraindications": [
+    "Permutation testing can be slow on very large atlases unless subsampled or run via LIANA+."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "CellPhoneDB v5",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Troule et al. Nat Protoc 2025"
+   },
+   "pack_skill": "bio-single-cell-cell-communication",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Curated Specificity CCC",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "commot",
+   "name": "COMMOT",
+   "kind": "pointer",
+   "stage_id": "S10",
+   "stage_name": "Cell-Cell & Metabolite Communication",
+   "question_types": [
+    "cell_communication"
+   ],
+   "answers": "Collective optimal transport modeling competing L-R pairs under physical diffusion distance limits in spatial transcriptomics.",
+   "extends": [],
+   "input_contract": [
+    "spatial_coords",
+    "log1p_matrix"
+   ],
+   "output_contract": [
+    "spatial_ot_lr_flows"
+   ],
+   "contraindications": [
+    "Requires spatial coordinates; cannot run on dissociated scRNA-seq."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "COMMOT",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Cang et al. Nat Methods 2023"
+   },
+   "pack_skill": "bio-spatial-transcriptomics-spatial-communication",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Spatial Optimal-Transport CCC",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "liana_plus",
+   "name": "LIANA+",
+   "kind": "pointer",
+   "stage_id": "S10",
+   "stage_name": "Cell-Cell & Metabolite Communication",
+   "question_types": [
+    "cell_communication"
+   ],
+   "answers": "Gold-standard consensus ligand-receptor & multi-view intracellular/extracellular communication framework (aggregates CellPhoneDB, CellChat, Connectome, NATMI, SingleCellSignalR + Tensor-cell2cell + spatial bivariate).",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix",
+    "cell_type_labels"
+   ],
+   "output_contract": [
+    "consensus_lr_interactions",
+    "spatial_bivariate_scores"
+   ],
+   "contraindications": [
+    "Dissociated scRNA-seq L-R calls are HYPOTHESES of physical interaction until validated spatially or functionally."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "LIANA+",
+    "url": "https://pypi.org/project/liana/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Dimitrov et al. Nat Cell Biol 2024; sc-best-practices 2026"
+   },
+   "pack_skill": "bio-single-cell-cell-communication",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Consensus Multi-Method CCC",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "mebocost_compass",
+   "name": "MEBOCOST / Compass / scFEA",
+   "kind": "pointer",
+   "stage_id": "S10",
+   "stage_name": "Cell-Cell & Metabolite Communication",
+   "question_types": [
+    "cell_communication"
+   ],
+   "answers": "Infer metabolite-mediated cell-cell communication (MEBOCOST enzyme-to-sensor) or single-cell metabolic flux states (Compass FBA, scFEA GNN).",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix",
+    "cell_type_labels"
+   ],
+   "output_contract": [
+    "metabolite_ccc_or_flux"
+   ],
+   "contraindications": [
+    "Transcript-inferred metabolic flux is indirect; validate with metabolomics or spatial imaging where possible."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "MEBOCOST / Compass / scFEA",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Zheng et al. 2022; Wagner et al. Cell 2021"
+   },
+   "pack_skill": "bio-single-cell-metabolite-communication",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Metabolic Communication & Flux",
+    "evidence_tier": "Tier3_AuthorOrContested",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "nichenet_multinichenet",
+   "name": "NicheNet / MultiNicheNet",
+   "kind": "pointer",
+   "stage_id": "S10",
+   "stage_name": "Cell-Cell & Metabolite Communication",
+   "question_types": [
+    "cell_communication"
+   ],
+   "answers": "Links sender ligands to receiver downstream DE target genes via intracellular signaling networks; use MultiNicheNet for multi-sample/multi-condition cohorts (donor-aware pseudobulk).",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix",
+    "de_gene_table",
+    "donor_id_replicates>=3"
+   ],
+   "output_contract": [
+    "prioritized_ligands_and_targets"
+   ],
+   "contraindications": [
+    "Do not use single-sample NicheNet for multi-donor comparisons without donor-level DE."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "NicheNet / MultiNicheNet",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Browaeys et al. Nat Methods 2020; Browaeys et al. 2023 (MultiNicheNet)"
+   },
+   "pack_skill": "bio-single-cell-cell-communication",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Ligand-to-Target Downstream CCC",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "cassiopeia_cospar",
+   "name": "Cassiopeia / Startle / CoSpar",
+   "kind": "pointer",
+   "stage_id": "S11",
+   "stage_name": "Cancer Genomics: CNV, Somatic Mutations & Clonal Lineage",
+   "question_types": [
+    "clonal_cnv"
+   ],
+   "answers": "Reconstruct single-cell lineage phylogenies from CRISPR scars / expressed barcodes / mtDNA mutations (Cassiopeia/Startle) and couple clonal barcodes with transcriptomes (CoSpar).",
+   "extends": [],
+   "input_contract": [
+    "lineage_barcodes_or_mtdna",
+    "log1p_matrix"
+   ],
+   "output_contract": [
+    "clonal_lineage_trees",
+    "transition_maps"
+   ],
+   "contraindications": [
+    "Requires experimental lineage barcodes or high-coverage mtDNA reads."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "Cassiopeia / Startle / CoSpar",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Jones et al. Genome Biol 2020; Wang et al. Nat Biotechnol 2022"
+   },
+   "pack_skill": "bio-single-cell-lineage-tracing",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Clonal Lineage Reconstruction",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "copykat_scevan",
+   "name": "CopyKAT / SCEVAN",
+   "kind": "pointer",
+   "stage_id": "S11",
+   "stage_name": "Cancer Genomics: CNV, Somatic Mutations & Clonal Lineage",
+   "question_types": [
+    "clonal_cnv"
+   ],
+   "answers": "Reference-free (or semi-automatic) aneuploid vs diploid classification from count matrices/.h5ad when BAMs and explicit normal references are absent.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts"
+   ],
+   "output_contract": [
+    "aneuploid_diploid_calls",
+    "subclonal_cnv"
+   ],
+   "contraindications": [
+    "Misses copy-neutral diploid tumors (e.g., some hematologic or MSI-H tumors); always combine with canonical lineage markers."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "CopyKAT / SCEVAN",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Gao et al. Nat Biotechnol 2021; De Falco et al. Nat Commun 2023"
+   },
+   "pack_skill": "bio-single-cell-cnv-inference",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Reference-Free Aneuploidy Calling",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "infercnv",
+   "name": "inferCNV",
+   "kind": "pointer",
+   "stage_id": "S11",
+   "stage_name": "Cancer Genomics: CNV, Somatic Mutations & Clonal Lineage",
+   "question_types": [
+    "clonal_cnv"
+   ],
+   "answers": "Widely used expression-only CNV inference when BAMs are unavailable and reliable diploid reference cells (immune/stromal) are present.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "normal_reference_cells"
+   ],
+   "output_contract": [
+    "expression_cnv_profiles"
+   ],
+   "contraindications": [
+    "Expression-only CNVs can be confounded by cell-type-specific chromosomal expression (e.g., MHC on chr6, Ig loci); cross-check with CopyKAT/SCEVAN."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "inferCNV",
+    "url": "https://github.com/broadinstitute/infercnv/wiki/Home/5e884c3e39aa6874201ef389b67ca4f00a9d04fb",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Tickle et al. Broad Institute"
+   },
+   "pack_skill": "bio-single-cell-cnv-inference",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Expression-Only CNV",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "numbat",
+   "name": "Numbat",
+   "kind": "pointer",
+   "stage_id": "S11",
+   "stage_name": "Cancer Genomics: CNV, Somatic Mutations & Clonal Lineage",
+   "question_types": [
+    "clonal_cnv"
+   ],
+   "answers": "Gold-standard haplotype-aware CNV + allele-frequency + expression HMM separating malignant from diploid normal cells and reconstructing tumor clonal phylogeny.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "aligned_bam_or_allele_counts"
+   ],
+   "output_contract": [
+    "haplotype_cnv_calls",
+    "malignant_probabilities",
+    "clonal_phylogeny"
+   ],
+   "contraindications": [
+    "Requires BAM/allele pileups for haplotype phasing (cannot run its allele module on count-only .h5ad)."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "Numbat",
+    "url": "https://github.com/kharchenkolab/numbat",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Gao et al. Nat Biotechnol 2023"
+   },
+   "pack_skill": "bio-single-cell-cnv-inference",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Haplotype-Aware Malignant & CNV",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "scomatic",
+   "name": "SComatic",
+   "kind": "full",
+   "stage_id": "S11",
+   "stage_name": "Cancer Genomics: CNV, Somatic Mutations & Clonal Lineage",
+   "question_types": [
+    "clonal_cnv"
+   ],
+   "answers": "De novo somatic SNV detection directly from high-throughput scRNA-seq / scATAC-seq BAMs without matched bulk WGS (F1 0.6-0.7 vs 0.2-0.4 for prior tools).",
+   "extends": [],
+   "input_contract": [
+    "aligned_bam",
+    "cell_type_labels"
+   ],
+   "output_contract": [
+    "single_cell_somatic_snvs"
+   ],
+   "contraindications": [
+    "Requires aligned BAM files (not count-only .h5ad) and cell-type annotations to filter germline/RNA-editing artifacts."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "SComatic",
+    "url": "https://github.com/cortes-ciriano-lab/SComatic",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Muyas et al. Nat Biotechnol 2024 (42:758-767)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "De Novo Single-Cell Somatic SNVs",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.researchgate.net/publication/372162749_De_novo_detection_of_somatic_mutations_in_high-throughput_single-cell_profiling_data_sets"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "cpa_biolord",
+   "name": "CPA / Biolord / PerturbNet",
+   "kind": "pointer",
+   "stage_id": "S12",
+   "stage_name": "Perturbation Modeling, In-Silico Screening & Virtual Cells",
+   "question_types": [
+    "perturbation_response"
+   ],
+   "answers": "Compositional/disentangled latent generative models for drug dose-response, covariate-conditioned counterfactuals, and unseen combinations.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "perturbation_dose_covariates"
+   ],
+   "output_contract": [
+    "disentangled_counterfactuals"
+   ],
+   "contraindications": [
+    "Must evaluate on unseen-perturbation and unseen-cell-line splits with CellEval / linear baseline."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "CPA / Biolord / PerturbNet",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Lotfollahi et al. Mol Syst Biol 2023; Piran et al. Nat Biotechnol 2024"
+   },
+   "pack_skill": "bio-gene-regulatory-networks-perturbation-simulation",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Disentangled Counterfactual Model",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://lifesciencesaihandbook.com/cells/virtual-cells.html"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "gears",
+   "name": "GEARS",
+   "kind": "pointer",
+   "stage_id": "S12",
+   "stage_name": "Perturbation Modeling, In-Silico Screening & Virtual Cells",
+   "question_types": [
+    "perturbation_response"
+   ],
+   "answers": "Graph neural network leveraging Gene Ontology + co-expression priors to predict single and combinatorial genetic perturbation effects.",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix",
+    "perturbation_labels",
+    "go_coexpression_graph"
+   ],
+   "output_contract": [
+    "predicted_perturbation_effects"
+   ],
+   "contraindications": [
+    "Must be benchmarked against PCA+Linear baseline (Ahlmann-Eltze et al. Nat Methods 2025) and calibrated perturbation metrics (e.g., cell-eval2 / PDS)."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "GEARS",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Roohani et al. Nat Biotechnol 2024; Ahlmann-Eltze, Huber & Anders Nat Methods 2025 (PMID:40759747, doi:10.1038/s41592-025-02772-6)"
+   },
+   "pack_skill": "bio-gene-regulatory-networks-perturbation-simulation",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "GNN Perturbation Predictor",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/40759747/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "linear_pert_baseline",
+   "name": "PCA + Linear Perturbation Baseline (Ahlmann-Eltze)",
+   "kind": "full",
+   "stage_id": "S12",
+   "stage_name": "Perturbation Modeling, In-Silico Screening & Virtual Cells",
+   "question_types": [
+    "perturbation_response"
+   ],
+   "answers": "MANDATORY null/simple baseline for every perturbation prediction benchmark; Ahlmann-Eltze et al. (Nat Methods 2025) showed deep models often fail to beat it on naive metrics.",
+   "extends": [],
+   "input_contract": [
+    "log1p_matrix",
+    "perturbation_labels"
+   ],
+   "output_contract": [
+    "baseline_perturbation_predictions"
+   ],
+   "contraindications": [
+    "Not a mechanistic model for nonlinear epistatic interactions; serves as required calibration bar."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "PCA + Linear Perturbation Baseline (Ahlmann-Eltze)",
+    "url": "https://github.com/const-ae/linear_perturbation_prediction-Paper",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Ahlmann-Eltze, Huber & Anders, Nat Methods 2025 Aug;22(8):1657-1661 (PMID:40759747, PMC12328236, doi:10.1038/s41592-025-02772-6)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Mandatory Perturbation Baseline",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/40759747/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "mixscape_pertpy",
+   "name": "Mixscape / pertpy (scverse)",
+   "kind": "pointer",
+   "stage_id": "S12",
+   "stage_name": "Perturbation Modeling, In-Silico Screening & Virtual Cells",
+   "question_types": [
+    "perturbation_response"
+   ],
+   "answers": "Essential Perturb-seq QC and analysis toolkit: filters non-perturbed 'escaping' cells (Mixscape), computes energy/E-distance between perturbations, and organizes metadata.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "sgrna_assignments"
+   ],
+   "output_contract": [
+    "escaping_cell_filter",
+    "perturbation_distances"
+   ],
+   "contraindications": [
+    "Requires Perturb-seq guide assignments; not a generative predictor for unseen perturbations."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "Mixscape / pertpy (scverse)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Papalexi et al. Nat Genet 2021; Heumos et al. pertpy"
+   },
+   "pack_skill": "bio-single-cell-perturb-seq",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Perturb-seq QC & E-Distance",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "state_arc",
+   "name": "STATE (Arc Institute Virtual Cell)",
+   "kind": "full",
+   "stage_id": "S12",
+   "stage_name": "Perturbation Modeling, In-Silico Screening & Virtual Cells",
+   "question_types": [
+    "perturbation_response"
+   ],
+   "answers": "Arc Institute's first-generation virtual cell model (June 2025) predicting cellular perturbation responses across diverse contexts via state-transition modeling.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "perturbation_labels",
+    "cell_context"
+   ],
+   "output_contract": [
+    "predicted_perturbed_cells"
+   ],
+   "contraindications": [
+    "Virtual Cell Challenge 2026 (Nov 2026) showed zero-shot unseen-cell-line transfer remains hard (top models recover 44% of gap to replicate and struggle with cell-line-specific differences); benchmark vs linear + reference-transfer baselines."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "STATE (Arc Institute Virtual Cell)",
+    "url": "https://github.com/ArcInstitute/state",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Arc Institute Virtual Cell Challenge 2026 Wrap-Up (Nov 19, 2026)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Virtual Cell Perturbation Model",
+    "evidence_tier": "Tier3_AuthorOrContested",
+    "evidence_status": "verified",
+    "source_url": "https://arcinstitute.org/news/virtual-cell-challenge-2026-wrap-up"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "glue_diagonal",
+   "name": "GLUE",
+   "kind": "pointer",
+   "stage_id": "S13",
+   "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+   "question_types": [
+    "multiomic_regulation"
+   ],
+   "answers": "Graph-linked unified embedding for unpaired (diagonal) single-cell RNA + ATAC/methylation integration using genomic feature-relationship priors.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "scatac_peak_matrix",
+    "genomic_prior_graph"
+   ],
+   "output_contract": [
+    "diagonal_joint_latent"
+   ],
+   "contraindications": [
+    "Not needed when paired 10x Multiome is available (use MultiVI/WNN instead)."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "GLUE",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Cao & Gao Nat Biotechnol 2022"
+   },
+   "pack_skill": "bio-single-cell-multimodal-integration",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Unpaired Diagonal Integration",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "longread_sc_isoform",
+   "name": "IsoQuant / wf-single-cell / SQANTI3",
+   "kind": "pointer",
+   "stage_id": "S13",
+   "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+   "question_types": [
+    "multiomic_regulation"
+   ],
+   "answers": "Full-length single-cell isoform discovery and splicing quantification from PacBio Kinnex/MAS-Iso-Seq or ONT R10.4.1 long-read scRNA-seq.",
+   "extends": [],
+   "input_contract": [
+    "long_read_fastq_bam"
+   ],
+   "output_contract": [
+    "single_cell_isoform_matrix"
+   ],
+   "contraindications": [
+    "Not applicable to standard 3'/5' short-read Illumina scRNA-seq."
+   ],
+   "ecosystem": "CLI",
+   "package": {
+    "name": "IsoQuant / wf-single-cell / SQANTI3",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Single-Cell & Spatial Omics Review PMC13053676 (2025/2026)"
+   },
+   "pack_skill": "bio-long-read-sequencing-isoseq-analysis",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Long-Read Single-Cell Isoforms",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13053676/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "mofa_plus",
+   "name": "MOFA+ / MuData (muon)",
+   "kind": "pointer",
+   "stage_id": "S13",
+   "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+   "question_types": [
+    "multiomic_regulation"
+   ],
+   "answers": "Interpretable Bayesian group-factor analysis quantifying variance explained across RNA, ATAC, protein, and sample groups; MuData is the scverse multimodal container.",
+   "extends": [],
+   "input_contract": [
+    "multimodal_mudata"
+   ],
+   "output_contract": [
+    "shared_and_specific_factors"
+   ],
+   "contraindications": [
+    "Linear factor model; less expressive for highly nonlinear cross-batch manifolds than MultiVI."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "MOFA+ / MuData (muon)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Argelaguet et al. Genome Biol 2020; Bredikhin et al. Genome Biol 2022"
+   },
+   "pack_skill": "bio-multi-omics-integration-mofa-integration",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Interpretable Multi-Omic Factors",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "multivi_peakvi",
+   "name": "MultiVI / PeakVI (scvi-tools)",
+   "kind": "pointer",
+   "stage_id": "S13",
+   "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+   "question_types": [
+    "multiomic_regulation"
+   ],
+   "answers": "Deep generative joint integration of paired 10x Multiome (RNA + ATAC) and unpaired/partially paired RNA-only or ATAC-only cohorts.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "scatac_peak_matrix",
+    "batch_key"
+   ],
+   "output_contract": [
+    "joint_rna_atac_latent"
+   ],
+   "contraindications": [
+    "Requires GPU; check peak-calling harmonization across batches."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "MultiVI / PeakVI (scvi-tools)",
+    "url": "https://pypi.org/project/scvi-tools/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Ashuach et al. Nat Methods 2023; sc-best-practices 2026"
+   },
+   "pack_skill": "scvi-tools",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "RNA+ATAC Joint VAE",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "scirpy_immcantation",
+   "name": "scirpy / Dandelion / Immcantation",
+   "kind": "pointer",
+   "stage_id": "S13",
+   "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+   "question_types": [
+    "multiomic_regulation"
+   ],
+   "answers": "Joint single-cell TCR/BCR repertoire + gene-expression analysis in AnnData/MuData (scirpy/Dandelion) and B-cell somatic hypermutation trees (Immcantation).",
+   "extends": [],
+   "input_contract": [
+    "vdj_airr_tables",
+    "h5ad_or_zarr"
+   ],
+   "output_contract": [
+    "clonotypes",
+    "repertoire_diversity",
+    "shm_lineages"
+   ],
+   "contraindications": [
+    "Requires paired 5' VDJ sequencing."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "scirpy / Dandelion / Immcantation",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Sturm et al. Bioinformatics 2020; sc-best-practices 2026"
+   },
+   "pack_skill": "bio-tcr-bcr-analysis-scirpy-analysis",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Immune Repertoire (TCR/BCR)",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "seurat_wnn",
+   "name": "Seurat v5 WNN (Weighted Nearest Neighbors)",
+   "kind": "pointer",
+   "stage_id": "S13",
+   "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+   "question_types": [
+    "multiomic_regulation"
+   ],
+   "answers": "Fast, non-parametric per-cell modality-weighting graph for paired CITE-seq or 10x Multiome in R.",
+   "extends": [],
+   "input_contract": [
+    "pca_embedding",
+    "second_modality_embedding"
+   ],
+   "output_contract": [
+    "joint_wnn_graph"
+   ],
+   "contraindications": [
+    "Requires paired modalities measured in the same cells; does not natively integrate unpaired batches without upstream alignment."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "Seurat v5 WNN (Weighted Nearest Neighbors)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Hao et al. Cell 2021; Heumos et al. 2023"
+   },
+   "pack_skill": "bio-single-cell-multimodal-integration",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Paired Multimodal Graph",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "snapatac2_archr_signac",
+   "name": "SnapATAC2 / ArchR / Signac + AMULET",
+   "kind": "pointer",
+   "stage_id": "S13",
+   "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+   "question_types": [
+    "multiomic_regulation"
+   ],
+   "answers": "End-to-end scATAC-seq analysis: SnapATAC2 (Rust/Python, scales to millions of cells via spectral embedding), ArchR/Signac (R); pair with AMULET fragment-overlap doublet detection.",
+   "extends": [],
+   "input_contract": [
+    "scatac_fragments"
+   ],
+   "output_contract": [
+    "atac_embeddings",
+    "atac_peaks",
+    "atac_doublets"
+   ],
+   "contraindications": [
+    "Do not use RNA-only doublet callers alone on scATAC; AMULET catches homotypic doublets via >2 fragments per diploid locus."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "SnapATAC2 / ArchR / Signac + AMULET",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Zhang et al. Nat Methods 2024 (SnapATAC2); Heumos et al. 2023"
+   },
+   "pack_skill": "bio-single-cell-scatac-analysis",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "scATAC-seq & Chromatin",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "totalvi",
+   "name": "totalVI (scvi-tools)",
+   "kind": "pointer",
+   "stage_id": "S13",
+   "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+   "question_types": [
+    "multiomic_regulation"
+   ],
+   "answers": "Gold-standard joint probabilistic model for CITE-seq (RNA + surface protein ADTs) that separates foreground protein signal from ambient antibody background.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "adt_protein_counts",
+    "batch_key"
+   ],
+   "output_contract": [
+    "joint_rna_protein_latent",
+    "denoised_adt"
+   ],
+   "contraindications": [
+    "Requires paired CITE-seq RNA + ADT raw counts."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "totalVI (scvi-tools)",
+    "url": "https://pypi.org/project/scvi-tools/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Gayoso et al. Nat Methods 2021; Heumos et al. 2023"
+   },
+   "pack_skill": "scvi-tools",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "CITE-seq Joint Modeling",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "banksy_stagate_graphst",
+   "name": "BANKSY / STAGATE / GraphST",
+   "kind": "pointer",
+   "stage_id": "S14",
+   "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+   "question_types": [
+    "spatial_niche"
+   ],
+   "answers": "Spatially aware clustering & niche/domain identification: BANKSY (fast, scales to millions of cells via neighborhood-augmented PCA), STAGATE/GraphST (graph attention/contrastive GNNs).",
+   "extends": [],
+   "input_contract": [
+    "spatial_coords",
+    "log1p_matrix"
+   ],
+   "output_contract": [
+    "spatial_domains"
+   ],
+   "contraindications": [
+    "Always verify spatial domains against H&E histopathology; avoid over-smoothing sharp tumor-stroma boundaries."
+   ],
+   "ecosystem": "Hybrid",
+   "package": {
+    "name": "BANKSY / STAGATE / GraphST",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Singhal et al. Nat Genet 2024 (BANKSY); Dong & Zhang Nat Commun 2022"
+   },
+   "pack_skill": "bio-spatial-transcriptomics-spatial-domains",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Spatial Domain Identification",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "cell2location",
+   "name": "cell2location",
+   "kind": "pointer",
+   "stage_id": "S14",
+   "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+   "question_types": [
+    "spatial_niche"
+   ],
+   "answers": "Top-performing Bayesian spatial deconvolution for multicellular spots (Visium, Slide-seq) in Open Problems Spatial Decomposition; models negative-binomial gene expression + sensitivity.",
+   "extends": [],
+   "input_contract": [
+    "spatial_spot_counts",
+    "scrna_reference"
+   ],
+   "output_contract": [
+    "spot_celltype_abundances"
+   ],
+   "contraindications": [
+    "Slow (~4.8h GPU on large benchmarks per Open Problems); unnecessary for single-cell-resolution imaging platforms (Xenium/MERFISH/CosMx) or bin-segmented Visium HD."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "cell2location",
+    "url": "https://github.com/BayraktarLab/cell2location/blob/master/docs/notebooks/cell2location_tutorial.ipynb",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Kleshchevnikov et al. Nat Biotechnol 2022; Open Problems Spatial Decomposition"
+   },
+   "pack_skill": "bio-spatial-transcriptomics-spatial-deconvolution",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Bayesian Spot Deconvolution",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://openproblems.bio/benchmarks/spatial_decomposition"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "cellpose_baysor_bin2cell",
+   "name": "Cellpose / Baysor / Bin2Cell",
+   "kind": "pointer",
+   "stage_id": "S14",
+   "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+   "question_types": [
+    "spatial_niche"
+   ],
+   "answers": "Cell segmentation for imaging spatial platforms (Cellpose on H&E/IF; Baysor transcript-aware segmentation for Xenium/MERFISH/CosMx) and aggregating 2um Visium HD bins UP into cells (Bin2Cell).",
+   "extends": [],
+   "input_contract": [
+    "spatial_images_or_subcellular_bins"
+   ],
+   "output_contract": [
+    "segmented_single_cells"
+   ],
+   "contraindications": [
+    "Do not apply spot-deconvolution tools to raw 2um Visium HD bins before cell aggregation."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "Cellpose / Baysor / Bin2Cell",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Petukhov et al. Nat Biotechnol 2022; Polanski et al. Bioinformatics 2024 (Bin2Cell)"
+   },
+   "pack_skill": "bio-spatial-transcriptomics-high-resolution-binning",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Segmentation & Subcellular Binning",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "nichecompass_threads",
+   "name": "NicheCompass / THREADS",
+   "kind": "full",
+   "stage_id": "S14",
+   "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+   "question_types": [
+    "spatial_niche"
+   ],
+   "answers": "Graph-based deep generative niche modeling linking spatial microenvironments to interpretable L-R and gene-program axes (useful for complex tissue and tumor-microenvironment niche discovery).",
+   "extends": [],
+   "input_contract": [
+    "spatial_coords",
+    "raw_counts"
+   ],
+   "output_contract": [
+    "interpretable_spatial_niches",
+    "niche_gene_programs"
+   ],
+   "contraindications": [
+    "Requires multi-sample spatial alignment checks across slides/batches."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "NicheCompass / THREADS",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Birk et al. Nat Genet 2025 (NicheCompass); emerging spatial niche models 2025-2026"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Interpretable Spatial Niche Modeling",
+    "evidence_tier": "Tier3_AuthorOrContested",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13053676/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "nicheformer",
+   "name": "Nicheformer",
+   "kind": "full",
+   "stage_id": "S14",
+   "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+   "question_types": [
+    "spatial_niche"
+   ],
+   "answers": "First transformer foundation model jointly pre-trained on dissociated scRNA-seq + spatial transcriptomics (Nat Methods Dec 2025) for niche/label transfer and spatial context prediction.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "spatial_coords_optional"
+   ],
+   "output_contract": [
+    "spatial_niche_embeddings",
+    "predicted_niches"
+   ],
+   "contraindications": [
+    "High GPU requirement; benchmark against BANKSY / Squidpy baselines on target tissue."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "Nicheformer",
+    "url": "https://github.com/theislab/nicheformer",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Schaar et al. Nat Methods 2025 Dec;22(12):2525-2538"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Spatial + Single-Cell Foundation Model",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/41168487/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "rctd",
+   "name": "RCTD (spacexr)",
+   "kind": "pointer",
+   "stage_id": "S14",
+   "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+   "question_types": [
+    "spatial_niche"
+   ],
+   "answers": "Fast (~21 min CPU in Open Problems), accurate Poisson platform-effect-corrected deconvolution for Visium/Slide-seq when GPU budget is constrained.",
+   "extends": [],
+   "input_contract": [
+    "spatial_spot_counts",
+    "scrna_reference"
+   ],
+   "output_contract": [
+    "spot_celltype_weights"
+   ],
+   "contraindications": [
+    "Requires matched scRNA-seq reference."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "RCTD (spacexr)",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Cable et al. Nat Biotechnol 2022; Open Problems Spatial Decomposition"
+   },
+   "pack_skill": "bio-spatial-transcriptomics-spatial-deconvolution",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Fast CPU Spot Deconvolution",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://openproblems.bio/benchmarks/spatial_decomposition"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "squidpy",
+   "name": "Squidpy",
+   "kind": "pointer",
+   "stage_id": "S14",
+   "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+   "question_types": [
+    "spatial_niche"
+   ],
+   "answers": "Core scverse spatial toolkit for spatial neighbor graphs, Moran's I / Geary's C spatially variable genes, co-occurrence, and neighborhood enrichment.",
+   "extends": [],
+   "input_contract": [
+    "spatialdata_or_anndata"
+   ],
+   "output_contract": [
+    "spatial_graphs",
+    "morans_i_svgs",
+    "neighborhood_enrichment"
+   ],
+   "contraindications": [
+    "Neighborhood enrichment p-values inflate if cell-type abundance gradients are not controlled."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "Squidpy",
+    "url": "https://pypi.org/project/squidpy/",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Palla et al. Nat Methods 2022; sc-best-practices 2026"
+   },
+   "pack_skill": "bio-spatial-transcriptomics-spatial-statistics",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Core Spatial Statistics",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://www.sc-best-practices.org/"
+   },
+   "status": "pointer"
+  },
+  {
+   "id": "tangram_destvi",
+   "name": "Tangram / DestVI",
+   "kind": "full",
+   "stage_id": "S14",
+   "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+   "question_types": [
+    "spatial_niche"
+   ],
+   "answers": "Deep-learning mapping of full scRNA-seq transcriptomes to space (Tangram, ~16 min) and continuous within-cell-type state deconvolution (DestVI).",
+   "extends": [],
+   "input_contract": [
+    "spatial_spot_counts",
+    "scrna_reference"
+   ],
+   "output_contract": [
+    "mapped_sc_profiles",
+    "continuous_spatial_states"
+   ],
+   "contraindications": [
+    "Tangram can overfit noisy genes; DestVI is compute-heavy (~4.5h in Open Problems)."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "Tangram / DestVI",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Biancalani et al. Nat Methods 2021; Lopez et al. Nat Biotechnol 2022; Open Problems"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Deep Spatial Mapping",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://openproblems.bio/benchmarks/spatial_decomposition"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "biomni",
+   "name": "Biomni (Stanford)",
+   "kind": "full",
+   "stage_id": "S15",
+   "stage_name": "Autonomous AI Agents & Reproducible Workflow Orchestration",
+   "question_types": [],
+   "answers": "General-purpose biomedical AI agent combining retrieval-augmented tool planning and code execution across single-cell, genomics, and molecular modeling.",
+   "extends": [],
+   "input_contract": [
+    "biomedical_task",
+    "local_data_or_apis"
+   ],
+   "output_contract": [
+    "executed_code_and_reports"
+   ],
+   "contraindications": [
+    "Generalist routing benefits from domain-pinned decision rules and local HPC/GPU constraints."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "Biomni (Stanford)",
+    "url": "https://github.com/snap-stanford/biomni",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Huang et al. Stanford bioRxiv 2025"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "General Biomedical AI Agent",
+    "evidence_tier": "Tier3_AuthorOrContested",
+    "evidence_status": "unverified",
+    "source_url": "https://github.com/snap-stanford/biomni"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "cellagent",
+   "name": "CellAgent",
+   "kind": "full",
+   "stage_id": "S15",
+   "stage_name": "Autonomous AI Agents & Reproducible Workflow Orchestration",
+   "question_types": [],
+   "answers": "LLM-driven hierarchical multi-agent framework (Planner/Executor/Evaluator) for natural-language scRNA-seq & spatial transcriptomics workflows (ICLR 2026).",
+   "extends": [],
+   "input_contract": [
+    "h5ad_or_zarr",
+    "natural_language_task"
+   ],
+   "output_contract": [
+    "executed_sc_pipeline",
+    "evaluated_outputs"
+   ],
+   "contraindications": [
+    "Requires deterministic tool-contract & anti-pattern guardrails (like this registry) to prevent silent statistical errors."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "CellAgent",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Xiao, Liu, Zheng, Jiao, Hao, ..., Peng, ICLR 2026 (Poster, Published Jan 26, 2026)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Multi-Agent SCseq Orchestrator",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://proceedings.iclr.cc/paper_files/paper/2026/file/7c482acecdd1b3386a3a11acc536a22a-Paper-Conference.pdf"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "cellvoyager",
+   "name": "CellVoyager",
+   "kind": "full",
+   "stage_id": "S15",
+   "stage_name": "Autonomous AI Agents & Reproducible Workflow Orchestration",
+   "question_types": [],
+   "answers": "Peer-reviewed AI CompBio agent (Nat Methods Apr 2026) that autonomously explores scRNA-seq datasets in Python to generate and test novel hypotheses beyond original manuscripts.",
+   "extends": [],
+   "input_contract": [
+    "h5ad_or_zarr",
+    "research_hypothesis_or_manuscript"
+   ],
+   "output_contract": [
+    "autonomous_analysis_notebooks",
+    "novel_biological_insights"
+   ],
+   "contraindications": [
+    "Never trust autonomous agent outputs without human/statistical gate verification (pseudobulk, FDR, negative controls)."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "CellVoyager",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Alber, Chen, Sun, Isakova, Wilk & Zou, Nat Methods 2026 Apr;23(4):749-759 (PMID:41845065, doi:10.1038/s41592-026-03029-6)"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Autonomous Hypothesis-Generating Agent",
+    "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+    "evidence_status": "verified",
+    "source_url": "https://pubmed.ncbi.nlm.nih.gov/41845065/"
+   },
+   "status": "stub"
+  },
+  {
+   "id": "nf_core_scrnaseq",
+   "name": "nf-core/scrnaseq & Nextflow DSL2 / Snakemake",
+   "kind": "pointer",
+   "stage_id": "S15",
+   "stage_name": "Autonomous AI Agents & Reproducible Workflow Orchestration",
+   "question_types": [],
+   "answers": "Containerized, version-pinned HPC/cloud workflow orchestration for deterministic, auditable processing of multi-sample cohorts.",
+   "extends": [],
+   "input_contract": [
+    "raw_fastq",
+    "samplesheet"
+   ],
+   "output_contract": [
+    "reproducible_count_matrices",
+    "multiqc_report"
+   ],
+   "contraindications": [
+    "Overkill for interactive single-cohort exploration; essential for multi-study atlas ingestion."
+   ],
+   "ecosystem": "CLI",
+   "package": {
+    "name": "nf-core/scrnaseq & Nextflow DSL2 / Snakemake",
+    "url": "",
+    "install": "",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "unverified",
+   "benchmark": {
+    "doi": "",
+    "finding": "",
+    "citation": "Open Problems Nat Biotechnol 2025 (uses Nextflow); nf-core"
+   },
+   "pack_skill": "bio-workflow-management-nf-core-pipelines",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "",
+    "date": "",
+    "how": ""
+   },
+   "registry": {
+    "sub_role": "Deterministic Pipeline Orchestration",
+    "evidence_tier": "Tier1_IndependentLivingBenchmark",
+    "evidence_status": "unverified",
+    "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11030530/"
+   },
+   "status": "pointer"
+  }
+ ]
+}
