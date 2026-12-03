@@ -6,9 +6,12 @@ would make the CRA hooks treat it as a clinical project) and its results in Repo
 
   python3 bra_gate.py init     --root <dir> --name <name> --question "<question>" --modality scrna|bulk-rna|...
   python3 bra_gate.py intake   --root <dir>          # check bra/intake.json (metadata read from source first)
-  python3 bra_gate.py design   --root <dir>          # check bra/design.json against the intake
-  python3 bra_gate.py approve  --root <dir> --by "<name>" --quote "<the author's approving words, exactly>"
-  python3 bra_gate.py status   --root <dir>          # exit 0 only when intake and design pass and are approved
+  python3 bra_gate.py question --root <dir>          # check bra/question.json: can the data answer it (Q1-Q5)
+  python3 bra_gate.py design   --root <dir>          # check bra/design.json against the intake and the question
+  python3 bra_gate.py approve  --root <dir> [--stage question|design] --by "<name>" --quote "<the author's words>"
+  python3 bra_gate.py status   --root <dir>          # exit 0 only when intake, question and design pass and
+                                                     # the author approved the question and the design
+  python3 bra_gate.py contrast --root <dir> <table.csv>   # post-QC contrast check; writes bra/contrast.json
   python3 bra_gate.py lint     --root <dir> <script> [<script> ...]   # analysis-script rigor checks
   python3 bra_gate.py report   --root <dir> <report.md>               # report and registry checks
   add --json to any check for machine output
@@ -41,10 +44,19 @@ Why each check exists (lessons ported from CRA, ids kept):
          setting before the tool is used (doublet tools ran at defaults on author-filtered data, although
          the scDblFinder vignette advises dbr.sd = 1 for that case)
   D10    BRA-L002: every decision is logged for an independent reviewer
+  Q1-Q5  expert upgrade 2026-12-02 (author directive A6; Astra review C, D2): the question is recorded and
+         checked against the data before design. Q2 post-treatment specimens cannot predict; Q3 treated-only
+         data cannot show differential benefit; Q4 a confirmatory aim needs an independent cohort; Q5 an
+         outcome needs a time origin at or after specimen collection, or a landmark
+  D11-D13 the design needs an approved question, carries the estimand (moved here from the report template)
+         and sets the minimum patients per group for the contrast check
+  C1-C5  Astra review D3: after QC the contrast is checked again on a patient-level table. Thousands of cells
+         from one patient per arm do not rescue inference; a lost pair or site = group stops the analysis
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import datetime as dt
 import hashlib
 import json
@@ -58,6 +70,18 @@ TEST_LEVELS = {"pseudobulk", "sample", "cell", "mixed_model", "none"}
 MULTIPLICITY = {"BH", "BY", "holm", "bonferroni", "storey_q", "none_single_test"}
 PAIRING = {"none", "paired", "longitudinal"}
 REGISTRY = "Reports/OMICS_RESULTS_REGISTRY.json"
+# Controlled list shared with modules/SCHEMA.md (module.json question_types) and tools/bra_suggest.py.
+QUESTION_TYPES = ("cell_state_discovery", "composition_change", "differential_expression", "pathway_program",
+                  "trajectory_fate", "cell_communication", "spatial_niche", "clonal_cnv", "perturbation_response",
+                  "multiomic_regulation", "outcome_association", "response_prediction", "signature_validation",
+                  "atlas_mapping")
+AIMS = {"exploratory", "confirmatory"}
+# "longitudinal": the same patients sampled at more than one of these timepoints (intake pairing)
+TIMEPOINTS = {"pre-treatment", "on-treatment", "post-treatment", "longitudinal", "unknown"}
+TREATMENT_ARMS = {"treated_only", "controlled", "not_applicable"}
+ESTIMAND_KEYS = ("comparison", "unit", "population", "endpoint")
+MIN_PATIENTS = 3                                             # default of design.min_patients_per_group
+CONTRAST_LEVELS = {"pseudobulk", "mixed_model", "patient"}   # test levels whose results need a passing contrast
 MAX_DEPTH = 8
 
 
@@ -132,7 +156,8 @@ def cmd_init(a) -> int:
         return 0
     pj.write_text(json.dumps({"name": a.name, "question": a.question, "modality": a.modality,
                               "created": today(), "bra_version": "0.1.0"}, indent=1) + "\n")
-    for rel, doc in (("bra/intake.json", INTAKE_TEMPLATE), ("bra/design.json", DESIGN_TEMPLATE)):
+    for rel, doc in (("bra/intake.json", INTAKE_TEMPLATE), ("bra/question.json", QUESTION_TEMPLATE),
+                     ("bra/design.json", DESIGN_TEMPLATE)):
         if not (root / rel).exists():
             (root / rel).write_text(json.dumps(doc, indent=1) + "\n")
     if not (root / "bra/decisions.md").exists():
@@ -151,8 +176,27 @@ INTAKE_TEMPLATE = {
     # I7: a placeholder value ("not stated", "unknown") needs an entry here, with the source that was searched
     "label_exceptions": [],   # [{"sample_id": "", "field": "", "source": "", "reason": ""}]
 }
+QUESTION_TEMPLATE = {
+    "decision": "",            # what the author would do differently if the answer is yes
+    "aim": "",                 # exploratory | confirmatory
+    "question_type": "",       # one of QUESTION_TYPES
+    "population": "", "specimen": "",
+    "timepoint": "",           # pre-treatment | on-treatment | post-treatment | longitudinal | unknown
+    "comparison": "", "endpoint": "",
+    "time_origin": "",         # outcome endpoints only: diagnosis, treatment start, surgery, specimen collection
+    "unit_of_inference": "",   # one of UNITS
+    "smallest_effect": "",
+    "treatment_arms": "",      # treated_only | controlled | not_applicable
+    # written only when a rule asks for them
+    "narrowed_claim": "",      # Q2, Q3, Q5: the narrower claim the data can support
+    "validation_cohort": "", "no_validation_reason": "",   # Q4
+    "landmark": "",            # Q5
+}
 DESIGN_TEMPLATE = {
     "question": "", "exploratory": False,
+    # D12: the estimand, copied from the approved bra/question.json; the report reuses it
+    "estimand": {"comparison": "", "unit": "", "population": "", "endpoint": ""},
+    "min_patients_per_group": MIN_PATIENTS,   # D13; read by the post-QC contrast check
     "unit_of_analysis": "patient", "test_level": "pseudobulk",
     "comparison": {"variable": "condition", "groups": ["", ""]},
     "paired": False, "multiple_testing": "BH", "seed": SEED,
@@ -268,6 +312,106 @@ def check_intake(root: Path) -> Findings:
     return F
 
 
+# ----------------------------------------------------------------------------------------------- question
+QUESTION_FILE = "bra/question.json"
+PREDICTION_TYPES = {"response_prediction", "outcome_association"}
+OUTCOME_TYPES = {"response_prediction", "outcome_association", "signature_validation"}
+BENEFIT_WORDS = re.compile(r"\b(predict\w*|benefit\w*|efficacy)\b", re.I)
+OUTCOME_WORDS = re.compile(r"\b(surviv\w*|OS|PFS|DFS|RFS|EFS|recurren\w*|relapse\w*|death|mortality|progression|"
+                           r"time[- ]to[- ]\w+)\b", re.I)
+ASSOCIATION = re.compile(r"\bassociat", re.I)
+# Q5: a time origin that lies before treatment ends. A specimen taken on or after treatment is then collected
+# after the clock starts, so its feature was not known at the origin (immortal-time error).
+EARLY_ORIGIN = re.compile(r"diagnos|baseline|enrol|randomi[sz]|treatment[ _]start|start of|initiat|first dose|"
+                          r"pre[- ]?treatment|before treatment", re.I)
+
+
+def _txt(doc: dict, key: str) -> str:
+    return str(doc.get(key) or "").strip()
+
+
+def norm_text(s) -> str:
+    return re.sub(r"\s+", " ", str(s or "")).strip().lower()
+
+
+def question_narrowing(q: dict, project_question: str = "") -> dict:
+    """Which answerability rules fire for this question, each with the narrower question the data can answer.
+    A rule fires on the facts of the question, whether or not narrowed_claim is already written; check_question
+    turns a fired rule into a hard finding only while the narrowed claim (or landmark) is missing."""
+    out = {}
+    qt, tp, arms = q.get("question_type"), q.get("timepoint"), q.get("treatment_arms")
+    claim_text = " ".join([_txt(q, "decision"), _txt(q, "comparison"), _txt(q, "endpoint"), project_question])
+    if qt in PREDICTION_TYPES and (tp == "post-treatment" or (tp == "unknown" and qt == "response_prediction")):
+        out["Q2"] = ("the specimens are " + ("post-treatment" if tp == "post-treatment" else "of unknown timing")
+                     + ", so a feature measured in them was not known before treatment and cannot predict its "
+                     "result. Complete responders leave no tumour to sample and patients who never reached "
+                     "resection are absent. Narrower question: is the feature associated with the endpoint among "
+                     "the sampled post-treatment specimens? Or look for public pre-treatment biopsies with "
+                     "response follow-up")
+    if arms == "treated_only" and (qt == "response_prediction" or BENEFIT_WORDS.search(claim_text)):
+        out["Q3"] = ("every patient was treated, so the data cannot show differential benefit against another "
+                     "treatment or none. Narrower question: is the feature associated with the endpoint among "
+                     "treated patients (association only)?")
+    if _is_outcome(q) and tp in ("on-treatment", "post-treatment") and EARLY_ORIGIN.search(_txt(q, "time_origin")):
+        out["Q5"] = (f"the specimen is {tp} but time starts at '{_txt(q, 'time_origin')}', before the feature "
+                     "existed. Narrower question: start the clock at specimen collection (a landmark analysis) "
+                     "among patients alive and sampled then")
+    return out
+
+
+def _is_outcome(q: dict) -> bool:
+    return q.get("question_type") in OUTCOME_TYPES or bool(OUTCOME_WORDS.search(_txt(q, "endpoint")))
+
+
+def check_question(root: Path) -> Findings:
+    F = Findings()
+    q = load(root, QUESTION_FILE)
+    if q is None:
+        F.h("Q1", f"{QUESTION_FILE} is missing (question stage: skills/internal/question/SKILL.md)")
+        return F
+    # Q1 required fields and controlled lists
+    for key in ("decision", "population", "specimen", "comparison", "endpoint"):
+        if not _txt(q, key):
+            F.h("Q1", f"{key} is empty")
+        elif is_placeholder(q.get(key)):
+            F.h("Q1", f"{key} = '{q.get(key)}' is a placeholder, not an answer")
+    for key, allowed in (("aim", AIMS), ("question_type", set(QUESTION_TYPES)), ("timepoint", TIMEPOINTS),
+                         ("unit_of_inference", UNITS), ("treatment_arms", TREATMENT_ARMS)):
+        if q.get(key) not in allowed:
+            F.h("Q1", f"{key} must be one of {sorted(allowed)}")
+    if not _txt(q, "smallest_effect"):
+        if q.get("aim") == "confirmatory":
+            F.h("Q1", "smallest_effect is empty: a confirmatory aim names the smallest effect worth following")
+        else:
+            F.w("Q1", "smallest_effect is empty; say what size of effect would be worth following up")
+    if q.get("timepoint") == "unknown":
+        F.w("Q1", "timepoint is unknown: no claim about prediction or change over treatment can be made")
+    # Q2, Q3, Q5: the data cannot answer the question as asked; a written narrower claim is required
+    project = load(root, "bra/project.json") or {}
+    fired = question_narrowing(q, _txt(project, "question"))
+    narrowed = _txt(q, "narrowed_claim")
+    if "Q2" in fired and not narrowed:
+        F.h("Q2", fired["Q2"] + ". Write the claim the author accepts in narrowed_claim")
+    if "Q3" in fired:
+        if not narrowed:
+            F.h("Q3", fired["Q3"] + " Write it in narrowed_claim")
+        elif not ASSOCIATION.search(narrowed):
+            F.h("Q3", "treated-only data: narrowed_claim must say the result is an association only")
+    # Q4 confirmatory needs an independent cohort or a reason
+    if q.get("aim") == "confirmatory" and not _txt(q, "validation_cohort") and not _txt(q, "no_validation_reason"):
+        F.h("Q4", "a confirmatory aim needs validation_cohort (an independent cohort) or no_validation_reason")
+    # Q5 outcome endpoints need a time origin at or after specimen collection
+    if _is_outcome(q):
+        if not _txt(q, "time_origin") or is_placeholder(q.get("time_origin")):
+            F.h("Q5", "an outcome endpoint needs time_origin (diagnosis, treatment start, surgery or specimen "
+                      "collection)")
+        elif "Q5" in fired and not _txt(q, "landmark") and not narrowed:
+            F.h("Q5", fired["Q5"] + ". Write landmark or narrowed_claim")
+        elif q.get("timepoint") == "unknown":
+            F.w("Q5", "timepoint is unknown, so the specimen cannot be placed before or after the time origin")
+    return F
+
+
 # ----------------------------------------------------------------------------------------------- design
 def check_design(root: Path) -> Findings:
     F = Findings()
@@ -320,11 +464,39 @@ def check_design(root: Path) -> Findings:
     if val.get("type") in (None, "", "none") and not doc.get("exploratory") and not str(val.get("reason") or "").strip():
         F.w("D8", "no validation dataset and not marked exploratory; say why in validation.reason")
     check_tools(doc, F)
+    check_estimand(root, doc, F)
+    mp = doc.get("min_patients_per_group", MIN_PATIENTS)
+    if not isinstance(mp, int) or isinstance(mp, bool) or mp < 2:
+        F.h("D13", f"min_patients_per_group must be a whole number of at least 2 (default {MIN_PATIENTS})")
     log = str(doc.get("decision_log") or "").strip()
     if not log or not (root / log).is_file():
         F.h("D10", "decision_log must name an existing file (bra/decisions.md): log every decision for an "
                    "independent reviewer (BRA-L002)")
     return F
+
+
+def check_estimand(root: Path, doc: dict, F: Findings) -> None:
+    """D11: design starts from an approved question. D12: the design carries the estimand (comparison, unit,
+    population, endpoint), copied from bra/question.json; the report reuses it instead of asking again."""
+    if check_question(root).hard or check_question_approval(root).hard:
+        F.h("D11", "design needs an approved question: run `bra_gate.py question`, then record the author's "
+                   "words with `bra_gate.py approve --stage question`")
+    q = load(root, QUESTION_FILE) or {}
+    est = doc.get("estimand") if isinstance(doc.get("estimand"), dict) else {}
+    for key in ESTIMAND_KEYS:
+        if not _txt(est, key):
+            F.h("D12", f"estimand.{key} is empty; copy it from {QUESTION_FILE}")
+    if not q:
+        return
+    for key, qkey in (("comparison", "comparison"), ("population", "population"), ("endpoint", "endpoint"),
+                      ("unit", "unit_of_inference")):
+        if _txt(est, key) and _txt(q, qkey) and norm_text(est.get(key)) != norm_text(q.get(qkey)):
+            F.h("D12", f"estimand.{key} = '{est.get(key)}' differs from question {qkey} = '{q.get(qkey)}'; "
+                       "change the question (and ask the author again) or copy it")
+    if _txt(est, "unit") and doc.get("unit_of_analysis") in UNITS and est.get("unit") != doc.get("unit_of_analysis"):
+        F.h("D12", f"estimand.unit = '{est.get('unit')}' but unit_of_analysis = '{doc.get('unit_of_analysis')}'")
+    if q.get("aim") in AIMS and bool(doc.get("exploratory")) != (q.get("aim") == "exploratory"):
+        F.h("D12", f"design.exploratory = {bool(doc.get('exploratory'))} but the question's aim is '{q.get('aim')}'")
 
 
 def check_tools(doc: dict, F: Findings) -> None:
@@ -358,11 +530,16 @@ def check_tools(doc: dict, F: Findings) -> None:
 # ----------------------------------------------------------------------------------------------- approval
 APPROVAL = "bra/approvals/design.json"
 APPROVED_FILES = ("bra/intake.json", "bra/design.json")
+QUESTION_APPROVAL = "bra/approvals/question.json"
+QUESTION_APPROVED_FILES = (QUESTION_FILE,)
 
 
 def cmd_approve(a) -> int:
     root = Path(a.root).expanduser().resolve()
-    for chk in (check_intake(root), check_design(root)):
+    stage = getattr(a, "stage", "design") or "design"
+    checks = (check_intake(root), check_question(root)) if stage == "question" else \
+        (check_intake(root), check_design(root))
+    for chk in checks:
         if chk.hard:
             print("bra_gate: cannot record approval; fix the hard findings first:")
             for x in chk.hard:
@@ -371,12 +548,27 @@ def cmd_approve(a) -> int:
     if len(a.quote.strip()) < 3:
         print("bra_gate: --quote must hold the author's approving words, copied exactly")
         return 2
-    rec = {"by": a.by, "quote": a.quote, "date": today(),
-           "files": {rel: sha256(root / rel) for rel in APPROVED_FILES}}
+    files, dest = (QUESTION_APPROVED_FILES, QUESTION_APPROVAL) if stage == "question" else (APPROVED_FILES, APPROVAL)
+    rec = {"stage": stage, "by": a.by, "quote": a.quote, "date": today(),
+           "files": {rel: sha256(root / rel) for rel in files}}
     (root / "bra" / "approvals").mkdir(parents=True, exist_ok=True)
-    (root / APPROVAL).write_text(json.dumps(rec, indent=1) + "\n")
-    print(f"approval recorded in {APPROVAL}; any later edit to intake or design reopens it")
+    (root / dest).write_text(json.dumps(rec, indent=1) + "\n")
+    what = "the question" if stage == "question" else "intake or design"
+    print(f"approval recorded in {dest}; any later edit to {what} reopens it")
     return 0
+
+
+def check_question_approval(root: Path) -> Findings:
+    F = Findings()
+    rec = load(root, QUESTION_APPROVAL)
+    if rec is None:
+        F.h("QA1", "the question is not approved by the author (bra_gate.py approve --stage question --quote ...)")
+        return F
+    for rel in QUESTION_APPROVED_FILES:
+        p = root / rel
+        if not p.is_file() or (rec.get("files") or {}).get(rel) != sha256(p):
+            F.h("QA2", f"{rel} changed after approval on {rec.get('date')}; ask the author to approve again")
+    return F
 
 
 def check_approval(root: Path) -> Findings:
@@ -394,13 +586,210 @@ def check_approval(root: Path) -> Findings:
     return F
 
 
-def cmd_status(a) -> int:
-    root = Path(a.root).expanduser().resolve()
+def check_status(root: Path) -> Findings:
+    """Every gate that must pass before analysis scripts run, in stage order: intake, question (and the
+    author's approval of it), design (and the author's approval of it)."""
     F = Findings()
-    for chk in (check_intake(root), check_design(root), check_approval(root)):
+    for chk in (check_intake(root), check_question(root), check_question_approval(root), check_design(root),
+                check_approval(root)):
         F.hard += chk.hard
         F.warn += chk.warn
-    return F.emit("status", a.json)
+    return F
+
+
+def cmd_status(a) -> int:
+    return check_status(Path(a.root).expanduser().resolve()).emit("status", a.json)
+
+
+# ----------------------------------------------------------------------------------------------- contrast
+CONTRAST_FILE = "bra/contrast.json"
+CONTRAST_FIXED = ("sample", "patient", "group", "pair_id", "site", "batch", "regimen")
+CONTRAST_FACTORS = ("site", "batch", "regimen")
+
+
+def _contrast_rows(table: Path, F: Findings) -> tuple[list[dict], list[str]]:
+    """Rows of the patient-level table and its target cell-type columns (every column that is not fixed)."""
+    try:
+        with open(table, newline="", encoding="utf-8-sig") as f:
+            reader = csv.DictReader(f)
+            cols = [c.strip() for c in (reader.fieldnames or [])]
+            rows = [{(k or "").strip(): (v or "").strip() for k, v in r.items()} for r in reader]
+    except (OSError, csv.Error, UnicodeDecodeError) as exc:
+        F.h("C0", f"cannot read {table.name}: {exc}")
+        return [], []
+    for need in ("sample", "patient", "group"):
+        if need not in cols:
+            F.h("C0", f"column '{need}' is missing (columns: sample, patient, group, pair_id, site, batch, regimen, "
+                      "then one column of cells after QC per target cell type)")
+    targets = [c for c in cols if c and c not in CONTRAST_FIXED]
+    if not targets:
+        F.h("C0", "no target cell-type column: add one column of cells after QC per target cell type")
+    if not rows:
+        F.h("C0", "the table has no rows")
+    for i, r in enumerate(rows, 2):
+        for t in targets:
+            try:
+                n = float(r.get(t) or 0)
+                if n < 0 or n != int(n):
+                    raise ValueError
+                r[t] = int(n)
+            except ValueError:
+                F.h("C0", f"line {i}: {t} = '{r.get(t)}' is not a whole number of cells")
+                r[t] = 0
+        for need in ("sample", "patient", "group"):
+            if need in cols and not r.get(need):
+                F.h("C0", f"line {i}: {need} is empty")
+    return rows, targets
+
+
+def contrast_findings(rows: list[dict], targets: list[str], design: dict) -> tuple[Findings, dict]:
+    """C1-C5 on the post-QC patient-level table. Returns the findings and a per-target summary."""
+    F = Findings()
+    mp = design.get("min_patients_per_group", MIN_PATIENTS)
+    mp = mp if isinstance(mp, int) and not isinstance(mp, bool) and mp >= 2 else MIN_PATIENTS
+    comp = design.get("comparison") or {}
+    declared = [str(g) for g in comp.get("groups") or [] if g != ""]
+    in_table = sorted({r["group"] for r in rows if r.get("group")})
+    groups = declared or in_table
+    rows = [r for r in rows if r.get("group") in groups]
+    unit = design.get("unit_of_analysis") or "patient"
+
+    # C5 patients per arm, whatever the cell type
+    for g in groups:
+        n = len({r["patient"] for r in rows if r["group"] == g and r.get("patient")})
+        if n == 0:
+            F.h("C1", f"group '{g}' has no sample left after QC")
+        elif n < 3:
+            F.w("C5", f"group '{g}' has {n} patient(s) after QC; fewer than 3 per arm, report as exploratory")
+
+    # C2 a declared pair lost one member (the sample itself is gone)
+    paired = bool(design.get("paired"))
+    pairs: dict[str, list[dict]] = {}
+    for r in rows:
+        if r.get("pair_id"):
+            pairs.setdefault(r["pair_id"], []).append(r)
+    if paired and not pairs:
+        F.h("C2", "the design is paired but the table has no pair_id; give each pair one id on both members")
+    broken = set()
+    for pid, members in sorted(pairs.items()):
+        have = {m["group"] for m in members}
+        lost = [g for g in groups if g not in have]
+        if lost or len(members) < 2:
+            broken.add(pid)
+            F.h("C2", f"pair '{pid}' lost its {', '.join(lost) or 'second'} member after QC; drop the whole pair "
+                      "from the paired contrast and say so, or the test is no longer paired")
+
+    # C3 site, batch or regimen perfectly separates the groups
+    n_pat = len({r["patient"] for r in rows if r.get("patient")})
+    excused = {str(e.get("factor")): str(e.get("reason") or "").strip()
+               for e in design.get("contrast_exceptions") or [] if isinstance(e, dict)}
+    for fac in CONTRAST_FACTORS:
+        levels: dict[str, set] = {}
+        for r in rows:
+            if r.get(fac):
+                levels.setdefault(r[fac], set()).add(r["group"])
+        # one level per patient or per sample is the replicate itself, not a shared factor
+        if len(groups) < 2 or len(levels) < 2 or len(levels) >= n_pat or fac == comp.get("variable"):
+            continue
+        if all(len(gs) == 1 for gs in levels.values()):
+            msg = (f"{fac} perfectly separates the groups ({', '.join(f'{k}: {sorted(v)[0]}' for k, v in sorted(levels.items()))}); "
+                   f"the group effect cannot be told apart from {fac}, and batch correction does not fix it")
+            if len(excused.get(fac, "")) >= 8:
+                F.w("C3", msg + f" [design.contrast_exceptions: {excused[fac]}]")
+            else:
+                F.h("C3", msg)
+
+    # C1, C4 per target cell type
+    summary: dict[str, dict] = {}
+    for t in targets:
+        summary[t] = {}
+        for g in groups:
+            cells: dict[str, int] = {}
+            for r in rows:
+                if r["group"] == g and r.get("patient"):
+                    cells[r["patient"]] = cells.get(r["patient"], 0) + int(r.get(t) or 0)
+            with_cells = {p: n for p, n in cells.items() if n > 0}
+            total = sum(with_cells.values())
+            top = max(with_cells.items(), key=lambda kv: (kv[1], kv[0])) if with_cells else ("", 0)
+            share = round(top[1] / total, 3) if total else 0.0
+            summary[t][g] = {"patients": len(with_cells), "cells": total, "top_patient": top[0],
+                             "top_patient_share": share}
+            if len(with_cells) < mp:
+                F.h("C1", f"{t}: group '{g}' has {len(with_cells)} {unit}(s) with cells after QC, fewer than the "
+                          f"design's minimum of {mp} ({total} cells do not replace missing {unit}s)")
+            elif len(with_cells) < 3:
+                F.w("C5", f"{t}: group '{g}' has {len(with_cells)} patients with cells; fewer than 3 per arm")
+            if len(with_cells) >= 2 and share > 0.5:
+                F.w("C4", f"{t}: patient {top[0]} gives {top[1]} of {total} cells ({share:.0%}) in group '{g}'; "
+                          "show the result without this patient (L030)")
+        if pairs:
+            complete = 0
+            for pid, members in sorted(pairs.items()):
+                if pid in broken:
+                    continue
+                empty = sorted({m["group"] for m in members
+                                if sum(int(x.get(t) or 0) for x in members if x["group"] == m["group"]) == 0})
+                if empty:
+                    F.w("C2", f"{t}: pair '{pid}' has no cells in {', '.join(empty)}; it cannot enter the paired "
+                              "test for this cell type")
+                else:
+                    complete += 1
+            summary[t]["complete_pairs"] = complete
+            if paired and complete < mp:
+                F.h("C2", f"{t}: {complete} complete pair(s) after QC, fewer than the design's minimum of {mp}")
+    return F, {"groups": groups, "min_patients_per_group": mp, "targets": summary}
+
+
+def cmd_contrast(a) -> int:
+    root = Path(a.root).expanduser().resolve()
+    table = Path(a.table).expanduser()
+    table = table if table.is_absolute() else root / table
+    design = load(root, "bra/design.json")
+    F = Findings()
+    if design is None:
+        F.h("C0", "bra/design.json is missing; the contrast check reads the comparison and the minimum from it")
+        return F.emit("contrast", a.json)
+    if not table.is_file():
+        F.h("C0", f"{a.table} not found")
+        return F.emit("contrast", a.json)
+    rows, targets = _contrast_rows(table, F)
+    summary: dict = {}
+    if not F.hard:
+        F, summary = contrast_findings(rows, targets, design)
+    try:
+        rel = str(table.resolve().relative_to(root))
+    except ValueError:
+        rel = str(table.resolve())
+    rec = {"table": rel, "table_sha256": sha256(table), "design_sha256": sha256(root / "bra/design.json"),
+           "date": today(), **summary, "hard": F.hard, "warn": F.warn}
+    (root / CONTRAST_FILE).write_text(json.dumps(rec, indent=1) + "\n")
+    return F.emit("contrast", a.json)
+
+
+def check_contrast(root: Path) -> Findings:
+    """The stored result of the last `contrast` run. Stale when the table or the design changed since."""
+    F = Findings()
+    rec = load(root, CONTRAST_FILE)
+    if rec is None:
+        F.h("C0", f"{CONTRAST_FILE} is missing: after QC run `bra_gate.py contrast --root <project> <table.csv>` "
+                  "before any inferential script")
+        return F
+    F.hard += [str(x) for x in rec.get("hard") or []]
+    F.warn += [str(x) for x in rec.get("warn") or []]
+    dp = root / "bra/design.json"
+    if not dp.is_file() or sha256(dp) != rec.get("design_sha256"):
+        F.h("C0", "bra/design.json changed after the contrast check; run `bra_gate.py contrast` again")
+    tp = Path(str(rec.get("table") or ""))
+    tp = tp if tp.is_absolute() else root / tp
+    if not rec.get("table") or not tp.is_file():
+        F.h("C0", f"the contrast table {rec.get('table')} is gone; run `bra_gate.py contrast` again")
+    elif sha256(tp) != rec.get("table_sha256"):
+        F.h("C0", f"{rec.get('table')} changed after the contrast check; run `bra_gate.py contrast` again")
+    return F
+
+
+def needs_contrast(design: dict | None) -> bool:
+    return bool(design) and design.get("test_level") in CONTRAST_LEVELS
 
 
 # ----------------------------------------------------------------------------------------------- lint
@@ -657,10 +1046,7 @@ def check_pack_gaps(F: Findings, text: str, skills_body: str) -> None:
 
 
 def check_report(root: Path, report: Path) -> Findings:
-    F = Findings()
-    for chk in (check_intake(root), check_design(root), check_approval(root)):
-        F.hard += chk.hard
-        F.warn += chk.warn
+    F = check_status(root)
     if not report.is_file():
         F.h("R0", f"{report} not found")
         return F
@@ -723,14 +1109,19 @@ def main(argv=None) -> int:
     p.add_argument("--name", required=True)
     p.add_argument("--question", required=True)
     p.add_argument("--modality", required=True)
-    for name in ("intake", "design", "status"):
+    for name in ("intake", "question", "design", "status"):
         p = sub.add_parser(name)
         p.add_argument("--root", required=True)
         p.add_argument("--json", action="store_true")
     p = sub.add_parser("approve")
     p.add_argument("--root", required=True)
+    p.add_argument("--stage", choices=("question", "design"), default="design")
     p.add_argument("--by", required=True)
     p.add_argument("--quote", required=True)
+    p = sub.add_parser("contrast")
+    p.add_argument("--root", required=True)
+    p.add_argument("--json", action="store_true")
+    p.add_argument("table")
     p = sub.add_parser("lint")
     p.add_argument("--root")
     p.add_argument("--json", action="store_true")
@@ -744,8 +1135,12 @@ def main(argv=None) -> int:
         return cmd_init(a)
     if a.cmd == "intake":
         return cmd_check(a, check_intake, "intake")
+    if a.cmd == "question":
+        return cmd_check(a, check_question, "question")
     if a.cmd == "design":
         return cmd_check(a, check_design, "design")
+    if a.cmd == "contrast":
+        return cmd_contrast(a)
     if a.cmd == "approve":
         return cmd_approve(a)
     if a.cmd == "status":
