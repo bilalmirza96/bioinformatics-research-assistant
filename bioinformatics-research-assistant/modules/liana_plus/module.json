@@ -7,10 +7,15 @@
  "question_types": [
   "cell_communication"
  ],
- "answers": "Gold-standard consensus ligand-receptor & multi-view intracellular/extracellular communication framework (aggregates CellPhoneDB, CellChat, Connectome, NATMI, SingleCellSignalR + Tensor-cell2cell + spatial bivariate).",
- "extends": [],
+ "answers": "Runs several ligand-receptor scoring methods (CellPhoneDB, CellChat, Connectome, NATMI, SingleCellSignalR and others) on one object and returns a consensus rank; also covers multi-sample, spatial and intracellular analyses.",
+ "extends": [
+  "nichenet_multinichenet",
+  "commot",
+  "mebocost_compass",
+  "decoupler"
+ ],
  "input_contract": [
-  "log1p_matrix",
+  "normalized_expression",
   "cell_type_labels"
  ],
  "output_contract": [
@@ -18,23 +23,26 @@
   "spatial_bivariate_scores"
  ],
  "contraindications": [
-  "Dissociated scRNA-seq L-R calls are HYPOTHESES of physical interaction until validated spatially or functionally."
+  "Ligand-receptor co-expression motivates an experiment; it does not show signalling.",
+  "Calls from dissociated scRNA-seq are hypotheses of physical interaction until tested in spatial data or at the bench.",
+  "A consensus rank is agreement between methods that share the same input and the same prior knowledge; it is not independent confirmation.",
+  "Needs cell-type labels; between-condition comparisons need donor-level replication."
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "LIANA+",
+  "name": "liana",
   "url": "https://pypi.org/project/liana/",
-  "install": "",
+  "install": "pip install liana",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41556-024-01469-w",
+  "pmid": "39223377",
+  "title": "LIANA+ provides an all-in-one framework for cell–cell communication inference",
+  "journal": "Nature Cell Biology",
+  "year": "2024"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -46,16 +54,20 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call.",
+  "Author decision (module batch brief 2026-12-02; BRA lint S9, L029): differential expression between conditions is tested at the donor level, by pseudobulk or a donor-level mixed model, never by a cell-level test across conditions."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41556-024-01469-w type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Consensus Multi-Method CCC",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://www.sc-best-practices.org/"
- }
+ },
+ "notes": "The README of github.com/saezlab/liana-py asks users to cite the LIANA+ paper (paper.doi) and Dimitrov et al., Nat Commun 2022, doi:10.1038/s41467-022-30755-0 (Crossref journal-article, opened 2026-12-02). That 2022 comparison of 16 resources and 7 methods is by the LIANA authors, so it is not recorded as an independent benchmark. Package licence BSD 3-Clause (LICENSE)."
 }
