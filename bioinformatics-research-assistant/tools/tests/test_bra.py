@@ -498,17 +498,18 @@ def test_registry_refuses_master_registry_flag(tmp_path):
 def test_router_is_small_and_routes_every_stage():
     text = (PLUGIN / "skills/bioinformatics-research-assistant/SKILL.md").read_text()
     assert len(text.split()) * 1.33 < 1000, "router over its 1000-token budget"
-    for stage in ("project-init", "intake", "question", "design", "analyze", "report", "resume-project"):
+    for stage in ("project-init", "intake", "question", "design", "analyze", "survival", "report", "resume-project"):
         assert f"skills/internal/{stage}/SKILL.md" in text
         assert (PLUGIN / f"skills/internal/{stage}/SKILL.md").is_file()
 
 
 def test_no_analysis_skills_of_our_own():
     # Author directive 2026-11-28: methods come only from bioSkills and K-Dense. BRA's skills are the router and
-    # the seven process stages; any other SKILL.md would be a home-grown analysis skill.
+    # the eight process stages (survival added 2026-12-02, author directive A1: process only, the methods are
+    # pack skills and modules); any other SKILL.md would be a home-grown analysis skill.
     found = sorted(p.parent.name for p in (PLUGIN / "skills").rglob("SKILL.md"))
     assert found == sorted(["bioinformatics-research-assistant", "project-init", "intake", "question", "design", "analyze",
-                            "report", "resume-project"]), found
+                            "survival", "report", "resume-project"]), found
     router = (PLUGIN / "skills/bioinformatics-research-assistant/SKILL.md").read_text()
     assert "BRA writes no analysis skills of its own" in router
 
@@ -1612,3 +1613,245 @@ def test_report_gate_needs_receipts_and_the_run_status_table(tmp_path):
     assert codes() == {"R8"}
     fake_receipt(root, "scripts/01_qc.py", exit_status=1, stamp="20991231T235959Z")   # a later, failed run
     assert any(x.startswith("R8") and "failed" in x for x in G.check_report(root, rp).hard)
+
+
+# ------------------------------------------------- survival stage (plan section 6, author directive A1, Astra C)
+CUT_R = 'set.seed(42)\nlibrary(survminer)\nres.cut <- surv_cutpoint(d, time = "time", event = "event", variables = "score")\n'
+
+
+def test_lint_cutpoint_search_needs_the_exploratory_line(tmp_path):
+    hard, _ = lint_codes(tmp_path, CUT_R, "s.R")
+    assert "S17" in hard
+    hard, warn = lint_codes(tmp_path, "# bra: exploratory cutoff\n" + CUT_R, "s.R")
+    assert "S17" not in hard and "S17" in warn                               # allowed, and still flagged for the report
+    for call in ("mt <- maxstat.test(Surv(t, e) ~ x, data=d, smethod='LogRank')", "cutp(fit)",
+                 "res.cat <- surv_categorize(res.cut)", "cp <- cutpointr(d, x, y)"):
+        assert "S17" in lint_codes(tmp_path, "set.seed(42)\n" + call + "\n", "s.R")[0], call
+    assert "S17" in lint_codes(tmp_path, "from cutpoints import optimal_cutpoint\nc = optimal_cutpoint(df)\n")[0]
+    hard, warn = lint_codes(tmp_path, "# maxstat was considered and not used\ncutpoint <- 0.5\nhigh <- d$score > cutpoint\n", "s.R")
+    assert "S17" not in hard | warn                                          # a fixed cutoff is not a search
+
+
+def test_lint_cox_model_needs_a_proportional_hazards_check(tmp_path):
+    py = "from lifelines import CoxPHFitter\ncph = CoxPHFitter()\ncph.fit(df, 'time', 'event')\n"
+    hard, warn = lint_codes(tmp_path, py)
+    assert "S18" in warn and "S18" not in hard
+    assert "S18" not in lint_codes(tmp_path, py + "cph.check_assumptions(df)\n")[1]
+    r = "library(survival)\nfit <- coxph(Surv(t, e) ~ x, data = d)\n"
+    assert "S18" in lint_codes(tmp_path, r, "s.R")[1]
+    assert "S18" not in lint_codes(tmp_path, r + "cox.zph(fit)\n", "s.R")[1]
+    sk = "from sksurv.linear_model import CoxnetSurvivalAnalysis\nm = CoxnetSurvivalAnalysis(l1_ratio=0.9)\n"
+    assert "S18" in lint_codes(tmp_path, sk)[1]
+    assert "S18" not in lint_codes(tmp_path, sk + "res = proportional_hazard_test(cph, df)\n")[1]
+    assert "S18" not in lint_codes(tmp_path, "# coxph is fitted in 07_cox.R\nx <- 1\n", "s.R")[1]
+
+
+SURV_SCRIPT = ("import json\n"
+               "outcome = ['os_months', 'os_event']\n"
+               "json.dump({'hr': 1.4, 'cols': outcome}, open('Reports/cox.json', 'w'))\n")
+FEATURE_SCRIPT = ("import json\n# os_months is not read here\n"
+                  "json.dump({'n': 4}, open('Reports/feature.json', 'w'))\n")
+
+
+def survival_project(tmp: Path) -> Path:
+    """An approved project whose question is an outcome association, with the outcome columns named."""
+    root = make_project(tmp)
+    q = write_question(root, question_type="outcome_association", timepoint="pre-treatment",
+                       endpoint="overall survival", time_origin="diagnosis", treatment_arms="controlled",
+                       outcome_columns=["os_months", "os_event"])
+    doc = json.loads((root / "bra/design.json").read_text())
+    doc["estimand"]["endpoint"] = q["endpoint"]
+    (root / "bra/design.json").write_text(json.dumps(doc))
+    assert G.main(["approve", "--root", str(root), "--by", "Author", "--quote", QUOTE]) == 0
+    contrast(root, paired_rows())
+    return root
+
+
+def write_freeze(root: Path, stamp: bool = True, table: str = "patient_id,spp1_fraction\nP1,0.2\nP2,0.4\n", **over) -> int:
+    (root / "Reports/feature_table.csv").write_text(table)
+    doc = dict(G.FREEZE_TEMPLATE, feature="SPP1+ macrophage fraction", definition="scripts/05_feature.py, TAM taxonomy",
+               units="fraction", denominator="recovered myeloid cells", aggregation="cells pooled per patient",
+               qc_exclusions="none", discovery_status="discovered_blind",
+               cutoff={"type": "continuous", "value": "", "source": ""}, time_origin="diagnosis",
+               specimen_timing="at_or_before_origin", feature_table={"path": "Reports/feature_table.csv", "sha256": ""})
+    doc.update(over)
+    (root / G.FREEZE_FILE).write_text(json.dumps(doc))
+    return G.main(["freeze", "--root", str(root)]) if stamp else -1
+
+
+def f_codes(root: Path) -> set:
+    return {x.split(":")[0] for x in G.check_feature_freeze(root).hard}
+
+
+def test_feature_freeze_missing(tmp_path):
+    root = survival_project(tmp_path)
+    assert G.needs_survival(root) and G.outcome_columns(root) == ["os_months", "os_event"]
+    assert f_codes(root) == {"F1"}
+    st = G.check_status(root)                                                 # the feature may not exist yet:
+    assert not st.hard and any(x.startswith("F1") for x in st.warn)           # status warns, omics scripts still run
+    (root / "scripts/05_feature.py").write_text(FEATURE_SCRIPT)               # names an outcome column in a comment only
+    assert run_script(root, "scripts/05_feature.py").returncode == 0
+    (root / "scripts/06_cox.py").write_text(SURV_SCRIPT)
+    assert G.reads_outcomes(root / "scripts/06_cox.py", G.outcome_columns(root)) == ["os_months", "os_event"]
+    r = run_script(root, "scripts/06_cox.py")                                 # reads outcomes: refused without a freeze
+    assert r.returncode != 0 and "feature freeze is not in order" in r.stderr and "F1" in r.stderr
+    assert [x["script"] for x in G.load_receipts(root)] == ["scripts/05_feature.py"]
+    fake_receipt(root, "scripts/06_cox.py", stamp="20200101T000000Z")         # it ran anyway, with no freeze
+    assert f_codes(root) == {"F1", "F4"} and {x.split(":")[0] for x in G.check_status(root).hard} == {"F1", "F4"}
+    assert G.main(["freeze", "--root", str(root)]) == 1                       # writes the template to fill
+    assert json.loads((root / G.FREEZE_FILE).read_text()) == G.FREEZE_TEMPLATE
+
+
+def test_feature_freeze_not_needed_for_other_question_types(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    assert not G.needs_survival(root)
+    assert not G.freeze_for_status(root).hard and not G.freeze_for_status(root).warn
+    (root / "scripts/06_cox.py").write_text(SURV_SCRIPT)
+    contrast(root, paired_rows())
+    assert run_script(root, "scripts/06_cox.py").returncode == 0
+
+
+def test_feature_freeze_present_and_its_fields(tmp_path):
+    root = survival_project(tmp_path)
+    assert write_freeze(root, stamp=False) == -1 and f_codes(root) == {"F3"}  # filled but not stamped
+    assert write_freeze(root) == 0 and not f_codes(root)
+    doc = json.loads((root / G.FREEZE_FILE).read_text())
+    assert doc["feature_table"]["sha256"] == sha(root / "Reports/feature_table.csv") and doc["frozen_utc"].endswith("Z")
+    assert not G.check_status(root).hard
+    assert G.main(["survival", "--root", str(root)]) == 0
+    before = (root / G.FREEZE_FILE).read_text()
+    assert G.main(["freeze", "--root", str(root)]) == 0                       # unchanged table: not stamped again
+    assert (root / G.FREEZE_FILE).read_text() == before
+    for over, code in (({"denominator": ""}, "F2"), ({"units": "unknown"}, "F2"), ({"discovery_status": "new"}, "F2"),
+                       ({"cutoff": {"type": "prespecified", "value": "0.3", "source": ""}}, "F2"),
+                       ({"specimen_timing": "after_origin"}, "F5")):
+        assert write_freeze(root, **over) == 1 and f_codes(root) == {code}, over
+    assert write_freeze(root, specimen_timing="after_origin", landmark="date of resection") == 0
+    assert write_freeze(root, table="patient_id,spp1_fraction,os_event\nP1,0.2,1\n") == 1 and f_codes(root) == {"F6"}
+    assert write_freeze(root) == 0
+    (root / "Reports/feature_table.csv").write_text("patient_id,spp1_fraction\nP1,0.9\nP2,0.4\n")
+    assert f_codes(root) == {"F3"} and any(x.startswith("F3") for x in G.check_status(root).hard)
+    assert G.main(["freeze", "--root", str(root)]) == 0 and not f_codes(root)    # a new freeze of the new table
+    q = json.loads((root / "bra/question.json").read_text())                  # no outcome column named anywhere
+    q["outcome_columns"] = []
+    (root / "bra/question.json").write_text(json.dumps(q))
+    assert "F2" in f_codes(root)
+    assert write_freeze(root, outcome_columns=["os_months"]) == 0 and G.outcome_columns(root) == ["os_months"]
+
+
+def test_feature_freeze_written_after_an_outcome_reading_run(tmp_path):
+    root = survival_project(tmp_path)
+    assert write_freeze(root) == 0
+    (root / "scripts/06_cox.py").write_text(SURV_SCRIPT)
+    assert run_script(root, "scripts/06_cox.py").returncode == 0              # freeze first, then the outcome script
+    assert not f_codes(root)
+    up = lambda: subprocess.run([sys.executable, str(REG_TOOL), "--root", str(root), "upsert", "--id", "COX.hr",  # noqa: E731
+                                 "--label", "x", "--value", "1.4", "--script", "scripts/06_cox.py",
+                                 "--source-file", "Reports/cox.json"], capture_output=True, text=True)
+    assert "bra_registry: refused" not in up().stderr
+    rec = root / f"bra/runs/{G.load_receipts(root)[-1]['id']}.json"           # the same run, dated before the freeze
+    doc = json.loads(rec.read_text())
+    doc["start_utc"] = doc["end_utc"] = "2020-01-01T00:00:00Z"
+    rec.write_text(json.dumps(doc))
+    assert f_codes(root) == {"F4"}
+    st = G.check_status(root)                                                 # status lets the script run again
+    assert not st.hard and any(x.startswith("F4") for x in st.warn)
+    r = up()                                                                  # but its result is not registered
+    assert r.returncode != 0 and "F4" in r.stderr and "started before" in r.stderr
+    assert not G.check_feature_freeze(root, ["scripts/05_other.py"]).hard     # F4 is limited to the named scripts
+    write_registry(root, "scripts/06_cox.py")                                 # the report gate refuses it too
+    rp = root / "Reports/analysis_report_test_2026-12-02.md"
+    rp.write_text(report_body(status_table(f"| DE x | yes | {doc['id']} | DE.x |")))
+    assert {x.split(":")[0] for x in G.check_report(root, rp).hard} == {"F4"}
+    (root / G.REGISTRY).unlink()
+    rp.unlink()
+    assert run_script(root, "scripts/06_cox.py").returncode == 0              # run again on the frozen feature
+    assert not f_codes(root) and "bra_registry: refused" not in up().stderr
+
+
+def set_methods(root: Path, ids: list) -> None:
+    doc = json.loads((root / "bra/design.json").read_text())
+    doc["methods"] = ids
+    (root / "bra/design.json").write_text(json.dumps(doc))
+    assert G.main(["approve", "--root", str(root), "--by", "Author", "--quote", QUOTE]) == 0
+    contrast(root, paired_rows())
+
+
+def test_registry_refuses_blocked_planned_method_and_missing_inspection(tmp_path):
+    root = receipt_project(tmp_path)
+    (root / "scripts/03_de.py").write_text(OK_SCRIPT)
+    assert run_script(root, "scripts/03_de.py").returncode == 0               # no design.methods: nothing to check
+    assert "bra_registry: refused" not in upsert(root, "scripts/03_de.py").stderr
+    set_methods(root, ["pseudobulk_deseq2_edger"])                            # needs raw_counts and >= 3 donors
+    for r in (run_script(root, "scripts/03_de.py"), upsert(root, "scripts/03_de.py")):
+        assert r.returncode != 0 and "bra/inspection.json is missing" in r.stderr and "design.methods" in r.stderr
+    inspect(root, write_h5ad(root / "data/raw/m.h5ad", counts_layer=False, donor_col=None))   # normalized only
+    for r in (run_script(root, "scripts/03_de.py"), upsert(root, "scripts/03_de.py")):
+        assert r.returncode != 0 and "fails its input check" in r.stderr
+        assert "M1" in r.stderr and "pseudobulk_deseq2_edger" in r.stderr and "raw_counts" in r.stderr
+    n = len(G.load_receipts(root))
+    set_methods(root, ["decoupler", "no_such_module_id"])                     # nothing the inspection must show
+    r = run_script(root, "scripts/03_de.py")
+    assert r.returncode == 0 and "not checked" in r.stderr and len(G.load_receipts(root)) == n + 1
+    set_methods(root, ["pseudobulk_deseq2_edger"])
+    inspect(root, write_h5ad(root / "data/raw/x.h5ad"))                       # counts and 4 donors: the check passes
+    assert run_script(root, "scripts/03_de.py").returncode == 0
+    assert "bra_registry: refused" not in upsert(root, "scripts/03_de.py").stderr
+
+
+SURVIVAL_MODULES = ("km_logrank_survival", "cox_lifelines", "penalized_cox_glmnet", "random_survival_forest",
+                    "time_dependent_roc", "landmark_analysis")
+
+
+def test_suggester_returns_the_survival_modules(tmp_path, capsys):
+    root = make_project(tmp_path)
+    ask = dict(timepoint="pre-treatment", endpoint="overall survival", time_origin="diagnosis", treatment_arms="controlled")
+
+    def suggest(qt: str) -> tuple[dict, dict]:
+        write_question(root, approve=False, question_type=qt, **ask)
+        capsys.readouterr()
+        assert BS.main(["--root", str(root), "--json"]) == 0
+        s = json.loads(capsys.readouterr().out)
+        return {a["id"]: a for a in s["answers"]}, {e["id"]: e for e in s["extensions"]}
+
+    ans, ext = suggest("outcome_association")
+    assert set(SURVIVAL_MODULES) <= set(ans)
+    assert all(ans[i]["first_choice"] for i in SURVIVAL_MODULES)
+    assert ans["cox_lifelines"]["source"] == "pack skill bio-clinical-biostatistics-survival-analysis"
+    assert ans["random_survival_forest"]["source"] == "pack skill scikit-survival"
+    assert "maxstat_cutpoint" not in ans and ext["maxstat_cutpoint"]["role"] == "extension"   # never an answer
+    assert ext["maxstat_cutpoint"]["answers"].startswith("EXPLORATORY ONLY")
+    ans, _ = suggest("response_prediction")
+    assert "logistic_response_model" in ans
+    ans, _ = suggest("signature_validation")
+    assert {"gsva_ssgsea_scoring", "cox_lifelines", "time_dependent_roc"} <= set(ans)
+    mods = G.load_catalog()
+    for src in ("pseudobulk_deseq2_edger", "decoupler", "cnmf", "copykat_scevan"):       # omics steps lead to survival
+        assert "cox_lifelines" in mods[src]["extends"], src
+    example = (PLUGIN / "modules/maxstat_cutpoint/example.R").read_text()
+    assert "# bra: exploratory cutoff" in example
+    F = G.lint_file(PLUGIN / "modules/maxstat_cutpoint/example.R", None)
+    assert not F.hard and any(x.startswith("S17") for x in F.warn)
+
+
+def test_survival_stage_is_wired_into_the_skills():
+    skill = (PLUGIN / "skills/internal/survival/SKILL.md").read_text()
+    for needle in ("bra/feature_freeze.json", "bra_gate.py freeze", "denominator", "time origin", "# bra: exploratory cutoff",
+                   "events per", "proportional hazards", "patient overlap", "logistic", "Small cohorts",
+                   "bio-clinical-biostatistics-survival-analysis", "bio-machine-learning-survival-analysis",
+                   "scikit-survival", *SURVIVAL_MODULES, "maxstat_cutpoint", "gsva_ssgsea_scoring"):
+        assert needle in skill, needle
+    assert len(skill.split()) < 1100, "the survival stage is process only and stays short"
+    question = (PLUGIN / "skills/internal/question/SKILL.md").read_text()
+    assert "skills/internal/survival/SKILL.md" in question and "outcome_columns" in question
+    assert "outcome_columns" in G.QUESTION_TEMPLATE
+    analyze = (PLUGIN / "skills/internal/analyze/SKILL.md").read_text()
+    assert "S1-S18" in analyze and "skills/internal/survival/SKILL.md" in analyze and "design.methods" in analyze
+    rigor = (PLUGIN / "skills/references/rigor-standards.md").read_text()
+    for code in ("| S17 |", "| S18 |", "| F1-F6 |"):
+        assert code in rigor, code
+    handoff = (PLUGIN / "skills/references/handoff-to-cra.md").read_text()
+    assert "Both plugins can fit survival" in handoff and "bra/feature_freeze.json" in handoff
+    assert "frozen patient-level feature table" in handoff
+    examples = (PLUGIN / "skills/internal/analyze/references/workflow-examples.md").read_text()
+    assert "skills/internal/survival/SKILL.md" in examples and "Tool: survival_curve" not in examples
