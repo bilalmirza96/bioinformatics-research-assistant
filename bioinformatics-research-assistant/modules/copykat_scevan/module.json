@@ -11,7 +11,8 @@
  "extends": [
   "numbat",
   "infercnv",
-  "scomatic"
+  "scomatic",
+  "cox_lifelines"
  ],
  "input_contract": [
   "raw_counts"
