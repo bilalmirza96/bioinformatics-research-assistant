@@ -7,8 +7,12 @@
  "question_types": [
   "trajectory_fate"
  ],
- "answers": "Modular Markov-chain fate mapping combining arbitrary kernels (Pseudotime, CytoTRACE, RealTime/Moscot, Velocity, Connectivity) without relying solely on fragile RNA velocity.",
- "extends": [],
+ "answers": "Computes macrostates, fate probabilities and driver genes from a Markov chain built with one or more kernels (pseudotime, CytoTRACE, real time, velocity, connectivity).",
+ "extends": [
+  "moscot",
+  "palantir_cytotrace2",
+  "scvelo_velovi"
+ ],
  "input_contract": [
   "integrated_latent_space",
   "multi_view_kernels"
@@ -23,19 +27,19 @@
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "CellRank 2",
+  "name": "cellrank",
   "url": "https://pypi.org/project/cellrank/",
-  "install": "",
+  "install": "pip install cellrank",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41592-024-02303-9",
+  "pmid": "38871986",
+  "title": "CellRank 2: unified fate mapping in multiview single-cell data",
+  "journal": "Nature Methods",
+  "year": "2024"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -49,14 +53,15 @@
  },
  "author_decisions": [],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-024-02303-9 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Modular Fate Mapping",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://www.sc-best-practices.org/"
- }
+ },
+ "notes": "No independent benchmark DOI was opened for this module; the registry's citation text is a lead only."
 }
