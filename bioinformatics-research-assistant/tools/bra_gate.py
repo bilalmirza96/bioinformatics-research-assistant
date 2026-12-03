@@ -72,6 +72,10 @@ Why each check exists (lessons ported from CRA, ids kept):
   R8-R9  Astra review D7: a draft script is not a completed analysis. Every registry key needs a successful run
          receipt (bra/runs/, written by `bra_registry.py run`) for the script as it is now, and the report says
          for each result whether it was planned, ran and was verified
+  R10-R11 Astra review C, D4 ("cap the claim and specify a falsifier"): each headline finding gets one table with
+         its effect and CI, denominator, strongest alternative explanation, positive and negative control, claim
+         ceiling (one of CLAIM_CEILINGS), the evidence level of each method, and the next decision. R11 warns on
+         wording above the ceiling
 """
 from __future__ import annotations
 
@@ -175,7 +179,7 @@ def cmd_init(a) -> int:
         print(f"bra_gate: {pj} already exists; left unchanged")
         return 0
     pj.write_text(json.dumps({"name": a.name, "question": a.question, "modality": a.modality,
-                              "created": today(), "bra_version": "0.1.0"}, indent=1) + "\n")
+                              "created": today(), "bra_version": "0.3.0"}, indent=1) + "\n")
     for rel, doc in (("bra/intake.json", INTAKE_TEMPLATE), ("bra/question.json", QUESTION_TEMPLATE),
                      ("bra/design.json", DESIGN_TEMPLATE)):
         if not (root / rel).exists():
@@ -1568,7 +1572,7 @@ def cmd_lint(a) -> int:
 # ----------------------------------------------------------------------------------------------- report
 REPORT_SECTIONS = [
     "Question", "Data and provenance", "Sample metadata", "Design", "Skills used", "Pack gaps", "Methods", "Quality control",
-    "Results", "Sensitivity analyses", "Validation", "Limitations", "Reproducibility", "Files",
+    "Results", "Sensitivity analyses", "Validation", "Headline review", "Limitations", "Reproducibility", "Files",
 ]
 
 
@@ -1671,6 +1675,101 @@ def check_run_status(F: Findings, root: Path, text: str, results: dict) -> None:
         F.h("R9", f"registry key {key} is not in the run-status table")
 
 
+# R10: the headline review. One table per headline finding, one row per item (first cell names the item).
+CLAIM_CEILINGS = ("putative state", "association", "mechanism needs experiment", "validated in independent cohort")
+HEADLINE_ITEMS = ("finding", "effect", "denominator", "strongest alternative", "positive control", "negative control",
+                  "claim ceiling", "method evidence", "next decision")
+NEXT_DECISION = re.compile(r"^(stop\b|report as exploratory\b|advance to\s+\S.{2,})", re.I)
+EVIDENCE_LEVELS = ("peer_reviewed", "preprint", "software_only", "unverified")
+METHOD_LEVEL = re.compile(r"([\w.\-]+)\s*[:=(]\s*(" + "|".join(EVIDENCE_LEVELS) + r")\b")
+EVIDENCE_WORD = re.compile(r"\b(" + "|".join(EVIDENCE_LEVELS) + r"|not in (?:the )?catalog)\b", re.I)
+NO_ESTIMATE = re.compile(r"^(descriptive|no estimate)\b", re.I)
+ABOVE_CEILING = re.compile(r"\b(causes?|caused|drives?|driven by|mechanism|mediates?|pathway activation|"
+                           r"signal(?:l)?ing|predicts? benefit)\b", re.I)
+PRACTICE = re.compile(r"practice[- ]changing", re.I)
+
+
+def _plain(cell: str) -> str:
+    return re.sub(r"[`*]", "", cell or "").strip()
+
+
+def _section_deep(text: str, name: str) -> str | None:
+    """Like _section, but keeps deeper sub-headings: the body runs to the next heading of the same or a higher
+    level (a finding may sit under its own ### heading)."""
+    m = re.search(rf"^(#{{2,3}})\s+(?:\d+[.)]\s*)?{name}.*?$", text, re.M | re.I)
+    if not m:
+        return None
+    rest = text[m.end():]
+    nxt = re.search(rf"^#{{1,{len(m.group(1))}}}\s", rest, re.M)
+    return rest[:nxt.start()] if nxt else rest
+
+
+def check_headline(F: Findings, root: Path, text: str) -> None:
+    """R10: every headline finding has a complete table and a claim ceiling from the list. R11 (warning): wording
+    above the ceiling."""
+    body = _section_deep(text, "Headline review")
+    if body is None:
+        return  # R1 already reports the missing section
+    # a headline table is any table in the section with at least two of the item rows (so a table that lacks
+    # its ceiling row is still checked, not skipped)
+    tables = [t for t in _tables(body)
+              if sum(any(_plain(r[0]).lower().startswith(k) for k in HEADLINE_ITEMS) for r in t if r) >= 2]
+    if not tables:
+        F.h("R10", "Headline review must hold one table per headline finding, with the rows: "
+                   "Finding, Effect (95% CI), Denominator, Strongest alternative explanation, Positive control, "
+                   "Negative control, Claim ceiling, Method evidence, Next decision")
+        return
+    design = load(root, "bra/design.json") or {}
+    val = design.get("validation") or {}
+    catalog = load_catalog()
+    for i, table in enumerate(tables, 1):
+        row: dict[str, str] = {}
+        for r in table:
+            key = next((k for k in HEADLINE_ITEMS if r and _plain(r[0]).lower().startswith(k)), None)
+            if key and key not in row:
+                row[key] = _plain(" | ".join(r[1:]))
+        name = f"headline table {i}" + (f" ('{row['finding'][:40]}')" if row.get("finding") else "")
+        for key in HEADLINE_ITEMS:
+            v = row.get(key)
+            if v is None:
+                F.h("R10", f"{name}: the row '{key}' is missing")
+            elif not v or is_placeholder(v) or v.lower() in ("none", "none.", "todo"):
+                F.h("R10", f"{name}: '{key}' is empty; a control that was not run still names what it would be")
+        ceiling = (row.get("claim ceiling") or "").lower().rstrip(".")
+        if row.get("claim ceiling") and ceiling not in CLAIM_CEILINGS:
+            F.h("R10", f"{name}: claim ceiling '{row['claim ceiling']}' must be one of: {'; '.join(CLAIM_CEILINGS)}")
+        if ceiling == "validated in independent cohort" and not (val.get("type") == "external" and val.get("datasets")):
+            F.h("R10", f"{name}: the ceiling 'validated in independent cohort' needs an external validation "
+                       "dataset in bra/design.json (validation.type external, datasets)")
+        eff = row.get("effect") or ""
+        if eff and not NO_ESTIMATE.match(eff) and not (re.search(r"\d", eff) and re.search(r"\bCI\b", eff, re.I)):
+            F.h("R10", f"{name}: Effect must give the estimate with its 95% CI, or start with 'descriptive' "
+                       "when nothing was estimated")
+        den = row.get("denominator") or ""
+        if den and not re.search(r"\d", den):
+            F.h("R10", f"{name}: Denominator must give the number of patients (and cells, when cells are counted)")
+        nd = row.get("next decision") or ""
+        if nd and not NEXT_DECISION.match(nd):
+            F.h("R10", f"{name}: Next decision must start with 'stop', 'report as exploratory' or "
+                       "'advance to <named validation or experiment>'")
+        ev = row.get("method evidence") or ""
+        if ev and not EVIDENCE_WORD.search(ev):
+            F.h("R10", f"{name}: Method evidence must give each method's evidence level from the methods catalog "
+                       f"({', '.join(EVIDENCE_LEVELS)}), or 'not in catalog'")
+        for mid, level in METHOD_LEVEL.findall(ev):
+            have = (catalog.get(mid) or {}).get("evidence_level")
+            if have and have != level:
+                F.h("R10", f"{name}: {mid} is '{have}' in the methods catalog, not '{level}'")
+        find = row.get("finding") or ""
+        if ceiling in CLAIM_CEILINGS[:2] and ABOVE_CEILING.search(find):
+            F.w("R11", f"{name}: the finding says '{ABOVE_CEILING.search(find).group(0)}' but its ceiling is "
+                       f"'{ceiling}'; reword it at the ceiling")
+    if PRACTICE.search(text) and not any("validated in independent cohort" in _plain(c).lower()
+                                         for t in tables for r in t for c in r[1:]):
+        F.w("R11", "the report says 'practice-changing'; no finding is validated in an independent cohort, so "
+                   "remove the word or say what validation is still needed")
+
+
 def check_report(root: Path, report: Path) -> Findings:
     F = check_status(root)
     if not report.is_file():
@@ -1689,6 +1788,7 @@ def check_report(root: Path, report: Path) -> Findings:
         if not re.search(r"\|\s*Stage\s*\|.*\|\s*Skill\s*\|", body, re.I):
             F.h("R2", "Skills used must be a table with Stage and Skill columns")
         check_pack_gaps(F, text, body)
+    check_headline(F, root, text)
     if not re.search(r"\b(seed|random_state)\D{0,12}42\b", text):
         F.h("R3", "Reproducibility must state seed 42")
     if not re.search(r"\b(version|v\d+\.\d+|==\d)", text, re.I):
