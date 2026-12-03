@@ -7,8 +7,13 @@
  "question_types": [
   "perturbation_response"
  ],
- "answers": "Graph neural network leveraging Gene Ontology + co-expression priors to predict single and combinatorial genetic perturbation effects.",
- "extends": [],
+ "answers": "Graph neural network that uses gene-ontology and co-expression graphs to predict the expression change after single-gene or multi-gene perturbations, including gene combinations not measured.",
+ "extends": [
+  "linear_pert_baseline",
+  "cpa_biolord",
+  "state_arc",
+  "celloracle"
+ ],
  "input_contract": [
   "log1p_matrix",
   "perturbation_labels",
@@ -18,26 +23,30 @@
   "predicted_perturbation_effects"
  ],
  "contraindications": [
-  "Must be benchmarked against PCA+Linear baseline (Ahlmann-Eltze et al. Nat Methods 2025) and calibrated perturbation metrics (e.g., cell-eval2 / PDS)."
+  "In an independent benchmark GEARS did not beat simple additive or linear baselines (Ahlmann-Eltze 2025); always report the baseline on the same split.",
+  "Not designed for training across cell types or for transfer between cell types (GEARS README).",
+  "Trained on single-gene data alone it cannot reliably predict combinations (GEARS README).",
+  "Too few cells per perturbation or too few perturbations may not work (GEARS README).",
+  "A prediction is a hypothesis for an experiment, not a measured response."
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "GEARS",
-  "url": "",
-  "install": "",
+  "name": "cell-gears",
+  "url": "https://pypi.org/project/cell-gears/",
+  "install": "pip install cell-gears  # after installing PyTorch Geometric (PyG)",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41587-023-01905-6",
+  "pmid": "37592036",
+  "title": "Predicting transcriptional outcomes of novel multigene perturbations with GEARS",
+  "journal": "Nature Biotechnology",
+  "year": "2024"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1038/s41592-025-02772-6",
+  "finding": "Ahlmann-Eltze, Huber and Anders (Nat Methods 2025) compared five foundation models and two other deep-learning models (GEARS and CPA) with simple baselines for single and double perturbation prediction: none outperformed the baselines.",
   "citation": "Roohani et al. Nat Biotechnol 2024; Ahlmann-Eltze, Huber & Anders Nat Methods 2025 (PMID:40759747, doi:10.1038/s41592-025-02772-6)"
  },
  "pack_skill": "bio-gene-regulatory-networks-perturbation-simulation",
@@ -46,16 +55,20 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "BRA lint S14 (methods review 2026-11-29): a perturbation predictor is reported next to a linear or mean baseline on the same split (module linear_pert_baseline; Ahlmann-Eltze 2025).",
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-023-01905-6 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "GNN Perturbation Predictor",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "verified",
   "source_url": "https://pubmed.ncbi.nlm.nih.gov/40759747/"
- }
+ },
+ "notes": "Install line from the README of github.com/snap-stanford/GEARS (opened 2026-12-02). Licence MIT. The README example uses a CUDA device; the benchmark authors report GEARS also runs on a CPU."
 }
