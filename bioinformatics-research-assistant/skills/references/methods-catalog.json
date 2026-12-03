@@ -3,10 +3,10 @@
  "built_by": "tools/build_catalog.py",
  "author_note": "Author decisions win over any module, pack skill or registry text. Example: doublet detection runs before SoupX or DecontX (author decision 2026-11-29, BRA lint S16); CellBender may still run first on the raw droplet matrix. A module lists the decisions that bind it in `author_decisions`.",
  "counts": {
-  "full": 40,
-  "pointer": 62,
+  "full": 46,
+  "pointer": 65,
   "stub": 1,
-  "total": 103
+  "total": 112
  },
  "modules": [
   {
@@ -3702,7 +3702,9 @@
    "extends": [
     "decoupler",
     "dreamlet_dreampy",
-    "sccoda_sccomp"
+    "sccoda_sccomp",
+    "gsva_ssgsea_scoring",
+    "cox_lifelines"
    ],
    "input_contract": [
     "raw_counts",
@@ -3770,7 +3772,9 @@
    "answers": "Tests shifts in cell-type proportions between conditions with compositional Bayesian models on per-sample cell-type counts; use for labelled clusters and three or more samples per group.",
    "extends": [
     "milo",
-    "pseudobulk_deseq2_edger"
+    "pseudobulk_deseq2_edger",
+    "cox_lifelines",
+    "logistic_response_model"
    ],
    "input_contract": [
     "cell_type_counts_per_sample",
@@ -3971,7 +3975,9 @@
    "answers": "Finds gene expression programs and their per-cell usage without labels by consensus NMF over many restarts; use for identity and activity programs, for example tumour meta-programs.",
    "extends": [
     "spectra",
-    "decoupler"
+    "decoupler",
+    "cox_lifelines",
+    "gsva_ssgsea_scoring"
    ],
    "input_contract": [
     "raw_counts"
@@ -4038,7 +4044,9 @@
    "extends": [
     "pyscenic",
     "spectra",
-    "cnmf"
+    "cnmf",
+    "cox_lifelines",
+    "gsva_ssgsea_scoring"
    ],
    "input_contract": [
     "log1p_matrix_or_de_stats"
@@ -4092,6 +4100,74 @@
     "evidence_status": "unverified",
     "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
    },
+   "status": "full"
+  },
+  {
+   "id": "gsva_ssgsea_scoring",
+   "name": "GSVA and ssGSEA sample-level signature scores",
+   "kind": "full",
+   "stage_id": "S08",
+   "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+   "question_types": [
+    "pathway_program",
+    "signature_validation"
+   ],
+   "answers": "Scores a fixed gene signature in each bulk or pseudobulk sample (GSVA or ssGSEA), giving one patient-level value per signature to freeze and hand to survival or response models.",
+   "extends": [
+    "cox_lifelines",
+    "km_logrank_survival",
+    "time_dependent_roc",
+    "penalized_cox_glmnet"
+   ],
+   "input_contract": [
+    "bulk_expression_matrix",
+    "gene_sets",
+    "one_sample_per_patient"
+   ],
+   "output_contract": [
+    "signature_scores_per_sample"
+   ],
+   "contraindications": [
+    "GSVA scores depend on the other samples in the matrix (kernel CDF across samples): scoring discovery and validation cohorts together leaks information; score each cohort alone, or use ssGSEA with normalize=FALSE for single-sample scores.",
+    "A bulk signature score can support a signature association; it does not show which cell type expresses the signature.",
+    "Use kcdf=\"Poisson\" only for integer counts; keep the default for log-CPM, log-TPM or microarray values (GSVA vignette).",
+    "Very small gene sets give unstable scores; set minSize and report how many signature genes were found.",
+    "Do not score single cells with it as a default; this module is for bulk or pseudobulk samples."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "GSVA",
+    "url": "https://bioconductor.org/packages/release/bioc/html/GSVA.html",
+    "install": "BiocManager::install(\"GSVA\")",
+    "version_tested": "2.6.15"
+   },
+   "paper": {
+    "doi": "10.1186/1471-2105-14-7",
+    "pmid": "",
+    "title": "GSVA: gene set variation analysis for microarray and RNA-Seq data",
+    "journal": "BMC Bioinformatics",
+    "year": "2013"
+   },
+   "evidence_level": "peer_reviewed",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://bioconductor.org/packages/release/bioc/vignettes/GSVA/inst/doc/GSVA.html",
+    "licence": "Artistic-2.0 (GSVA DESCRIPTION, version 3.1.4, devel branch)",
+    "retrieved": "2026-12-02"
+   },
+   "author_decisions": [
+    "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`)."
+   ],
+   "verified": {
+    "by": "verify_evidence.py",
+    "date": "2026-12-02",
+    "how": "Crossref doi:10.1186/1471-2105-14-7 type journal-article; package.url HTTP 200"
+   },
+   "notes": "Code source is the package vignette, section 'Quick start' (vignettes/GSVA.Rmd, read from https://github.com/rcastelo/GSVA, devel branch) and the help page ssgseaParam. ssGSEA itself is Barbie et al., Nature 2009 (doi not opened here). Example run with GSVA 2.6.15, the version installed on the build machine. The pack skill bio-pathway-analysis-gsea covers ranked-list GSEA, not sample-level scores, so this is a full module.",
    "status": "full"
   },
   {
@@ -5149,7 +5225,8 @@
    "extends": [
     "numbat",
     "infercnv",
-    "scomatic"
+    "scomatic",
+    "cox_lifelines"
    ],
    "input_contract": [
     "raw_counts"
@@ -7181,6 +7258,539 @@
     "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11030530/"
    },
    "status": "pointer"
+  },
+  {
+   "id": "cox_lifelines",
+   "name": "Cox proportional hazards model (lifelines)",
+   "kind": "pointer",
+   "stage_id": "S16",
+   "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+   "question_types": [
+    "outcome_association",
+    "signature_validation"
+   ],
+   "answers": "Estimates the hazard ratio of a frozen patient-level feature, kept continuous, with a 95% CI, adjusted for prespecified clinical covariates, and checks proportional hazards.",
+   "extends": [
+    "penalized_cox_glmnet",
+    "time_dependent_roc",
+    "landmark_analysis",
+    "random_survival_forest"
+   ],
+   "input_contract": [
+    "patient_feature_table",
+    "frozen_feature",
+    "time_and_event_columns",
+    "prespecified_covariates"
+   ],
+   "output_contract": [
+    "hazard_ratio_with_ci",
+    "events_per_variable",
+    "proportional_hazards_check"
+   ],
+   "contraindications": [
+    "Fewer than about 10 events per model term: the model is overfitted; fit the feature alone or with one covariate and say what the study cannot show.",
+    "Proportional hazards rejected or curves cross: one hazard ratio misleads; report RMST or a time-varying effect (pack skill).",
+    "A hazard ratio from the cohort that defined the feature is discovery, not validation; validate a frozen feature in a cohort with no shared patients.",
+    "Specimen taken after the time origin: landmark_analysis first (gate F5).",
+    "Binary response endpoints: use logistic_response_model."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "lifelines",
+    "url": "https://pypi.org/project/lifelines/",
+    "install": "pip install lifelines",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "10.21105/joss.01317",
+    "pmid": "",
+    "title": "lifelines: survival analysis in Python",
+    "journal": "Journal of Open Source Software",
+    "year": "2019"
+   },
+   "evidence_level": "peer_reviewed",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": "bio-clinical-biostatistics-survival-analysis",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [
+    "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`).",
+    "BRA lint S18 (2026-12-02): a Cox model is reported with a proportional-hazards check."
+   ],
+   "verified": {
+    "by": "verify_evidence.py",
+    "date": "2026-12-02",
+    "how": "Crossref doi:10.21105/joss.01317 type journal-article; package.url HTTP 200"
+   },
+   "notes": "The pack skill fits CoxPHFitter and runs proportional_hazard_test and check_assumptions (lifelines) and names the R equivalents (coxph, cox.zph). lifelines 0.30.3 is MIT licensed (PyPI metadata, opened 2026-12-02).",
+   "status": "pointer"
+  },
+  {
+   "id": "km_logrank_survival",
+   "name": "Kaplan-Meier curves and log-rank test (R survival, survminer)",
+   "kind": "full",
+   "stage_id": "S16",
+   "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+   "question_types": [
+    "outcome_association"
+   ],
+   "answers": "Describes time-to-event by prespecified groups of a frozen patient-level feature: Kaplan-Meier curves, events and number at risk per group, and the log-rank test.",
+   "extends": [
+    "cox_lifelines",
+    "maxstat_cutpoint",
+    "landmark_analysis"
+   ],
+   "input_contract": [
+    "patient_feature_table",
+    "frozen_feature",
+    "time_and_event_columns",
+    "prespecified_groups"
+   ],
+   "output_contract": [
+    "km_curves",
+    "events_per_group",
+    "logrank_test"
+   ],
+   "contraindications": [
+    "Groups made by a cutoff searched against the outcome are exploratory (lint S17); use maxstat_cutpoint only with its label, or keep the feature continuous in a Cox model.",
+    "A log-rank P value is not an effect size; report the hazard ratio or the survival difference with a 95% CI as well.",
+    "Kaplan-Meier overstates event probability when competing events exist; use a cumulative incidence estimate then (pack skill bio-clinical-biostatistics-survival-analysis).",
+    "Specimen taken after the time origin: start the clock at a landmark (landmark_analysis) or narrow the claim (gate F5).",
+    "ggsurvplot output is an exploratory plot; publication figures go to CRA visualize."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "survival",
+    "url": "https://cran.r-project.org/package=survival",
+    "install": "install.packages(c('survival', 'survminer'))",
+    "version_tested": "3.8.12 (survminer 0.5.2)"
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "software_only",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://github.com/therneau/survival",
+    "licence": "LGPL (>= 2) (survival DESCRIPTION, version 3.8-13); survminer is GPL-2 (DESCRIPTION, version 0.5.2)",
+    "retrieved": "2026-12-02"
+   },
+   "author_decisions": [
+    "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`).",
+    "BRA lint S17 (2026-12-02): a cutoff searched against the outcome is exploratory and the script must carry the line '# bra: exploratory cutoff'."
+   ],
+   "verified": {
+    "by": "build agent",
+    "date": "2026-12-02",
+    "how": "Opened survival inst/CITATION and DESCRIPTION (CRAN mirror on GitHub, version 3.8-13): the package asks for a Manual entry and the book Therneau & Grambsch 2000 (Springer, ISBN 0-387-98784-3); no journal article, so software_only. Opened survminer DESCRIPTION 0.5.2 (no paper). package.url HTTP 200"
+   },
+   "notes": "No method paper DOI is recorded: survival cites its manual and a book. Plot package: survminer, https://cran.r-project.org/package=survminer (GPL-2). Example run with survival 3.8.12 and survminer 0.5.2.",
+   "status": "full"
+  },
+  {
+   "id": "landmark_analysis",
+   "name": "Landmark data set for features measured after the time origin (dynpred)",
+   "kind": "full",
+   "stage_id": "S16",
+   "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+   "question_types": [
+    "outcome_association"
+   ],
+   "answers": "Restarts the clock at a fixed landmark time for a feature measured after the time origin (for example a resection specimen), keeping only patients still at risk then, so the feature is known when follow-up starts.",
+   "extends": [
+    "cox_lifelines"
+   ],
+   "input_contract": [
+    "patient_feature_table",
+    "frozen_feature",
+    "time_and_event_columns",
+    "landmark_time"
+   ],
+   "output_contract": [
+    "landmark_data_set"
+   ],
+   "contraindications": [
+    "The claim is conditional: it holds for patients alive and event-free at the landmark, not for all patients at diagnosis.",
+    "Fix the landmark time before reading outcomes; do not try several and keep the best.",
+    "Patients with an event or censored before the landmark are dropped; report how many.",
+    "It does not make a post-treatment feature predictive of treatment benefit (gate Q2, Q3).",
+    "If the feature exists at the time origin, no landmark is needed."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "dynpred",
+    "url": "https://cran.r-project.org/package=dynpred",
+    "install": "install.packages('dynpred')",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "software_only",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://cran.r-project.org/package=dynpred",
+    "licence": "GPL (>= 2) (dynpred DESCRIPTION, version 0.1.2)",
+    "retrieved": "2026-12-02"
+   },
+   "author_decisions": [
+    "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`)."
+   ],
+   "verified": {
+    "by": "build agent",
+    "date": "2026-12-02",
+    "how": "Opened dynpred DESCRIPTION 0.1.2 and man/cutLM.Rd (CRAN mirror on GitHub): the package is the companion to the book van Houwelingen & Putter, Dynamic Prediction in Clinical Survival Analysis (Chapman & Hall, 2012) and names no journal article, so software_only. package.url HTTP 200"
+   },
+   "notes": "The plan named the survival package's vignette on time-dependent covariates; that vignette is not in survival 3.8-13 (CRAN lists adjcurve, approximate, compete, concordance, matrix, methods, modelframe, multi, other, population, redistribute, splines, survival, tiedtimes, timeline, validate; none mentions landmarking), so the published dynpred package is used instead. Method reference, not opened on Crossref (the request returned an empty body): van Houwelingen HC. Dynamic prediction by landmarking in event history analysis. Scand J Stat 2007;34:70-85. The package has no vignette; the example follows the Examples of the help page cutLM. Parsed with R but not run: dynpred is not installed on the build machine, so package.version_tested is empty. The model on the landmark data set is fitted with cox_lifelines or km_logrank_survival.",
+   "status": "full"
+  },
+  {
+   "id": "logistic_response_model",
+   "name": "Logistic regression for binary response (statsmodels)",
+   "kind": "pointer",
+   "stage_id": "S16",
+   "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+   "question_types": [
+    "response_prediction"
+   ],
+   "answers": "Estimates the odds ratio of a frozen patient-level feature, kept continuous, for a binary response (for example pathological complete response) with a 95% CI; from treated-only data it shows association, not benefit.",
+   "extends": [
+    "time_dependent_roc"
+   ],
+   "input_contract": [
+    "patient_feature_table",
+    "frozen_feature",
+    "binary_response_column",
+    "prespecified_covariates"
+   ],
+   "output_contract": [
+    "odds_ratio_with_ci",
+    "events_per_variable"
+   ],
+   "contraindications": [
+    "Treated-only cohort: association with response only, never differential benefit (gate Q3).",
+    "Post-treatment specimen: the feature cannot predict the response it was measured after (gate Q2).",
+    "Fewer than about 10 patients in the smaller response class per model term: fit the feature alone; with separation use the Firth penalty (pack skill).",
+    "An AUROC needs a bootstrap CI (lint S4) and held-out or independent patients.",
+    "No cutoff searched against the response unless labelled exploratory (the S17 rule applies to any outcome)."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "statsmodels",
+    "url": "https://pypi.org/project/statsmodels/",
+    "install": "pip install statsmodels",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "software_only",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": "bio-clinical-biostatistics-logistic-regression",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [
+    "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`)."
+   ],
+   "verified": {
+    "by": "build agent",
+    "date": "2026-12-02",
+    "how": "Opened the pack skill bio-clinical-biostatistics-logistic-regression (primary tool statsmodels); logistic regression is a standard model with no single method paper, so software_only. package.url HTTP 200"
+   },
+   "notes": "Added so that response_prediction has an answering module; the build brief listed the survival modules only. The frozen-feature rules of the survival stage apply unchanged to binary response endpoints. extends names time_dependent_roc only as the follow-up when the endpoint is also followed over time.",
+   "status": "pointer"
+  },
+  {
+   "id": "maxstat_cutpoint",
+   "name": "Maximally selected rank statistics cutpoint (maxstat) - exploratory only",
+   "kind": "full",
+   "stage_id": "S16",
+   "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+   "question_types": [],
+   "answers": "EXPLORATORY ONLY: finds the cutoff of a continuous feature that best separates survival and gives a P value adjusted for the search; never a prespecified threshold and never a first-choice analysis.",
+   "extends": [
+    "cox_lifelines"
+   ],
+   "input_contract": [
+    "patient_feature_table",
+    "frozen_feature",
+    "time_and_event_columns"
+   ],
+   "output_contract": [
+    "exploratory_cutpoint",
+    "search_adjusted_p_value"
+   ],
+   "contraindications": [
+    "Never for a confirmatory claim, a validation cohort, or a cutoff described as prespecified.",
+    "The cutoff and the effect at that cutoff are optimistic even when the P value is adjusted; do not report the hazard ratio of the selected split as the effect size.",
+    "Do not carry the selected cutoff into Kaplan-Meier curves without the exploratory label on the figure.",
+    "Small cohorts: the selected cutoff is unstable; report the continuous feature instead.",
+    "The script must carry the line '# bra: exploratory cutoff' (lint S17) and feature_freeze.json must say cutoff.type exploratory."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "maxstat",
+    "url": "https://cran.r-project.org/package=maxstat",
+    "install": "install.packages('maxstat')",
+    "version_tested": "0.7.26"
+   },
+   "paper": {
+    "doi": "10.1016/S0167-9473(02)00225-6",
+    "pmid": "",
+    "title": "On the exact distribution of maximally selected rank statistics",
+    "journal": "Computational Statistics & Data Analysis",
+    "year": "2003"
+   },
+   "evidence_level": "peer_reviewed",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://cran.r-project.org/web/packages/maxstat/vignettes/maxstat.pdf",
+    "licence": "GPL (>= 2) (maxstat DESCRIPTION, version 0.7-26)",
+    "retrieved": "2026-12-02"
+   },
+   "author_decisions": [
+    "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`).",
+    "BRA lint S17 (2026-12-02): a cutoff searched against the outcome is exploratory and the script must carry the line '# bra: exploratory cutoff'."
+   ],
+   "verified": {
+    "by": "verify_evidence.py",
+    "date": "2026-12-02",
+    "how": "Crossref doi:10.1016/S0167-9473(02)00225-6 type journal-article; package.url HTTP 200"
+   },
+   "notes": "question_types is empty on purpose: the suggester never lists this module as an answer; it appears only as an extension of km_logrank_survival. The package ships no CITATION file; the vignette (vignettes/maxstat.Rnw, read from https://github.com/cran/maxstat) says it extends Hothorn & Lausen, whose paper is recorded. The original method is Lausen & Schumacher, Biometrics 1992;48:73-85 (not opened on Crossref: the request returned an empty body). survminer::surv_cutpoint wraps maxstat and falls under the same rule. Example run with maxstat 0.7.26.",
+   "status": "full"
+  },
+  {
+   "id": "penalized_cox_glmnet",
+   "name": "Penalized Cox regression (glmnet, elastic net)",
+   "kind": "full",
+   "stage_id": "S16",
+   "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+   "question_types": [
+    "outcome_association"
+   ],
+   "answers": "Builds a multi-gene prognostic signature from many candidate features with an elastic-net Cox model and cross-validated penalty; the result is a signature to freeze and validate, not a validated one.",
+   "extends": [
+    "time_dependent_roc",
+    "random_survival_forest"
+   ],
+   "input_contract": [
+    "patient_by_feature_matrix",
+    "time_and_event_columns",
+    "discovery_cohort_only"
+   ],
+   "output_contract": [
+    "selected_features_and_coefficients",
+    "cross_validated_c_index",
+    "risk_score"
+   ],
+   "contraindications": [
+    "Small cohorts (few events): selection is unstable; prefer one prespecified continuous feature in a plain Cox model.",
+    "Performance measured on the patients used for selection is optimistic; any screening of features must sit inside the cross-validation, and the claim needs an independent cohort.",
+    "Coefficients after selection have no valid P values or confidence intervals from the same data.",
+    "Freeze the genes, coefficients, preprocessing and success criterion before any validation outcome is read; check that no patient is in both cohorts."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "glmnet",
+    "url": "https://cran.r-project.org/package=glmnet",
+    "install": "install.packages('glmnet')",
+    "version_tested": "5.2"
+   },
+   "paper": {
+    "doi": "10.18637/jss.v039.i05",
+    "pmid": "",
+    "title": "Regularization Paths for Cox's Proportional Hazards Model via Coordinate Descent",
+    "journal": "Journal of Statistical Software",
+    "year": "2011"
+   },
+   "evidence_level": "peer_reviewed",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://glmnet.stanford.edu/articles/Coxnet.html",
+    "licence": "GPL-2 (glmnet DESCRIPTION, version 5.2)",
+    "retrieved": "2026-12-02"
+   },
+   "author_decisions": [
+    "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`)."
+   ],
+   "verified": {
+    "by": "verify_evidence.py",
+    "date": "2026-12-02",
+    "how": "Crossref doi:10.18637/jss.v039.i05 type journal-article; package.url HTTP 200"
+   },
+   "notes": "Code source is the package vignette 'Regularized Cox Regression' (vignettes/Coxnet.Rmd, read from the CRAN mirror https://github.com/cran/glmnet). The package's CITATION also asks for Friedman et al. 2010 (doi:10.18637/jss.v033.i01, not opened here) and Tay et al. 2023 (doi:10.18637/jss.v106.i01, not opened here). The pack skill bio-machine-learning-survival-analysis covers the scikit-survival equivalent (CoxnetSurvivalAnalysis) and the evaluation rules. glmnet 5.x warns that the default cox.ties will change from breslow to efron in 5.1; set it explicitly in project code. Example run with glmnet 5.2.",
+   "status": "full"
+  },
+  {
+   "id": "random_survival_forest",
+   "name": "Random survival forest (scikit-survival)",
+   "kind": "pointer",
+   "stage_id": "S16",
+   "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+   "question_types": [
+    "outcome_association"
+   ],
+   "answers": "Fits a non-linear survival predictor from many patient-level features without a proportional-hazards assumption; judged only by out-of-sample prediction, so it needs a large cohort.",
+   "extends": [
+    "time_dependent_roc"
+   ],
+   "input_contract": [
+    "patient_by_feature_matrix",
+    "time_and_event_columns",
+    "discovery_cohort_only"
+   ],
+   "output_contract": [
+    "risk_scores",
+    "out_of_sample_c_index",
+    "permutation_importance"
+   ],
+   "contraindications": [
+    "Small cohorts or few events: a forest cannot be validated; use one continuous feature in a Cox model.",
+    "It gives no hazard ratio; do not report variable importance as an effect size.",
+    "The C-index alone is not enough: report time-dependent AUC, the Brier score and calibration on held-out patients (pack skill).",
+    "Preprocessing and feature screening must sit inside the cross-validation pipeline (leakage)."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "scikit-survival",
+    "url": "https://pypi.org/project/scikit-survival/",
+    "install": "pip install scikit-survival",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "10.1214/08-AOAS169",
+    "pmid": "",
+    "title": "Random survival forests",
+    "journal": "The Annals of Applied Statistics",
+    "year": "2008"
+   },
+   "evidence_level": "peer_reviewed",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": "scikit-survival",
+   "code_source": {
+    "url": "",
+    "licence": "",
+    "retrieved": ""
+   },
+   "author_decisions": [
+    "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`)."
+   ],
+   "verified": {
+    "by": "verify_evidence.py",
+    "date": "2026-12-02",
+    "how": "Crossref doi:10.1214/08-AOAS169 type journal-article; package.url HTTP 200"
+   },
+   "notes": "paper.doi is the method paper (Ishwaran et al. 2008). The software paper is Polsterl S. scikit-survival: A Library for Time-to-Event Analysis Built on Top of scikit-learn. J Mach Learn Res 2020;21(212):1-6; JMLR issues no DOI, so none is recorded and it was not opened on Crossref. scikit-survival 0.28.0 is GPL-3.0-or-later (PyPI metadata, opened 2026-12-02). The R package randomForestSRC is the method authors' own implementation; not used here. bio-machine-learning-survival-analysis gives the model-choice and evaluation rules.",
+   "status": "pointer"
+  },
+  {
+   "id": "time_dependent_roc",
+   "name": "Time-dependent ROC curve and AUC for censored data (timeROC)",
+   "kind": "full",
+   "stage_id": "S16",
+   "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+   "question_types": [
+    "outcome_association",
+    "signature_validation"
+   ],
+   "answers": "Measures how well a frozen continuous feature or signature score separates patients with and without the event by fixed time points, with confidence intervals, under censoring.",
+   "extends": [],
+   "input_contract": [
+    "patient_feature_table",
+    "frozen_feature",
+    "time_and_event_columns",
+    "prespecified_time_points"
+   ],
+   "output_contract": [
+    "auc_at_time_points_with_ci",
+    "time_dependent_roc_curves"
+   ],
+   "contraindications": [
+    "AUC in the cohort that built or tuned the score is optimistic; report it on held-out or independent patients.",
+    "Choose the time points before reading outcomes, inside the follow-up most patients have.",
+    "Discrimination is not calibration and not clinical utility; say so.",
+    "Do not pick a cutoff from the ROC curve and then test it in the same patients (lint S17 rule).",
+    "Few events by a time point: the interval is wide; show it and do not round it away."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "timeROC",
+    "url": "https://cran.r-project.org/package=timeROC",
+    "install": "install.packages('timeROC')",
+    "version_tested": ""
+   },
+   "paper": {
+    "doi": "10.1002/sim.5958",
+    "pmid": "",
+    "title": "Estimating and comparing time‐dependent areas under receiver operating characteristic curves for censored event times with competing risks",
+    "journal": "Statistics in Medicine",
+    "year": "2013"
+   },
+   "evidence_level": "peer_reviewed",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://cran.r-project.org/package=timeROC",
+    "licence": "GPL (>= 2) (timeROC DESCRIPTION, version 0.4.1)",
+    "retrieved": "2026-12-02"
+   },
+   "author_decisions": [
+    "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`)."
+   ],
+   "verified": {
+    "by": "verify_evidence.py",
+    "date": "2026-12-02",
+    "how": "Crossref doi:10.1002/sim.5958 type journal-article; package.url HTTP 200"
+   },
+   "notes": "The package has no vignette; the example follows the Examples of the help pages timeROC and confint (man/timeROC.Rd and man/confint.Rd, read from https://github.com/cran/timeROC). Parsed with R but not run: timeROC is not installed on the build machine, so package.version_tested is empty. Confidence intervals come from the package's iid representation (confint), which answers BRA rule S4 for this estimator; the pack skill bio-machine-learning-survival-analysis covers the scikit-survival equivalent (cumulative_dynamic_auc).",
+   "status": "full"
   }
  ]
 }
