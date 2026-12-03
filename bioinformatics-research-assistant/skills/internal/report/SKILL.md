@@ -8,10 +8,11 @@ description: BRA report stage - dated analysis report, registry check, report ga
 1. **Write** `Reports/analysis_report_<slug>_YYYY-MM-DD.md` from
    `<plugin>/skills/references/report-template.md`. Every number comes from
    `Reports/OMICS_RESULTS_REGISTRY.json`: effect size, 95% CI, P and BH-FDR q; every percentage with n/N, where N
-   counts patients unless the sentence says cells. Archive an older report of the same slug in
+   counts patients unless the sentence says cells. Section 1 copies the question from `bra/question.json`
+   (with any narrowed claim) and the estimand from `bra/design.json`; it is not asked or reworded again. Archive an older report of the same slug in
    `Reports/archive/` when re-running.
 2. **Gate.** `python3 <plugin>/tools/bra_gate.py report --root <project> Reports/analysis_report_<slug>_<date>.md`
-   It re-checks intake, design and approval; the 14 sections; the Stage/Skill table; that every
+   It re-checks intake, question, design and both approvals; the 14 sections; the Stage/Skill table; that every
    `none (gap)` stage is listed under Pack gaps (or the section says "No pack gaps"); seed 42 and versions;
    and that every registry key comes from a lint-clean script under `scripts/`. A failing report is not
    deliverable.
