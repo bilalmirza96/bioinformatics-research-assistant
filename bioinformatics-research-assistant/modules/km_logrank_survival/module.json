@@ -1,0 +1,69 @@
+{
+ "id": "km_logrank_survival",
+ "name": "Kaplan-Meier curves and log-rank test (R survival, survminer)",
+ "kind": "full",
+ "stage_id": "S16",
+ "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+ "question_types": [
+  "outcome_association"
+ ],
+ "answers": "Describes time-to-event by prespecified groups of a frozen patient-level feature: Kaplan-Meier curves, events and number at risk per group, and the log-rank test.",
+ "extends": [
+  "cox_lifelines",
+  "maxstat_cutpoint",
+  "landmark_analysis"
+ ],
+ "input_contract": [
+  "patient_feature_table",
+  "frozen_feature",
+  "time_and_event_columns",
+  "prespecified_groups"
+ ],
+ "output_contract": [
+  "km_curves",
+  "events_per_group",
+  "logrank_test"
+ ],
+ "contraindications": [
+  "Groups made by a cutoff searched against the outcome are exploratory (lint S17); use maxstat_cutpoint only with its label, or keep the feature continuous in a Cox model.",
+  "A log-rank P value is not an effect size; report the hazard ratio or the survival difference with a 95% CI as well.",
+  "Kaplan-Meier overstates event probability when competing events exist; use a cumulative incidence estimate then (pack skill bio-clinical-biostatistics-survival-analysis).",
+  "Specimen taken after the time origin: start the clock at a landmark (landmark_analysis) or narrow the claim (gate F5).",
+  "ggsurvplot output is an exploratory plot; publication figures go to CRA visualize."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "survival",
+  "url": "https://cran.r-project.org/package=survival",
+  "install": "install.packages(c('survival', 'survminer'))",
+  "version_tested": "3.8.12 (survminer 0.5.2)"
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "software_only",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/therneau/survival",
+  "licence": "LGPL (>= 2) (survival DESCRIPTION, version 3.8-13); survminer is GPL-2 (DESCRIPTION, version 0.5.2)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`).",
+  "BRA lint S17 (2026-12-02): a cutoff searched against the outcome is exploratory and the script must carry the line '# bra: exploratory cutoff'."
+ ],
+ "verified": {
+  "by": "build agent",
+  "date": "2026-12-02",
+  "how": "Opened survival inst/CITATION and DESCRIPTION (CRAN mirror on GitHub, version 3.8-13): the package asks for a Manual entry and the book Therneau & Grambsch 2000 (Springer, ISBN 0-387-98784-3); no journal article, so software_only. Opened survminer DESCRIPTION 0.5.2 (no paper). package.url HTTP 200"
+ },
+ "notes": "No method paper DOI is recorded: survival cites its manual and a book. Plot package: survminer, https://cran.r-project.org/package=survminer (GPL-2). Example run with survival 3.8.12 and survminer 0.5.2."
+}
