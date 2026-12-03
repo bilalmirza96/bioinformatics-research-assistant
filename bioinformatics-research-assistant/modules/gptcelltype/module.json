@@ -5,11 +5,15 @@
  "stage_id": "S06",
  "stage_name": "Cell Type Annotation & Foundation Model Representations",
  "question_types": [
-  "cell_state_discovery",
-  "atlas_mapping"
+  "cell_state_discovery"
  ],
- "answers": "Rapid hypothesis-generating annotation from top marker genes for non-canonical tissues.",
- "extends": [],
+ "answers": "Drafts a cell-type name for each cluster by sending its top marker genes to an OpenAI GPT model; a hypothesis to check against canonical markers, never a final annotation.",
+ "extends": [
+  "celltypist",
+  "popv",
+  "azimuth_singler",
+  "infercnv"
+ ],
  "input_contract": [
   "cluster_marker_genes",
   "tissue_context"
@@ -18,23 +22,27 @@
   "draft_cell_type_labels"
  ],
  "contraindications": [
-  "NEVER use as sole final annotation without canonical marker verification and ontology grounding (hallucination risk on rare/tumor states)."
+  "Sends data to an external API (OpenAI). Only marker-gene lists and a tissue name may be sent; never patient data, expression matrices, sample identifiers or clinical fields.",
+  "Needs the author's own OpenAI API key, set as an environment variable outside any script; no key is stored in the project.",
+  "NEVER use as sole final annotation without canonical marker verification and ontology grounding (hallucination risk on rare/tumor states).",
+  "Not reproducible in the strict sense: the remote model can change and answers can differ between calls; record the model name and date.",
+  "Labels depend on the clustering and on the marker table; they inherit any error in either."
  ],
- "ecosystem": "Hybrid",
+ "ecosystem": "R",
  "package": {
-  "name": "GPTCelltype / LLM Marker Annotation",
-  "url": "",
-  "install": "",
+  "name": "GPTCelltype",
+  "url": "https://github.com/Winnie09/GPTCelltype",
+  "install": "install.packages(\"openai\"); remotes::install_github(\"Winnie09/GPTCelltype\")",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41592-024-02235-4",
+  "pmid": "38528186",
+  "title": "Assessing GPT-4 for cell type annotation in single-cell RNA-seq analysis",
+  "journal": "Nature Methods",
+  "year": "2024"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -42,20 +50,23 @@
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://github.com/Winnie09/GPTCelltype",
+  "licence": "MIT (GPTCelltype DESCRIPTION, version 1.0.1)",
+  "retrieved": "2026-12-02"
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Build instruction 2026-12-02: GPTCelltype calls an external API. Only marker-gene lists, never patient data, may be sent, and it needs the author's API key."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-024-02235-4 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "LLM Marker-Based Annotation",
   "evidence_tier": "Tier3_AuthorOrContested",
   "evidence_status": "unverified",
   "source_url": "https://www.sc-best-practices.org/"
- }
+ },
+ "notes": "Ecosystem set to R (the registry said Hybrid): GPTCelltype is an R package that calls the OpenAI API through the R package openai. Example follows the README quick start and the vignette (https://winnie09.github.io/Wenpin_Hou/pages/gptcelltype.html). With an empty OPENAI_API_KEY the function returns the prompt and sends nothing; the example uses that as a dry run. No independent benchmark DOI was opened; benchmark.citation is the method paper. Example parsed with R; not run (package not installed, no key)."
 }
