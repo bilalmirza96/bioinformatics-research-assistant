@@ -1,39 +1,49 @@
 {
  "id": "linear_pert_baseline",
- "name": "PCA + Linear Perturbation Baseline (Ahlmann-Eltze)",
+ "name": "Linear perturbation baseline (Ahlmann-Eltze, Huber, Anders)",
  "kind": "full",
  "stage_id": "S12",
  "stage_name": "Perturbation Modeling, In-Silico Screening & Virtual Cells",
  "question_types": [
   "perturbation_response"
  ],
- "answers": "MANDATORY null/simple baseline for every perturbation prediction benchmark; Ahlmann-Eltze et al. (Nat Methods 2025) showed deep models often fail to beat it on naive metrics.",
- "extends": [],
+ "answers": "The simple reference every perturbation predictor is compared with: a ridge-regularized linear model on PCA embeddings of genes and perturbations, plus the mean and additive predictions, fitted on pseudobulk expression.",
+ "extends": [
+  "gears",
+  "cpa_biolord",
+  "state_arc",
+  "scgpt"
+ ],
  "input_contract": [
-  "log1p_matrix",
-  "perturbation_labels"
+  "gears_format_h5ad",
+  "perturbation_labels_with_ctrl",
+  "train_test_split_of_perturbations"
  ],
  "output_contract": [
-  "baseline_perturbation_predictions"
+  "baseline_perturbation_predictions",
+  "per_perturbation_error_table"
  ],
  "contraindications": [
-  "Not a mechanistic model for nonlinear epistatic interactions; serves as required calibration bar."
+  "It is a calibration bar, not a mechanistic model; it does not model non-additive gene interactions.",
+  "With embeddings from the training data it can only predict perturbations that have an embedding; unseen perturbations need an embedding from another source (the paper used other datasets or model embeddings).",
+  "The published scripts expect data in the GEARS format (perturb_processed.h5ad with a 'condition' column and a 'ctrl' group).",
+  "The published scripts set BASILISK_EXTERNAL_CONDA to a path on the authors' cluster; change or remove that line on another machine."
  ],
  "ecosystem": "Hybrid",
  "package": {
-  "name": "PCA + Linear Perturbation Baseline (Ahlmann-Eltze)",
+  "name": "linear_perturbation_prediction-Paper (code repository, not an installable package)",
   "url": "https://github.com/const-ae/linear_perturbation_prediction-Paper",
-  "install": "",
+  "install": "git clone https://github.com/const-ae/linear_perturbation_prediction-Paper && cd linear_perturbation_prediction-Paper/benchmark && Rscript -e 'renv::restore()' && conda env create --file conda_environments/gears_env2.yml",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41592-025-02772-6",
+  "pmid": "40759747",
+  "title": "Deep-learning-based gene perturbation effect prediction does not yet outperform simple linear baselines",
+  "journal": "Nature Methods",
+  "year": "2025"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -41,20 +51,24 @@
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://github.com/const-ae/linear_perturbation_prediction-Paper",
+  "licence": "MIT (LICENSE.md)",
+  "retrieved": "2026-12-02"
  },
- "author_decisions": [],
+ "author_decisions": [
+  "BRA lint S14 (methods review 2026-11-29): a perturbation predictor is reported next to a linear or mean baseline on the same split (module linear_pert_baseline; Ahlmann-Eltze 2025).",
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-025-02772-6 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Mandatory Perturbation Baseline",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "verified",
   "source_url": "https://pubmed.ncbi.nlm.nih.gov/40759747/"
- }
+ },
+ "notes": "There is no package: the method is the benchmark code of the paper that proposed it. Example follows benchmark/README.md ('Reproduce some results') and calls the published scripts benchmark/src/prepare_perturbation_data.py, run_linear_pretrained_model.R, run_mean_prediction.R and run_ground_truth_for_combinatorial_perturbations.py unchanged; the additive baseline for double perturbations (run_additive_model.py) is named in a comment only. A copy of the code is archived at doi:10.5281/zenodo.14832393 (HTTP 200 on 2026-12-02). The README conda command reads '<env>-environment.yml' but the files in the repository are named like gears_env2.yml; the install line uses the file name that exists. benchmark.doi is empty because the paper is itself the benchmark and its authors proposed the baseline. Parsed with R but not run (the repository and its renv library are not installed on the build machine)."
 }
