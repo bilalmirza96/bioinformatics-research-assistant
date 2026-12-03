@@ -25,22 +25,34 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
 3. **Seeds 42, QC before normalization, pseudobulk or mixed models for group tests, BH-FDR on every family of
    p-values, bootstrap CIs on every AUROC, paired tests for paired designs, myeloid states only through
    `templates/tam-taxonomy/tam_taxonomy.py` (at least 3 genes per state), GENIE panel coverage.**
-4. **Small cohorts** (six or fewer patients): per-patient contribution to each cell pool, and leave-one-patient-out
+4. **Contrast check after QC, before any inferential script.** When QC is done, a script writes one
+   patient-level table (CSV): `sample, patient, group, pair_id, site, batch, regimen`, then one column per
+   target cell type holding its cells after QC. `group` holds the design's comparison groups. Then run
+   `python3 <plugin>/tools/bra_gate.py contrast --root <project> <table.csv>` (writes `bra/contrast.json`).
+   It stops (C1-C3) when a group has fewer patients with cells than the design's `min_patients_per_group`, a
+   declared pair lost a member, or site, batch or regimen perfectly separates the groups; it warns (C4, C5)
+   when one patient gives more than half a group's cells or an arm has fewer than 3 patients. On a hard
+   finding do not run DE, composition, correlation or any other test: show the author the table and go back
+   to design (a narrower contrast, another cell type, or descriptive work). Batch correction does not repair
+   site = group. A known, accepted overlap is recorded in `design.contrast_exceptions`
+   (`[{"factor": "site", "reason": "..."}]`), which reopens the design approval. Re-run the check when QC or
+   the design changes. The registry refuses results without a passing check for patient-level designs.
+5. **Small cohorts** (six or fewer patients): per-patient contribution to each cell pool, and leave-one-patient-out
    for every headline result (L030).
-5. **Register as you go**, not at the end (L071): after each stage that yields a reported number,
+6. **Register as you go**, not at the end (L071): after each stage that yields a reported number,
    `python3 <plugin>/tools/bra_registry.py --root <project> upsert-batch --from Reports/results_<stage>.json`.
    Each payload carries `id`, `label`, `value`, `ci`, `p`, `n` (patients, not cells), `analysis_id`,
    `script`, `source_file`, `source_key`, `date`, `reason`. A tested result also gets a sibling key
    `<id>.q` holding its BH-FDR q (the CRA registry schema has no q field; the report gate checks the pair).
-6. **Verify before claiming.** Re-run the stage fresh, read the numbers from the output file, and compare with
+7. **Verify before claiming.** Re-run the stage fresh, read the numbers from the output file, and compare with
    the registry (science-superpowers `verifying-results-before-claiming`).
-7. **Figures for publication** go to CRA `visualize` (House Figure Style) with the registered values;
+8. **Figures for publication** go to CRA `visualize` (House Figure Style) with the registered values;
    exploratory plots may use the skill's defaults in `figures/exploratory/`.
-8. **Pack gaps are always reported.** When no bioSkills or K-Dense skill covers a step, tell the author at
+9. **Pack gaps are always reported.** When no bioSkills or K-Dense skill covers a step, tell the author at
    once, in the workflow you present for approval before coding: the step, what you searched for in the index,
    and the closest skill and why it does not fit. The stage is written as project code in `scripts/`, marked
    `Skill: none (gap)`, and listed in the report's Pack gaps section (`bra_gate.py report` R7 fails otherwise).
    It never becomes a BRA skill. For the gap, `<plugin>/skills/references/methods-landscape.md` names the
    published tools, their docs and their benchmarks; write the glue code from the tool authors' own docs.
-9. **Memory.** After a successful run append the pattern to `references/memory-log.json` (skills used,
+10. **Memory.** After a successful run append the pattern to `references/memory-log.json` (skills used,
    failures and fixes).
