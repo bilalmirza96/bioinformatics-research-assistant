@@ -5,10 +5,15 @@
  "stage_id": "S14",
  "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
  "question_types": [
-  "spatial_niche"
+  "spatial_niche",
+  "atlas_mapping"
  ],
- "answers": "First transformer foundation model jointly pre-trained on dissociated scRNA-seq + spatial transcriptomics (Nat Methods Dec 2025) for niche/label transfer and spatial context prediction.",
- "extends": [],
+ "answers": "Transformer foundation model pretrained on dissociated and spatial single-cell data; gives cell embeddings that carry spatial context, for label or niche transfer. Use as an extra embedding next to a simple baseline.",
+ "extends": [
+  "banksy_stagate_graphst",
+  "squidpy",
+  "scgpt"
+ ],
  "input_contract": [
   "raw_counts",
   "spatial_coords_optional"
@@ -18,23 +23,26 @@
   "predicted_niches"
  ],
  "contraindications": [
-  "High GPU requirement; benchmark against BANKSY / Squidpy baselines on target tissue."
+  "Needs a GPU for practical run times and a download of the pretrained weights, model.h5ad and the technology mean vectors (Mendeley Data link in the README).",
+  "Always compare with a simple baseline (HVG+PCA, BANKSY or Squidpy features) on the same tissue (BRA lint S13).",
+  "Zero-shot embeddings are not validated for every tissue or platform; treat predicted niches as hypotheses.",
+  "The repository is research code (version 0.0.1, no PyPI release); pin the commit."
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "Nicheformer",
+  "name": "nicheformer",
   "url": "https://github.com/theislab/nicheformer",
-  "install": "",
+  "install": "git clone https://github.com/theislab/nicheformer.git && cd nicheformer && pip install -e .",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41592-025-02814-z",
+  "pmid": "41168487",
+  "title": "Nicheformer: a foundation model for single-cell and spatial omics",
+  "journal": "Nature Methods",
+  "year": "2025"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -42,20 +50,25 @@
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://github.com/theislab/nicheformer",
+  "licence": "BSD-3-Clause (LICENSE file; GitHub licence field)",
+  "retrieved": "2026-12-02"
  },
- "author_decisions": [],
+ "author_decisions": [
+  "BRA lint S13 (review 2026-11-29): foundation-model embeddings are compared with a simple baseline (HVG+PCA, Harmony or scVI) on the same data.",
+  "Author decision 2026-12-02 (brief; scvi-tools docs): the model input is the raw count matrix (the tokenizer normalizes internally).",
+  "BRA lint S15 (review 2026-11-29; restated in the 2026-12-02 build brief): spot deconvolution never runs on raw 2 um Visium HD bins; aggregate bins (8 or 16 um) or segment them into cells first."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-025-02814-z type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Spatial + Single-Cell Foundation Model",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://pubmed.ncbi.nlm.nih.gov/41168487/"
- }
+ },
+ "notes": "Crossref lists Tejada-Lapuerta as first author of the journal version; the registry and the README cite Schaar et al. (bioRxiv doi:10.1101/2024.04.15.589472, not opened). The README still cites the preprint. Example follows notebooks/experiments/get_embeddings.ipynb; parsed with Python but not run. No independent benchmark found."
 }
