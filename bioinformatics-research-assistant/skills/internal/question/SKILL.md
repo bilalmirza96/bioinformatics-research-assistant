@@ -25,6 +25,7 @@ Read `bra/project.json` and `bra/intake.json`. Fill every field they settle; do 
 | `unit_of_inference` | `patient` almost always | intake |
 | `smallest_effect` | The smallest effect worth following up | ask |
 | `treatment_arms` | `treated_only`, `controlled` or `not_applicable` | intake |
+| `outcome_columns` | Outcome questions only: the names of the clinical columns that hold time, event or response. Names only; read no values | intake metadata |
 
 ## 2. Ask one question at a time
 Ask only what changes the analysis, one question per message, the most decision-changing first. Start with:
@@ -68,3 +69,7 @@ The guard checks the quote against what they typed. Any later edit to the questi
 design fails (D11) until the question is approved again.
 
 Next: design, which copies comparison, unit, population and endpoint into its `estimand`.
+
+Outcome questions (`outcome_association`, `response_prediction`, `signature_validation`): after analyze has
+produced the omics feature, the survival stage (`skills/internal/survival/SKILL.md`) freezes it before any
+outcome column is read. `bra_gate.py status` shows the freeze for these question types only.
