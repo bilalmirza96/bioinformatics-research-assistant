@@ -6,10 +6,17 @@
  "stage_name": "Cell Type Annotation & Foundation Model Representations",
  "question_types": [
   "cell_state_discovery",
-  "atlas_mapping"
+  "atlas_mapping",
+  "perturbation_response"
  ],
- "answers": "Rank-value-encoded transformer useful for fine-tuned network/dosage-sensitivity tasks when labeled training data is scarce.",
- "extends": [],
+ "answers": "Rank-value-encoded transformer pretrained on human single-cell transcriptomes; gives cell embeddings, fine-tuned cell or gene classifiers and in silico perturbation ranks, to be compared with a PCA baseline.",
+ "extends": [
+  "scib_metrics",
+  "scvi",
+  "pca",
+  "celltypist",
+  "popv"
+ ],
  "input_contract": [
   "raw_counts"
  ],
@@ -18,44 +25,53 @@
   "in_silico_perturbation_rank"
  ],
  "contraindications": [
-  "Zero-shot embeddings often fail to beat simple baselines (Kedzierska 2025); discards absolute count magnitudes."
+  "Human data only; genes need Ensembl IDs and cells need total counts (obs 'n_counts').",
+  "GPU needed for practical use (README); model weights come with the Hugging Face repository (git-lfs).",
+  "Pretraining corpus excluded malignant cells and cell lines; the V2 'CLcancer' variant was tuned on cancer cells (README).",
+  "Zero-shot embeddings can be outperformed by simpler methods (Kedzierska 2025); always report the baseline (BRA lint S13).",
+  "Rank encoding discards absolute count magnitudes."
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "Geneformer (v1/v2)",
+  "name": "geneformer",
   "url": "https://huggingface.co/ctheodoris/Geneformer",
-  "install": "",
+  "install": "git lfs install && git clone https://huggingface.co/ctheodoris/Geneformer && cd Geneformer && pip install .",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41586-023-06139-9",
+  "pmid": "37258680",
+  "title": "Transfer learning enables predictions in network biology",
+  "journal": "Nature",
+  "year": "2023"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1186/s13059-025-03574-x",
+  "finding": "Kedzierska et al., Genome Biol 2025: zero-shot Geneformer and scGPT embeddings 'could be outperformed by simpler methods' in some cases (abstract).",
   "citation": "Theodoris et al. Nature 2023;618:616-624; Kedzierska et al. Genome Biol 2025;26:101 (PMC12007350; zero-shot underperforms baselines); Xu et al. CellBench-LS bioRxiv 2026.04.01.714123 (Posted Apr 5, 2026)"
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://huggingface.co/ctheodoris/Geneformer",
+  "licence": "Apache-2.0 (Hugging Face model card metadata 'license: apache-2.0')",
+  "retrieved": "2026-12-02"
  },
- "author_decisions": [],
+ "author_decisions": [
+  "BRA lint S13 (methods review 2026-11-29, restated in the build brief 2026-12-02): foundation-model embeddings are compared with a simple baseline (HVG+PCA, Harmony or scVI) on the same cells with the same downstream classifier; both results are reported.",
+  "BRA rule S2 (research protocol minimum): QC filtering and doublet calls come before any normalization.",
+  "Between-condition differential expression on the resulting labels or embeddings uses pseudobulk or donor-level mixed models (L029, BRA lint S9), never cells as replicates."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41586-023-06139-9 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Rank-Encoded Transformer FM",
   "evidence_tier": "Tier3_AuthorOrContested",
   "evidence_status": "verified",
   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12007350/"
- }
+ },
+ "notes": "Official home is the Hugging Face repository. Paper is the first one the README asks users to cite (Theodoris et al., Nature 2023). The README also cites the V2 paper (Chen, Venkatesh et al., Nature Computational Science, 27 Mar 2026) and a Nature Protocols paper (23 Apr 2026); their DOIs were not opened here. Example follows examples/tokenizing_scRNAseq_data.ipynb and examples/extract_and_plot_cell_embeddings.ipynb plus the EmbExtractor docstring (model_type 'Pretrained'). Baseline code: scanpy tutorial 'Preprocessing and clustering' and scikit-learn user guide (both BSD-3-Clause). Example parsed with Python and linted; not run (package and weights not installed on the build machine)."
 }
