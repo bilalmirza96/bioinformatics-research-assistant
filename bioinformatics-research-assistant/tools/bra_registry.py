@@ -28,6 +28,15 @@ interpreter path and version, versions of the packages the script imports, SHA-2
 bra/intake.json (reused from bra/runs/input_hashes.json while size and mtime are unchanged), and SHA-256 of every
 file the run created or changed under results/ or Reports/. `run` exits with the script's exit status.
 
+Planned methods (design.methods) are checked against the input inspection before a run and before a write:
+both refuse when bra/inspection.json is missing, or when a planned module's input contract needs a fact the
+inspection lacks (`bra_gate.py inspect`, finding M1). Replace the method in the design or settle the fact.
+A project whose design lists no methods is not checked.
+
+Outcome questions (outcome_association, response_prediction, signature_validation): a script that names an
+outcome column runs only after the feature is frozen (bra/feature_freeze.json, `bra_gate.py freeze`), and its
+results are registered only when its last run started after the freeze.
+
 A write (upsert, upsert-batch) then needs that receipt (Astra D7): the last run of the script succeeded, the script
 is unchanged since, and the files the run wrote exist and are unchanged. A result's source file under results/ or
 Reports/ must be one of them. A lint-clean script that never ran yields no result.
@@ -110,12 +119,50 @@ def _results_in(cmd: str, args: list[str], root: Path) -> list[tuple[str, str]]:
             if (x.get("op") or "upsert") == "upsert"]
 
 
-def check_scripts(root: Path, scripts: list[str], what: str) -> dict | None:
-    """Approval and lint: the checks shared by a registry write and a run. Returns the design."""
+def check_planned_methods(root: Path, design: dict | None) -> None:
+    """Refuse when design.methods is set and the inspection is missing, or a planned module's input check is a
+    hard finding (M1). An id the catalog does not hold is reported and not checked (design gives D14)."""
+    methods = [m for m in (design or {}).get("methods") or [] if isinstance(m, str) and m.strip()]
+    if not methods:
+        return
+    if G.load(root, G.INSPECTION_FILE) is None:
+        sys.exit(f"bra_registry: refused, design.methods lists {len(methods)} planned method(s) but "
+                 f"{G.INSPECTION_FILE} is missing:\n  run bra_inspect.py <data path> --root {root} on each input, "
+                 f"then bra_gate.py inspect --root {root}")
+    MF, _ = G.check_methods(root, methods)
+    blocked = [x for x in MF.hard if x.startswith("M1")]
+    for x in MF.hard:
+        if not x.startswith("M1"):
+            print("bra_registry: planned method not checked: " + x, file=sys.stderr)
+    if blocked:
+        sys.exit("bra_registry: refused, a planned method (design.methods) fails its input check:\n  "
+                 + "\n  ".join(blocked) + "\n  Settle the fact and inspect again, or replace the method in "
+                 "bra/design.json (the author approves the change)")
+
+
+def check_freeze(root: Path, scripts: list[str], strict: bool) -> None:
+    """Outcome questions: a script that names an outcome column needs a frozen feature. A run needs the freeze
+    to exist; a registry write also needs the script's last run to be newer than the freeze (F4)."""
+    if not G.needs_survival(root):
+        return
+    cols = G.outcome_columns(root)
+    reading = [s for s in scripts if s and G.reads_outcomes(root / s, cols)]
+    if not reading:
+        return
+    hard = [x for x in G.check_feature_freeze(root, reading).hard if strict or not x.startswith("F4")]
+    if hard:
+        sys.exit(f"bra_registry: refused, {', '.join(reading)} reads outcome column(s) and the feature freeze "
+                 "is not in order:\n  " + "\n  ".join(hard))
+
+
+def check_scripts(root: Path, scripts: list[str], what: str, strict_freeze: bool = True) -> dict | None:
+    """Approval, planned-method input checks, lint and the feature freeze: the checks shared by a registry write
+    and a run. Returns the design."""
     st = G.check_status(root)
     if st.hard:
         sys.exit("bra_registry: refused, the project is not approved:\n  " + "\n  ".join(st.hard))
     design = G.load(root, "bra/design.json")
+    check_planned_methods(root, design)
     bad = []
     for s in scripts:
         sp = (root / s).resolve()
@@ -125,6 +172,7 @@ def check_scripts(root: Path, scripts: list[str], what: str) -> dict | None:
         bad += G.lint_file(sp, design).hard
     if bad:
         sys.exit(f"bra_registry: refused, {what} lint-clean scripts under scripts/:\n  " + "\n  ".join(bad))
+    check_freeze(root, scripts, strict_freeze)
     return design
 
 
@@ -231,7 +279,7 @@ def cmd_run(root: Path, rest: list[str]) -> int:
     script, extra = rest[0], rest[1:]
     extra = extra[1:] if extra[:1] == ["--"] else extra
     rel = G.script_rel(root, script)
-    check_scripts(root, [rel], "a run takes only")
+    check_scripts(root, [rel], "a run takes only", strict_freeze=False)
     sp = root / rel
     exe, lang = _interpreter(sp)
     (root / G.RUNS_DIR).mkdir(parents=True, exist_ok=True)
