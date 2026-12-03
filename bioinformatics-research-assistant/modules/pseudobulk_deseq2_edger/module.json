@@ -5,11 +5,14 @@
  "stage_id": "S07",
  "stage_name": "Differential Expression & Compositional/Differential Abundance",
  "question_types": [
-  "differential_expression",
-  "composition_change"
+  "differential_expression"
  ],
- "answers": "MANDATORY default for multi-sample condition comparisons (disease vs control, treated vs untreated, or paired tissue states); sum raw counts per donor x cell_type to eliminate cell-level pseudoreplication.",
- "extends": [],
+ "answers": "Default test for differential expression between conditions: sum raw counts per donor and cell type, then fit DESeq2, PyDESeq2 or edgeR on the donor-level profiles.",
+ "extends": [
+  "decoupler",
+  "dreamlet_dreampy",
+  "sccoda_sccomp"
+ ],
  "input_contract": [
   "raw_counts",
   "cell_type_labels",
@@ -23,22 +26,22 @@
  ],
  "ecosystem": "Hybrid",
  "package": {
-  "name": "Pseudobulk DE (decoupleR + PyDESeq2 / DESeq2 / edgeR)",
-  "url": "",
-  "install": "",
+  "name": "pydeseq2",
+  "url": "https://pypi.org/project/pydeseq2/",
+  "install": "pip install pydeseq2",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1186/s13059-014-0550-8",
+  "pmid": "25516281",
+  "title": "Moderated estimation of fold change and dispersion for RNA-seq data with DESeq2",
+  "journal": "Genome Biology",
+  "year": "2014"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1038/s41467-021-25960-2",
+  "finding": "Methods that ignore variation between biological replicates are biased and prone to false discoveries; relative performance depends on accounting for replicates (Squair 2021, abstract).",
   "citation": "Squair et al. Nat Commun 2021;12(1):5692 (PMID:34584091, doi:10.1038/s41467-021-25960-2); Heumos et al. PMC10066026 Section 'Differential gene expression analysis'"
  },
  "pack_skill": "pydeseq2",
@@ -47,16 +50,19 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Author decision (module batch brief 2026-12-02; BRA lint S9, L029): differential expression between conditions is tested at the donor level, by pseudobulk or a donor-level mixed model, never by a cell-level test across conditions."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1186/s13059-014-0550-8 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Gold-Standard Multi-Sample DE",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "verified",
   "source_url": "https://pubmed.ncbi.nlm.nih.gov/34584091/"
- }
+ },
+ "notes": "Several tools under one id. paper.doi is the DESeq2 method paper (Love 2014). Other papers, each opened on Crossref 2026-12-02 as journal-article: PyDESeq2 doi:10.1093/bioinformatics/btad547 (PMID 37669147), the Python implementation the pack skill pydeseq2 runs; edgeR doi:10.1093/bioinformatics/btp616 (PMID 19910308). Other package pages (HTTP 200 on 2026-12-02): https://bioconductor.org/packages/release/bioc/html/DESeq2.html and https://bioconductor.org/packages/release/bioc/html/edgeR.html (pack skills bio-differential-expression-deseq2-basics and bio-differential-expression-edger-basics). Pseudobulk aggregation in Python is shown in the decoupler module (decoupler.pp.pseudobulk)."
 }
