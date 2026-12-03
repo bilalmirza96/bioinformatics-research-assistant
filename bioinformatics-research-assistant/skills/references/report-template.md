@@ -7,7 +7,9 @@ File: `Reports/analysis_report_<slug>_YYYY-MM-DD.md`. The 14 `##` sections below
 # <Title> - analysis report, YYYY-MM-DD
 
 ## 1. Question
-One sentence; exploratory or confirmatory; the estimand (what is compared, in which unit).
+Copied, not rewritten: the question and aim from `bra/question.json` (the narrowed claim when one was written,
+and why the wider claim cannot be made); the estimand from `bra/design.json` (`estimand`: comparison, unit,
+population, endpoint); the intended decision.
 
 ## 2. Data and provenance
 Datasets (accession, assay, chemistry, organism), raw files with sha256, where they were copied from.
@@ -17,7 +19,7 @@ Samples and patients per group (n patients, n samples, n cells), pairing, the me
 
 ## 4. Design
 Unit of analysis, test level, comparison, multiplicity method, small-cohort sensitivity, validation plan;
-the author's approval date and words (from bra/approvals/design.json).
+the author's approval dates and words (from bra/approvals/question.json and bra/approvals/design.json).
 
 ## 5. Skills used
 | Stage | Script | Skill | Tool / package | Deviation from the skill and why |
@@ -35,7 +37,8 @@ Every stage marked `none (gap)` above: the step neither bioSkills nor K-Dense co
 Per stage, with parameters that matter.
 
 ## 8. Quality control
-Cells/genes before and after each filter, doublet rate, per-sample QC, batch structure.
+Cells/genes before and after each filter, doublet rate, per-sample QC, batch structure. The post-QC contrast
+check (`bra/contrast.json`): patients and cells per group for each target cell type, and every warning.
 
 ## 9. Results
 Each finding: effect size, 95% CI, P, q (BH-FDR), n patients; registry key in brackets.
