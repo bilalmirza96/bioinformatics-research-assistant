@@ -7,8 +7,11 @@
  "question_types": [
   "cell_state_discovery"
  ],
- "answers": "2D visual exploration of local neighborhoods ONLY; never cluster on 2D UMAP or interpret inter-cluster distances as biological similarity.",
- "extends": [],
+ "answers": "Two-dimensional view of local neighbourhoods for display only; never cluster, measure distances or test on the 2D coordinates.",
+ "extends": [
+  "phate",
+  "leiden"
+ ],
  "input_contract": [
   "pca_embedding"
  ],
@@ -20,22 +23,22 @@
  ],
  "ecosystem": "Hybrid",
  "package": {
-  "name": "UMAP / t-SNE (Visualization Only)",
-  "url": "",
-  "install": "",
+  "name": "umap-learn",
+  "url": "https://pypi.org/project/umap-learn/",
+  "install": "pip install umap-learn",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
+  "doi": "10.21105/joss.00861",
   "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "title": "UMAP: Uniform Manifold Approximation and Projection",
+  "journal": "Journal of Open Source Software",
+  "year": "2018"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1371/journal.pcbi.1011288",
+  "finding": "Chari & Pachter 2023: reduction to two dimensions inevitably distorts high-dimensional single-cell data, and the distortions make such embeddings counter-productive for exploratory analysis (a critique, not a ranking of methods).",
   "citation": "Chari & Pachter PLoS Comput Biol 2023; sc-best-practices 2026"
  },
  "pack_skill": "umap-learn",
@@ -44,12 +47,16 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call.",
+  "Standing rule (BRA lint S12): no clustering, distances or tests on UMAP or t-SNE coordinates."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.21105/joss.00861 type journal-article; package.url HTTP 200"
  },
+ "notes": "Combined id. Tool 1: UMAP (umap-learn; the README asks users to cite the JOSS paper recorded here; the algorithm preprint is arXiv 1802.03426, which has no Crossref record and was not opened; the JOSS paper has no PMID). Tool 2: t-SNE (van der Maaten & Hinton, J Mach Learn Res 2008; no DOI found, none recorded); in scanpy it is scanpy.tl.tsne, package https://pypi.org/project/scanpy/ (HTTP 200 on 2026-12-02). Crossref lists an update notice for the benchmark paper, doi:10.1371/journal.pcbi.1013655 (not opened).",
  "registry": {
   "sub_role": "2D Visualization",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
