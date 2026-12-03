@@ -1,0 +1,64 @@
+{
+ "id": "time_dependent_roc",
+ "name": "Time-dependent ROC curve and AUC for censored data (timeROC)",
+ "kind": "full",
+ "stage_id": "S16",
+ "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+ "question_types": [
+  "outcome_association",
+  "signature_validation"
+ ],
+ "answers": "Measures how well a frozen continuous feature or signature score separates patients with and without the event by fixed time points, with confidence intervals, under censoring.",
+ "extends": [],
+ "input_contract": [
+  "patient_feature_table",
+  "frozen_feature",
+  "time_and_event_columns",
+  "prespecified_time_points"
+ ],
+ "output_contract": [
+  "auc_at_time_points_with_ci",
+  "time_dependent_roc_curves"
+ ],
+ "contraindications": [
+  "AUC in the cohort that built or tuned the score is optimistic; report it on held-out or independent patients.",
+  "Choose the time points before reading outcomes, inside the follow-up most patients have.",
+  "Discrimination is not calibration and not clinical utility; say so.",
+  "Do not pick a cutoff from the ROC curve and then test it in the same patients (lint S17 rule).",
+  "Few events by a time point: the interval is wide; show it and do not round it away."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "timeROC",
+  "url": "https://cran.r-project.org/package=timeROC",
+  "install": "install.packages('timeROC')",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1002/sim.5958",
+  "pmid": "",
+  "title": "Estimating and comparing time‐dependent areas under receiver operating characteristic curves for censored event times with competing risks",
+  "journal": "Statistics in Medicine",
+  "year": "2013"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://cran.r-project.org/package=timeROC",
+  "licence": "GPL (>= 2) (timeROC DESCRIPTION, version 0.4.1)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`)."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1002/sim.5958 type journal-article; package.url HTTP 200"
+ },
+ "notes": "The package has no vignette; the example follows the Examples of the help pages timeROC and confint (man/timeROC.Rd and man/confint.Rd, read from https://github.com/cran/timeROC). Parsed with R but not run: timeROC is not installed on the build machine, so package.version_tested is empty. Confidence intervals come from the package's iid representation (confint), which answers BRA rule S4 for this estimator; the pack skill bio-machine-learning-survival-analysis covers the scikit-survival equivalent (cumulative_dynamic_auc)."
+}
