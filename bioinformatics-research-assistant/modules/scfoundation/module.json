@@ -8,8 +8,14 @@
   "cell_state_discovery",
   "atlas_mapping"
  ],
- "answers": "100M-parameter asymmetric encoder-decoder foundation model for read-depth-enhanced embeddings and few-shot fine-tuning.",
- "extends": [],
+ "answers": "Pretrained transformer for human single-cell data (19,264 genes) that returns cell and gene-context embeddings and read-depth-enhanced embeddings; exploratory, to be compared with a PCA baseline.",
+ "extends": [
+  "scib_metrics",
+  "scvi",
+  "pca",
+  "celltypist",
+  "popv"
+ ],
  "input_contract": [
   "raw_counts"
  ],
@@ -17,23 +23,26 @@
   "fm_embeddings"
  ],
  "contraindications": [
-  "Dataset-sensitive in low-supervision benchmarks (CellBench-LS 2026); validate against HVG+PCA/scVI baseline (DAG_04)."
+  "Human gene symbols only; input is aligned to the model's 19,264-gene list.",
+  "Model weights are a separate download and fall under a separate 'Model License' (README); read it before use.",
+  "GPU strongly advised; the script holds the dense matrix in memory.",
+  "Dataset-sensitive in low-supervision benchmarks (registry lead, CellBench-LS 2026, unchecked); validate against an HVG+PCA or scVI baseline (BRA lint S13)."
  ],
  "ecosystem": "Python",
  "package": {
   "name": "scFoundation",
-  "url": "",
-  "install": "",
+  "url": "https://github.com/biomap-research/scFoundation",
+  "install": "git clone https://github.com/biomap-research/scFoundation.git (no pip package; run model/get_embedding.py with the packages listed in model/README.md)",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41592-024-02305-7",
+  "pmid": "38844628",
+  "title": "Large-scale foundation model on single-cell transcriptomics",
+  "journal": "Nature Methods",
+  "year": "2024"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -41,20 +50,25 @@
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://github.com/biomap-research/scFoundation",
+  "licence": "Apache-2.0 for the code (repository LICENSE and README); model weights are subject to a separate Model License (README, Copyright Notice)",
+  "retrieved": "2026-12-02"
  },
- "author_decisions": [],
+ "author_decisions": [
+  "BRA lint S13 (methods review 2026-11-29, restated in the build brief 2026-12-02): foundation-model embeddings are compared with a simple baseline (HVG+PCA, Harmony or scVI) on the same cells with the same downstream classifier; both results are reported.",
+  "BRA rule S2 (research protocol minimum): QC filtering and doublet calls come before any normalization.",
+  "Between-condition differential expression on the resulting labels or embeddings uses pseudobulk or donor-level mixed models (L029, BRA lint S9), never cells as replicates."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-024-02305-7 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Asymmetric Transformer FM",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
   "evidence_status": "verified",
   "source_url": "https://doi.org/10.64898/2026.04.01.714123"
- }
+ },
+ "notes": "No pip package: the official route is the script model/get_embedding.py in the repository, called here as model/README.md and model/demo.sh show. Weights are downloaded by hand from the link in model/README.md into model/models/. The script fixes its own seeds to 0 internally; BRA seeds its own steps with 42. No independent benchmark DOI was opened; the registry's CellBench-LS lead is unchecked. Baseline code: scanpy tutorial 'Preprocessing and clustering' and scikit-learn user guide (both BSD-3-Clause). Example parsed with Python and linted; not run."
 }
