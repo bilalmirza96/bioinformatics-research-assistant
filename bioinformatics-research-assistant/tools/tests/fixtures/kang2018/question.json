@@ -1,0 +1,19 @@
+{
+ "decision": "use the IFN-beta response genes of each blood cell type as a positive-control gene set in later interferon-signature work",
+ "aim": "exploratory",
+ "question_type": "perturbation_response",
+ "population": "8 adults with systemic lupus erythematosus (Kang et al. 2018, GSE96583 batch 2)",
+ "specimen": "peripheral blood mononuclear cells, cultured 6 hours ex vivo",
+ "timepoint": "unknown",
+ "comparison": "IFN-beta stimulated vs control cells of the same donor",
+ "endpoint": "gene expression per cell type (pseudobulk per donor and condition)",
+ "time_origin": "",
+ "unit_of_inference": "patient",
+ "smallest_effect": "absolute log2 fold change of 1 at BH q below 0.05",
+ "treatment_arms": "controlled",
+ "narrowed_claim": "",
+ "validation_cohort": "",
+ "no_validation_reason": "",
+ "landmark": "",
+ "outcome_columns": []
+}

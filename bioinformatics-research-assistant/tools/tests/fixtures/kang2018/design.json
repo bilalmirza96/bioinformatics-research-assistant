@@ -1,0 +1,35 @@
+{
+ "question": "Which genes change in each blood cell type after 6 hours of IFN-beta, within donor?",
+ "exploratory": true,
+ "estimand": {
+  "comparison": "IFN-beta stimulated vs control cells of the same donor",
+  "unit": "patient",
+  "population": "8 adults with systemic lupus erythematosus (Kang et al. 2018, GSE96583 batch 2)",
+  "endpoint": "gene expression per cell type (pseudobulk per donor and condition)"
+ },
+ "min_patients_per_group": 3,
+ "unit_of_analysis": "patient",
+ "test_level": "pseudobulk",
+ "comparison": {"variable": "condition", "groups": ["ctrl", "stim"]},
+ "paired": true,
+ "multiple_testing": "BH",
+ "seed": 42,
+ "small_cohort_sensitivity": {"leave_one_patient_out": false, "dominance_check": true},
+ "validation": {"type": "none", "datasets": [], "reason": "test fixture; no second cohort is used"},
+ "justification": "",
+ "contrast_exceptions": [
+  {"factor": "batch",
+   "reason": "each condition was run in one 10x lane (GSM2560248 control, GSM2560249 IFN-beta) with all 8 donors pooled in both; lane and stimulation cannot be separated and the report must say so"}
+ ],
+ "tools": [
+  {"name": "DESeq2", "version": "1.44.0", "task": "paired pseudobulk differential expression per cell type (~ donor + condition)",
+   "author_docs": ["https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html"],
+   "paper": "Love, Huber and Anders 2014 Genome Biology, doi:10.1186/s13059-014-0550-8",
+   "benchmarks": [{"source": "Squair et al. 2021 Nature Communications, doi:10.1038/s41467-021-25960-2", "independent": true,
+                   "finding": "pseudobulk methods gave fewer false discoveries than cell-level tests"}],
+   "settings": {"design": {"value": "~ donor + condition", "reason": "each donor gives both conditions, so donor is a blocking factor"},
+                "minimum cells per pseudobulk": {"value": 10, "reason": "megakaryocytes and dendritic cells have few cells per donor"}}}
+ ],
+ "decision_log": "bra/decisions.md",
+ "methods": []
+}
