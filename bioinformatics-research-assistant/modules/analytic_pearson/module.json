@@ -1,0 +1,57 @@
+{
+ "id": "analytic_pearson",
+ "name": "Analytic Pearson Residuals (Scanpy / SCTransform v2)",
+ "kind": "full",
+ "stage_id": "S03",
+ "stage_name": "Normalization, Variance Stabilization & Feature Selection",
+ "question_types": [],
+ "answers": "Preserves biological variance of rare cell types and highly expressed genes without over-inflating low-count noise; strong for HVG selection and rare-population detection.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "pearson_residuals"
+ ],
+ "contraindications": [
+  "Do not use as input to count-based DE or scVI; memory-intensive if densified across all genes."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "Analytic Pearson Residuals (Scanpy / SCTransform v2)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Lause et al. Genome Biol 2021; Ahlmann-Eltze & Huber Nat Methods 2023"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Residual Normalization",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

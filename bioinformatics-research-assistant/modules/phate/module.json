@@ -1,0 +1,59 @@
+{
+ "id": "phate",
+ "name": "PHATE",
+ "kind": "pointer",
+ "stage_id": "S04",
+ "stage_name": "Dimensionality Reduction, Manifold Learning & Clustering",
+ "question_types": [
+  "cell_state_discovery"
+ ],
+ "answers": "Diffusion-potential embedding preserving continuous progression and branching structure better than UMAP/t-SNE.",
+ "extends": [],
+ "input_contract": [
+  "pca_embedding"
+ ],
+ "output_contract": [
+  "2d_trajectory_visualization"
+ ],
+ "contraindications": [
+  "Not ideal for discrete, disconnected immune/stromal compartments."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "PHATE",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Open Problems Dimensionality Reduction"
+ },
+ "pack_skill": "bio-data-visualization-dimensionality-reduction-plots",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Trajectory Visualization",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11030530/"
+ }
+}

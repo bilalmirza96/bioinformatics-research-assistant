@@ -1,0 +1,61 @@
+{
+ "id": "snapatac2_archr_signac",
+ "name": "SnapATAC2 / ArchR / Signac + AMULET",
+ "kind": "pointer",
+ "stage_id": "S13",
+ "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+ "question_types": [
+  "multiomic_regulation"
+ ],
+ "answers": "End-to-end scATAC-seq analysis: SnapATAC2 (Rust/Python, scales to millions of cells via spectral embedding), ArchR/Signac (R); pair with AMULET fragment-overlap doublet detection.",
+ "extends": [],
+ "input_contract": [
+  "scatac_fragments"
+ ],
+ "output_contract": [
+  "atac_embeddings",
+  "atac_peaks",
+  "atac_doublets"
+ ],
+ "contraindications": [
+  "Do not use RNA-only doublet callers alone on scATAC; AMULET catches homotypic doublets via >2 fragments per diploid locus."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "SnapATAC2 / ArchR / Signac + AMULET",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Zhang et al. Nat Methods 2024 (SnapATAC2); Heumos et al. 2023"
+ },
+ "pack_skill": "bio-single-cell-scatac-analysis",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "scATAC-seq & Chromatin",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

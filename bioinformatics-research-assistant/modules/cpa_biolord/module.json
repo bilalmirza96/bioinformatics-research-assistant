@@ -1,0 +1,60 @@
+{
+ "id": "cpa_biolord",
+ "name": "CPA / Biolord / PerturbNet",
+ "kind": "pointer",
+ "stage_id": "S12",
+ "stage_name": "Perturbation Modeling, In-Silico Screening & Virtual Cells",
+ "question_types": [
+  "perturbation_response"
+ ],
+ "answers": "Compositional/disentangled latent generative models for drug dose-response, covariate-conditioned counterfactuals, and unseen combinations.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "perturbation_dose_covariates"
+ ],
+ "output_contract": [
+  "disentangled_counterfactuals"
+ ],
+ "contraindications": [
+  "Must evaluate on unseen-perturbation and unseen-cell-line splits with CellEval / linear baseline."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "CPA / Biolord / PerturbNet",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Lotfollahi et al. Mol Syst Biol 2023; Piran et al. Nat Biotechnol 2024"
+ },
+ "pack_skill": "bio-gene-regulatory-networks-perturbation-simulation",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Disentangled Counterfactual Model",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://lifesciencesaihandbook.com/cells/virtual-cells.html"
+ }
+}

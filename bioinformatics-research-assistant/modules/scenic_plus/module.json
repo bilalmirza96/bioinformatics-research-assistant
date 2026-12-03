@@ -1,0 +1,61 @@
+{
+ "id": "scenic_plus",
+ "name": "SCENIC+",
+ "kind": "pointer",
+ "stage_id": "S08",
+ "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+ "question_types": [
+  "pathway_program"
+ ],
+ "answers": "Gold-standard enhancer-driven GRN (eGRN) inference linking TFs -> accessible enhancers -> target genes from paired/matched scRNA + scATAC.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "scatac_fragments",
+  "cistarget_motif_dbs"
+ ],
+ "output_contract": [
+  "enhancer_driven_grns"
+ ],
+ "contraindications": [
+  "Requires scATAC-seq alongside scRNA-seq; heavy compute and database setup."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "SCENIC+",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Bravo Gonzalez-Blas et al. Nat Methods 2023"
+ },
+ "pack_skill": "bio-gene-regulatory-networks-multiomics-grn",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Multi-Omic Enhancer GRN",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

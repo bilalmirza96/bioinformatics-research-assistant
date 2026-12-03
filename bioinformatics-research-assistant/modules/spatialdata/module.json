@@ -1,0 +1,57 @@
+{
+ "id": "spatialdata",
+ "name": "SpatialData",
+ "kind": "pointer",
+ "stage_id": "S00",
+ "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+ "question_types": [],
+ "answers": "Unified Zarr-based scverse standard for images, polygons, points, shapes, and tables across spatial platforms.",
+ "extends": [],
+ "input_contract": [
+  "spatial_raw_outputs"
+ ],
+ "output_contract": [
+  "spatialdata_zarr"
+ ],
+ "contraindications": [
+  "Pure dissociated scRNA-seq without spatial coordinates."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "SpatialData",
+  "url": "https://pypi.org/project/spatialdata/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Marconato et al. Nat Methods 2025; sc-best-practices 2026"
+ },
+ "pack_skill": "bio-spatial-transcriptomics-spatial-data-io",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Spatial Data Standard",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "id": "spectra",
+ "name": "Spectra",
+ "kind": "full",
+ "stage_id": "S08",
+ "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+ "question_types": [
+  "pathway_program"
+ ],
+ "answers": "Supervised-plus-de-novo factor analysis jointly adapting known biological gene sets and discovering novel cell-type-specific & global programs (strong in tumor-immune TME).",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix",
+  "cell_type_labels",
+  "prior_gene_sets"
+ ],
+ "output_contract": [
+  "interpretable_gene_programs"
+ ],
+ "contraindications": [
+  "Requires cell-type labels and curated seed gene sets."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "Spectra",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Kunes et al. Nat Biotechnol 2024"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Guided Gene Program Discovery",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

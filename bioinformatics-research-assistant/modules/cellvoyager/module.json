@@ -1,0 +1,59 @@
+{
+ "id": "cellvoyager",
+ "name": "CellVoyager",
+ "kind": "full",
+ "stage_id": "S15",
+ "stage_name": "Autonomous AI Agents & Reproducible Workflow Orchestration",
+ "question_types": [],
+ "answers": "Peer-reviewed AI CompBio agent (Nat Methods Apr 2026) that autonomously explores scRNA-seq datasets in Python to generate and test novel hypotheses beyond original manuscripts.",
+ "extends": [],
+ "input_contract": [
+  "h5ad_or_zarr",
+  "research_hypothesis_or_manuscript"
+ ],
+ "output_contract": [
+  "autonomous_analysis_notebooks",
+  "novel_biological_insights"
+ ],
+ "contraindications": [
+  "Never trust autonomous agent outputs without human/statistical gate verification (pseudobulk, FDR, negative controls)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "CellVoyager",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Alber, Chen, Sun, Isakova, Wilk & Zou, Nat Methods 2026 Apr;23(4):749-759 (PMID:41845065, doi:10.1038/s41592-026-03029-6)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Autonomous Hypothesis-Generating Agent",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://pubmed.ncbi.nlm.nih.gov/41845065/"
+ }
+}

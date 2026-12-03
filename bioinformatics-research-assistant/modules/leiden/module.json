@@ -1,0 +1,59 @@
+{
+ "id": "leiden",
+ "name": "Leiden Community Detection",
+ "kind": "pointer",
+ "stage_id": "S04",
+ "stage_name": "Dimensionality Reduction, Manifold Learning & Clustering",
+ "question_types": [
+  "cell_state_discovery"
+ ],
+ "answers": "Default graph-based clustering (guarantees well-connected communities, replacing Louvain); sweep resolutions and validate cluster stability.",
+ "extends": [],
+ "input_contract": [
+  "knn_graph"
+ ],
+ "output_contract": [
+  "cluster_labels"
+ ],
+ "contraindications": [
+  "Never treat clusters as ground-truth biological types without marker/reference validation; avoid Louvain (can yield disconnected communities)."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "Leiden Community Detection",
+  "url": "https://pypi.org/project/scanpy/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Heumos et al. Nat Rev Genet 2023; sc-best-practices 2026"
+ },
+ "pack_skill": "bio-single-cell-clustering",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Graph Clustering",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

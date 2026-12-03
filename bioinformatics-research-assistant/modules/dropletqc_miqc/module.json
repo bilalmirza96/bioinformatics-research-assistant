@@ -1,0 +1,57 @@
+{
+ "id": "dropletqc_miqc",
+ "name": "DropletQC / miQC",
+ "kind": "full",
+ "stage_id": "S02",
+ "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+ "question_types": [],
+ "answers": "Detect damaged/empty cells via nuclear fraction (DropletQC, needs unspliced counts) or mixture-model MT% vs gene count (miQC).",
+ "extends": [],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "damaged_cell_flags"
+ ],
+ "contraindications": [
+  "DropletQC requires intronic/exonic counts; miQC can misclassify metabolically active cells (e.g., hepatocytes, cardiomyocytes)."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "DropletQC / miQC",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Heumos et al. Nat Rev Genet 2023"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Damaged Cell Detection",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

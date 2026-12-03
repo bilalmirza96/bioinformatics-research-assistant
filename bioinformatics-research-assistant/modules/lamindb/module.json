@@ -1,0 +1,58 @@
+{
+ "id": "lamindb",
+ "name": "LaminDB",
+ "kind": "pointer",
+ "stage_id": "S00",
+ "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+ "question_types": [],
+ "answers": "Ontology-validated (Bionty) dataset lineage, schema curation, and multi-cohort atlas governance.",
+ "extends": [],
+ "input_contract": [
+  "h5ad_or_zarr",
+  "metadata_table"
+ ],
+ "output_contract": [
+  "versioned_artifact_registry"
+ ],
+ "contraindications": [
+  "Requires schema discipline; unnecessary for one-off exploratory scripts."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "LaminDB",
+  "url": "https://pypi.org/project/lamindb/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "sc-best-practices 2026 (integrated in tutorials)"
+ },
+ "pack_skill": "lamindb",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Lineage & Ontology Governance",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

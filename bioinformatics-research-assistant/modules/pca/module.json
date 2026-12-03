@@ -1,0 +1,60 @@
+{
+ "id": "pca",
+ "name": "Truncated PCA (on HVGs)",
+ "kind": "pointer",
+ "stage_id": "S04",
+ "stage_name": "Dimensionality Reduction, Manifold Learning & Clustering",
+ "question_types": [
+  "cell_state_discovery"
+ ],
+ "answers": "Standard linear reduction (30-50 PCs) feeding kNN graphs, Harmony, and clustering; unexpectedly beats many zero-shot foundation models as a baseline.",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix",
+  "hvg_gene_set"
+ ],
+ "output_contract": [
+  "pca_embedding"
+ ],
+ "contraindications": [
+  "Sensitive to strong multi-study batch effects if unintegrated."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "Truncated PCA (on HVGs)",
+  "url": "https://pypi.org/project/scanpy/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Open Problems Nat Biotechnol 2025; Kedzierska et al. Genome Biol 2025"
+ },
+ "pack_skill": "scanpy",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Linear Dimensionality Reduction",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12007350/"
+ }
+}

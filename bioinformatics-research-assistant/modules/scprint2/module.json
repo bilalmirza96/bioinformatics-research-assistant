@@ -1,0 +1,63 @@
+{
+ "id": "scprint2",
+ "name": "scPRINT-2",
+ "kind": "full",
+ "stage_id": "S06",
+ "stage_name": "Cell Type Annotation & Foundation Model Representations",
+ "question_types": [
+  "cell_state_discovery",
+  "atlas_mapping"
+ ],
+ "answers": "Next-gen single-cell foundation model pre-trained on 350M cells across 16 organisms (Feb 2026); strong in expression denoising, embedding, cell-type prediction, and cross-species/modality transfer. MUST benchmark against scVI/PCA baseline.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "fm_embeddings",
+  "denoised_counts",
+  "predicted_cell_types",
+  "inferred_grn"
+ ],
+ "contraindications": [
+  "Never deploy zero-shot without comparing against HVG+PCA / scVI on target cohort; high GPU VRAM requirement."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "scPRINT-2",
+  "url": "https://github.com/cantinilab/scPRINT",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Kalfon, Peyre & Cantini bioRxiv 2025.12.11.693702 (v3 Posted Feb 11, 2026, doi:10.64898/2025.12.11.693702)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Multi-Organism Cell Foundation Model",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "verified",
+  "source_url": "https://doi.org/10.64898/2025.12.11.693702"
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "id": "copykat_scevan",
+ "name": "CopyKAT / SCEVAN",
+ "kind": "pointer",
+ "stage_id": "S11",
+ "stage_name": "Cancer Genomics: CNV, Somatic Mutations & Clonal Lineage",
+ "question_types": [
+  "clonal_cnv"
+ ],
+ "answers": "Reference-free (or semi-automatic) aneuploid vs diploid classification from count matrices/.h5ad when BAMs and explicit normal references are absent.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "aneuploid_diploid_calls",
+  "subclonal_cnv"
+ ],
+ "contraindications": [
+  "Misses copy-neutral diploid tumors (e.g., some hematologic or MSI-H tumors); always combine with canonical lineage markers."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "CopyKAT / SCEVAN",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Gao et al. Nat Biotechnol 2021; De Falco et al. Nat Commun 2023"
+ },
+ "pack_skill": "bio-single-cell-cnv-inference",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Reference-Free Aneuploidy Calling",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "id": "umap_tsne",
+ "name": "UMAP / t-SNE (Visualization Only)",
+ "kind": "pointer",
+ "stage_id": "S04",
+ "stage_name": "Dimensionality Reduction, Manifold Learning & Clustering",
+ "question_types": [
+  "cell_state_discovery"
+ ],
+ "answers": "2D visual exploration of local neighborhoods ONLY; never cluster on 2D UMAP or interpret inter-cluster distances as biological similarity.",
+ "extends": [],
+ "input_contract": [
+  "pca_embedding"
+ ],
+ "output_contract": [
+  "2d_visualization"
+ ],
+ "contraindications": [
+  "NEVER compute distances, pseudotime, or differential statistics on 2D UMAP/t-SNE coordinates."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "UMAP / t-SNE (Visualization Only)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Chari & Pachter PLoS Comput Biol 2023; sc-best-practices 2026"
+ },
+ "pack_skill": "umap-learn",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "2D Visualization",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

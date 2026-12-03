@@ -1,0 +1,61 @@
+{
+ "id": "sccoda_sccomp",
+ "name": "scCODA / tascCODA / sccomp",
+ "kind": "pointer",
+ "stage_id": "S07",
+ "stage_name": "Differential Expression & Compositional/Differential Abundance",
+ "question_types": [
+  "differential_expression",
+  "composition_change"
+ ],
+ "answers": "Compositionally aware Bayesian models (Dirichlet-multinomial / beta-binomial) for discrete cell-type proportion shifts, solving the sum-to-1 simplex constraint trap.",
+ "extends": [],
+ "input_contract": [
+  "cell_type_counts_per_sample",
+  "donor_id_replicates>=3"
+ ],
+ "output_contract": [
+  "compositional_da_results"
+ ],
+ "contraindications": [
+  "Never use naive t-tests or chi-square on cell-type percentages (violates compositional closure)."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "scCODA / tascCODA / sccomp",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Buttner et al. Nat Commun 2021; Mangiola et al. PNAS 2023; sc-best-practices 2026"
+ },
+ "pack_skill": "bio-single-cell-differential-abundance",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Compositional Differential Abundance",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

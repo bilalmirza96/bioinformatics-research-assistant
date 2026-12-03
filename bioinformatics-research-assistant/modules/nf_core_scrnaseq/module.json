@@ -1,0 +1,59 @@
+{
+ "id": "nf_core_scrnaseq",
+ "name": "nf-core/scrnaseq & Nextflow DSL2 / Snakemake",
+ "kind": "pointer",
+ "stage_id": "S15",
+ "stage_name": "Autonomous AI Agents & Reproducible Workflow Orchestration",
+ "question_types": [],
+ "answers": "Containerized, version-pinned HPC/cloud workflow orchestration for deterministic, auditable processing of multi-sample cohorts.",
+ "extends": [],
+ "input_contract": [
+  "raw_fastq",
+  "samplesheet"
+ ],
+ "output_contract": [
+  "reproducible_count_matrices",
+  "multiqc_report"
+ ],
+ "contraindications": [
+  "Overkill for interactive single-cohort exploration; essential for multi-study atlas ingestion."
+ ],
+ "ecosystem": "CLI",
+ "package": {
+  "name": "nf-core/scrnaseq & Nextflow DSL2 / Snakemake",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Open Problems Nat Biotechnol 2025 (uses Nextflow); nf-core"
+ },
+ "pack_skill": "bio-workflow-management-nf-core-pipelines",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Deterministic Pipeline Orchestration",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11030530/"
+ }
+}

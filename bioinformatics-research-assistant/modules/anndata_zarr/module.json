@@ -1,0 +1,57 @@
+{
+ "id": "anndata_zarr",
+ "name": "AnnData / Zarr",
+ "kind": "pointer",
+ "stage_id": "S00",
+ "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+ "question_types": [],
+ "answers": "Default scverse container for Python single-cell workflows; use Zarr/backed mode for >200k cells.",
+ "extends": [],
+ "input_contract": [
+  "count_matrix"
+ ],
+ "output_contract": [
+  "h5ad_or_zarr"
+ ],
+ "contraindications": [
+  "Avoid dense in-memory conversion on >100k cells."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "AnnData / Zarr",
+  "url": "https://pypi.org/project/anndata/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Heumos et al. Nat Rev Genet 2023; sc-best-practices 2026"
+ },
+ "pack_skill": "anndata",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Core Data Container",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

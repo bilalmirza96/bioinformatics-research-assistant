@@ -1,0 +1,59 @@
+{
+ "id": "souporcell",
+ "name": "Souporcell / Vireo",
+ "kind": "full",
+ "stage_id": "S01",
+ "stage_name": "Read Alignment, Quantification & Demultiplexing",
+ "question_types": [],
+ "answers": "Genotype-free or reference-SNP genetic demultiplexing of pooled donors and ground-truth cross-donor doublet detection.",
+ "extends": [],
+ "input_contract": [
+  "aligned_bam",
+  "filtered_counts"
+ ],
+ "output_contract": [
+  "donor_assignments",
+  "genetic_doublets"
+ ],
+ "contraindications": [
+  "Single-donor captures; datasets lacking BAM files."
+ ],
+ "ecosystem": "CLI",
+ "package": {
+  "name": "Souporcell / Vireo",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Heumos et al. Nat Rev Genet 2023"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Genetic Demultiplexing",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

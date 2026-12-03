@@ -1,0 +1,59 @@
+{
+ "id": "cellpose_baysor_bin2cell",
+ "name": "Cellpose / Baysor / Bin2Cell",
+ "kind": "pointer",
+ "stage_id": "S14",
+ "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+ "question_types": [
+  "spatial_niche"
+ ],
+ "answers": "Cell segmentation for imaging spatial platforms (Cellpose on H&E/IF; Baysor transcript-aware segmentation for Xenium/MERFISH/CosMx) and aggregating 2um Visium HD bins UP into cells (Bin2Cell).",
+ "extends": [],
+ "input_contract": [
+  "spatial_images_or_subcellular_bins"
+ ],
+ "output_contract": [
+  "segmented_single_cells"
+ ],
+ "contraindications": [
+  "Do not apply spot-deconvolution tools to raw 2um Visium HD bins before cell aggregation."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "Cellpose / Baysor / Bin2Cell",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Petukhov et al. Nat Biotechnol 2022; Polanski et al. Bioinformatics 2024 (Bin2Cell)"
+ },
+ "pack_skill": "bio-spatial-transcriptomics-high-resolution-binning",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Segmentation & Subcellular Binning",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

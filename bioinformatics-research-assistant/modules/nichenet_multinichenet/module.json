@@ -1,0 +1,61 @@
+{
+ "id": "nichenet_multinichenet",
+ "name": "NicheNet / MultiNicheNet",
+ "kind": "pointer",
+ "stage_id": "S10",
+ "stage_name": "Cell-Cell & Metabolite Communication",
+ "question_types": [
+  "cell_communication"
+ ],
+ "answers": "Links sender ligands to receiver downstream DE target genes via intracellular signaling networks; use MultiNicheNet for multi-sample/multi-condition cohorts (donor-aware pseudobulk).",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix",
+  "de_gene_table",
+  "donor_id_replicates>=3"
+ ],
+ "output_contract": [
+  "prioritized_ligands_and_targets"
+ ],
+ "contraindications": [
+  "Do not use single-sample NicheNet for multi-donor comparisons without donor-level DE."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "NicheNet / MultiNicheNet",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Browaeys et al. Nat Methods 2020; Browaeys et al. 2023 (MultiNicheNet)"
+ },
+ "pack_skill": "bio-single-cell-cell-communication",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Ligand-to-Target Downstream CCC",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

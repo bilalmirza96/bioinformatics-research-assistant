@@ -1,0 +1,61 @@
+{
+ "id": "multivi_peakvi",
+ "name": "MultiVI / PeakVI (scvi-tools)",
+ "kind": "pointer",
+ "stage_id": "S13",
+ "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+ "question_types": [
+  "multiomic_regulation"
+ ],
+ "answers": "Deep generative joint integration of paired 10x Multiome (RNA + ATAC) and unpaired/partially paired RNA-only or ATAC-only cohorts.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "scatac_peak_matrix",
+  "batch_key"
+ ],
+ "output_contract": [
+  "joint_rna_atac_latent"
+ ],
+ "contraindications": [
+  "Requires GPU; check peak-calling harmonization across batches."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "MultiVI / PeakVI (scvi-tools)",
+  "url": "https://pypi.org/project/scvi-tools/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Ashuach et al. Nat Methods 2023; sc-best-practices 2026"
+ },
+ "pack_skill": "scvi-tools",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "RNA+ATAC Joint VAE",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

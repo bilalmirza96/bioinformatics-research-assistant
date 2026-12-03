@@ -1,0 +1,59 @@
+{
+ "id": "decontx",
+ "name": "DecontX",
+ "kind": "full",
+ "stage_id": "S02",
+ "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+ "question_types": [],
+ "answers": "Bayesian ambient RNA decontamination usable on filtered count matrices/.h5ad without empty droplets. In BRA it runs after doublet detection.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "decontaminated_counts"
+ ],
+ "contraindications": [
+  "See DAG_01 conflict between bioSkills packs (ambient first) and Meier et al. 2026 (doublets first)."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "DecontX",
+  "url": "https://bioconductor.org/packages/devel/bioc/html/decontX.html",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Yang et al. Genome Biol 2020; Meier et al. bioRxiv 2026.10.13.758369 (Posted Oct 17, 2026, doi:10.64898/2026.10.13.758369)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+ ],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Filtered-Matrix Ambient Removal",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://doi.org/10.64898/2026.10.13.758369"
+ }
+}

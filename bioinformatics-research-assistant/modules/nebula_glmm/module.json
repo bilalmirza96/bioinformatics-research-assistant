@@ -1,0 +1,61 @@
+{
+ "id": "nebula_glmm",
+ "name": "NEBULA (Single-Cell Negative Binomial Mixed Model)",
+ "kind": "full",
+ "stage_id": "S07",
+ "stage_name": "Differential Expression & Compositional/Differential Abundance",
+ "question_types": [
+  "differential_expression",
+  "composition_change"
+ ],
+ "answers": "Fast single-cell negative-binomial mixed model when cell-level covariates (e.g., continuous pseudotime or spatial distance) must be modeled alongside donor random effects in large cohorts (>=10 donors/group).",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "donor_id_replicates>=10"
+ ],
+ "output_contract": [
+  "sc_mixed_model_de_table"
+ ],
+ "contraindications": [
+  "Avoid with <10 biological replicates per group (use pseudobulk DESeq2/edgeR/dreamlet instead); verify against pseudobulk."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "NEBULA (Single-Cell Negative Binomial Mixed Model)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "He et al. Commun Biol 2021;4(1):629 (doi:10.1038/s42003-021-02146-6); Heumos et al. PMC10066026 Section 'Differential gene expression analysis' (mixed models with donor random effects)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Single-Cell Mixed-Model DE",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

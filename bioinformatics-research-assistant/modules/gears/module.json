@@ -1,0 +1,61 @@
+{
+ "id": "gears",
+ "name": "GEARS",
+ "kind": "pointer",
+ "stage_id": "S12",
+ "stage_name": "Perturbation Modeling, In-Silico Screening & Virtual Cells",
+ "question_types": [
+  "perturbation_response"
+ ],
+ "answers": "Graph neural network leveraging Gene Ontology + co-expression priors to predict single and combinatorial genetic perturbation effects.",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix",
+  "perturbation_labels",
+  "go_coexpression_graph"
+ ],
+ "output_contract": [
+  "predicted_perturbation_effects"
+ ],
+ "contraindications": [
+  "Must be benchmarked against PCA+Linear baseline (Ahlmann-Eltze et al. Nat Methods 2025) and calibrated perturbation metrics (e.g., cell-eval2 / PDS)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "GEARS",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Roohani et al. Nat Biotechnol 2024; Ahlmann-Eltze, Huber & Anders Nat Methods 2025 (PMID:40759747, doi:10.1038/s41592-025-02772-6)"
+ },
+ "pack_skill": "bio-gene-regulatory-networks-perturbation-simulation",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "GNN Perturbation Predictor",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://pubmed.ncbi.nlm.nih.gov/40759747/"
+ }
+}

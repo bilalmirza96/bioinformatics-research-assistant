@@ -1,0 +1,57 @@
+{
+ "id": "seurat_v3_hvg",
+ "name": "Batch-Aware HVG Selection (seurat_v3 / deviance)",
+ "kind": "pointer",
+ "stage_id": "S03",
+ "stage_name": "Normalization, Variance Stabilization & Feature Selection",
+ "question_types": [],
+ "answers": "Mandatory batch-aware HVG selection (2,000-5,000 genes) before PCA/integration so batch-specific genes do not dominate latent space.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "hvg_gene_set"
+ ],
+ "contraindications": [
+  "Never select HVGs on log-normalized data with seurat_v3 flavor (expects raw counts)."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "Batch-Aware HVG Selection (seurat_v3 / deviance)",
+  "url": "https://pypi.org/project/scanpy/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Luecken et al. Nat Methods 2022 (scIB); sc-best-practices 2026"
+ },
+ "pack_skill": "scanpy",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Feature Selection",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

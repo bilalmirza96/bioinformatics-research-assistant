@@ -1,0 +1,62 @@
+{
+ "id": "totalvi",
+ "name": "totalVI (scvi-tools)",
+ "kind": "pointer",
+ "stage_id": "S13",
+ "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+ "question_types": [
+  "multiomic_regulation"
+ ],
+ "answers": "Gold-standard joint probabilistic model for CITE-seq (RNA + surface protein ADTs) that separates foreground protein signal from ambient antibody background.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "adt_protein_counts",
+  "batch_key"
+ ],
+ "output_contract": [
+  "joint_rna_protein_latent",
+  "denoised_adt"
+ ],
+ "contraindications": [
+  "Requires paired CITE-seq RNA + ADT raw counts."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "totalVI (scvi-tools)",
+  "url": "https://pypi.org/project/scvi-tools/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Gayoso et al. Nat Methods 2021; Heumos et al. 2023"
+ },
+ "pack_skill": "scvi-tools",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "CITE-seq Joint Modeling",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "id": "scanorama",
+ "name": "Scanorama",
+ "kind": "pointer",
+ "stage_id": "S05",
+ "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+ "question_types": [
+  "atlas_mapping"
+ ],
+ "answers": "Panoramic MNN stitching for heterogeneous datasets with partially overlapping cell types; strong linear-embedding baseline in scIB.",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix",
+  "batch_key"
+ ],
+ "output_contract": [
+  "integrated_latent_space",
+  "corrected_expression"
+ ],
+ "contraindications": [
+  "Can over-correct or struggle at >500k cells compared to scVI."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "Scanorama",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Luecken et al. Nat Methods 2022 (scIB)"
+ },
+ "pack_skill": "bio-single-cell-batch-integration",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "MNN Panoramic Integration",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

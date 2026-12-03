@@ -1,0 +1,61 @@
+{
+ "id": "nicheformer",
+ "name": "Nicheformer",
+ "kind": "full",
+ "stage_id": "S14",
+ "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+ "question_types": [
+  "spatial_niche"
+ ],
+ "answers": "First transformer foundation model jointly pre-trained on dissociated scRNA-seq + spatial transcriptomics (Nat Methods Dec 2025) for niche/label transfer and spatial context prediction.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "spatial_coords_optional"
+ ],
+ "output_contract": [
+  "spatial_niche_embeddings",
+  "predicted_niches"
+ ],
+ "contraindications": [
+  "High GPU requirement; benchmark against BANKSY / Squidpy baselines on target tissue."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "Nicheformer",
+  "url": "https://github.com/theislab/nicheformer",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Schaar et al. Nat Methods 2025 Dec;22(12):2525-2538"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Spatial + Single-Cell Foundation Model",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pubmed.ncbi.nlm.nih.gov/41168487/"
+ }
+}

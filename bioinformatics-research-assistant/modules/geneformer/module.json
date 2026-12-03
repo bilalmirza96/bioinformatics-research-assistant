@@ -1,0 +1,61 @@
+{
+ "id": "geneformer",
+ "name": "Geneformer (v1/v2)",
+ "kind": "full",
+ "stage_id": "S06",
+ "stage_name": "Cell Type Annotation & Foundation Model Representations",
+ "question_types": [
+  "cell_state_discovery",
+  "atlas_mapping"
+ ],
+ "answers": "Rank-value-encoded transformer useful for fine-tuned network/dosage-sensitivity tasks when labeled training data is scarce.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "fm_embeddings",
+  "in_silico_perturbation_rank"
+ ],
+ "contraindications": [
+  "Zero-shot embeddings often fail to beat simple baselines (Kedzierska 2025); discards absolute count magnitudes."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "Geneformer (v1/v2)",
+  "url": "https://huggingface.co/ctheodoris/Geneformer",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Theodoris et al. Nature 2023;618:616-624; Kedzierska et al. Genome Biol 2025;26:101 (PMC12007350; zero-shot underperforms baselines); Xu et al. CellBench-LS bioRxiv 2026.04.01.714123 (Posted Apr 5, 2026)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Rank-Encoded Transformer FM",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "verified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12007350/"
+ }
+}

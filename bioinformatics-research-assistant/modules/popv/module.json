@@ -1,0 +1,62 @@
+{
+ "id": "popv",
+ "name": "PopV (Popular Vote Consensus)",
+ "kind": "pointer",
+ "stage_id": "S06",
+ "stage_name": "Cell Type Annotation & Foundation Model Representations",
+ "question_types": [
+  "cell_state_discovery",
+  "atlas_mapping"
+ ],
+ "answers": "Ensemble of 7-8 orthogonal classifiers (scANVI, CellTypist, OnClass, RF, SVM, BBKNN, Scanorama) with majority-vote confidence and Cell Ontology awareness; gold standard for high-stakes atlas annotation.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "reference_atlas"
+ ],
+ "output_contract": [
+  "consensus_cell_types",
+  "ontology_uncertainty"
+ ],
+ "contraindications": [
+  "Heavier compute than single classifiers; requires matching reference ontology."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "PopV (Popular Vote Consensus)",
+  "url": "https://pypi.org/project/popV/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Ergen et al. Nat Genet 2024;56(12):2731-2738 (doi:10.1038/s41588-024-01993-3; PMC11631762)"
+ },
+ "pack_skill": "bio-machine-learning-atlas-mapping",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Consensus Ensemble Annotation",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11631762/"
+ }
+}

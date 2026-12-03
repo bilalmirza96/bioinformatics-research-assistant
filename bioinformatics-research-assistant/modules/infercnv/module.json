@@ -1,0 +1,60 @@
+{
+ "id": "infercnv",
+ "name": "inferCNV",
+ "kind": "pointer",
+ "stage_id": "S11",
+ "stage_name": "Cancer Genomics: CNV, Somatic Mutations & Clonal Lineage",
+ "question_types": [
+  "clonal_cnv"
+ ],
+ "answers": "Widely used expression-only CNV inference when BAMs are unavailable and reliable diploid reference cells (immune/stromal) are present.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "normal_reference_cells"
+ ],
+ "output_contract": [
+  "expression_cnv_profiles"
+ ],
+ "contraindications": [
+  "Expression-only CNVs can be confounded by cell-type-specific chromosomal expression (e.g., MHC on chr6, Ig loci); cross-check with CopyKAT/SCEVAN."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "inferCNV",
+  "url": "https://github.com/broadinstitute/infercnv/wiki/Home/5e884c3e39aa6874201ef389b67ca4f00a9d04fb",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Tickle et al. Broad Institute"
+ },
+ "pack_skill": "bio-single-cell-cnv-inference",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Expression-Only CNV",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

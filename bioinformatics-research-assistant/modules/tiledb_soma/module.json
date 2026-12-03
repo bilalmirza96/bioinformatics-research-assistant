@@ -1,0 +1,57 @@
+{
+ "id": "tiledb_soma",
+ "name": "TileDB-SOMA (CELLxGENE Census)",
+ "kind": "pointer",
+ "stage_id": "S00",
+ "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+ "question_types": [],
+ "answers": "Out-of-core querying, sharding, and ML dataloader streaming for multi-million-cell atlases (e.g., CZI Census).",
+ "extends": [],
+ "input_contract": [
+  "h5ad_or_zarr"
+ ],
+ "output_contract": [
+  "soma_collection"
+ ],
+ "contraindications": [
+  "Overkill for <100k cells."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "TileDB-SOMA (CELLxGENE Census)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "CZI CELLxGENE Census; sc-best-practices 2026"
+ },
+ "pack_skill": "cellxgene-census",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Atlas-Scale Storage",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

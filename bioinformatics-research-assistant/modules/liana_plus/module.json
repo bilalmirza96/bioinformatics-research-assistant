@@ -1,0 +1,61 @@
+{
+ "id": "liana_plus",
+ "name": "LIANA+",
+ "kind": "pointer",
+ "stage_id": "S10",
+ "stage_name": "Cell-Cell & Metabolite Communication",
+ "question_types": [
+  "cell_communication"
+ ],
+ "answers": "Gold-standard consensus ligand-receptor & multi-view intracellular/extracellular communication framework (aggregates CellPhoneDB, CellChat, Connectome, NATMI, SingleCellSignalR + Tensor-cell2cell + spatial bivariate).",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix",
+  "cell_type_labels"
+ ],
+ "output_contract": [
+  "consensus_lr_interactions",
+  "spatial_bivariate_scores"
+ ],
+ "contraindications": [
+  "Dissociated scRNA-seq L-R calls are HYPOTHESES of physical interaction until validated spatially or functionally."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "LIANA+",
+  "url": "https://pypi.org/project/liana/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Dimitrov et al. Nat Cell Biol 2024; sc-best-practices 2026"
+ },
+ "pack_skill": "bio-single-cell-cell-communication",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Consensus Multi-Method CCC",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

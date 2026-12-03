@@ -1,0 +1,62 @@
+{
+ "id": "scirpy_immcantation",
+ "name": "scirpy / Dandelion / Immcantation",
+ "kind": "pointer",
+ "stage_id": "S13",
+ "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+ "question_types": [
+  "multiomic_regulation"
+ ],
+ "answers": "Joint single-cell TCR/BCR repertoire + gene-expression analysis in AnnData/MuData (scirpy/Dandelion) and B-cell somatic hypermutation trees (Immcantation).",
+ "extends": [],
+ "input_contract": [
+  "vdj_airr_tables",
+  "h5ad_or_zarr"
+ ],
+ "output_contract": [
+  "clonotypes",
+  "repertoire_diversity",
+  "shm_lineages"
+ ],
+ "contraindications": [
+  "Requires paired 5' VDJ sequencing."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "scirpy / Dandelion / Immcantation",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Sturm et al. Bioinformatics 2020; sc-best-practices 2026"
+ },
+ "pack_skill": "bio-tcr-bcr-analysis-scirpy-analysis",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Immune Repertoire (TCR/BCR)",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

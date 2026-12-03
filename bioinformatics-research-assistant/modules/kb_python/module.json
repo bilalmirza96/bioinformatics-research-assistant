@@ -1,0 +1,59 @@
+{
+ "id": "kb_python",
+ "name": "kallisto | bustools (kb-python)",
+ "kind": "full",
+ "stage_id": "S01",
+ "stage_name": "Read Alignment, Quantification & Demultiplexing",
+ "question_types": [],
+ "answers": "Lightweight, ultra-fast pseudoalignment for standard 10x and nascent/mature RNA workflows.",
+ "extends": [],
+ "input_contract": [
+  "raw_fastq",
+  "transcriptome_index"
+ ],
+ "output_contract": [
+  "unfiltered_droplets",
+  "spliced_unspliced_counts"
+ ],
+ "contraindications": [
+  "When BAM-level variant calling or probe-based 10x Flex alignment is required."
+ ],
+ "ecosystem": "CLI",
+ "package": {
+  "name": "kallisto | bustools (kb-python)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Heumos et al. Nat Rev Genet 2023"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Lightweight Pseudoalignment",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

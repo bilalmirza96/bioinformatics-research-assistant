@@ -1,0 +1,60 @@
+{
+ "id": "starsolo",
+ "name": "STARsolo",
+ "kind": "pointer",
+ "stage_id": "S01",
+ "stage_name": "Read Alignment, Quantification & Demultiplexing",
+ "question_types": [],
+ "answers": "Gold-standard open-source drop-in replacement for Cell Ranger; produces BAMs + spliced/unspliced counts for RNA velocity.",
+ "extends": [],
+ "input_contract": [
+  "raw_fastq",
+  "reference_genome"
+ ],
+ "output_contract": [
+  "unfiltered_droplets",
+  "spliced_unspliced_counts",
+  "aligned_bam"
+ ],
+ "contraindications": [
+  "Starting from pre-computed count matrices/.h5ad; low-RAM machines (<32 GB)."
+ ],
+ "ecosystem": "CLI",
+ "package": {
+  "name": "STARsolo",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Heumos et al. Nat Rev Genet 2023"
+ },
+ "pack_skill": "bio-read-alignment-star-alignment",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Splice-Aware Alignment",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

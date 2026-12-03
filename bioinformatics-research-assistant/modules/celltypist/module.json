@@ -1,0 +1,61 @@
+{
+ "id": "celltypist",
+ "name": "CellTypist",
+ "kind": "pointer",
+ "stage_id": "S06",
+ "stage_name": "Cell Type Annotation & Foundation Model Representations",
+ "question_types": [
+  "cell_state_discovery",
+  "atlas_mapping"
+ ],
+ "answers": "Fast, calibrated logistic-regression classifier with curated immune/tissue models; strong baseline for automated annotation.",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix"
+ ],
+ "output_contract": [
+  "predicted_cell_types",
+  "annotation_confidence"
+ ],
+ "contraindications": [
+  "Malignant tumor cells lacking a matching reference model (annotate malignant cells via CNV + epithelial markers, not CellTypist alone)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "CellTypist",
+  "url": "https://pypi.org/project/celltypist/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Dominguez Conde et al. Science 2022; Open Problems Label Projection"
+ },
+ "pack_skill": "bio-single-cell-cell-annotation",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Fast Supervised Annotation",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11030530/"
+ }
+}

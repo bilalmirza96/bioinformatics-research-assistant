@@ -1,0 +1,62 @@
+{
+ "id": "pseudobulk_deseq2_edger",
+ "name": "Pseudobulk DE (decoupleR + PyDESeq2 / DESeq2 / edgeR)",
+ "kind": "pointer",
+ "stage_id": "S07",
+ "stage_name": "Differential Expression & Compositional/Differential Abundance",
+ "question_types": [
+  "differential_expression",
+  "composition_change"
+ ],
+ "answers": "MANDATORY default for multi-sample condition comparisons (disease vs control, treated vs untreated, or paired tissue states); sum raw counts per donor x cell_type to eliminate cell-level pseudoreplication.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "cell_type_labels",
+  "donor_id_replicates>=3"
+ ],
+ "output_contract": [
+  "de_gene_table"
+ ],
+ "contraindications": [
+  "NEVER average or use log1p counts before summing; NEVER run Wilcoxon/t-test across pooled cells from multiple patients for between-group inference (Squair 2021)."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "Pseudobulk DE (decoupleR + PyDESeq2 / DESeq2 / edgeR)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Squair et al. Nat Commun 2021;12(1):5692 (PMID:34584091, doi:10.1038/s41467-021-25960-2); Heumos et al. PMC10066026 Section 'Differential gene expression analysis'"
+ },
+ "pack_skill": "pydeseq2",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Gold-Standard Multi-Sample DE",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://pubmed.ncbi.nlm.nih.gov/34584091/"
+ }
+}

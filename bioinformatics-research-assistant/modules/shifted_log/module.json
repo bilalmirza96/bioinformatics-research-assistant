@@ -1,0 +1,57 @@
+{
+ "id": "shifted_log",
+ "name": "Shifted Logarithm (log1p CP10k / scran pooling)",
+ "kind": "pointer",
+ "stage_id": "S03",
+ "stage_name": "Normalization, Variance Stabilization & Feature Selection",
+ "question_types": [],
+ "answers": "Top-performing general transformation in Ahlmann-Eltze & Huber (Nat Methods 2023) for PCA, kNN, and clustering; pair with scran size factors when library sizes vary widely.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "log1p_matrix"
+ ],
+ "contraindications": [
+  "NEVER pass log1p values into raw-count models (scVI, MrVI, DESeq2, edgeR, CellBender)."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "Shifted Logarithm (log1p CP10k / scran pooling)",
+  "url": "https://pypi.org/project/scanpy/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Ahlmann-Eltze & Huber Nat Methods 2023; sc-best-practices 2026"
+ },
+ "pack_skill": "scanpy",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Default Variance Stabilization",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

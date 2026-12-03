@@ -1,0 +1,63 @@
+{
+ "id": "mrvi",
+ "name": "MrVI (Multi-Resolution Variational Inference)",
+ "kind": "full",
+ "stage_id": "S05",
+ "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+ "question_types": [
+  "atlas_mapping"
+ ],
+ "answers": "Cohort-level deep generative model separating cell-state space (u) from sample-specific variation (z). Preprint Kassab et al. (2026.02.10.705093) recommends HVG, n_latent in [20,40], u=20, n_layers=1, n_hidden=128.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "sample_key",
+  "batch_key"
+ ],
+ "output_contract": [
+  "sample_invariant_u",
+  "sample_aware_z",
+  "sample_distance_matrices"
+ ],
+ "contraindications": [
+  "Avoid n_layers=3 (steeply degrades biology conservation per Feb 2026 benchmark); highest compute cost among VAEs."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "MrVI (Multi-Resolution Variational Inference)",
+  "url": "https://pypi.org/project/scvi-tools/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Boyeau et al. Nat Methods 2025; Kassab, Maniero & da Veiga Beltrame bioRxiv 2026.02.10.705093 (DOI date 2026.02.10, Posted Feb 12, 2026, doi:10.64898/2026.02.10.705093)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Cohort-Level Sample-Aware Integration",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://doi.org/10.64898/2026.02.10.705093"
+ }
+}

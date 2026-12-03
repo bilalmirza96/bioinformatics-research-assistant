@@ -1,0 +1,57 @@
+{
+ "id": "tricycle",
+ "name": "Tricycle / Scanpy score_genes_cell_cycle",
+ "kind": "full",
+ "stage_id": "S03",
+ "stage_name": "Normalization, Variance Stabilization & Feature Selection",
+ "question_types": [],
+ "answers": "Estimate cell cycle phase; use Tricycle for heterogeneous tissues/tumors. Inspect before regressing—in cancer, proliferation is often biological signal, not noise.",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix"
+ ],
+ "output_contract": [
+  "cell_cycle_phase"
+ ],
+ "contraindications": [
+  "Blindly regressing out cell cycle in tumor cohorts destroys malignant cycling states."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "Tricycle / Scanpy score_genes_cell_cycle",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Heumos et al. Nat Rev Genet 2023"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Cell Cycle Scoring",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

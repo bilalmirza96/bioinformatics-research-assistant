@@ -1,0 +1,59 @@
+{
+ "id": "doubletfinder",
+ "name": "DoubletFinder",
+ "kind": "pointer",
+ "stage_id": "S02",
+ "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+ "question_types": [],
+ "answers": "Seurat-integrated artificial-doublet detector using pANN neighborhoods.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "doublet_calls"
+ ],
+ "contraindications": [
+  "Slower and requires pK parameter sweeps; outperformed by scDblFinder in speed and accuracy."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "DoubletFinder",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Germain et al. 2022"
+ },
+ "pack_skill": "bio-single-cell-doublet-detection",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+ ],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Seurat Doublet Detection",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

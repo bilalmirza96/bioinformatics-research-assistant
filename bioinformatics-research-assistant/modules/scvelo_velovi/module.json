@@ -1,0 +1,60 @@
+{
+ "id": "scvelo_velovi",
+ "name": "scVelo / VeloVI",
+ "kind": "pointer",
+ "stage_id": "S09",
+ "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+ "question_types": [
+  "trajectory_fate"
+ ],
+ "answers": "Splicing-kinetics RNA velocity (VeloVI adds Bayesian uncertainty and gene-specific likelihoods via VAE).",
+ "extends": [],
+ "input_contract": [
+  "spliced_unspliced_counts"
+ ],
+ "output_contract": [
+  "velocity_vectors",
+  "latent_time"
+ ],
+ "contraindications": [
+  "Fails on mature/steady-state tissues, multi-rate kinetic genes, or datasets lacking unspliced counts; ALWAYS inspect gene phase portraits and cross-check with CellRank 2 / CytoTRACE."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "scVelo / VeloVI",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Bergen et al. Nat Biotechnol 2020; Gayoso et al. Nat Biotechnol 2024 (VeloVI)"
+ },
+ "pack_skill": "scvelo",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "RNA Velocity Kinetics",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

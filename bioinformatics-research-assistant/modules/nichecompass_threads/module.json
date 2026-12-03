@@ -1,0 +1,61 @@
+{
+ "id": "nichecompass_threads",
+ "name": "NicheCompass / THREADS",
+ "kind": "full",
+ "stage_id": "S14",
+ "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+ "question_types": [
+  "spatial_niche"
+ ],
+ "answers": "Graph-based deep generative niche modeling linking spatial microenvironments to interpretable L-R and gene-program axes (useful for complex tissue and tumor-microenvironment niche discovery).",
+ "extends": [],
+ "input_contract": [
+  "spatial_coords",
+  "raw_counts"
+ ],
+ "output_contract": [
+  "interpretable_spatial_niches",
+  "niche_gene_programs"
+ ],
+ "contraindications": [
+  "Requires multi-sample spatial alignment checks across slides/batches."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "NicheCompass / THREADS",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Birk et al. Nat Genet 2025 (NicheCompass); emerging spatial niche models 2025-2026"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Interpretable Spatial Niche Modeling",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13053676/"
+ }
+}

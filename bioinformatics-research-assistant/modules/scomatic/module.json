@@ -1,0 +1,60 @@
+{
+ "id": "scomatic",
+ "name": "SComatic",
+ "kind": "full",
+ "stage_id": "S11",
+ "stage_name": "Cancer Genomics: CNV, Somatic Mutations & Clonal Lineage",
+ "question_types": [
+  "clonal_cnv"
+ ],
+ "answers": "De novo somatic SNV detection directly from high-throughput scRNA-seq / scATAC-seq BAMs without matched bulk WGS (F1 0.6-0.7 vs 0.2-0.4 for prior tools).",
+ "extends": [],
+ "input_contract": [
+  "aligned_bam",
+  "cell_type_labels"
+ ],
+ "output_contract": [
+  "single_cell_somatic_snvs"
+ ],
+ "contraindications": [
+  "Requires aligned BAM files (not count-only .h5ad) and cell-type annotations to filter germline/RNA-editing artifacts."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "SComatic",
+  "url": "https://github.com/cortes-ciriano-lab/SComatic",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Muyas et al. Nat Biotechnol 2024 (42:758-767)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "De Novo Single-Cell Somatic SNVs",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.researchgate.net/publication/372162749_De_novo_detection_of_somatic_mutations_in_high-throughput_single-cell_profiling_data_sets"
+ }
+}

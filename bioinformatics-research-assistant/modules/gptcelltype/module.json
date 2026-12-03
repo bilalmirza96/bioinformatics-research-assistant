@@ -1,0 +1,61 @@
+{
+ "id": "gptcelltype",
+ "name": "GPTCelltype / LLM Marker Annotation",
+ "kind": "full",
+ "stage_id": "S06",
+ "stage_name": "Cell Type Annotation & Foundation Model Representations",
+ "question_types": [
+  "cell_state_discovery",
+  "atlas_mapping"
+ ],
+ "answers": "Rapid hypothesis-generating annotation from top marker genes for non-canonical tissues.",
+ "extends": [],
+ "input_contract": [
+  "cluster_marker_genes",
+  "tissue_context"
+ ],
+ "output_contract": [
+  "draft_cell_type_labels"
+ ],
+ "contraindications": [
+  "NEVER use as sole final annotation without canonical marker verification and ontology grounding (hallucination risk on rare/tumor states)."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "GPTCelltype / LLM Marker Annotation",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Hou & Ji Nat Methods 2024"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "LLM Marker-Based Annotation",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

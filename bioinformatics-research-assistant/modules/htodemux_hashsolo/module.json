@@ -1,0 +1,59 @@
+{
+ "id": "htodemux_hashsolo",
+ "name": "HTODemux / HashSolo / DemuxEM",
+ "kind": "pointer",
+ "stage_id": "S01",
+ "stage_name": "Read Alignment, Quantification & Demultiplexing",
+ "question_types": [],
+ "answers": "Demultiplexing cell/nucleus hashing (CITE-seq HTOs, MULTI-seq, CellPlex) to assign samples and flag cross-sample doublets.",
+ "extends": [],
+ "input_contract": [
+  "hto_counts",
+  "filtered_counts"
+ ],
+ "output_contract": [
+  "sample_assignments",
+  "hash_doublets"
+ ],
+ "contraindications": [
+  "Unhashed single-sample captures."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "HTODemux / HashSolo / DemuxEM",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "sc-best-practices 2026"
+ },
+ "pack_skill": "bio-single-cell-hashing-demultiplexing",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Hashing Demultiplexing",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

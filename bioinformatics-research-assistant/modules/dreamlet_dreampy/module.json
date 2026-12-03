@@ -1,0 +1,62 @@
+{
+ "id": "dreamlet_dreampy",
+ "name": "dreamlet (R) / dreampy (Python)",
+ "kind": "full",
+ "stage_id": "S07",
+ "stage_name": "Differential Expression & Compositional/Differential Abundance",
+ "question_types": [
+  "differential_expression",
+  "composition_change"
+ ],
+ "answers": "Pseudobulk voom precision-weighted linear mixed models with empirical Bayes moderation for paired/repeated-measures, nested donor-batch, or longitudinal designs (e.g., ~ condition + (1|donor_id) + (1|batch)).",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "cell_type_labels",
+  "hierarchical_donor_design"
+ ],
+ "output_contract": [
+  "mixed_model_de_table"
+ ],
+ "contraindications": [
+  "Unnecessary for simple 2-group unpaired designs without random effects; exclude cell types with <3 donors/group."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "dreamlet (R) / dreampy (Python)",
+  "url": "https://github.com/sbwells22/dreampy",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Hoffman et al. bioRxiv 2023.03.17.533005 (dreamlet); Wells, Shahnawaz & Jones bioRxiv 2026.03.21.713408 (Posted Mar 24, 2026, doi:10.64898/2026.03.21.713408; CD4 Treg adjusted p-value Pearson r=0.9999997 vs R dreamlet)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Paired / Hierarchical Pseudobulk Mixed-Model DE",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://doi.org/10.64898/2026.03.21.713408"
+ }
+}

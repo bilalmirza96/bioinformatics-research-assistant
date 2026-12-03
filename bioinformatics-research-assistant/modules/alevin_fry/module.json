@@ -1,0 +1,59 @@
+{
+ "id": "alevin_fry",
+ "name": "alevin-fry / simpleaf (piscem)",
+ "kind": "full",
+ "stage_id": "S01",
+ "stage_name": "Read Alignment, Quantification & Demultiplexing",
+ "question_types": [],
+ "answers": "Ultra-fast, low-memory selective pseudoalignment with accurate multi-mapping resolution and splici velocity counts.",
+ "extends": [],
+ "input_contract": [
+  "raw_fastq",
+  "splici_index"
+ ],
+ "output_contract": [
+  "unfiltered_droplets",
+  "spliced_unspliced_counts"
+ ],
+ "contraindications": [
+  "When coordinate-sorted BAMs are required for somatic variant/SNV calling (e.g., SComatic, Numbat allele phasing)."
+ ],
+ "ecosystem": "CLI",
+ "package": {
+  "name": "alevin-fry / simpleaf (piscem)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Heumos et al. Nat Rev Genet 2023"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Fast Pseudoalignment",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

@@ -1,0 +1,59 @@
+{
+ "id": "cellagent",
+ "name": "CellAgent",
+ "kind": "full",
+ "stage_id": "S15",
+ "stage_name": "Autonomous AI Agents & Reproducible Workflow Orchestration",
+ "question_types": [],
+ "answers": "LLM-driven hierarchical multi-agent framework (Planner/Executor/Evaluator) for natural-language scRNA-seq & spatial transcriptomics workflows (ICLR 2026).",
+ "extends": [],
+ "input_contract": [
+  "h5ad_or_zarr",
+  "natural_language_task"
+ ],
+ "output_contract": [
+  "executed_sc_pipeline",
+  "evaluated_outputs"
+ ],
+ "contraindications": [
+  "Requires deterministic tool-contract & anti-pattern guardrails (like this registry) to prevent silent statistical errors."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "CellAgent",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Xiao, Liu, Zheng, Jiao, Hao, ..., Peng, ICLR 2026 (Poster, Published Jan 26, 2026)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Multi-Agent SCseq Orchestrator",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://proceedings.iclr.cc/paper_files/paper/2026/file/7c482acecdd1b3386a3a11acc536a22a-Paper-Conference.pdf"
+ }
+}

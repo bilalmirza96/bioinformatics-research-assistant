@@ -1,0 +1,61 @@
+{
+ "id": "glue_diagonal",
+ "name": "GLUE",
+ "kind": "pointer",
+ "stage_id": "S13",
+ "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+ "question_types": [
+  "multiomic_regulation"
+ ],
+ "answers": "Graph-linked unified embedding for unpaired (diagonal) single-cell RNA + ATAC/methylation integration using genomic feature-relationship priors.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "scatac_peak_matrix",
+  "genomic_prior_graph"
+ ],
+ "output_contract": [
+  "diagonal_joint_latent"
+ ],
+ "contraindications": [
+  "Not needed when paired 10x Multiome is available (use MultiVI/WNN instead)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "GLUE",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Cao & Gao Nat Biotechnol 2022"
+ },
+ "pack_skill": "bio-single-cell-multimodal-integration",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Unpaired Diagonal Integration",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

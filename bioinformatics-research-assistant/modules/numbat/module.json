@@ -1,0 +1,62 @@
+{
+ "id": "numbat",
+ "name": "Numbat",
+ "kind": "pointer",
+ "stage_id": "S11",
+ "stage_name": "Cancer Genomics: CNV, Somatic Mutations & Clonal Lineage",
+ "question_types": [
+  "clonal_cnv"
+ ],
+ "answers": "Gold-standard haplotype-aware CNV + allele-frequency + expression HMM separating malignant from diploid normal cells and reconstructing tumor clonal phylogeny.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "aligned_bam_or_allele_counts"
+ ],
+ "output_contract": [
+  "haplotype_cnv_calls",
+  "malignant_probabilities",
+  "clonal_phylogeny"
+ ],
+ "contraindications": [
+  "Requires BAM/allele pileups for haplotype phasing (cannot run its allele module on count-only .h5ad)."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "Numbat",
+  "url": "https://github.com/kharchenkolab/numbat",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Gao et al. Nat Biotechnol 2023"
+ },
+ "pack_skill": "bio-single-cell-cnv-inference",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Haplotype-Aware Malignant & CNV",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

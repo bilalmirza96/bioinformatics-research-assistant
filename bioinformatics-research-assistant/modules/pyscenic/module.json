@@ -1,0 +1,61 @@
+{
+ "id": "pyscenic",
+ "name": "pySCENIC (GRNBoost2 + cisTarget + AUCell)",
+ "kind": "pointer",
+ "stage_id": "S08",
+ "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+ "question_types": [
+  "pathway_program"
+ ],
+ "answers": "Standard RNA-only GRN inference pruning co-expression modules with cis-regulatory motif enrichment.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "cistarget_motif_dbs"
+ ],
+ "output_contract": [
+  "tf_regulons",
+  "aucell_scores"
+ ],
+ "contraindications": [
+  "High false-positive rate without chromatin accessibility; run multi-seed stability consensus or use SCENIC+ if ATAC is available."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "pySCENIC (GRNBoost2 + cisTarget + AUCell)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Van de Sande et al. Nat Protoc 2020; sc-best-practices 2026"
+ },
+ "pack_skill": "bio-gene-regulatory-networks-scenic-regulons",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "RNA-Only GRN Inference",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

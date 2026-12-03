@@ -1,0 +1,57 @@
+{
+ "id": "rapids_singlecell",
+ "name": "rapids-singlecell",
+ "kind": "full",
+ "stage_id": "S00",
+ "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+ "question_types": [],
+ "answers": "Drop-in GPU acceleration for Scanpy preprocessing, PCA, Harmony, neighbors, UMAP, and Leiden on >500k cells.",
+ "extends": [],
+ "input_contract": [
+  "h5ad_or_zarr"
+ ],
+ "output_contract": [
+  "gpu_anndata"
+ ],
+ "contraindications": [
+  "No NVIDIA GPU available; small datasets (<50k cells) where CPU overhead is negligible."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "rapids-singlecell",
+  "url": "https://pypi.org/project/rapids-singlecell/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "sc-best-practices 2026 GPU chapter"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "GPU Scanpy Acceleration",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "id": "seurat_wnn",
+ "name": "Seurat v5 WNN (Weighted Nearest Neighbors)",
+ "kind": "pointer",
+ "stage_id": "S13",
+ "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+ "question_types": [
+  "multiomic_regulation"
+ ],
+ "answers": "Fast, non-parametric per-cell modality-weighting graph for paired CITE-seq or 10x Multiome in R.",
+ "extends": [],
+ "input_contract": [
+  "pca_embedding",
+  "second_modality_embedding"
+ ],
+ "output_contract": [
+  "joint_wnn_graph"
+ ],
+ "contraindications": [
+  "Requires paired modalities measured in the same cells; does not natively integrate unpaired batches without upstream alignment."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "Seurat v5 WNN (Weighted Nearest Neighbors)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Hao et al. Cell 2021; Heumos et al. 2023"
+ },
+ "pack_skill": "bio-single-cell-multimodal-integration",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Paired Multimodal Graph",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

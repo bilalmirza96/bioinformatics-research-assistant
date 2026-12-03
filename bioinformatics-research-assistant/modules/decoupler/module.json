@@ -1,0 +1,59 @@
+{
+ "id": "decoupler",
+ "name": "decoupleR (ULM / CollecTRI / PROGENy)",
+ "kind": "full",
+ "stage_id": "S08",
+ "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+ "question_types": [
+  "pathway_program"
+ ],
+ "answers": "Unified framework for TF activity (CollecTRI), pathway activity (PROGENy), and pseudobulk aggregation; decouples statistical method from prior knowledge network.",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix_or_de_stats"
+ ],
+ "output_contract": [
+  "tf_pathway_activities"
+ ],
+ "contraindications": [
+  "Prior-knowledge-dependent; cannot discover novel unannotated regulons."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "decoupleR (ULM / CollecTRI / PROGENy)",
+  "url": "https://pypi.org/project/decoupler/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Badia-i-Mompel et al. Bioinform Adv 2022; sc-best-practices 2026"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "TF & Pathway Activity Inference",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

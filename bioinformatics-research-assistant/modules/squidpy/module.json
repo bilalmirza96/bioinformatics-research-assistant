@@ -1,0 +1,61 @@
+{
+ "id": "squidpy",
+ "name": "Squidpy",
+ "kind": "pointer",
+ "stage_id": "S14",
+ "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+ "question_types": [
+  "spatial_niche"
+ ],
+ "answers": "Core scverse spatial toolkit for spatial neighbor graphs, Moran's I / Geary's C spatially variable genes, co-occurrence, and neighborhood enrichment.",
+ "extends": [],
+ "input_contract": [
+  "spatialdata_or_anndata"
+ ],
+ "output_contract": [
+  "spatial_graphs",
+  "morans_i_svgs",
+  "neighborhood_enrichment"
+ ],
+ "contraindications": [
+  "Neighborhood enrichment p-values inflate if cell-type abundance gradients are not controlled."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "Squidpy",
+  "url": "https://pypi.org/project/squidpy/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Palla et al. Nat Methods 2022; sc-best-practices 2026"
+ },
+ "pack_skill": "bio-spatial-transcriptomics-spatial-statistics",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Core Spatial Statistics",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

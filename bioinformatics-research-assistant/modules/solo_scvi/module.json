@@ -1,0 +1,60 @@
+{
+ "id": "solo_scvi",
+ "name": "SOLO (scvi-tools)",
+ "kind": "full",
+ "stage_id": "S02",
+ "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+ "question_types": [],
+ "answers": "Semi-supervised deep generative doublet classifier built on a trained scVI latent space.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "scvi_model"
+ ],
+ "output_contract": [
+  "doublet_calls"
+ ],
+ "contraindications": [
+  "Overkill if scVI is not already being trained per sample."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "SOLO (scvi-tools)",
+  "url": "https://pypi.org/project/scvi-tools/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "scvi-tools; sc-best-practices 2026"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+ ],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Deep Generative Doublet Detection",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

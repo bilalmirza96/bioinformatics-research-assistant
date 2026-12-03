@@ -1,0 +1,61 @@
+{
+ "id": "slingshot_paga",
+ "name": "Slingshot / PAGA / Monocle 3",
+ "kind": "pointer",
+ "stage_id": "S09",
+ "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+ "question_types": [
+  "trajectory_fate"
+ ],
+ "answers": "Topology-first trajectory inference: PAGA for global graph abstraction/connectivity, Slingshot for smooth principal curves, Monocle 3 for large-scale branching trajectories.",
+ "extends": [],
+ "input_contract": [
+  "integrated_latent_space",
+  "cluster_labels"
+ ],
+ "output_contract": [
+  "pseudotime",
+  "lineage_curves"
+ ],
+ "contraindications": [
+  "Never force a trajectory onto disconnected mature cell types without biological continuity evidence."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "Slingshot / PAGA / Monocle 3",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Saelens et al. Nat Biotechnol 2019; Heumos et al. 2023"
+ },
+ "pack_skill": "bio-single-cell-trajectory-inference",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Classical Trajectory Inference",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

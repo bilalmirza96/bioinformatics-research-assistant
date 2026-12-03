@@ -1,0 +1,59 @@
+{
+ "id": "scrublet",
+ "name": "Scrublet",
+ "kind": "pointer",
+ "stage_id": "S02",
+ "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+ "question_types": [],
+ "answers": "Fast Python-native kNN simulated-doublet detector when staying purely in Scanpy/Python.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "doublet_calls"
+ ],
+ "contraindications": [
+  "Lower accuracy than scDblFinder in benchmarks; sensitive to manual threshold selection."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "Scrublet",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Germain et al. 2022; Oct 2026 bioRxiv"
+ },
+ "pack_skill": "bio-single-cell-doublet-detection",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+ ],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Python Doublet Detection",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.biorxiv.org/content/10.64898/2026.10.13.758369v1.full-text"
+ }
+}

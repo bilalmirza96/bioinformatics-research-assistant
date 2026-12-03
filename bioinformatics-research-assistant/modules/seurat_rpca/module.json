@@ -1,0 +1,60 @@
+{
+ "id": "seurat_rpca",
+ "name": "Seurat v5 RPCA / Bridge Integration",
+ "kind": "pointer",
+ "stage_id": "S05",
+ "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+ "question_types": [
+  "atlas_mapping"
+ ],
+ "answers": "Scalable R/Seurat v5 default integration (faster and less prone to over-correction than CCA).",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix",
+  "batch_key"
+ ],
+ "output_contract": [
+  "integrated_latent_space"
+ ],
+ "contraindications": [
+  "Avoid Seurat CCA on large/heterogeneous cancer cohorts (slow, over-mixes distinct tumor states)."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "Seurat v5 RPCA / Bridge Integration",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Hao et al. Nat Biotechnol 2024; scIB"
+ },
+ "pack_skill": "bio-single-cell-batch-integration",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "R Scalable Integration",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

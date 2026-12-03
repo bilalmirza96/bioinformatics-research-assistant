@@ -1,0 +1,57 @@
+{
+ "id": "bpcells",
+ "name": "BPCells (Seurat v5 on-disk)",
+ "kind": "full",
+ "stage_id": "S00",
+ "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+ "question_types": [],
+ "answers": "R/Seurat v5 bit-packed disk-backed matrices enabling million-cell PCA/clustering on standard HPC RAM.",
+ "extends": [],
+ "input_contract": [
+  "count_matrix"
+ ],
+ "output_contract": [
+  "bitpacked_disk_matrix"
+ ],
+ "contraindications": [
+  "Python-only scverse pipelines."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "BPCells (Seurat v5 on-disk)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Hao et al. Nat Biotechnol 2024 (Seurat v5)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "R Out-of-Core Storage",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

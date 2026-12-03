@@ -1,0 +1,61 @@
+{
+ "id": "transcriptformer",
+ "name": "TranscriptFormer (CZI)",
+ "kind": "full",
+ "stage_id": "S06",
+ "stage_name": "Cell Type Annotation & Foundation Model Representations",
+ "question_types": [
+  "cell_state_discovery",
+  "atlas_mapping"
+ ],
+ "answers": "CZI generative cross-species foundation model trained on 112M cells across 12 species (1.5B years evolution, Apr 2025) for cross-species transfer and generative modeling.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "fm_embeddings",
+  "generative_expression"
+ ],
+ "contraindications": [
+  "Requires GPU; always validate zero-shot embeddings against simple baselines (Kedzierska 2025)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "TranscriptFormer (CZI)",
+  "url": "https://github.com/czi-ai/transcriptformer",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "CZI / bioRxiv Apr 2025"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Cross-Species Generative FM",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "unverified",
+  "source_url": "https://chanzuckerberg.com/blog/transcriptformer-model-overview/"
+ }
+}

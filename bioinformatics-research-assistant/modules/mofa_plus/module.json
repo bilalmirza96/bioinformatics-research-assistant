@@ -1,0 +1,59 @@
+{
+ "id": "mofa_plus",
+ "name": "MOFA+ / MuData (muon)",
+ "kind": "pointer",
+ "stage_id": "S13",
+ "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+ "question_types": [
+  "multiomic_regulation"
+ ],
+ "answers": "Interpretable Bayesian group-factor analysis quantifying variance explained across RNA, ATAC, protein, and sample groups; MuData is the scverse multimodal container.",
+ "extends": [],
+ "input_contract": [
+  "multimodal_mudata"
+ ],
+ "output_contract": [
+  "shared_and_specific_factors"
+ ],
+ "contraindications": [
+  "Linear factor model; less expressive for highly nonlinear cross-batch manifolds than MultiVI."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "MOFA+ / MuData (muon)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Argelaguet et al. Genome Biol 2020; Bredikhin et al. Genome Biol 2022"
+ },
+ "pack_skill": "bio-multi-omics-integration-mofa-integration",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Interpretable Multi-Omic Factors",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

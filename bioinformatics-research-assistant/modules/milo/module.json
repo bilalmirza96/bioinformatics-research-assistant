@@ -1,0 +1,61 @@
+{
+ "id": "milo",
+ "name": "Milo (miloR / milopy)",
+ "kind": "pointer",
+ "stage_id": "S07",
+ "stage_name": "Differential Expression & Compositional/Differential Abundance",
+ "question_types": [
+  "differential_expression",
+  "composition_change"
+ ],
+ "answers": "Cluster-free differential abundance testing on overlapping kNN graph neighborhoods with spatial FDR control; detects fine state shifts missed by discrete clustering.",
+ "extends": [],
+ "input_contract": [
+  "knn_graph",
+  "donor_id_replicates>=3"
+ ],
+ "output_contract": [
+  "da_neighborhoods"
+ ],
+ "contraindications": [
+  "Requires >=3 biological replicates per condition; sensitive to under-integrated batch effects in the kNN graph."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "Milo (miloR / milopy)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Dann et al. Nat Biotechnol 2022; Heumos et al. 2023"
+ },
+ "pack_skill": "bio-single-cell-differential-abundance",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Cluster-Free Differential Abundance",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

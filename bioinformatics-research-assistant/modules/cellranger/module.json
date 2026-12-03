@@ -1,0 +1,60 @@
+{
+ "id": "cellranger",
+ "name": "10x Cell Ranger / Cell Ranger ARC",
+ "kind": "full",
+ "stage_id": "S01",
+ "stage_name": "Read Alignment, Quantification & Demultiplexing",
+ "question_types": [],
+ "answers": "Vendor-validated default for 10x Chromium 3'/5', Flex (probe-based FFPE), VDJ, and Multiome assays.",
+ "extends": [],
+ "input_contract": [
+  "raw_fastq",
+  "10x_reference"
+ ],
+ "output_contract": [
+  "unfiltered_droplets",
+  "filtered_counts",
+  "aligned_bam"
+ ],
+ "contraindications": [
+  "Non-10x chemistries; tight HPC CPU-hour budgets where STARsolo/alevin-fry is 5-10x faster."
+ ],
+ "ecosystem": "CLI",
+ "package": {
+  "name": "10x Cell Ranger / Cell Ranger ARC",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "sc-best-practices 2026"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "10x Vendor Pipeline",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

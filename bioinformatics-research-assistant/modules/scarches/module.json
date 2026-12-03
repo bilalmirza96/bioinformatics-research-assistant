@@ -1,0 +1,61 @@
+{
+ "id": "scarches",
+ "name": "scArches (Architectural Surgery)",
+ "kind": "pointer",
+ "stage_id": "S05",
+ "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+ "question_types": [
+  "atlas_mapping"
+ ],
+ "answers": "Map new query cohorts onto an existing frozen reference atlas (scVI/scANVI/totalVI/scPoli) without sharing raw reference data or retraining from scratch.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "pretrained_reference_model"
+ ],
+ "output_contract": [
+  "mapped_query_latent",
+  "predicted_cell_types"
+ ],
+ "contraindications": [
+  "Query gene space must match reference model features."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "scArches (Architectural Surgery)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Lotfollahi et al. Nat Biotechnol 2022; sc-best-practices 2026"
+ },
+ "pack_skill": "bio-machine-learning-atlas-mapping",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Query-to-Reference Surgery",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

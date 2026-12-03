@@ -1,0 +1,60 @@
+{
+ "id": "harmony",
+ "name": "Harmony",
+ "kind": "pointer",
+ "stage_id": "S05",
+ "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+ "question_types": [
+  "atlas_mapping"
+ ],
+ "answers": "Fast, CPU-friendly default for simple-to-moderate batch correction (same assay/tissue) and mandatory simple baseline before complex deep models.",
+ "extends": [],
+ "input_contract": [
+  "pca_embedding",
+  "batch_key"
+ ],
+ "output_contract": [
+  "integrated_latent_space"
+ ],
+ "contraindications": [
+  "Underperforms scVI/scANVI on complex cross-technology or atlas-scale nested batches; does not output corrected counts."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "Harmony",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Luecken et al. Nat Methods 2022 (scIB); Heumos et al. 2023"
+ },
+ "pack_skill": "bio-single-cell-batch-integration",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Fast Linear-Embedding Integration",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

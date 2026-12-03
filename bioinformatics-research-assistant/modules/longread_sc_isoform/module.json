@@ -1,0 +1,59 @@
+{
+ "id": "longread_sc_isoform",
+ "name": "IsoQuant / wf-single-cell / SQANTI3",
+ "kind": "pointer",
+ "stage_id": "S13",
+ "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+ "question_types": [
+  "multiomic_regulation"
+ ],
+ "answers": "Full-length single-cell isoform discovery and splicing quantification from PacBio Kinnex/MAS-Iso-Seq or ONT R10.4.1 long-read scRNA-seq.",
+ "extends": [],
+ "input_contract": [
+  "long_read_fastq_bam"
+ ],
+ "output_contract": [
+  "single_cell_isoform_matrix"
+ ],
+ "contraindications": [
+  "Not applicable to standard 3'/5' short-read Illumina scRNA-seq."
+ ],
+ "ecosystem": "CLI",
+ "package": {
+  "name": "IsoQuant / wf-single-cell / SQANTI3",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Single-Cell & Spatial Omics Review PMC13053676 (2025/2026)"
+ },
+ "pack_skill": "bio-long-read-sequencing-isoseq-analysis",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Long-Read Single-Cell Isoforms",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13053676/"
+ }
+}

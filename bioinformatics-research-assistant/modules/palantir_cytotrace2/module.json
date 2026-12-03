@@ -1,0 +1,60 @@
+{
+ "id": "palantir_cytotrace2",
+ "name": "Palantir / CytoTRACE 2",
+ "kind": "full",
+ "stage_id": "S09",
+ "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+ "question_types": [
+  "trajectory_fate"
+ ],
+ "answers": "Markov-chain fate probabilities from a root cell (Palantir) and deep-learning developmental potency / root-cell identification (CytoTRACE 2).",
+ "extends": [],
+ "input_contract": [
+  "pca_embedding_or_counts"
+ ],
+ "output_contract": [
+  "pseudotime",
+  "differentiation_potency"
+ ],
+ "contraindications": [
+  "Palantir requires selecting a biologically valid root cell."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "Palantir / CytoTRACE 2",
+  "url": "https://pypi.org/project/cytotrace2-py/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Setty et al. Nat Biotechnol 2019 (Palantir); Kang et al. Nat Methods 2025 Nov;22(11):2258-2263 (CytoTRACE 2, PMID:41145665, doi:10.1038/s41592-025-02857-2)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Potency & Markov Fate",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://pubmed.ncbi.nlm.nih.gov/41145665/"
+ }
+}

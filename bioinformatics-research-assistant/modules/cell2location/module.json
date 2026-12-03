@@ -1,0 +1,60 @@
+{
+ "id": "cell2location",
+ "name": "cell2location",
+ "kind": "pointer",
+ "stage_id": "S14",
+ "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+ "question_types": [
+  "spatial_niche"
+ ],
+ "answers": "Top-performing Bayesian spatial deconvolution for multicellular spots (Visium, Slide-seq) in Open Problems Spatial Decomposition; models negative-binomial gene expression + sensitivity.",
+ "extends": [],
+ "input_contract": [
+  "spatial_spot_counts",
+  "scrna_reference"
+ ],
+ "output_contract": [
+  "spot_celltype_abundances"
+ ],
+ "contraindications": [
+  "Slow (~4.8h GPU on large benchmarks per Open Problems); unnecessary for single-cell-resolution imaging platforms (Xenium/MERFISH/CosMx) or bin-segmented Visium HD."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "cell2location",
+  "url": "https://github.com/BayraktarLab/cell2location/blob/master/docs/notebooks/cell2location_tutorial.ipynb",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Kleshchevnikov et al. Nat Biotechnol 2022; Open Problems Spatial Decomposition"
+ },
+ "pack_skill": "bio-spatial-transcriptomics-spatial-deconvolution",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Bayesian Spot Deconvolution",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://openproblems.bio/benchmarks/spatial_decomposition"
+ }
+}

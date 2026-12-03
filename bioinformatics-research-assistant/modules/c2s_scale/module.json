@@ -1,0 +1,62 @@
+{
+ "id": "c2s_scale",
+ "name": "Cell2Sentence-Scale (C2S-Scale 27B)",
+ "kind": "full",
+ "stage_id": "S06",
+ "stage_name": "Cell Type Annotation & Foundation Model Representations",
+ "question_types": [
+  "cell_state_discovery",
+  "atlas_mapping"
+ ],
+ "answers": "27B-parameter LLM unifying rank-ordered cell sentences with biomedical text/RL fine-tuning (Yale/Google 2025-2026); experimentally validated dual-context virtual screen (silmitasertib/CX-4945).",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "text_metadata"
+ ],
+ "output_contract": [
+  "natural_language_reasoning",
+  "perturbation_predictions"
+ ],
+ "contraindications": [
+  "Heavy multi-GPU inference/fine-tuning cost; requires experimental or baseline validation for novel claims."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "Cell2Sentence-Scale (C2S-Scale 27B)",
+  "url": "https://github.com/vandijklab/cell2sentence",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Rizvi et al. bioRxiv 2025/2026 (PMC12632461)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Multimodal Text-Transcriptome LLM",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "unverified",
+  "source_url": "https://www.biorxiv.org/content/10.1101/2025.04.14.648850v4.full-text"
+ }
+}

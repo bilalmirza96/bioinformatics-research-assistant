@@ -1,0 +1,60 @@
+{
+ "id": "celloracle",
+ "name": "CellOracle",
+ "kind": "pointer",
+ "stage_id": "S08",
+ "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+ "question_types": [
+  "pathway_program"
+ ],
+ "answers": "Linearized GRN perturbation simulator predicting cell-identity shift vectors after TF knockout/overexpression.",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix",
+  "base_grn_or_scatac"
+ ],
+ "output_contract": [
+  "in_silico_tf_ko_shifts"
+ ],
+ "contraindications": [
+  "Assumes local linear propagation on observed manifold; cannot predict truly novel states outside training manifold."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "CellOracle",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Kamimoto et al. Nature 2023"
+ },
+ "pack_skill": "bio-gene-regulatory-networks-perturbation-simulation",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "GRN-Based TF Perturbation",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

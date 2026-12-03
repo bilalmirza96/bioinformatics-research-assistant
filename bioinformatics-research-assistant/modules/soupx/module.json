@@ -1,0 +1,65 @@
+{
+ "id": "soupx",
+ "name": "SoupX",
+ "kind": "full",
+ "stage_id": "S02",
+ "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+ "question_types": [],
+ "answers": "Estimates and removes ambient RNA counts from one droplet channel when the unfiltered droplet matrix is available; CPU only. In BRA it runs after doublet detection.",
+ "extends": [],
+ "input_contract": [
+  "unfiltered_droplets",
+  "preliminary_clusters"
+ ],
+ "output_contract": [
+  "decontaminated_counts"
+ ],
+ "contraindications": [
+  "Needs the unfiltered droplet matrix (empty droplets) to estimate the soup profile.",
+  "autoEstCont needs cluster labels (loaded by load10X from Cell Ranger output, otherwise set with setClusters).",
+  "autoEstCont can fail or give unrealistic estimates on very homogeneous data (one cell type, a cell line) or a few hundred cells or fewer (SoupX README, FAQ).",
+  "adjustCounts returns non-integer counts by default; use roundToInt=TRUE or round when a later step needs integers (SoupX vignette).",
+  "Never run before doublet detection (author decision 2026-11-29)."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "SoupX",
+  "url": "https://cran.r-project.org/package=SoupX",
+  "install": "install.packages('SoupX')",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1093/gigascience/giaa151",
+  "pmid": "33367645",
+  "title": "SoupX removes ambient RNA contamination from droplet-based single-cell RNA sequencing data",
+  "journal": "GigaScience",
+  "year": "2020"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Young & Behjati GigaScience 2020; Meier et al. bioRxiv 2026.10.13.758369 (Posted Oct 17, 2026, doi:10.64898/2026.10.13.758369)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/constantAmateur/SoupX",
+  "licence": "GPL-2 (SoupX DESCRIPTION, CRAN 1.6.2 and GitHub master). The GitHub README licence section says GPL version 3; the DESCRIPTION is taken as the stated licence.",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1093/gigascience/giaa151 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Post-Doublet Ambient Removal",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://doi.org/10.64898/2026.10.13.758369"
+ },
+ "notes": "Example follows the README Quickstart and vignettes/pbmcTutorial.Rmd. Parsed with R but not run: SoupX is not installed on the build machine, so package.version_tested is empty."
+}

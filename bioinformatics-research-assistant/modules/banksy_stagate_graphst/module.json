@@ -1,0 +1,60 @@
+{
+ "id": "banksy_stagate_graphst",
+ "name": "BANKSY / STAGATE / GraphST",
+ "kind": "pointer",
+ "stage_id": "S14",
+ "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+ "question_types": [
+  "spatial_niche"
+ ],
+ "answers": "Spatially aware clustering & niche/domain identification: BANKSY (fast, scales to millions of cells via neighborhood-augmented PCA), STAGATE/GraphST (graph attention/contrastive GNNs).",
+ "extends": [],
+ "input_contract": [
+  "spatial_coords",
+  "log1p_matrix"
+ ],
+ "output_contract": [
+  "spatial_domains"
+ ],
+ "contraindications": [
+  "Always verify spatial domains against H&E histopathology; avoid over-smoothing sharp tumor-stroma boundaries."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "BANKSY / STAGATE / GraphST",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Singhal et al. Nat Genet 2024 (BANKSY); Dong & Zhang Nat Commun 2022"
+ },
+ "pack_skill": "bio-spatial-transcriptomics-spatial-domains",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Spatial Domain Identification",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

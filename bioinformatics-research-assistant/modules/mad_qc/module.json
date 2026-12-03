@@ -1,0 +1,57 @@
+{
+ "id": "mad_qc",
+ "name": "MAD-Adaptive Per-Sample QC (Scanpy/scater)",
+ "kind": "pointer",
+ "stage_id": "S02",
+ "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+ "question_types": [],
+ "answers": "Mandatory tissue- and sample-adaptive outlier filtering (3-5 MAD on log1p total counts, n_genes, pct_mt) rather than fixed hard cutoffs.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "qc_filtered_counts"
+ ],
+ "contraindications": [
+  "Never apply one global fixed MT% threshold across heterogeneous tissues or tumor vs normal without inspecting distributions."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "MAD-Adaptive Per-Sample QC (Scanpy/scater)",
+  "url": "https://pypi.org/project/scanpy/",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Heumos et al. Nat Rev Genet 2023 (PMC10066026, Section 'Filtering low-quality cells and noise correction')"
+ },
+ "pack_skill": "bio-single-cell-preprocessing",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Adaptive Cell QC",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

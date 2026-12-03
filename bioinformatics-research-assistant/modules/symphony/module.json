@@ -1,0 +1,61 @@
+{
+ "id": "symphony",
+ "name": "Symphony",
+ "kind": "pointer",
+ "stage_id": "S05",
+ "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+ "question_types": [
+  "atlas_mapping"
+ ],
+ "answers": "Ultra-fast CPU query-to-reference mapping into a pre-built Harmony reference embedding.",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix",
+  "harmony_reference"
+ ],
+ "output_contract": [
+  "mapped_query_latent",
+  "predicted_cell_types"
+ ],
+ "contraindications": [
+  "Less flexible for nonlinear cross-modality shifts than scArches."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "Symphony",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Kang et al. Nat Commun 2021"
+ },
+ "pack_skill": "bio-machine-learning-atlas-mapping",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Fast CPU Reference Mapping",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

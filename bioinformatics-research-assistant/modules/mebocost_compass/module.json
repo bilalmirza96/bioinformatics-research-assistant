@@ -1,0 +1,60 @@
+{
+ "id": "mebocost_compass",
+ "name": "MEBOCOST / Compass / scFEA",
+ "kind": "pointer",
+ "stage_id": "S10",
+ "stage_name": "Cell-Cell & Metabolite Communication",
+ "question_types": [
+  "cell_communication"
+ ],
+ "answers": "Infer metabolite-mediated cell-cell communication (MEBOCOST enzyme-to-sensor) or single-cell metabolic flux states (Compass FBA, scFEA GNN).",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix",
+  "cell_type_labels"
+ ],
+ "output_contract": [
+  "metabolite_ccc_or_flux"
+ ],
+ "contraindications": [
+  "Transcript-inferred metabolic flux is indirect; validate with metabolomics or spatial imaging where possible."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "MEBOCOST / Compass / scFEA",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Zheng et al. 2022; Wagner et al. Cell 2021"
+ },
+ "pack_skill": "bio-single-cell-metabolite-communication",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Metabolic Communication & Flux",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

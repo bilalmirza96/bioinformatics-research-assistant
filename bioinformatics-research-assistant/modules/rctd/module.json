@@ -1,0 +1,60 @@
+{
+ "id": "rctd",
+ "name": "RCTD (spacexr)",
+ "kind": "pointer",
+ "stage_id": "S14",
+ "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+ "question_types": [
+  "spatial_niche"
+ ],
+ "answers": "Fast (~21 min CPU in Open Problems), accurate Poisson platform-effect-corrected deconvolution for Visium/Slide-seq when GPU budget is constrained.",
+ "extends": [],
+ "input_contract": [
+  "spatial_spot_counts",
+  "scrna_reference"
+ ],
+ "output_contract": [
+  "spot_celltype_weights"
+ ],
+ "contraindications": [
+  "Requires matched scRNA-seq reference."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "RCTD (spacexr)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Cable et al. Nat Biotechnol 2022; Open Problems Spatial Decomposition"
+ },
+ "pack_skill": "bio-spatial-transcriptomics-spatial-deconvolution",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Fast CPU Spot Deconvolution",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://openproblems.bio/benchmarks/spatial_decomposition"
+ }
+}

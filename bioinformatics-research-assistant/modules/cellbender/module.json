@@ -1,0 +1,60 @@
+{
+ "id": "cellbender",
+ "name": "CellBender",
+ "kind": "full",
+ "stage_id": "S02",
+ "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+ "question_types": [],
+ "answers": "Deep generative model for joint empty-droplet calling and ambient RNA removal; ONLY ambient tool shown to preserve/improve downstream doublet detection.",
+ "extends": [],
+ "input_contract": [
+  "unfiltered_droplets"
+ ],
+ "output_contract": [
+  "decontaminated_counts",
+  "called_cells"
+ ],
+ "contraindications": [
+  "Cannot run on pre-filtered count matrices/.h5ad lacking empty droplets; requires GPU for practical speed."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "CellBender",
+  "url": "https://github.com/broadinstitute/CellBender",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Fleming et al. Nat Methods 2023 (doi:10.1038/s41592-023-01943-7); Meier et al. bioRxiv 2026.10.13.758369 (Posted Oct 17, 2026, doi:10.64898/2026.10.13.758369)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+ ],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Joint Cell Calling & Ambient Removal",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://doi.org/10.64898/2026.10.13.758369"
+ }
+}

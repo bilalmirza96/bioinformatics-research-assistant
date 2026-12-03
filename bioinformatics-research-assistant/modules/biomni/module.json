@@ -1,0 +1,58 @@
+{
+ "id": "biomni",
+ "name": "Biomni (Stanford)",
+ "kind": "full",
+ "stage_id": "S15",
+ "stage_name": "Autonomous AI Agents & Reproducible Workflow Orchestration",
+ "question_types": [],
+ "answers": "General-purpose biomedical AI agent combining retrieval-augmented tool planning and code execution across single-cell, genomics, and molecular modeling.",
+ "extends": [],
+ "input_contract": [
+  "biomedical_task",
+  "local_data_or_apis"
+ ],
+ "output_contract": [
+  "executed_code_and_reports"
+ ],
+ "contraindications": [
+  "Generalist routing benefits from domain-pinned decision rules and local HPC/GPU constraints."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "Biomni (Stanford)",
+  "url": "https://github.com/snap-stanford/biomni",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Huang et al. Stanford bioRxiv 2025"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "General Biomedical AI Agent",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "unverified",
+  "source_url": "https://github.com/snap-stanford/biomni"
+ }
+}

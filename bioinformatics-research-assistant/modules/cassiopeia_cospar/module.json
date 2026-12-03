@@ -1,0 +1,61 @@
+{
+ "id": "cassiopeia_cospar",
+ "name": "Cassiopeia / Startle / CoSpar",
+ "kind": "pointer",
+ "stage_id": "S11",
+ "stage_name": "Cancer Genomics: CNV, Somatic Mutations & Clonal Lineage",
+ "question_types": [
+  "clonal_cnv"
+ ],
+ "answers": "Reconstruct single-cell lineage phylogenies from CRISPR scars / expressed barcodes / mtDNA mutations (Cassiopeia/Startle) and couple clonal barcodes with transcriptomes (CoSpar).",
+ "extends": [],
+ "input_contract": [
+  "lineage_barcodes_or_mtdna",
+  "log1p_matrix"
+ ],
+ "output_contract": [
+  "clonal_lineage_trees",
+  "transition_maps"
+ ],
+ "contraindications": [
+  "Requires experimental lineage barcodes or high-coverage mtDNA reads."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "Cassiopeia / Startle / CoSpar",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Jones et al. Genome Biol 2020; Wang et al. Nat Biotechnol 2022"
+ },
+ "pack_skill": "bio-single-cell-lineage-tracing",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Clonal Lineage Reconstruction",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

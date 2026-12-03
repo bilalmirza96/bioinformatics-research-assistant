@@ -1,0 +1,60 @@
+{
+ "id": "linear_pert_baseline",
+ "name": "PCA + Linear Perturbation Baseline (Ahlmann-Eltze)",
+ "kind": "full",
+ "stage_id": "S12",
+ "stage_name": "Perturbation Modeling, In-Silico Screening & Virtual Cells",
+ "question_types": [
+  "perturbation_response"
+ ],
+ "answers": "MANDATORY null/simple baseline for every perturbation prediction benchmark; Ahlmann-Eltze et al. (Nat Methods 2025) showed deep models often fail to beat it on naive metrics.",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix",
+  "perturbation_labels"
+ ],
+ "output_contract": [
+  "baseline_perturbation_predictions"
+ ],
+ "contraindications": [
+  "Not a mechanistic model for nonlinear epistatic interactions; serves as required calibration bar."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "PCA + Linear Perturbation Baseline (Ahlmann-Eltze)",
+  "url": "https://github.com/const-ae/linear_perturbation_prediction-Paper",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Ahlmann-Eltze, Huber & Anders, Nat Methods 2025 Aug;22(8):1657-1661 (PMID:40759747, PMC12328236, doi:10.1038/s41592-025-02772-6)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Mandatory Perturbation Baseline",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://pubmed.ncbi.nlm.nih.gov/40759747/"
+ }
+}

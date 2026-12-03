@@ -1,0 +1,61 @@
+{
+ "id": "state_arc",
+ "name": "STATE (Arc Institute Virtual Cell)",
+ "kind": "full",
+ "stage_id": "S12",
+ "stage_name": "Perturbation Modeling, In-Silico Screening & Virtual Cells",
+ "question_types": [
+  "perturbation_response"
+ ],
+ "answers": "Arc Institute's first-generation virtual cell model (June 2025) predicting cellular perturbation responses across diverse contexts via state-transition modeling.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "perturbation_labels",
+  "cell_context"
+ ],
+ "output_contract": [
+  "predicted_perturbed_cells"
+ ],
+ "contraindications": [
+  "Virtual Cell Challenge 2026 (Nov 2026) showed zero-shot unseen-cell-line transfer remains hard (top models recover 44% of gap to replicate and struggle with cell-line-specific differences); benchmark vs linear + reference-transfer baselines."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "STATE (Arc Institute Virtual Cell)",
+  "url": "https://github.com/ArcInstitute/state",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Arc Institute Virtual Cell Challenge 2026 Wrap-Up (Nov 19, 2026)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Virtual Cell Perturbation Model",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "verified",
+  "source_url": "https://arcinstitute.org/news/virtual-cell-challenge-2026-wrap-up"
+ }
+}

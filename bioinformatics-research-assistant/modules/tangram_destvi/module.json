@@ -1,0 +1,61 @@
+{
+ "id": "tangram_destvi",
+ "name": "Tangram / DestVI",
+ "kind": "full",
+ "stage_id": "S14",
+ "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+ "question_types": [
+  "spatial_niche"
+ ],
+ "answers": "Deep-learning mapping of full scRNA-seq transcriptomes to space (Tangram, ~16 min) and continuous within-cell-type state deconvolution (DestVI).",
+ "extends": [],
+ "input_contract": [
+  "spatial_spot_counts",
+  "scrna_reference"
+ ],
+ "output_contract": [
+  "mapped_sc_profiles",
+  "continuous_spatial_states"
+ ],
+ "contraindications": [
+  "Tangram can overfit noisy genes; DestVI is compute-heavy (~4.5h in Open Problems)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "Tangram / DestVI",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Biancalani et al. Nat Methods 2021; Lopez et al. Nat Biotechnol 2022; Open Problems"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Deep Spatial Mapping",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://openproblems.bio/benchmarks/spatial_decomposition"
+ }
+}

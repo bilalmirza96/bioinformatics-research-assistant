@@ -1,0 +1,61 @@
+{
+ "id": "scib_metrics",
+ "name": "scib-metrics (GPU-accelerated)",
+ "kind": "full",
+ "stage_id": "S05",
+ "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+ "question_types": [
+  "atlas_mapping"
+ ],
+ "answers": "Mandatory quantitative audit of every integration run (Batch ASW, iLISI, PCR, cLISI, NMI, ARI, Isolated Label F1/ASW) against unintegrated/PCA baselines.",
+ "extends": [],
+ "input_contract": [
+  "integrated_latent_space",
+  "batch_key",
+  "cell_type_labels"
+ ],
+ "output_contract": [
+  "batch_bio_scorecard"
+ ],
+ "contraindications": [
+  "Requires at least coarse cell labels for biological conservation metrics."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "scib-metrics (GPU-accelerated)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Luecken et al. Nat Methods 2022;19(1):41-50 (doi:10.1038/s41592-021-01336-8); Kassab et al. bioRxiv 2026.02.10.705093"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Integration Quality Audit",
+  "evidence_tier": "Metrics_Library",
+  "evidence_status": "verified",
+  "source_url": "https://doi.org/10.64898/2026.02.10.705093"
+ }
+}

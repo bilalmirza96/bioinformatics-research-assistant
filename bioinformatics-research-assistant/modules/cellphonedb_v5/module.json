@@ -1,0 +1,60 @@
+{
+ "id": "cellphonedb_v5",
+ "name": "CellPhoneDB v5",
+ "kind": "pointer",
+ "stage_id": "S10",
+ "stage_name": "Cell-Cell & Metabolite Communication",
+ "question_types": [
+  "cell_communication"
+ ],
+ "answers": "Manually curated heteromeric L-R database (including non-peptide/metabolite-mediated signals in v5) with permutation specificity testing and microenvironment spatial constraints.",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix",
+  "cell_type_labels"
+ ],
+ "output_contract": [
+  "specific_lr_interactions"
+ ],
+ "contraindications": [
+  "Permutation testing can be slow on very large atlases unless subsampled or run via LIANA+."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "CellPhoneDB v5",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Troule et al. Nat Protoc 2025"
+ },
+ "pack_skill": "bio-single-cell-cell-communication",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Curated Specificity CCC",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

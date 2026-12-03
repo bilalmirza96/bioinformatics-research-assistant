@@ -1,0 +1,61 @@
+{
+ "id": "scratio",
+ "name": "scRatio (Flow-Based Density Ratio DA)",
+ "kind": "full",
+ "stage_id": "S07",
+ "stage_name": "Differential Expression & Compositional/Differential Abundance",
+ "question_types": [
+  "differential_expression",
+  "composition_change"
+ ],
+ "answers": "Condition-aware flow matching for exact-likelihood cell-level density ratio estimation across experimental conditions (Feb 2026).",
+ "extends": [],
+ "input_contract": [
+  "integrated_latent_space",
+  "condition_labels"
+ ],
+ "output_contract": [
+  "cell_level_log_density_ratios"
+ ],
+ "contraindications": [
+  "Emerging method (arXiv Feb 2026); validate findings against Milo / scCODA."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "scRatio (Flow-Based Density Ratio DA)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Antipov, Palma, Consoli, Gunnemann, Dittadi & Theis, arXiv:2602.24201v1 (Feb 27, 2026)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Flow-Matching Differential Abundance",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "verified",
+  "source_url": "https://arxiv.org/html/2602.24201v1"
+ }
+}

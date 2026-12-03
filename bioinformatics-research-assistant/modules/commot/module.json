@@ -1,0 +1,60 @@
+{
+ "id": "commot",
+ "name": "COMMOT",
+ "kind": "pointer",
+ "stage_id": "S10",
+ "stage_name": "Cell-Cell & Metabolite Communication",
+ "question_types": [
+  "cell_communication"
+ ],
+ "answers": "Collective optimal transport modeling competing L-R pairs under physical diffusion distance limits in spatial transcriptomics.",
+ "extends": [],
+ "input_contract": [
+  "spatial_coords",
+  "log1p_matrix"
+ ],
+ "output_contract": [
+  "spatial_ot_lr_flows"
+ ],
+ "contraindications": [
+  "Requires spatial coordinates; cannot run on dissociated scRNA-seq."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "COMMOT",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Cang et al. Nat Methods 2023"
+ },
+ "pack_skill": "bio-spatial-transcriptomics-spatial-communication",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Spatial Optimal-Transport CCC",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

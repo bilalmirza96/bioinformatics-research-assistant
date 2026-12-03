@@ -1,0 +1,60 @@
+{
+ "id": "cellchat_v2",
+ "name": "CellChat v2",
+ "kind": "pointer",
+ "stage_id": "S10",
+ "stage_name": "Cell-Cell & Metabolite Communication",
+ "question_types": [
+  "cell_communication"
+ ],
+ "answers": "Pathway-level mass-action L-R communication with subunit/cofactor awareness and spatial extension (v2); rich comparative network visualization across conditions.",
+ "extends": [],
+ "input_contract": [
+  "log1p_matrix",
+  "cell_type_labels"
+ ],
+ "output_contract": [
+  "pathway_lr_networks"
+ ],
+ "contraindications": [
+  "Single-method bias; cross-check top hits with LIANA+ consensus."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "CellChat v2",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Jin et al. Nat Protoc 2025"
+ },
+ "pack_skill": "bio-single-cell-cell-communication",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Pathway-Aware CCC",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

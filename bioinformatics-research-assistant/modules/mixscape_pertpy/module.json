@@ -1,0 +1,61 @@
+{
+ "id": "mixscape_pertpy",
+ "name": "Mixscape / pertpy (scverse)",
+ "kind": "pointer",
+ "stage_id": "S12",
+ "stage_name": "Perturbation Modeling, In-Silico Screening & Virtual Cells",
+ "question_types": [
+  "perturbation_response"
+ ],
+ "answers": "Essential Perturb-seq QC and analysis toolkit: filters non-perturbed 'escaping' cells (Mixscape), computes energy/E-distance between perturbations, and organizes metadata.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "sgrna_assignments"
+ ],
+ "output_contract": [
+  "escaping_cell_filter",
+  "perturbation_distances"
+ ],
+ "contraindications": [
+  "Requires Perturb-seq guide assignments; not a generative predictor for unseen perturbations."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "Mixscape / pertpy (scverse)",
+  "url": "",
+  "install": "",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "unverified",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Papalexi et al. Nat Genet 2021; Heumos et al. pertpy"
+ },
+ "pack_skill": "bio-single-cell-perturb-seq",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "",
+  "date": "",
+  "how": ""
+ },
+ "registry": {
+  "sub_role": "Perturb-seq QC & E-Distance",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}
