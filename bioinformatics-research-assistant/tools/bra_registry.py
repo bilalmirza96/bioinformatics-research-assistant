@@ -13,8 +13,10 @@ purpose: that name marks a CRA clinical project, whose HALT guards would then go
   python3 bra_registry.py --root <project> upsert-batch --from Reports/results_A03.json
   python3 bra_registry.py --root <project> render
 
-Before writing, every result's --script must exist under scripts/ and pass `bra_gate.py lint`, and the design
-must be approved: a number from an unlinted or unapproved run never enters the registry.
+Before writing, every result's --script must exist under scripts/ and pass `bra_gate.py lint`, and the question
+and design must be approved: a number from an unlinted or unapproved run never enters the registry. When the
+design tests at patient level (test_level pseudobulk, mixed_model or patient), bra/contrast.json must exist and
+hold no hard finding (`bra_gate.py contrast`, run after QC): a contrast that did not survive QC yields no result.
 """
 from __future__ import annotations
 
@@ -61,9 +63,7 @@ def _scripts_in(cmd: str, args: list[str], root: Path) -> list[str]:
 
 
 def preflight(cmd: str, args: list[str], root: Path) -> None:
-    st = G.Findings()
-    for chk in (G.check_intake(root), G.check_design(root), G.check_approval(root)):
-        st.hard += chk.hard
+    st = G.check_status(root)
     if st.hard:
         sys.exit("bra_registry: refused, the project is not approved:\n  " + "\n  ".join(st.hard))
     design = G.load(root, "bra/design.json")
@@ -77,6 +77,11 @@ def preflight(cmd: str, args: list[str], root: Path) -> None:
     if bad:
         sys.exit("bra_registry: refused, results must come from lint-clean scripts under scripts/:\n  "
                  + "\n  ".join(bad))
+    if G.needs_contrast(design):
+        ct = G.check_contrast(root)
+        if ct.hard:
+            sys.exit("bra_registry: refused, the post-QC contrast check has not passed "
+                     f"(test_level {design.get('test_level')}):\n  " + "\n  ".join(ct.hard))
 
 
 def main(argv: list[str]) -> int:
