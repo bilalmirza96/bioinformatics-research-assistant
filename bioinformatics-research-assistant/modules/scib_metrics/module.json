@@ -7,8 +7,10 @@
  "question_types": [
   "atlas_mapping"
  ],
- "answers": "Mandatory quantitative audit of every integration run (Batch ASW, iLISI, PCR, cLISI, NMI, ARI, Isolated Label F1/ASW) against unintegrated/PCA baselines.",
- "extends": [],
+ "answers": "Scores every integration embedding for batch removal and biological conservation (scIB metrics, JAX-accelerated) against the unintegrated PCA baseline; run it on each integration before choosing one.",
+ "extends": [
+  "leiden"
+ ],
  "input_contract": [
   "integrated_latent_space",
   "batch_key",
@@ -18,23 +20,25 @@
   "batch_bio_scorecard"
  ],
  "contraindications": [
-  "Requires at least coarse cell labels for biological conservation metrics."
+  "Needs cell-type labels (at least coarse) for the biological conservation metrics.",
+  "Values from scib-metrics should not be compared with values from the original scIB package (scib-metrics README).",
+  "Scores embeddings only; graph-output integration methods are not covered by the tutorial workflow."
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "scib-metrics (GPU-accelerated)",
-  "url": "",
-  "install": "",
+  "name": "scib-metrics",
+  "url": "https://pypi.org/project/scib-metrics/",
+  "install": "pip install scib-metrics",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41592-021-01336-8",
+  "pmid": "34949812",
+  "title": "Benchmarking atlas-level data integration in single-cell genomics",
+  "journal": "Nature Methods",
+  "year": "2021"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -42,16 +46,21 @@
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://scib-metrics.readthedocs.io/en/stable/notebooks/lung_example.html",
+  "licence": "BSD-3-Clause (scib-metrics LICENSE)",
+  "retrieved": "2026-12-02"
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Author decision (module batch brief 2026-12-02; BRA lint S8): scVI-family models take raw counts, passed as layer=\"counts\"; never log-normalized values.",
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call.",
+  "Author decision (research-protocol.md; restated in the module batch brief 2026-12-02; BRA lint S2): QC filtering runs before normalization."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-021-01336-8 type journal-article; package.url HTTP 200"
  },
+ "notes": "The scib-metrics package has no paper of its own. Its README asks users to cite the software release (Zenodo, doi:10.5281/zenodo.18504367; a DataCite DOI, not opened on Crossref) and the scIB paper recorded here (Luecken et al.; Crossref dates it 2021-12-23 online, issue Nat Methods 19(1):41-50, 2022). benchmark is left empty because the paper is itself the benchmark that defines the metrics. Notebook source: https://github.com/YosefLab/scib-metrics/blob/main/docs/notebooks/lung_example.ipynb. README: Python 3.12 or newer; GPU optional, through a separately installed JAX build. Example parsed with Python but not run (version_tested empty).",
  "registry": {
   "sub_role": "Integration Quality Audit",
   "evidence_tier": "Metrics_Library",
