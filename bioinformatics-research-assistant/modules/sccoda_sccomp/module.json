@@ -10,7 +10,9 @@
  "answers": "Tests shifts in cell-type proportions between conditions with compositional Bayesian models on per-sample cell-type counts; use for labelled clusters and three or more samples per group.",
  "extends": [
   "milo",
-  "pseudobulk_deseq2_edger"
+  "pseudobulk_deseq2_edger",
+  "cox_lifelines",
+  "logistic_response_model"
  ],
  "input_contract": [
   "cell_type_counts_per_sample",
