@@ -28,6 +28,29 @@ GOOD_TOOL = {"name": "scDblFinder", "version": "1.26.9", "task": "doublet scores
                           "samples": {"value": "capture id", "reason": "doublets form only within one capture"}}}
 
 
+GOOD_QUESTION = {"decision": "run the validation cohort if the state rises after treatment",
+                 "aim": "confirmatory", "question_type": "differential_expression",
+                 "population": "adults with resectable esophageal cancer", "specimen": "tumor biopsy",
+                 "timepoint": "longitudinal", "comparison": "post vs pre", "endpoint": "gene expression per cell type",
+                 "time_origin": "", "unit_of_inference": "patient", "smallest_effect": "log2 fold change of 1",
+                 "treatment_arms": "treated_only", "narrowed_claim": "", "validation_cohort": "",
+                 "no_validation_reason": "no second cohort exists", "landmark": ""}
+QUESTION_QUOTE = "Yes, that is the question I want answered"
+
+
+def write_question(root: Path, approve: bool = True, **over) -> dict:
+    q = dict(GOOD_QUESTION, **over)
+    (root / "bra/question.json").write_text(json.dumps(q))
+    if approve:
+        assert G.main(["approve", "--root", str(root), "--stage", "question", "--by", "Author",
+                       "--quote", QUESTION_QUOTE]) == 0
+    return q
+
+
+def q_codes(root: Path) -> set:
+    return {x.split(":")[0] for x in G.check_question(root).hard}
+
+
 def sha(p: Path) -> str:
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
@@ -51,7 +74,10 @@ def make_project(tmp: Path, *, paired: bool = True, n_pat: int = 4, approve: boo
                             "raw_files": [{"path": "data/raw/counts.h5", "sha256": sha(raw), "copied_from": "https://example.org"}]}],
               "samples": samples, "pairing": "paired" if paired else "none", "metadata_verified": True}
     (root / "bra/intake.json").write_text(json.dumps(intake))
+    q = write_question(root, comparison="post vs pre" if paired else "A vs B")
     design = dict(G.DESIGN_TEMPLATE, question="post vs pre", paired=paired,
+                  estimand={"comparison": q["comparison"], "unit": "patient", "population": q["population"],
+                            "endpoint": q["endpoint"]},
                   comparison={"variable": "condition", "groups": ["pre", "post"] if paired else ["A", "B"]},
                   small_cohort_sensitivity={"leave_one_patient_out": True, "dominance_check": True},
                   validation={"type": "none", "datasets": [], "reason": "no second cohort exists"},
@@ -440,16 +466,16 @@ def test_registry_refuses_master_registry_flag(tmp_path):
 def test_router_is_small_and_routes_every_stage():
     text = (PLUGIN / "skills/bioinformatics-research-assistant/SKILL.md").read_text()
     assert len(text.split()) * 1.33 < 1000, "router over its 1000-token budget"
-    for stage in ("project-init", "intake", "design", "analyze", "report", "resume-project"):
+    for stage in ("project-init", "intake", "question", "design", "analyze", "report", "resume-project"):
         assert f"skills/internal/{stage}/SKILL.md" in text
         assert (PLUGIN / f"skills/internal/{stage}/SKILL.md").is_file()
 
 
 def test_no_analysis_skills_of_our_own():
     # Author directive 2026-11-28: methods come only from bioSkills and K-Dense. BRA's skills are the router and
-    # the six process stages; any other SKILL.md would be a home-grown analysis skill.
+    # the seven process stages; any other SKILL.md would be a home-grown analysis skill.
     found = sorted(p.parent.name for p in (PLUGIN / "skills").rglob("SKILL.md"))
-    assert found == sorted(["bioinformatics-research-assistant", "project-init", "intake", "design", "analyze",
+    assert found == sorted(["bioinformatics-research-assistant", "project-init", "intake", "question", "design", "analyze",
                             "report", "resume-project"]), found
     router = (PLUGIN / "skills/bioinformatics-research-assistant/SKILL.md").read_text()
     assert "BRA writes no analysis skills of its own" in router
@@ -762,3 +788,368 @@ def test_real_example_files_pass_lint():
     assert any(p.parent.name == "soupx" for p in examples)
     for p in examples:
         assert G.lint_file(p, None).hard == [], p
+
+
+# ------------------------------------------------- question stage (expert upgrade 2026-12-02, plan section 2)
+import bra_suggest as BS  # noqa: E402
+
+# Astra's worked example: does a macrophage state predict benefit, asked of post-treatment resections only
+ESO = dict(GOOD_QUESTION, aim="exploratory", question_type="response_prediction", timepoint="post-treatment",
+           specimen="surgical resection", comparison="responders vs non-responders",
+           endpoint="pathologic response", time_origin="surgery", no_validation_reason="")
+
+
+def test_question_q1_required_fields_and_controlled_lists(tmp_path):
+    root = make_project(tmp_path)
+    assert not G.check_question(root).hard
+    write_question(root, approve=False, decision="", population="unknown", question_type="find_cool_cells",
+                   aim="both", timepoint="later", unit_of_inference="lesion", treatment_arms="some")
+    hard = [x for x in G.check_question(root).hard if x.startswith("Q1")]
+    for word in ("decision", "population", "question_type", "aim", "timepoint", "unit_of_inference", "treatment_arms"):
+        assert any(word in x for x in hard), word
+    (root / "bra/question.json").unlink()
+    assert q_codes(root) == {"Q1"}
+
+
+def test_question_q1_smallest_effect_hard_only_when_confirmatory(tmp_path):
+    root = make_project(tmp_path)
+    write_question(root, approve=False, smallest_effect="")
+    assert "Q1" in q_codes(root)
+    write_question(root, approve=False, smallest_effect="", aim="exploratory")
+    F = G.check_question(root)
+    assert not F.hard and any(x.startswith("Q1") for x in F.warn)
+
+
+def test_question_q2_post_treatment_cannot_predict(tmp_path):
+    root = make_project(tmp_path)
+    write_question(root, approve=False, **dict(ESO, treatment_arms="controlled"))
+    assert q_codes(root) == {"Q2"}
+    assert G.main(["approve", "--root", str(root), "--stage", "question", "--by", "A", "--quote", QUESTION_QUOTE]) == 1
+    write_question(root, approve=False, **dict(ESO, treatment_arms="controlled", question_type="outcome_association"))
+    assert q_codes(root) == {"Q2"}
+    write_question(root, approve=False, **dict(ESO, treatment_arms="controlled",
+                   narrowed_claim="the state differs by response among resected patients"))
+    assert not q_codes(root)
+    write_question(root, approve=False, **dict(ESO, treatment_arms="controlled", timepoint="pre-treatment",
+                                               time_origin="diagnosis"))
+    assert not q_codes(root)                                     # pre-treatment biopsies can predict
+
+
+def test_question_q3_treated_only_is_association_only(tmp_path):
+    root = make_project(tmp_path)
+    pre = dict(ESO, timepoint="pre-treatment", specimen="biopsy", time_origin="diagnosis")
+    write_question(root, approve=False, **pre)
+    assert q_codes(root) == {"Q3"}
+    write_question(root, approve=False, **dict(pre, narrowed_claim="the state marks good responders"))
+    assert q_codes(root) == {"Q3"}                               # narrowed, but does not say association
+    write_question(root, approve=False, **dict(pre, narrowed_claim="association with response among treated patients"))
+    assert not q_codes(root)
+    # a benefit claim in the words, whatever the question type
+    write_question(root, approve=False, question_type="composition_change",
+                   decision="use the state to pick patients who benefit from chemoradiation")
+    assert q_codes(root) == {"Q3"}
+    write_question(root, approve=False, question_type="composition_change", treatment_arms="controlled",
+                   decision="use the state to pick patients who benefit from chemoradiation")
+    assert not q_codes(root)
+
+
+def test_question_q4_confirmatory_needs_cohort_or_reason(tmp_path):
+    root = make_project(tmp_path)
+    write_question(root, approve=False, no_validation_reason="")
+    assert q_codes(root) == {"Q4"}
+    write_question(root, approve=False, no_validation_reason="", validation_cohort="GSE000002, different patients")
+    assert not q_codes(root)
+    write_question(root, approve=False, no_validation_reason="", aim="exploratory")
+    assert not q_codes(root)
+
+
+def test_question_q5_outcome_needs_time_origin_at_or_after_specimen(tmp_path):
+    root = make_project(tmp_path)
+    surv = dict(GOOD_QUESTION, question_type="outcome_association", timepoint="pre-treatment",
+                endpoint="overall survival", treatment_arms="controlled", time_origin="")
+    write_question(root, approve=False, **surv)
+    assert q_codes(root) == {"Q5"}
+    write_question(root, approve=False, **dict(surv, time_origin="diagnosis"))
+    assert not q_codes(root)
+    # an outcome named only in the endpoint still counts
+    write_question(root, approve=False, question_type="composition_change", endpoint="recurrence-free survival")
+    assert q_codes(root) == {"Q5"}
+    # resection specimen, clock started at diagnosis: the feature did not exist yet
+    post = dict(surv, timepoint="post-treatment", time_origin="diagnosis",
+                narrowed_claim="")
+    write_question(root, approve=False, **post)
+    assert q_codes(root) == {"Q2", "Q5"}
+    write_question(root, approve=False, **dict(post, question_type="signature_validation"))
+    assert q_codes(root) == {"Q5"}
+    write_question(root, approve=False, **dict(post, question_type="signature_validation", landmark="surgery"))
+    assert not q_codes(root)
+    write_question(root, approve=False, **dict(post, question_type="signature_validation", time_origin="surgery"))
+    assert not q_codes(root)
+
+
+def test_design_needs_an_approved_question(tmp_path):
+    root = make_project(tmp_path)
+    assert not G.check_design(root).hard
+    (root / "bra/approvals/question.json").unlink()
+    assert any(x.startswith("D11") for x in G.check_design(root).hard)
+    assert G.main(["approve", "--root", str(root), "--by", "A", "--quote", QUOTE]) == 1
+    assert G.main(["status", "--root", str(root)]) == 1
+    write_question(root, comparison="post vs pre")
+    assert not G.check_design(root).hard
+    write_question(root, approve=False, comparison="post vs pre", decision="something else")   # edited after approval
+    hard = G.check_status(root).hard
+    assert any(x.startswith("QA2") for x in hard) and any(x.startswith("D11") for x in hard)
+
+
+def test_design_estimand_must_match_the_question(tmp_path):
+    root = make_project(tmp_path)
+    d = json.loads((root / "bra/design.json").read_text())
+    d["estimand"] = {"comparison": "post vs pre", "unit": "cell", "population": "", "endpoint": "survival"}
+    d["exploratory"] = True
+    d["min_patients_per_group"] = 1
+    (root / "bra/design.json").write_text(json.dumps(d))
+    hard = G.check_design(root).hard
+    d12 = [x for x in hard if x.startswith("D12")]
+    for word in ("estimand.population is empty", "estimand.endpoint", "estimand.unit", "exploratory"):
+        assert any(word in x for x in d12), word
+    assert any(x.startswith("D13") for x in hard)
+    del d["estimand"]
+    (root / "bra/design.json").write_text(json.dumps(d))
+    assert sum(x.startswith("D12") and "is empty" in x for x in G.check_design(root).hard) == 4
+
+
+def test_question_approval_goes_through_the_guard_quote_check(tmp_path):
+    root = make_project(tmp_path)
+    cmd = f'python3 {TOOLS}/bra_gate.py approve --root {root} --stage question --by Author --quote "{QUESTION_QUOTE}"'
+    r = run_guard("bash", {"tool_input": {"command": cmd}, "cwd": str(root),
+                           "transcript_path": transcript(tmp_path, "what does Q2 mean?")})
+    assert r.returncode == 2
+    r = run_guard("bash", {"tool_input": {"command": cmd}, "cwd": str(root),
+                           "transcript_path": transcript(tmp_path, QUESTION_QUOTE)})
+    assert r.returncode == 0, r.stderr
+    r = run_guard("write", {"tool_input": {"file_path": str(root / "bra/approvals/question.json")}, "cwd": str(root)})
+    assert r.returncode == 2
+
+
+def test_init_writes_a_question_template_and_report_template_reuses_the_estimand(tmp_path):
+    root = tmp_path / "new"
+    assert G.main(["init", "--root", str(root), "--name", "T", "--question", "q", "--modality", "scrna"]) == 0
+    q = json.loads((root / "bra/question.json").read_text())
+    for key in ("decision", "aim", "question_type", "population", "specimen", "timepoint", "comparison", "endpoint",
+                "time_origin", "unit_of_inference", "smallest_effect", "treatment_arms"):
+        assert key in q, key
+    assert set(G.ESTIMAND_KEYS) == set(json.loads((root / "bra/design.json").read_text())["estimand"])
+    template = (PLUGIN / "skills/references/report-template.md").read_text()
+    assert "bra/question.json" in template and "`estimand`" in template
+    skill = (PLUGIN / "skills/internal/question/SKILL.md").read_text()
+    for needle in ("bra_suggest.py", "--stage question", "Complete responders", "one question per message"):
+        assert needle in skill, needle
+    assert set(G.QUESTION_TYPES) == set(BC.QUESTION_TYPES)
+
+
+# ------------------------------------------------- suggester
+def _cat(mid: str, qts, level="unverified", kind="pointer", status=None, extends=(), bench="") -> dict:
+    return {"id": mid, "name": mid.upper(), "kind": kind, "question_types": list(qts), "answers": f"{mid} answers",
+            "extends": list(extends), "evidence_level": level, "benchmark": {"doi": bench, "finding": ""},
+            "pack_skill": f"bio-{mid}" if kind == "pointer" else None,
+            "code_source": {"url": "" if status == "stub" else "https://example.org", "licence": "", "retrieved": ""},
+            "status": status or kind}
+
+
+SMALL_CATALOG = [
+    _cat("stub_de", ["differential_expression"], kind="full", status="stub"),
+    _cat("unver_ptr", ["differential_expression"]),
+    _cat("pre_ptr", ["differential_expression"], level="preprint"),
+    _cat("peer_full", ["differential_expression"], level="peer_reviewed", kind="full", extends=["ext_only"]),
+    _cat("peer_ptr", ["differential_expression"], level="peer_reviewed"),
+    _cat("peer_ptr_bench", ["differential_expression"], level="peer_reviewed", bench="10.1000/b"),
+    _cat("soft_ptr", ["differential_expression"], level="software_only"),
+    _cat("ext_only", ["trajectory_fate"], level="peer_reviewed"),
+    _cat("gsea", ["pathway_program"], level="peer_reviewed"),
+    _cat("niche", ["spatial_niche"], level="peer_reviewed"),
+    _cat("qc_step", [], level="peer_reviewed"),
+]
+
+
+def test_suggester_ranking(tmp_path):
+    s = BS.suggest(GOOD_QUESTION, SMALL_CATALOG, "10x 3p v3; scrna")
+    assert [a["id"] for a in s["answers"]] == ["peer_ptr_bench", "peer_ptr", "peer_full", "pre_ptr", "soft_ptr",
+                                               "unver_ptr", "stub_de"]
+    by = {a["id"]: a for a in s["answers"]}
+    assert by["peer_ptr"]["source"] == "pack skill bio-peer_ptr" and by["peer_full"]["source"] == "BRA module"
+    assert "no published code yet" in by["stub_de"]["source"]
+    assert by["peer_ptr"]["first_choice"] and not by["unver_ptr"]["first_choice"] and not by["stub_de"]["first_choice"]
+    assert "qc_step" not in {x["id"] for x in s["answers"] + s["extensions"]}      # supporting steps are not answers
+    assert s["narrowed_question"] is None
+
+
+def test_suggester_extensions_and_neighbours(tmp_path):
+    s = BS.suggest(GOOD_QUESTION, SMALL_CATALOG, "10x 3p v3; scrna")
+    ext = {e["id"]: e for e in s["extensions"]}
+    assert set(ext) == {"ext_only", "gsea"}                       # extends first, then the neighbour table
+    assert [e["id"] for e in s["extensions"]][0] == "ext_only" and ext["ext_only"]["why"] == "extends peer_full"
+    assert ext["gsea"]["why"] == "neighbouring question: pathway_program"
+    assert all(e["role"] == "extension" and not e["first_choice"] for e in s["extensions"])
+    s = BS.suggest(dict(GOOD_QUESTION, question_type="cell_communication"), SMALL_CATALOG, "10x 3p v3; scrna")
+    assert not s["answers"] and "no module" in s["note"]
+    niche = next(e for e in s["extensions"] if e["id"] == "niche")
+    assert "spatial" in niche["needs"]                            # needs data the project does not have
+    s = BS.suggest(dict(GOOD_QUESTION, question_type="cell_communication"), SMALL_CATALOG, "Visium spatial")
+    assert "needs" not in next(e for e in s["extensions"] if e["id"] == "niche")
+
+
+def test_suggester_cli_narrows_and_works_on_the_shipped_catalog(tmp_path, capsys):
+    root = make_project(tmp_path)
+    write_question(root, approve=False, **ESO)
+    assert BS.main(["--root", str(root)]) == 0
+    out = capsys.readouterr().out
+    assert "Narrower question" in out and "Q2" in out and "Q3" in out
+    s = json.loads((root / "bra/suggestions.json").read_text())
+    assert s["narrowed_question"]["rules"] == ["Q2", "Q3"] and s["narrowed_question"]["written"] == ""
+    assert s["data_type"] == "10x 3p v3; scrna"
+    shipped = {m["id"]: m for m in json.loads((PLUGIN / "skills/references/methods-catalog.json").read_text())["modules"]}
+    for e in s["answers"] + s["extensions"]:
+        assert shipped[e["id"]]["question_types"], e["id"]
+        assert e["first_choice"] is False or shipped[e["id"]]["evidence_level"] != "unverified"
+    for qt in G.QUESTION_TYPES:                                   # every type runs, verified modules or not
+        write_question(root, approve=False, question_type=qt, time_origin="diagnosis", treatment_arms="controlled")
+        assert BS.main(["--root", str(root), "--json"]) == 0
+        s = json.loads(capsys.readouterr().out)
+        assert all(qt in shipped[a["id"]]["question_types"] for a in s["answers"])
+        levels = [BS.EVIDENCE_RANK[a["evidence_level"]] for a in s["answers"] if a["status"] != "stub"]
+        assert levels == sorted(levels)
+    write_question(root, approve=False, question_type="nonsense")
+    assert BS.main(["--root", str(root)]) == 1
+    (root / "bra/question.json").unlink()
+    assert BS.main(["--root", str(root)]) == 2
+
+
+# ------------------------------------------------- post-QC contrast check (plan section 3, Astra D3)
+HEAD = "sample,patient,group,pair_id,site,batch,regimen,macrophage,cd8_t"
+
+
+def contrast(root: Path, rows: list, head: str = HEAD) -> tuple[int, set, set]:
+    table = root / "Reports/contrast_table.csv"
+    table.write_text("\n".join([head] + rows) + "\n")
+    rc = G.main(["contrast", "--root", str(root), "Reports/contrast_table.csv"])
+    rec = json.loads((root / "bra/contrast.json").read_text())
+    return rc, {x.split(":")[0] for x in rec["hard"]}, {x.split(":")[0] for x in rec["warn"]}
+
+
+def paired_rows(n: int = 4, mac=(200, 180), cd8=(300, 250)) -> list:
+    return [f"P{i}_{tp},P{i},{tp},P{i},S{i % 2},b{i},CROSS,{mac[j]},{cd8[j]}"
+            for i in range(1, n + 1) for j, tp in enumerate(("pre", "post"))]
+
+
+def unpaired_rows(site=("S1", "S2", "S1", "S2", "S1", "S2"), regimen=("X",) * 6, cells=(100,) * 6) -> list:
+    return [f"s{i},P{i},{'A' if i < 3 else 'B'},,{site[i]},b{i},{regimen[i]},{cells[i]},50" for i in range(6)]
+
+
+def test_contrast_valid_paired_design_passes(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    assert any(x.startswith("C0") for x in G.check_contrast(root).hard)          # not run yet
+    rc, hard, warn = contrast(root, paired_rows())
+    assert rc == 0 and not hard and not warn
+    rec = json.loads((root / "bra/contrast.json").read_text())
+    assert rec["targets"]["macrophage"]["pre"] == {"patients": 4, "cells": 800, "top_patient": "P4",
+                                                   "top_patient_share": 0.25}
+    assert rec["targets"]["macrophage"]["complete_pairs"] == 4 and rec["min_patients_per_group"] == 3
+    assert not G.check_contrast(root).hard
+    (root / "Reports/contrast_table.csv").write_text(HEAD + "\n")               # table changed after the check
+    assert any("changed after the contrast check" in x for x in G.check_contrast(root).hard)
+
+
+def test_contrast_lineage_lost_in_one_arm(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    rows = paired_rows()
+    rows = [r.replace(",180,", ",0,") if i in (1, 3) else r for i, r in enumerate(rows)]   # macrophages gone in 2 post
+    rc, hard, warn = contrast(root, rows)
+    assert rc == 1 and "C1" in hard
+    rec = json.loads((root / "bra/contrast.json").read_text())
+    assert any("macrophage: group 'post' has 2" in x for x in rec["hard"])
+    assert not any("cd8_t: group" in x for x in rec["hard"])                     # the other lineage still stands
+    assert rec["targets"]["macrophage"]["complete_pairs"] == 2 and "C2" in hard and "C2" in warn
+
+
+def test_contrast_many_cells_from_few_patients_do_not_rescue(tmp_path):
+    root = make_project(tmp_path, paired=False, n_pat=8, approve=True)
+    rows = [f"s{i},P{i},{'A' if i < 2 else 'B'},,S{i % 2},b{i},X,{5000 if i < 2 else 100},50" for i in range(6)]
+    rc, hard, warn = contrast(root, rows)
+    assert rc == 1 and hard == {"C1"} and "C5" in warn
+    d = json.loads((root / "bra/design.json").read_text())
+    d["min_patients_per_group"] = 2                                              # the design may lower the minimum
+    (root / "bra/design.json").write_text(json.dumps(d))
+    rc, hard, warn = contrast(root, rows)
+    assert rc == 0 and "C5" in warn
+
+
+def test_contrast_pair_lost(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    rc, hard, _ = contrast(root, paired_rows()[:-1])                             # P4 post removed by QC
+    assert rc == 1 and "C2" in hard
+    rec = json.loads((root / "bra/contrast.json").read_text())
+    assert any("pair 'P4' lost its post member" in x for x in rec["hard"])
+    no_ids = [",".join(c if k != 3 else "" for k, c in enumerate(r.split(","))) for r in paired_rows()]
+    rc, hard, _ = contrast(root, no_ids)                                         # paired design without pair ids
+    assert rc == 1 and hard == {"C2"}
+
+
+def test_contrast_site_equals_group(tmp_path):
+    root = make_project(tmp_path, paired=False, n_pat=8, approve=True)
+    rc, hard, _ = contrast(root, unpaired_rows())
+    assert rc == 0 and not hard
+    rc, hard, _ = contrast(root, unpaired_rows(site=("S1", "S1", "S1", "S2", "S2", "S2")))
+    assert rc == 1 and hard == {"C3"}
+    assert any("site perfectly separates" in x for x in json.loads((root / "bra/contrast.json").read_text())["hard"])
+    d = json.loads((root / "bra/design.json").read_text())                       # an accepted, recorded overlap
+    d["contrast_exceptions"] = [{"factor": "site", "reason": "each site ran one arm; stated as a limitation"}]
+    (root / "bra/design.json").write_text(json.dumps(d))
+    rc, hard, warn = contrast(root, unpaired_rows(site=("S1", "S1", "S1", "S2", "S2", "S2")))
+    assert rc == 0 and "C3" in warn
+
+
+def test_contrast_regimen_equals_group(tmp_path):
+    root = make_project(tmp_path, paired=False, n_pat=8, approve=True)
+    rc, hard, _ = contrast(root, unpaired_rows(regimen=("CROSS", "CROSS", "CROSS", "FLOT", "FLOT", "FLOT")))
+    assert rc == 1 and hard == {"C3"}
+    assert any("regimen perfectly separates" in x for x in json.loads((root / "bra/contrast.json").read_text())["hard"])
+    rc, hard, _ = contrast(root, unpaired_rows(regimen=("CROSS", "FLOT", "CROSS", "FLOT", "FLOT", "CROSS")))
+    assert rc == 0                                                               # one batch per patient is not a confound
+
+
+def test_contrast_one_patient_over_half_the_cells_warns(tmp_path):
+    root = make_project(tmp_path, paired=False, n_pat=8, approve=True)
+    rc, hard, warn = contrast(root, unpaired_rows(cells=(900, 100, 100, 100, 100, 100)))
+    assert rc == 0 and not hard and warn == {"C4"}
+    assert any("P0 gives 900 of 1100" in x for x in json.loads((root / "bra/contrast.json").read_text())["warn"])
+
+
+def test_contrast_bad_table(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    rc, hard, _ = contrast(root, ["P1_pre,P1,pre,many"], head="sample,patient,group,macrophage")
+    assert rc == 1 and hard == {"C0"}
+    rc, hard, _ = contrast(root, ["P1_pre,P1,pre"], head="sample,patient,group")
+    assert rc == 1 and hard == {"C0"}
+    assert G.main(["contrast", "--root", str(root), "Reports/none.csv"]) == 1
+
+
+def test_registry_refuses_without_a_passing_contrast(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    (root / "scripts/03_de.py").write_text(GOOD_PY)
+    cmd = [sys.executable, str(TOOLS / "bra_registry.py"), "--root", str(root), "upsert", "--id", "x",
+           "--label", "x", "--value", "1", "--script", "scripts/03_de.py"]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    assert r.returncode != 0 and "contrast" in r.stderr and "bra/contrast.json is missing" in r.stderr
+    contrast(root, paired_rows()[:-1])
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    assert r.returncode != 0 and "C2" in r.stderr
+    contrast(root, paired_rows())
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    assert "contrast check has not passed" not in r.stderr                        # past the BRA preflight
+    assert not G.needs_contrast({"test_level": "none"}) and not G.needs_contrast({"test_level": "cell"})
+    assert G.needs_contrast({"test_level": "mixed_model"}) and G.needs_contrast({"test_level": "patient"})
+
+
+def test_analyze_skill_orders_the_contrast_check():
+    text = (PLUGIN / "skills/internal/analyze/SKILL.md").read_text()
+    assert "bra_gate.py contrast" in text and "before any inferential script" in text
