@@ -39,7 +39,7 @@
   "journal": "arXiv",
   "year": "2026"
  },
- "evidence_level": "unverified",
+ "evidence_level": "preprint",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -53,9 +53,9 @@
  },
  "author_decisions": [],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "DataCite doi:10.48550/arXiv.2602.24201 type posted-content; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Flow-Matching Differential Abundance",
@@ -63,5 +63,5 @@
   "evidence_status": "verified",
   "source_url": "https://arxiv.org/html/2602.24201v1"
  },
- "notes": "paper.doi is the arXiv DOI (arXiv:2602.24201). It is registered with DataCite, not Crossref: the DataCite record and the arXiv API record were opened on 2026-12-02 (type Preprint, publisher arXiv, 2026, Antipov, Palma, Consoli, Gunnemann, Dittadi, Theis). tools/verify_evidence.py reads Crossref only, so evidence_level stays unverified and BRA does not suggest this module as a first choice. The repository README also cites an ICML 2026 OpenReview entry (https://openreview.net/forum?id=5zbPdMNcl9, not opened). Licence conflict upstream: LICENSE is Apache-2.0, README and pyproject.toml say MIT. example.py was syntax-checked with Python's ast parser but not run (scRatio is not installed on the build machine)."
+ "notes": "paper.doi is the arXiv DOI (arXiv:2602.24201). It is registered with DataCite, not Crossref: the DataCite record and the arXiv API record were opened on 2026-12-02 (type Preprint, publisher arXiv, 2026, Antipov, Palma, Consoli, Gunnemann, Dittadi, Theis). tools/verify_evidence.py now falls back to DataCite and set evidence_level to preprint on 2026-12-02. The repository README also cites an ICML 2026 OpenReview entry (https://openreview.net/forum?id=5zbPdMNcl9, not opened). Licence conflict upstream: LICENSE is Apache-2.0, README and pyproject.toml say MIT. example.py was syntax-checked with Python's ast parser but not run (scRatio is not installed on the build machine)."
 }

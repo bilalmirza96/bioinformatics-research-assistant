@@ -3,7 +3,7 @@
 BRA module (own; code from https://github.com/theislab/scRatio)
 
 Stage: S07 Differential Expression & Compositional/Differential Abundance. Ecosystem: Python. Evidence level:
-unverified.
+preprint.
 
 ## What it answers
 
@@ -30,7 +30,7 @@ Extensions a researcher would run next: `milo`, `sccoda_sccomp`.
   differential abundance test.
 - Not on PyPI; installed from a git clone with pinned dependencies (torch 2.5.1, lightning 2.4.0). Training
   needs a GPU in practice (the README trains for 100,000 steps).
-- Preprint only; evidence level is unverified in BRA because the arXiv DOI is not on Crossref.
+- Preprint only (arXiv); not peer reviewed.
 
 ## Author decisions (these win)
 
@@ -39,12 +39,11 @@ Extensions a researcher would run next: `milo`, `sccoda_sccomp`.
 ## Evidence
 
 - Method paper: Flow-Based Density Ratio Estimation for Intractable Distributions with Applications in Genomics.
-  arXiv 2026. doi:10.48550/arXiv.2602.24201. Evidence level unverified (see below).
+  arXiv 2026. doi:10.48550/arXiv.2602.24201. Evidence level preprint.
 - Package: https://github.com/theislab/scRatio (HTTP 200 on 2026-12-02). Install: `git clone
   https://github.com/theislab/scRatio && cd scRatio && pip install -e .`.
 - The arXiv DOI is registered with DataCite, not Crossref. The DataCite and arXiv records were opened on
-  2026-12-02 (type Preprint). `tools/verify_evidence.py` reads Crossref only, so the level stays `unverified`
-  and BRA does not suggest this module as a first choice.
+  2026-12-02 (type Preprint). `tools/verify_evidence.py` falls back to DataCite and set the level to `preprint`.
 - Independent benchmark: none. The registry tier is author or contested.
 
 ## How to run
