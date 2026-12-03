@@ -5,8 +5,12 @@
  "stage_id": "S02",
  "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
  "question_types": [],
- "answers": "Semi-supervised deep generative doublet classifier built on a trained scVI latent space.",
- "extends": [],
+ "answers": "Calls doublets with a classifier trained on the latent space of an scVI model; use it when scVI is already trained on the data.",
+ "extends": [
+  "scvi",
+  "soupx",
+  "decontx"
+ ],
  "input_contract": [
   "raw_counts",
   "scvi_model"
@@ -15,23 +19,26 @@
   "doublet_calls"
  ],
  "contraindications": [
-  "Overkill if scVI is not already being trained per sample."
+  "Slower than other doublet detectors when doublet detection is the only goal (scvi-tools user guide).",
+  "Train and run Solo one capture (lane) at a time (scvi-tools docstring).",
+  "The scVI model may be set up only with counts and, optionally, a batch key; extra covariates are not supported (docstring).",
+  "Run on raw uncorrected counts, before SoupX or DecontX."
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "SOLO (scvi-tools)",
+  "name": "scvi-tools (scvi.external.SOLO)",
   "url": "https://pypi.org/project/scvi-tools/",
-  "install": "",
+  "install": "pip install scvi-tools",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1016/j.cels.2020.05.010",
+  "pmid": "32592658",
+  "title": "Solo: Doublet Identification in Single-Cell RNA-Seq via Semi-Supervised Deep Learning",
+  "journal": "Cell Systems",
+  "year": "2020"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -39,22 +46,24 @@
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://github.com/scverse/scvi-tools",
+  "licence": "BSD 3-Clause (scvi-tools LICENSE file)",
+  "retrieved": "2026-12-02"
  },
  "author_decisions": [
-  "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+  "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict.",
+  "Author decision: scVI-family models get raw counts (layer=\"counts\"; BRA lint S8)."
  ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1016/j.cels.2020.05.010 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Deep Generative Doublet Detection",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://www.sc-best-practices.org/"
- }
+ },
+ "notes": "Paper is the Solo paper the scvi-tools class cites (Bernstein et al. 2020). The original implementation is https://github.com/calico/solo; this module uses the scvi-tools class. The user guide lists no finished tutorial (work in progress), so the example follows the class docstring of scvi.external.SOLO; compiled with Python but not run. GPU recommended for training. Benchmark lead not confirmed: Xi and Li 2021 (doi:10.1016/j.cels.2020.11.008) benchmarked nine detectors, but whether Solo was one of them was not checked in the full text, so benchmark.doi stays empty."
 }
