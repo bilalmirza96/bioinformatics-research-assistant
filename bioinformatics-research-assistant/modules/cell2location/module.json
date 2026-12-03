@@ -7,8 +7,13 @@
  "question_types": [
   "spatial_niche"
  ],
- "answers": "Top-performing Bayesian spatial deconvolution for multicellular spots (Visium, Slide-seq) in Open Problems Spatial Decomposition; models negative-binomial gene expression + sensitivity.",
- "extends": [],
+ "answers": "Estimates how many cells of each reference cell type sit in each multi-cell spot (Visium, Slide-seq) with a Bayesian model; use to map fine cell types into tissue when a matched scRNA-seq reference exists.",
+ "extends": [
+  "squidpy",
+  "banksy_stagate_graphst",
+  "liana_plus",
+  "commot"
+ ],
  "input_contract": [
   "spatial_spot_counts",
   "scrna_reference"
@@ -22,21 +27,21 @@
  "ecosystem": "Python",
  "package": {
   "name": "cell2location",
-  "url": "https://github.com/BayraktarLab/cell2location/blob/master/docs/notebooks/cell2location_tutorial.ipynb",
-  "install": "",
+  "url": "https://pypi.org/project/cell2location/",
+  "install": "pip install cell2location[tutorials]",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41587-021-01139-4",
+  "pmid": "35027729",
+  "title": "Cell2location maps fine-grained cell types in spatial transcriptomics",
+  "journal": "Nature Biotechnology",
+  "year": "2022"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1038/s41592-022-01480-9",
+  "finding": "Li et al., Nat Methods 2022: 16 integration methods on 45 paired and 32 simulated datasets; Cell2location, SpatialDWLS and RCTD were the top performers for cell-type deconvolution of spots (abstract).",
   "citation": "Kleshchevnikov et al. Nat Biotechnol 2022; Open Problems Spatial Decomposition"
  },
  "pack_skill": "bio-spatial-transcriptomics-spatial-deconvolution",
@@ -45,16 +50,20 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "BRA lint S15 (review 2026-11-29; restated in the 2026-12-02 build brief): spot deconvolution never runs on raw 2 um Visium HD bins; aggregate bins (8 or 16 um) or segment them into cells first.",
+  "Count model: give it unnormalized counts in both the reference and the spatial data (the README describes decomposing multi-cell RNA count matrices; same rule as scVI-family models)."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-021-01139-4 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Bayesian Spot Deconvolution",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://openproblems.bio/benchmarks/spatial_decomposition"
- }
+ },
+ "notes": "Install command from the cell2location README (conda environment, python 3.10). GPU needed for practical run times. Second benchmark opened: Li H et al., Nat Commun 2023, doi:10.1038/s41467-023-37168-7 (18 methods, 50 datasets; CARD, Cell2location and Tangram best). The registry gave a tutorial notebook as package.url; replaced by the PyPI page. The Open Problems figures in the registry text were not checked."
 }
