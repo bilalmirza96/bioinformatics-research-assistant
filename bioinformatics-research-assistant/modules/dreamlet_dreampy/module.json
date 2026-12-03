@@ -5,11 +5,14 @@
  "stage_id": "S07",
  "stage_name": "Differential Expression & Compositional/Differential Abundance",
  "question_types": [
-  "differential_expression",
-  "composition_change"
+  "differential_expression"
  ],
- "answers": "Pseudobulk voom precision-weighted linear mixed models with empirical Bayes moderation for paired/repeated-measures, nested donor-batch, or longitudinal designs (e.g., ~ condition + (1|donor_id) + (1|batch)).",
- "extends": [],
+ "answers": "Tests differential expression between conditions per cell type on donor-level pseudobulk with precision-weighted linear mixed models; use for repeated measures, paired donors or many batches.",
+ "extends": [
+  "decoupler",
+  "sccoda_sccomp",
+  "milo"
+ ],
  "input_contract": [
   "raw_counts",
   "cell_type_labels",
@@ -19,23 +22,25 @@
   "mixed_model_de_table"
  ],
  "contraindications": [
-  "Unnecessary for simple 2-group unpaired designs without random effects; exclude cell types with <3 donors/group."
+  "Unnecessary for simple 2-group unpaired designs without random effects; exclude cell types with <3 donors/group.",
+  "A random effect needs repeated samples per level (for example two or more pseudobulk samples per donor); with one sample per donor use a fixed-effects formula.",
+  "processAssays() drops samples with too few cells per cell type; read details() to see which samples and formula each cell type kept (dreamlet vignette)."
  ],
  "ecosystem": "Hybrid",
  "package": {
-  "name": "dreamlet (R) / dreampy (Python)",
-  "url": "https://github.com/sbwells22/dreampy",
-  "install": "",
+  "name": "dreamlet",
+  "url": "https://bioconductor.org/packages/release/bioc/html/dreamlet.html",
+  "install": "BiocManager::install(\"dreamlet\")",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41467-026-75680-8",
+  "pmid": "42778542",
+  "title": "Efficient differential expression analysis of large-scale single-cell transcriptomics data using Dreamlet",
+  "journal": "Nature Communications",
+  "year": "2026"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -43,20 +48,23 @@
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://github.com/DiseaseNeuroGenomics/dreamlet",
+  "licence": "Artistic-2.0 (dreamlet DESCRIPTION, version 1.9.3 on the devel branch)",
+  "retrieved": "2026-12-02"
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Author decision (module batch brief 2026-12-02; BRA lint S9, L029): differential expression between conditions is tested at the donor level, by pseudobulk or a donor-level mixed model, never by a cell-level test across conditions."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41467-026-75680-8 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Paired / Hierarchical Pseudobulk Mixed-Model DE",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
   "evidence_status": "verified",
   "source_url": "https://doi.org/10.64898/2026.03.21.713408"
- }
+ },
+ "notes": "Two tools under one id. dreamlet (R, Bioconductor) is the primary tool and owns paper.doi and example.R. The journal paper (Nat Commun 2026) replaces the bioRxiv preprint doi:10.1101/2023.03.17.533005; the bioRxiv API lists it as the published version (opened 2026-12-02). Second tool, dreampy (Python port): preprint doi:10.64898/2026.03.21.713408 (Crossref type posted-content, opened 2026-12-02; no journal version listed by bioRxiv); package https://github.com/sbwells22/dreampy (MIT licence file; installed from a git clone with 'pip install .', Python 3.12 or newer; not on PyPI per its README). The registry's Pearson r figure for dreampy is the preprint's own validation, not an independent benchmark. example.R was parsed with R but not run: dreamlet is not installed on the build machine, so package.version_tested is empty. The example's random-effect formula ~ StimStatus + (1 | ind) is an adaptation; the dreamlet vignette itself fits ~ StimStatus."
 }
