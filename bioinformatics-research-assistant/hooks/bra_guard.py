@@ -7,8 +7,8 @@
 Inside a BRA project (an ancestor of the working directory or of a path in the call holds bra/project.json):
 
   G1  running a script under scripts/ (python, Rscript, bash, jupyter, papermill, quarto, ...) or a pipeline
-      (nextflow, snakemake) is allowed only when `bra_gate.py status` passes: intake and design pass and the
-      author's approval still matches both files;
+      (nextflow, snakemake) is allowed only when `bra_gate.py status` passes: intake, question and design pass
+      and the author's approvals of the question and of the design still match their files;
   G2  every scripts/ file the command runs must pass `bra_gate.py lint`;
   G3  bra/approvals/ is written only by `bra_gate.py approve`, and only with a --quote that appears in a message
       the user typed in this session (read from the hook's transcript);
@@ -104,8 +104,8 @@ def bash(p: dict) -> int:
         texts = [norm(t) for t in user_texts(str(p.get("transcript_path") or ""))]
         if not quote or not any(norm(quote) in t for t in texts):
             return deny("the --quote is not in any message the user typed in this session. Only the author "
-                        "approves a design: show them bra/intake.json and bra/design.json, ask, and copy their "
-                        "words exactly.")
+                        "approves a question or a design: show them the files, ask, and copy their words "
+                        "exactly.")
         return 0
 
     # find scripts/ files the command runs
@@ -125,12 +125,11 @@ def bash(p: dict) -> int:
         return 0
 
     # G1: approved design
-    st = G.Findings()
-    for chk in (G.check_intake(root), G.check_design(root), G.check_approval(root)):
-        st.hard += chk.hard
+    st = G.check_status(root)
     if st.hard:
-        return deny("analysis scripts run only after intake and design pass and the author approves them.\n  "
-                    + "\n  ".join(st.hard) + "\nNext: fix bra/intake.json and bra/design.json "
+        return deny("analysis scripts run only after intake, question and design pass and the author approves "
+                    "the question and the design.\n  "
+                    + "\n  ".join(st.hard) + "\nNext: fix bra/intake.json, bra/question.json and bra/design.json "
                     "(bra_gate.py status), then ask the author to approve.")
 
     # G2: lint
