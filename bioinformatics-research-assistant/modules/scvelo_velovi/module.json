@@ -7,8 +7,10 @@
  "question_types": [
   "trajectory_fate"
  ],
- "answers": "Splicing-kinetics RNA velocity (VeloVI adds Bayesian uncertainty and gene-specific likelihoods via VAE).",
- "extends": [],
+ "answers": "Estimates RNA velocity from spliced and unspliced counts (scVelo dynamical model; veloVI adds a deep generative model with uncertainty); use only for transient, non-steady-state systems.",
+ "extends": [
+  "cellrank2"
+ ],
  "input_contract": [
   "spliced_unspliced_counts"
  ],
@@ -21,19 +23,19 @@
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "scVelo / VeloVI",
-  "url": "",
-  "install": "",
+  "name": "scvelo",
+  "url": "https://pypi.org/project/scvelo/",
+  "install": "pip install -U scvelo",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41587-020-0591-3",
+  "pmid": "32747759",
+  "title": "Generalizing RNA velocity to transient cell states through dynamical modeling",
+  "journal": "Nature Biotechnology",
+  "year": "2020"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -47,14 +49,15 @@
  },
  "author_decisions": [],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-020-0591-3 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "RNA Velocity Kinetics",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://www.sc-best-practices.org/"
- }
+ },
+ "notes": "Two tools under one id. paper.doi is scVelo (Bergen 2020). Second tool, veloVI: paper doi:10.1038/s41592-023-01994-w (PMID 37735568; Crossref journal-article, Nature Methods, published online 2023, volume 21 dated 2024; opened 2026-12-02); package https://pypi.org/project/velovi/ (HTTP 200), install pip install velovi. The registry text names Nat Biotechnol for veloVI; Crossref gives Nature Methods. No independent benchmark DOI was opened."
 }
