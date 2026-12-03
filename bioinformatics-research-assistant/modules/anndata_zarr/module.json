@@ -5,8 +5,13 @@
  "stage_id": "S00",
  "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
  "question_types": [],
- "answers": "Default scverse container for Python single-cell workflows; use Zarr/backed mode for >200k cells.",
- "extends": [],
+ "answers": "Stores a count matrix with its cell and gene annotations as AnnData (h5ad or Zarr); backed or Zarr storage keeps large matrices on disk.",
+ "extends": [
+  "lamindb",
+  "tiledb_soma",
+  "rapids_singlecell",
+  "spatialdata"
+ ],
  "input_contract": [
   "count_matrix"
  ],
@@ -18,19 +23,19 @@
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "AnnData / Zarr",
+  "name": "anndata (with Zarr storage)",
   "url": "https://pypi.org/project/anndata/",
-  "install": "",
+  "install": "pip install anndata",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
+  "doi": "10.21105/joss.04371",
   "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "title": "anndata: Access and store annotated data matrices",
+  "journal": "Journal of Open Source Software",
+  "year": "2024"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -44,14 +49,15 @@
  },
  "author_decisions": [],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.21105/joss.04371 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Core Data Container",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://www.sc-best-practices.org/"
- }
+ },
+ "notes": "Combined id: AnnData and Zarr. Paper is the anndata publication its README asks users to cite (JOSS 2024; no PMID found on PubMed). Second tool, Zarr: storage library with no paper recorded here; package URL https://pypi.org/project/zarr/ (HTTP 200 on 2026-12-02); the K-Dense pack skill zarr-python covers it. The anndata README also asks for the scverse paper, doi:10.1038/s41587-023-01733-8 (opened on Crossref)."
 }
