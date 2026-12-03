@@ -7,8 +7,11 @@
  "question_types": [
   "atlas_mapping"
  ],
- "answers": "Scalable R/Seurat v5 default integration (faster and less prone to over-correction than CCA).",
- "extends": [],
+ "answers": "Seurat v5 integration in R; the registry gives reciprocal PCA (RPCA) anchors as the scalable default that over-corrects less than CCA, and bridge integration maps across modalities through a multi-omic bridge dataset.",
+ "extends": [
+  "scib_metrics",
+  "azimuth_singler"
+ ],
  "input_contract": [
   "log1p_matrix",
   "batch_key"
@@ -17,23 +20,23 @@
   "integrated_latent_space"
  ],
  "contraindications": [
-  "Avoid Seurat CCA on large/heterogeneous cancer cohorts (slow, over-mixes distinct tumor states)."
+  "The registry advises against Seurat CCA on large or heterogeneous cancer cohorts (slow, can over-mix distinct tumour states); that advice was not checked against a source."
  ],
  "ecosystem": "R",
  "package": {
-  "name": "Seurat v5 RPCA / Bridge Integration",
-  "url": "",
-  "install": "",
+  "name": "Seurat",
+  "url": "https://cran.r-project.org/package=Seurat",
+  "install": "install.packages(\"Seurat\")",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41587-023-01767-y",
+  "pmid": "37231261",
+  "title": "Dictionary learning for integrative, multimodal and scalable single-cell analysis",
+  "journal": "Nature Biotechnology",
+  "year": "2023"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -45,12 +48,16 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call.",
+  "Author decision (research-protocol.md; restated in the module batch brief 2026-12-02; BRA lint S2): QC filtering runs before normalization."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-023-01767-y type journal-article; package.url HTTP 200"
  },
+ "notes": "The abstract of the paper (PubMed 37231261, read 2026-12-02) describes bridge integration, sketching and Seurat version 5; it does not name RPCA, so the RPCA-versus-CCA statement is the registry's and was not checked against a source. Crossref dates the paper 2023-05-25 (online); the issue is Nat Biotechnol 42(2):293-304, 2024. No independent benchmark of RPCA was opened: Tran et al. 2020 (doi:10.1186/s13059-019-1850-9, opened) recommends Seurat 3, which is the CCA anchor method, not RPCA, so benchmark is left empty.",
  "registry": {
   "sub_role": "R Scalable Integration",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
