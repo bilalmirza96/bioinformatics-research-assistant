@@ -5,10 +5,15 @@
  "stage_id": "S05",
  "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
  "question_types": [
-  "atlas_mapping"
+  "atlas_mapping",
+  "pathway_program"
  ],
- "answers": "Interpretable VAE where each latent factor maps linearly to gene co-expression programs; strong biology conservation with HVG + n_latent=30, n_layers=2.",
- "extends": [],
+ "answers": "scVI with a linear decoder (LinearSCVI): each latent factor has gene loadings, so the latent space can be read as gene programs; trades some accuracy for interpretability.",
+ "extends": [
+  "scib_metrics",
+  "cnmf",
+  "spectra"
+ ],
  "input_contract": [
   "raw_counts",
   "batch_key"
@@ -18,40 +23,47 @@
   "interpretable_gene_loadings"
  ],
  "contraindications": [
-  "Lower reconstruction accuracy than nonlinear scVI on extreme batch shifts."
+  "Less flexible than nonlinear scVI; the method paper describes interpretability without sacrificing much accuracy, not equal accuracy.",
+  "Needs raw counts; never log-normalized values.",
+  "Latent factors are not ordered by variance explained, unlike PCA (scvi-tools tutorial)."
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "LDVAE (Linearly Decoded VAE)",
+  "name": "scvi-tools",
   "url": "https://pypi.org/project/scvi-tools/",
-  "install": "",
+  "install": "pip install -U scvi-tools",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1093/bioinformatics/btaa169",
+  "pmid": "32176273",
+  "title": "Interpretable factor models of single-cell RNA-seq via variational autoencoders",
+  "journal": "Bioinformatics",
+  "year": "2020"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.64898/2026.02.10.705093",
+  "finding": "Kassab et al. 2026 (preprint; scVI, MrVI, LDVAE on four datasets, 960 trainings): scVI performs best overall; LDVAE can better preserve biological structure in some datasets; HVG-only training generally beats full-gene training. One author is an scvi-tools co-author, so it is not fully independent.",
   "citation": "Svensson et al. Bioinformatics 2020; Kassab et al. bioRxiv 2026.02.10.705093 (Posted Feb 12, 2026, doi:10.64898/2026.02.10.705093)"
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://docs.scvi-tools.org/en/stable/tutorials/notebooks/scrna/linear_decoder.html",
+  "licence": "BSD-3-Clause (scvi-tools LICENSE)",
+  "retrieved": "2026-12-02"
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Author decision (module batch brief 2026-12-02; BRA lint S8): scVI-family models take raw counts, passed as layer=\"counts\"; never log-normalized values.",
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call.",
+  "Author decision (research-protocol.md; restated in the module batch brief 2026-12-02; BRA lint S2): QC filtering runs before normalization."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1093/bioinformatics/btaa169 type journal-article; package.url HTTP 200"
  },
+ "notes": "Notebook source: https://github.com/scverse/scvi-tutorials/blob/main/scrna/linear_decoder.ipynb. The registry's settings (n_latent=30, n_layers=2) were not found in the benchmark abstract and are not repeated; only the Crossref abstract of the benchmark was read. GPU recommended for training; runs on CPU more slowly. Example parsed with Python but not run (version_tested empty). scvi-tools asks users to cite the library paper as well, doi:10.1038/s41587-021-01206-w (opened).",
  "registry": {
   "sub_role": "Interpretable Generative Integration",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
