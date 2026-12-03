@@ -11,7 +11,9 @@
  "answers": "Finds gene expression programs and their per-cell usage without labels by consensus NMF over many restarts; use for identity and activity programs, for example tumour meta-programs.",
  "extends": [
   "spectra",
-  "decoupler"
+  "decoupler",
+  "cox_lifelines",
+  "gsva_ssgsea_scoring"
  ],
  "input_contract": [
   "raw_counts"
