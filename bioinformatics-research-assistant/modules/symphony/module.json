@@ -7,8 +7,11 @@
  "question_types": [
   "atlas_mapping"
  ],
- "answers": "Ultra-fast CPU query-to-reference mapping into a pre-built Harmony reference embedding.",
- "extends": [],
+ "answers": "Fast CPU mapping of query cells into a prebuilt Harmony reference embedding, with transfer of the reference annotations to the query.",
+ "extends": [
+  "azimuth_singler",
+  "milo"
+ ],
  "input_contract": [
   "log1p_matrix",
   "harmony_reference"
@@ -18,23 +21,24 @@
   "predicted_cell_types"
  ],
  "contraindications": [
-  "Less flexible for nonlinear cross-modality shifts than scArches."
+  "Needs a reference built with Symphony and Harmony; the query is mapped into that fixed linear embedding.",
+  "The registry calls it less flexible than scArches for nonlinear cross-modality shifts; that comparison was not checked against a source."
  ],
  "ecosystem": "R",
  "package": {
-  "name": "Symphony",
-  "url": "",
-  "install": "",
+  "name": "symphony",
+  "url": "https://cran.r-project.org/package=symphony",
+  "install": "install.packages(\"symphony\")",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41467-021-25957-x",
+  "pmid": "34620862",
+  "title": "Efficient and precise single-cell reference atlas mapping with Symphony",
+  "journal": "Nature Communications",
+  "year": "2021"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -46,12 +50,15 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41467-021-25957-x type journal-article; package.url HTTP 200"
  },
+ "notes": "A Python port exists, https://pypi.org/project/symphonypy/ (HTTP 200 on 2026-12-02; not otherwise checked). No independent benchmark was opened; the registry's citation is the method paper itself.",
  "registry": {
   "sub_role": "Fast CPU Reference Mapping",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
