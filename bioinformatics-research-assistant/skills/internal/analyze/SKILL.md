@@ -19,12 +19,14 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
    stage's files and writing to `data/processed/`, `Reports/` and `figures/`. Results that will be reported
    are written by a script to a JSON in `Reports/`.
 2. **Lint before running.** `python3 <plugin>/tools/bra_gate.py lint --root <project> scripts/NN_<step>.py`.
-   The guard runs the same lint and refuses a failing script. Rules S1-S16 are in
+   The guard runs the same lint and refuses a failing script. Rules S1-S18 are in
    `<plugin>/skills/references/rigor-standards.md`. Use `# bra-lint: allow Sx <reason>` only when the rule
    truly does not apply, and repeat the reason in the report. Then run it with a receipt (rule 12).
 3. **Seeds 42, QC before normalization, pseudobulk or mixed models for group tests, BH-FDR on every family of
    p-values, bootstrap CIs on every AUROC, paired tests for paired designs, myeloid states only through
-   `templates/tam-taxonomy/tam_taxonomy.py` (at least 3 genes per state), GENIE panel coverage.**
+   `templates/tam-taxonomy/tam_taxonomy.py` (at least 3 genes per state), GENIE panel coverage. No cutoff
+   searched against an outcome unless the script says `# bra: exploratory cutoff` (S17); a Cox model comes with
+   a proportional-hazards check (S18).**
 4. **Contrast check after QC, before any inferential script.** When QC is done, a script writes one
    patient-level table (CSV): `sample, patient, group, pair_id, site, batch, regimen`, then one column per
    target cell type holding its cells after QC. `group` holds the design's comparison groups. Then run
@@ -74,3 +76,12 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
    written and linted but not run this way is **planned**, not done: say so, and never describe its expected
    output as a result. Editing the script, or any file the run wrote, after the run voids the receipt: run it
    again. The run's exit status is the script's.
+13. **Outcome questions go through the survival stage.** When the question type is `outcome_association`,
+   `response_prediction` or `signature_validation`, stop when the omics feature exists and read
+   `<plugin>/skills/internal/survival/SKILL.md`. Freeze the feature in `bra/feature_freeze.json`
+   (`python3 <plugin>/tools/bra_gate.py freeze --root <project>`) before any script names an outcome column.
+   `bra_registry.py run` refuses such a script without a freeze, and the registry refuses its results unless
+   its last run is newer than the freeze (F1-F6).
+14. **Planned methods are checked before every run.** When `design.methods` is set, `bra_registry.py` (run and
+   upsert) refuses while `bra/inspection.json` is missing or a planned module fails its input check (M1, rule
+   11). Settle the fact and inspect again, or replace the method in the design (the author approves again).
