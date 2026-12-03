@@ -5,8 +5,11 @@
  "stage_id": "S00",
  "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
  "question_types": [],
- "answers": "Unified Zarr-based scverse standard for images, polygons, points, shapes, and tables across spatial platforms.",
- "extends": [],
+ "answers": "Holds images, shapes, points and tables of a spatial omics experiment in one Zarr-based object, across platforms.",
+ "extends": [
+  "squidpy",
+  "cellpose_baysor_bin2cell"
+ ],
  "input_contract": [
   "spatial_raw_outputs"
  ],
@@ -20,17 +23,17 @@
  "package": {
   "name": "SpatialData",
   "url": "https://pypi.org/project/spatialdata/",
-  "install": "",
+  "install": "pip install \"spatialdata[extra]\"",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41592-024-02212-x",
+  "pmid": "38509327",
+  "title": "SpatialData: an open and universal data framework for spatial omics",
+  "journal": "Nature Methods",
+  "year": "2024"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -44,14 +47,15 @@
  },
  "author_decisions": [],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-024-02212-x type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Spatial Data Standard",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://www.sc-best-practices.org/"
- }
+ },
+ "notes": "Paper is the one the spatialdata README asks users to cite. The README says conda installation is not possible at present and to install from pip."
 }
