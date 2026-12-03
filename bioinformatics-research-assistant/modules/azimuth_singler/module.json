@@ -8,8 +8,15 @@
   "cell_state_discovery",
   "atlas_mapping"
  ],
- "answers": "R-native reference-based label transfer (Azimuth for Seurat/HuBMAP references; SingleR for correlation-based bulk/SC references).",
- "extends": [],
+ "answers": "Transfers cell-type labels from an annotated reference in R: Azimuth maps a query onto a Seurat reference atlas; SingleR assigns labels by correlation with bulk or single-cell reference profiles.",
+ "extends": [
+  "popv",
+  "celltypist",
+  "infercnv",
+  "milo",
+  "sccoda_sccomp",
+  "pseudobulk_deseq2_edger"
+ ],
  "input_contract": [
   "log1p_matrix",
   "reference_atlas"
@@ -23,21 +30,21 @@
  "ecosystem": "R",
  "package": {
   "name": "Azimuth / SingleR",
-  "url": "",
-  "install": "",
+  "url": "https://github.com/satijalab/azimuth",
+  "install": "remotes::install_github('satijalab/azimuth', ref = 'master'); BiocManager::install(\"SingleR\")",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1016/j.cell.2021.04.048",
+  "pmid": "34062119",
+  "title": "Integrated analysis of multimodal single-cell data",
+  "journal": "Cell",
+  "year": "2021"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1186/s13059-019-1795-z",
+  "finding": "Abdelaal et al., Genome Biol 2019: 22 classifiers on 27 datasets (SingleR included, Azimuth not); most performed well, accuracy fell with overlapping classes or deep annotation, and a general-purpose SVM was best overall.",
   "citation": "Heumos et al. Nat Rev Genet 2023"
  },
  "pack_skill": "bio-single-cell-cell-annotation",
@@ -46,16 +53,20 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "BRA rule S2 (research protocol minimum): QC filtering and doublet calls come before any normalization.",
+  "Between-condition differential expression on the resulting labels or embeddings uses pseudobulk or donor-level mixed models (L029, BRA lint S9), never cells as replicates."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1016/j.cell.2021.04.048 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "R Reference Annotation",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
- }
+ },
+ "notes": "Combined id, two tools. Azimuth: paper doi 10.1016/j.cell.2021.04.048 (Hao et al., Cell 2021, PMID 34062119; the paper the Azimuth README cites), package https://github.com/satijalab/azimuth. SingleR: paper doi 10.1038/s41590-018-0276-y (Aran et al., Nat Immunol 2019, PMID 30643263; the Bioconductor citation), package https://bioconductor.org/packages/release/bioc/html/SingleR.html (HTTP 200 on 2026-12-02). Both DOIs were opened on Crossref on 2026-12-02 (type journal-article). The benchmark full text (Europe PMC PMC6734286) lists SingleR 0.2.2 among the methods; Azimuth is newer than the benchmark."
 }
