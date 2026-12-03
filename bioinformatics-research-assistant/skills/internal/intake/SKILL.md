@@ -36,4 +36,4 @@ Inline Python to inspect metadata is fine here; analysis scripts under `scripts/
 until the design is approved.
 
 ## 4. Gate
-Run `bra_gate.py intake`. Fix every HARD finding; answer every warning in the project CLAUDE.md. Next: design.
+Run `bra_gate.py intake`. Fix every HARD finding; answer every warning in the project CLAUDE.md. Next: question.
