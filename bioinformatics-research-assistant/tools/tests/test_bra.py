@@ -570,3 +570,195 @@ def test_methods_landscape_is_wired_in():
         PLUGIN / "skills/bioinformatics-research-assistant/SKILL.md").read_text()
     for stage in ("design", "analyze"):
         assert "methods-landscape.md" in (PLUGIN / f"skills/internal/{stage}/SKILL.md").read_text(), stage
+
+
+# ------------------------------------------------- module schema and catalog (expert upgrade 2026-12-02)
+import build_catalog as BC  # noqa: E402
+
+PACK_SKILL = "bio-single-cell-doublet-detection"
+
+
+def _module(mid: str, **over) -> dict:
+    mod = {"id": mid, "name": mid.upper(), "kind": "full", "stage_id": "S02", "stage_name": "QC",
+           "question_types": [], "answers": "one line", "extends": [], "input_contract": ["raw_counts"],
+           "output_contract": ["calls"], "contraindications": [], "ecosystem": "R",
+           "package": {"name": mid, "url": "", "install": "", "version_tested": ""},
+           "paper": {"doi": "", "pmid": "", "title": "", "journal": "", "year": ""},
+           "evidence_level": "unverified", "benchmark": {"doi": "", "finding": ""}, "pack_skill": None,
+           "code_source": {"url": "", "licence": "", "retrieved": ""}, "author_decisions": [],
+           "verified": {"by": "", "date": "", "how": ""}}
+    mod.update(over)
+    return mod
+
+
+def _pointer(mid: str = "ptr", **over) -> dict:
+    return _module(mid, **dict({"kind": "pointer", "pack_skill": PACK_SKILL}, **over))
+
+
+def _full(mid: str = "ful", **over) -> dict:
+    base = {"paper": {"doi": "10.1000/xyz123", "pmid": "", "title": "", "journal": "", "year": ""},
+            "evidence_level": "peer_reviewed", "question_types": ["differential_expression"],
+            "code_source": {"url": "https://example.org/pkg/vignette", "licence": "MIT", "retrieved": "2026-12-02"},
+            "verified": {"by": "verify_evidence.py", "date": "2026-12-02", "how": "Crossref type journal-article"}}
+    return _module(mid, **dict(base, **over))
+
+
+def _write_module(modules: Path, mod: dict, example: bool | None = None) -> Path:
+    folder = modules / mod["id"]
+    folder.mkdir(parents=True)
+    (folder / "module.json").write_text(BC.dump_json(mod))
+    label = BC.label_line(mod)
+    (folder / "MODULE.md").write_text(f"# {mod['name']}\n\n{label}\n")
+    if example if example is not None else BC.status_of(mod) == "full":
+        (folder / "example.R").write_text(f"# {label}\nset.seed(42)\n")
+    return folder
+
+
+def _index(tmp: Path) -> Path:
+    p = tmp / "skill-index.tsv"
+    p.write_text("pack\tcategory\tname\tpath\tdescription\n"
+                 f"bioSkills\tsingle-cell\t{PACK_SKILL}\t~/x/SKILL.md\tDetect doublets\n")
+    return p
+
+
+def _module_errors(tmp: Path, mod: dict, **kw) -> list:
+    folder = _write_module(tmp / "modules", mod, **kw)
+    return BC.validate_module(folder, BC.load_skill_names(_index(tmp)))[1]
+
+
+def _catalog_args(tmp: Path) -> list:
+    return ["--modules", str(tmp / "modules"), "--index", str(_index(tmp)), "--out-dir", str(tmp / "out")]
+
+
+def test_skill_index_names_come_from_the_name_column():
+    names = BC.load_skill_names(BC.SKILL_INDEX)
+    assert PACK_SKILL in names and "scanpy" in names
+    assert "bioSkills" not in names and "name" not in names
+
+
+@pytest.mark.parametrize("make,status", [(_pointer, "pointer"), (_full, "full"), (lambda: _module("stb"), "stub")])
+def test_module_schema_accepts_good_modules(tmp_path, make, status):
+    mod = make()
+    assert BC.status_of(mod) == status
+    assert _module_errors(tmp_path, mod) == []
+
+
+def test_module_schema_full_needs_licence(tmp_path):
+    mod = _full(code_source={"url": "https://example.org/pkg/vignette", "licence": "", "retrieved": "2026-12-02"})
+    errs = _module_errors(tmp_path, mod)
+    assert any("code_source.licence" in x for x in errs), errs
+
+
+def test_module_schema_full_needs_code_doi_and_example(tmp_path):
+    mod = _full(paper={"doi": "", "pmid": "", "title": "", "journal": "", "year": ""}, evidence_level="unverified")
+    errs = _module_errors(tmp_path, mod, example=False)
+    assert any("paper.doi" in x for x in errs) and any("example.R or example.py" in x for x in errs), errs
+    # software_only needs no paper, but still a signed check
+    ok = _full("sw", paper={"doi": "", "pmid": "", "title": "", "journal": "", "year": ""},
+               evidence_level="software_only",
+               verified={"by": "Bilal Mirza", "date": "2026-12-02", "how": "no paper; repository read"})
+    assert _module_errors(tmp_path, ok) == []
+
+
+def test_module_schema_pointer_unknown_pack_skill(tmp_path):
+    errs = _module_errors(tmp_path, _pointer(pack_skill="bio-no-such-skill"))
+    assert any("not in skill-index.tsv" in x for x in errs), errs
+    errs = _module_errors(tmp_path, _pointer("ptr2", pack_skill=None))
+    assert any("needs pack_skill" in x for x in errs), errs
+
+
+def test_module_schema_unknown_question_type(tmp_path):
+    errs = _module_errors(tmp_path, _pointer(question_types=["differential_expression", "mind_reading"]))
+    assert any("unknown question_type 'mind_reading'" in x for x in errs), errs
+
+
+def test_module_schema_unknown_evidence_level(tmp_path):
+    errs = _module_errors(tmp_path, _pointer(evidence_level="trust_me"))
+    assert any("unknown evidence_level 'trust_me'" in x for x in errs), errs
+
+
+def test_module_schema_level_needs_a_signed_lookup(tmp_path):
+    errs = _module_errors(tmp_path, _pointer(evidence_level="peer_reviewed"))
+    assert any("verified.by" in x for x in errs) and any("needs paper.doi" in x for x in errs), errs
+
+
+def test_module_schema_label_line_and_folder_name(tmp_path):
+    folder = _write_module(tmp_path / "modules", _pointer())
+    (folder / "MODULE.md").write_text("# no label here\n")
+    errs = BC.validate_module(folder, {PACK_SKILL})[1]
+    assert any("label line" in x for x in errs), errs
+    other = _write_module(tmp_path / "modules", _pointer("right_name"))
+    other.rename(tmp_path / "modules" / "wrong_name")
+    errs = BC.validate_module(tmp_path / "modules" / "wrong_name", {PACK_SKILL})[1]
+    assert any("does not match the folder name" in x for x in errs), errs
+
+
+def test_module_schema_collects_every_error(tmp_path):
+    mod = _pointer(pack_skill="bio-no-such-skill", evidence_level="trust_me", question_types=["mind_reading"])
+    del mod["answers"]
+    mod["surprise"] = 1
+    errs = _module_errors(tmp_path, mod)
+    assert len(errs) >= 5, errs
+
+
+def test_catalog_build_is_deterministic(tmp_path, capsys):
+    for mod in (_pointer("zeta", stage_id="S07", stage_name="DE"), _full("alpha", extends=["zeta"]), _module("stb")):
+        _write_module(tmp_path / "modules", mod)
+    args = _catalog_args(tmp_path)
+    assert BC.main(args) == 0
+    out = tmp_path / "out"
+    first = {n: (out / n).read_bytes() for n in (BC.CATALOG_NAME, BC.LANDSCAPE_NAME)}
+    assert BC.main(args) == 0
+    assert first == {n: (out / n).read_bytes() for n in first}
+    cat = json.loads(first[BC.CATALOG_NAME])
+    assert [m["id"] for m in cat["modules"]] == ["alpha", "stb", "zeta"]           # stage, then id
+    assert cat["counts"] == {"full": 1, "pointer": 1, "stub": 1, "total": 3}
+    page = first[BC.LANDSCAPE_NAME].decode()
+    assert "doublet detection runs before" in page                                 # author decisions win
+    assert page.index("`stb`") > page.index("## Stubs awaiting published code")    # stubs only under that heading
+    assert page.index("`alpha`") < page.index("## Stubs awaiting published code")
+    capsys.readouterr()
+
+
+def test_catalog_check_detects_drift(tmp_path, capsys):
+    folder = _write_module(tmp_path / "modules", _pointer())
+    args = _catalog_args(tmp_path)
+    assert BC.main(args + ["--check"]) == 1                    # nothing written yet
+    assert not (tmp_path / "out").exists()                     # --check never writes
+    assert BC.main(args) == 0 and BC.main(args + ["--check"]) == 0
+    mod = json.loads((folder / "module.json").read_text())
+    mod["answers"] = "a changed line"
+    (folder / "module.json").write_text(BC.dump_json(mod))
+    before = (tmp_path / "out" / BC.CATALOG_NAME).read_bytes()
+    assert BC.main(args + ["--check"]) == 1
+    assert "DRIFT" in capsys.readouterr().out
+    assert (tmp_path / "out" / BC.CATALOG_NAME).read_bytes() == before
+
+
+def test_catalog_build_fails_on_any_bad_module(tmp_path, capsys):
+    _write_module(tmp_path / "modules", _pointer())
+    _write_module(tmp_path / "modules", _pointer("bad", extends=["nobody"]))
+    assert BC.main(_catalog_args(tmp_path)) == 1
+    assert "extends unknown module 'nobody'" in capsys.readouterr().out
+    assert not (tmp_path / "out").exists()
+
+
+def test_real_modules_build_with_zero_errors():
+    catalog, landscape, errs = BC.build(BC.MODULES_DIR, BC.SKILL_INDEX)
+    assert errs == []
+    mods = json.loads(catalog)["modules"]
+    assert len(mods) >= 103
+    by_id = {m["id"]: m for m in mods}
+    assert by_id["soupx"]["status"] == "full" and by_id["scdblfinder"]["status"] == "pointer"
+    for m in mods:  # an unverified method never carries a level; a stub never carries code
+        assert m["status"] != "stub" or m["evidence_level"] == "unverified"
+    # the committed files are current
+    assert (BC.OUT_DIR / BC.CATALOG_NAME).read_text() == catalog
+    assert (BC.OUT_DIR / BC.LANDSCAPE_NAME).read_text() == landscape
+
+
+def test_real_example_files_pass_lint():
+    examples = [p for name in BC.EXAMPLES for p in sorted(BC.MODULES_DIR.glob(f"*/{name}"))]
+    assert any(p.parent.name == "soupx" for p in examples)
+    for p in examples:
+        assert G.lint_file(p, None).hard == [], p
