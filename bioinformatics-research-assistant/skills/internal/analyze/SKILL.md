@@ -21,7 +21,7 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
 2. **Lint before running.** `python3 <plugin>/tools/bra_gate.py lint --root <project> scripts/NN_<step>.py`.
    The guard runs the same lint and refuses a failing script. Rules S1-S16 are in
    `<plugin>/skills/references/rigor-standards.md`. Use `# bra-lint: allow Sx <reason>` only when the rule
-   truly does not apply, and repeat the reason in the report.
+   truly does not apply, and repeat the reason in the report. Then run it with a receipt (rule 12).
 3. **Seeds 42, QC before normalization, pseudobulk or mixed models for group tests, BH-FDR on every family of
    p-values, bootstrap CIs on every AUROC, paired tests for paired designs, myeloid states only through
    `templates/tam-taxonomy/tam_taxonomy.py` (at least 3 genes per state), GENIE panel coverage.**
@@ -42,7 +42,8 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
 6. **Register as you go**, not at the end (L071): after each stage that yields a reported number,
    `python3 <plugin>/tools/bra_registry.py --root <project> upsert-batch --from Reports/results_<stage>.json`.
    Each payload carries `id`, `label`, `value`, `ci`, `p`, `n` (patients, not cells), `analysis_id`,
-   `script`, `source_file`, `source_key`, `date`, `reason`. A tested result also gets a sibling key
+   `script`, `source_file`, `source_key`, `date`, `reason`. The registry refuses a result whose script has no
+   successful run receipt (rule 12). A tested result also gets a sibling key
    `<id>.q` holding its BH-FDR q (the CRA registry schema has no q field; the report gate checks the pair).
 7. **Verify before claiming.** Re-run the stage fresh, read the numbers from the output file, and compare with
    the registry (science-superpowers `verifying-results-before-claiming`).
@@ -56,3 +57,20 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
    published tools, their docs and their benchmarks; write the glue code from the tool authors' own docs.
 10. **Memory.** After a successful run append the pattern to `references/memory-log.json` (skills used,
    failures and fixes).
+11. **Check each method's inputs before running it.** For every planned method that is a catalog module
+   (`design.methods`, or the module behind the stage's skill):
+   `python3 <plugin>/tools/bra_gate.py inspect --root <project> --method <module id>`. It compares the module's
+   `input_contract` with `bra/inspection.json` (intake step 4). A method is blocked (M1) only when its own
+   contract needs a fact that is unknown or not met: raw counts, a donor key or enough donors, spatial
+   coordinates, a bin size. Do not run a blocked method and do not work around it (no "assume the matrix is
+   counts"). Settle the fact from a source and inspect again, or tell the author and offer the descriptive
+   alternative the finding names. Every other method goes on. A pass that rests on a `declared` fact (M2) is
+   confirmed against the metadata and noted in the report.
+12. **Run every script with a receipt.**
+   `python3 <plugin>/tools/bra_registry.py --root <project> run scripts/NN_<step>.py [-- <arguments>]`
+   runs it with the data venv Python or Rscript, shows its output, and writes `bra/runs/<id>.json` (command,
+   times, exit status, versions, input and output SHA-256) and `bra/runs/<id>.log`. Outputs are the files the run
+   created or changed under `results/` or `Reports/`: write every reported number there. A script that was
+   written and linted but not run this way is **planned**, not done: say so, and never describe its expected
+   output as a result. Editing the script, or any file the run wrote, after the run voids the receipt: run it
+   again. The run's exit status is the script's.
