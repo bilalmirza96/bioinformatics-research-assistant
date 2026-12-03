@@ -1,6 +1,6 @@
 # Omics analysis report template
 
-File: `Reports/analysis_report_<slug>_YYYY-MM-DD.md`. The 14 `##` sections below are required, in this order
+File: `Reports/analysis_report_<slug>_YYYY-MM-DD.md`. The 15 `##` sections below are required, in this order
 (`bra_gate.py report` checks them). Every number traces to `Reports/OMICS_RESULTS_REGISTRY.json`.
 
 ```markdown
@@ -57,12 +57,48 @@ Leave-one-patient-out, alternative thresholds, per-patient dominance; what chang
 ## 11. Validation
 External or internal validation results, or why there is none.
 
-## 12. Limitations
+## 12. Headline review
+One table per headline finding (`bra_gate.py report` R10 checks every row). Write the finding at its ceiling.
+The red team attacks these tables; its changes are made in them.
+
+| Item | Entry |
+|---|---|
+| Finding | SPP1-high macrophage fraction is higher after treatment (putative state) |
+| Effect (95% CI) | paired difference 6.1 percentage points (95% CI 1.4 to 10.8), q = 0.03 [COMP.spp1.diff] |
+| Denominator | 8 patients, 8 complete pairs; fraction of 4,212 recovered myeloid cells, not density per area |
+| Strongest alternative explanation | Dissociation recovers macrophages better from treated, fibrotic tissue |
+| Positive control | Known treatment-induced interferon genes rise in the same pseudobulk contrast |
+| Negative control | Not run: the same contrast on housekeeping-gene scores should be null |
+| Claim ceiling | putative state |
+| Method evidence | sccoda_sccomp: peer_reviewed; tam_taxonomy scoring: not in catalog |
+| Next decision | advance to multiplex immunofluorescence for SPP1 and CD68 on the paired blocks |
+
+- Effect: the estimate with its 95% CI and registry key; "descriptive: ..." when nothing was estimated.
+- Denominator: patients first. Say what the fraction is of (recovered cells of a lineage, or tissue area).
+- Positive control: a result that must appear if the pipeline works. Negative control: one that must not.
+  A control that was not run still names what it would be.
+- Claim ceiling, exactly one of:
+  - `putative state`: a marker or gene-program pattern. Markers used to name a state do not validate it.
+  - `association`: a difference or correlation across patients. Treated-only or single-cohort data stop here.
+  - `mechanism needs experiment`: the pattern suggests a mechanism; name the experiment that would test it.
+  - `validated in independent cohort`: only with an external cohort in the design that shares no patient.
+- Method evidence: each method's `evidence_level` from `methods-catalog.json`; a pack skill or project code
+  with no module is "not in catalog". A preprint method is allowed and labelled.
+- Next decision: `stop`, `report as exploratory`, or `advance to <named validation or experiment>`.
+
+Wording rules for the whole report:
+- A marker pattern supports a putative state, not a cell identity or function.
+- Pathway enrichment is a pattern in genes, not pathway activation.
+- Ligand and receptor co-expression motivates an experiment; it does not show signalling.
+- A bulk signature association does not show which cell expresses the signature.
+- "Practice-changing" is never the default conclusion of a discovery cohort.
+
+## 13. Limitations
 Including what each pack gap means for the result, and every `bra-lint: allow` exception.
 
-## 13. Reproducibility
+## 14. Reproducibility
 Seed 42; Python/R and package versions (from the run receipts); command order to re-run; git commit if any.
 
-## 14. Files
+## 15. Files
 Every output file and what it holds.
 ```
