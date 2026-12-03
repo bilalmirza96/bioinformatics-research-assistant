@@ -24,6 +24,7 @@ Read `bra/question.json` and `bra/suggestions.json` first: the design answers th
 | `seed` | 42 |
 | `small_cohort_sensitivity` | With six or fewer patients: leave-one-patient-out and a dominance check (L030) |
 | `validation` | External dataset if one exists (`type: external`, `datasets`); otherwise `reason` |
+| `methods` | Optional. Module ids (from `methods-catalog.json`) the analysis plans to run. `bra_gate.py inspect --root <project>` checks each one's input contract against `bra/inspection.json`; a blocked method is replaced or the claim made descriptive before approval |
 
 Check the design against the matching bioSkills skill (for example `bio-experimental-design-*`,
 `bio-single-cell-*`, `bio-differential-expression-*`) and cite it in the design notes.
