@@ -12,6 +12,9 @@ would make the CRA hooks treat it as a clinical project) and its results in Repo
   python3 bra_gate.py status   --root <dir>          # exit 0 only when intake, question and design pass and
                                                      # the author approved the question and the design
   python3 bra_gate.py contrast --root <dir> <table.csv>   # post-QC contrast check; writes bra/contrast.json
+  python3 bra_gate.py inspect  --root <dir> [--method <module id> ...]   # check bra/inspection.json (written
+                                                     # by bra_inspect.py); with methods (or design.methods), block
+                                                     # each method whose input contract needs a missing fact
   python3 bra_gate.py lint     --root <dir> <script> [<script> ...]   # analysis-script rigor checks
   python3 bra_gate.py report   --root <dir> <report.md>               # report and registry checks
   add --json to any check for machine output
@@ -52,6 +55,13 @@ Why each check exists (lessons ported from CRA, ids kept):
          and sets the minimum patients per group for the contrast check
   C1-C5  Astra review D3: after QC the contrast is checked again on a patient-level table. Thousands of cells
          from one patient per arm do not rescue inference; a lost pair or site = group stops the analysis
+  N0-N4  Astra review D6: what each input file is (counts or not, donor key, spatial bin size) is read from the
+         file by bra_inspect.py and recorded as observed, declared or unknown, not assumed
+  M0-M2  Astra review D6: a method is blocked only when its own input contract needs a fact the inspection
+         lacks; the rest of the project goes on, and a descriptive alternative is named
+  R8-R9  Astra review D7: a draft script is not a completed analysis. Every registry key needs a successful run
+         receipt (bra/runs/, written by `bra_registry.py run`) for the script as it is now, and the report says
+         for each result whether it was planned, ran and was verified
 """
 from __future__ import annotations
 
@@ -208,6 +218,9 @@ DESIGN_TEMPLATE = {
                "benchmarks": [{"source": "", "independent": True, "finding": ""}],
                "settings": {"<parameter>": {"value": "", "reason": ""}}}],
     "decision_log": "bra/decisions.md",   # D10 (BRA-L002)
+    # optional (D14): module ids from skills/references/methods-catalog.json that the analysis plans to run;
+    # `bra_gate.py inspect` checks each one's input contract against bra/inspection.json
+    "methods": [],
 }
 DECISIONS_TEMPLATE = """# Decision log
 
@@ -468,6 +481,14 @@ def check_design(root: Path) -> Findings:
     mp = doc.get("min_patients_per_group", MIN_PATIENTS)
     if not isinstance(mp, int) or isinstance(mp, bool) or mp < 2:
         F.h("D13", f"min_patients_per_group must be a whole number of at least 2 (default {MIN_PATIENTS})")
+    methods = doc.get("methods", [])
+    if not isinstance(methods, list) or any(not isinstance(m, str) or not m.strip() for m in methods):
+        F.h("D14", "methods must be a list of module ids from skills/references/methods-catalog.json (or [])")
+    elif methods:
+        known = load_catalog()
+        for m in methods:
+            if known and m not in known:
+                F.w("D14", f"methods: '{m}' is not a module id in the methods catalog")
     log = str(doc.get("decision_log") or "").strip()
     if not log or not (root / log).is_file():
         F.h("D10", "decision_log must name an existing file (bra/decisions.md): log every decision for an "
@@ -792,6 +813,304 @@ def needs_contrast(design: dict | None) -> bool:
     return bool(design) and design.get("test_level") in CONTRAST_LEVELS
 
 
+# ----------------------------------------------------------------------------------------------- inspection
+# What tools/bra_inspect.py wrote about each input file. The inspector reads the data; the gate holds only the
+# contract (Astra D6): every fact is {"value", "status", "how"} with status observed, declared or unknown.
+# An unknown fact is allowed. It stops only the methods whose input contract needs it (check_methods), never
+# the project.
+INSPECTION_FILE = "bra/inspection.json"
+FACT_STATUS = ("observed", "declared", "unknown")
+INSPECTION_FACTS = ("layers", "count_provenance", "n_cells", "n_genes", "donor_key", "cells_per_donor",
+                    "mito_prefix", "spatial_platform", "spatial_bin_size_um", "spatial_coordinates")
+CATALOG = Path(__file__).resolve().parent.parent / "skills" / "references" / "methods-catalog.json"
+# formats that hold no cell metadata: the donor comes from the intake (samples[].patient_id), not the file
+PER_LIBRARY_FORMATS = {"10x_mtx", "10x_h5", "spaceranger", "xenium", "table"}
+
+
+def check_inspection(root: Path) -> Findings:
+    F = Findings()
+    doc = load(root, INSPECTION_FILE)
+    if doc is None:
+        F.h("N0", f"{INSPECTION_FILE} is missing: run `bra_inspect.py <data path> --root <project>` on each input")
+        return F
+    inputs = doc.get("inputs")
+    if not isinstance(inputs, list) or not inputs:
+        F.h("N0", f"{INSPECTION_FILE} lists no inputs")
+        return F
+    for e in inputs:
+        if not isinstance(e, dict) or not str(e.get("path") or "").strip() or not isinstance(e.get("facts"), dict):
+            F.h("N1", "an input entry needs path and facts (written by bra_inspect.py, not by hand)")
+            continue
+        path, facts = e["path"], e["facts"]
+        for k in INSPECTION_FACTS:
+            if k not in facts:
+                F.h("N1", f"{path}: fact '{k}' is missing")
+        unknown = []
+        for k, f in facts.items():
+            if not isinstance(f, dict) or set(f) != {"value", "status", "how"}:
+                F.h("N1", f"{path}: fact '{k}' must be {{value, status, how}}")
+                continue
+            if f["status"] not in FACT_STATUS:
+                F.h("N1", f"{path}: fact '{k}' status must be one of {list(FACT_STATUS)}")
+            elif not str(f["how"] or "").strip():
+                F.h("N1", f"{path}: fact '{k}' does not say how it was established")
+            elif (f["status"] == "unknown") != (f["value"] is None):
+                F.h("N1", f"{path}: fact '{k}' is '{f['status']}' with value {json.dumps(f['value'])}; an unknown "
+                          "fact holds null and a known fact holds a value")
+            elif f["status"] == "unknown" and k in INSPECTION_FACTS:
+                unknown.append(k)
+        for fr in e.get("files_read") or []:
+            fp = Path(str(fr.get("path") or ""))
+            fp = fp if fp.is_absolute() else root / fp
+            if not fp.exists():
+                F.w("N2", f"{path}: {fr.get('path')} not found on disk (external drive unplugged?)")
+            elif fp.stat().st_size != fr.get("size") or fp.stat().st_mtime_ns != fr.get("mtime_ns"):
+                F.h("N2", f"{path}: {fr.get('path')} changed after the inspection; run bra_inspect.py again")
+        if unknown:
+            F.w("N3", f"{path}: unknown: {', '.join(unknown)}. Methods that need these facts are blocked; others run")
+    seen = [str(e.get("path")) for e in inputs if isinstance(e, dict)]
+    for d in (load(root, "bra/intake.json") or {}).get("datasets") or []:
+        for rf in d.get("raw_files") or []:
+            p = str(rf.get("path") or "")
+            if p and not p.endswith("...") and not any(p == s or p.startswith(s + "/") or s.startswith(p + "/") for s in seen):
+                F.w("N4", f"raw file {p} has no inspection")
+    return F
+
+
+# Contract name (module.json `input_contract`) -> inspection fact. A name that matches no row is something an
+# input file cannot show (a reference, an index, an upstream result, an "x_or_y" choice) and is not checked.
+#
+#   contract name                                         fact checked            passes when
+#   raw_counts, count_matrix, filtered_counts,            count_provenance        "integer" (evidence of raw
+#     unfiltered_droplets, spatial_spot_counts                                    counts, not proof)
+#   donor_metadata, donor_id, donor_key,                  donor_key and           a donor key is known; with >=N,
+#     hierarchical_donor_design, donor_id_replicates>=N   cells_per_donor         at least N donors. A 10x folder or
+#                                                                                 table has no cell metadata: its
+#                                                                                 donors are the intake patient_ids
+#   spatial_coordinates, spatial_coords                   spatial_coordinates     true
+#   <N>um_bins (2um_bins, 8um_bins, 16um_bins)            spatial_bin_size_um     N is among the bin sizes
+#
+# The third column of each row below is the descriptive alternative offered when the method is blocked.
+CONTRACT_FACTS = (
+    (re.compile(r"^(raw_counts|count_matrix|filtered_counts|unfiltered_droplets|spatial_spot_counts)$"), "counts",
+     "describe the data on the values present (marker plots, cluster composition, scores on the normalized "
+     "matrix); no count model"),
+    (re.compile(r"^(donor_metadata|donor_id|donor_key|hierarchical_donor_design|donor_id_replicates(>=(?P<n>\d+))?)$"),
+     "donors", "describe cell states and their proportions per sample without a group test"),
+    (re.compile(r"^(spatial_coordinates|spatial_coords)$"), "coordinates",
+     "analyse the same counts without space (clustering, annotation, composition)"),
+    (re.compile(r"^(?P<n>\d+)um_bins$"), "bins",
+     "work at a bin size the data holds, or describe expression per bin without this method"),
+)
+
+
+def _contract_state(kind: str, arg: int | None, inp: dict, intake: dict) -> tuple[str, str]:
+    """ok | declared | unknown | absent, and the reason, for one contract row against one inspected input."""
+    facts = inp.get("facts") or {}
+
+    def f(k: str) -> dict:
+        v = facts.get(k)
+        return v if isinstance(v, dict) and "status" in v else {"value": None, "status": "unknown", "how": "not recorded"}
+
+    if kind == "counts":
+        c = f("count_provenance")
+        if c["status"] == "unknown":
+            return "unknown", f"count_provenance is unknown ({c['how']})"
+        if c["value"] == "integer":
+            return ("ok" if c["status"] == "observed" else "declared"), str(c["how"])
+        return "absent", f"the inspection found no matrix of whole numbers ({c['how']})"
+    if kind == "donors":
+        d = f("donor_key")
+        n = None
+        if d["status"] != "unknown":
+            cpd = f("cells_per_donor")["value"]
+            n = cpd.get("n_donors") if isinstance(cpd, dict) else None
+            src = f"donor key '{d['value']}': {d['how']}"
+        elif inp.get("format") in PER_LIBRARY_FORMATS:
+            pats = {s.get("patient_id") for s in intake.get("samples") or []} - {None, ""}
+            if not pats:
+                return "unknown", "the file holds no donor key and bra/intake.json lists no patient_id"
+            n, src = len(pats), "bra/intake.json samples[].patient_id (the matrix itself holds no cell metadata)"
+        else:
+            return "unknown", f"donor_key is unknown ({d['how']})"
+        if arg and n is None:
+            return "unknown", f"the number of donors is unknown ({src})"
+        if arg and n < arg:
+            return "absent", f"{n} donor(s) found and {arg} needed ({src})"
+        return "declared", src
+    if kind == "coordinates":
+        c = f("spatial_coordinates")
+        if c["status"] == "unknown":
+            return "unknown", f"spatial_coordinates is unknown ({c['how']})"
+        return ("ok" if c["status"] == "observed" else "declared", str(c["how"])) if c["value"] is True \
+            else ("absent", f"the input holds no spatial coordinates ({c['how']})")
+    b = f("spatial_bin_size_um")
+    if b["status"] == "unknown":
+        return "unknown", f"spatial_bin_size_um is unknown ({b['how']})"
+    sizes = b["value"] if isinstance(b["value"], list) else [b["value"]]
+    if any(isinstance(x, (int, float)) and float(x) == float(arg or 0) for x in sizes):
+        return ("ok" if b["status"] == "observed" else "declared"), str(b["how"])
+    return "absent", f"the bin sizes present are {sizes} um ({b['how']})"
+
+
+def method_input_check(module: dict, inputs: list[dict], intake: dict) -> dict:
+    """One method against every inspected input; the result for the input that satisfies most of the contract."""
+    contract = [str(c) for c in module.get("input_contract") or []]
+    rows = []
+    for name in contract:
+        hit = next(((kind, m, alt) for pat, kind, alt in CONTRACT_FACTS for m in [pat.match(name)] if m), None)
+        if hit:
+            n = hit[1].groupdict().get("n")
+            rows.append((name, hit[0], int(n) if n else None, hit[2]))
+    res = {"id": module.get("id"), "name": module.get("name"), "status": "pass", "input": None,
+           "checked": [r[0] for r in rows], "not_checked": [c for c in contract if c not in {r[0] for r in rows}],
+           "missing": [], "declared": []}
+    if not rows:
+        return res
+    if not inputs:
+        res.update(status="blocked", missing=[{"contract": r[0], "state": "unknown", "alternative": r[3],
+                                               "reason": f"there is no {INSPECTION_FILE}; run bra_inspect.py on the input"}
+                                              for r in rows])
+        return res
+    best = None
+    for inp in inputs:
+        missing, declared = [], []
+        for name, kind, arg, alt in rows:
+            state, why = _contract_state(kind, arg, inp, intake)
+            if state in ("unknown", "absent"):
+                missing.append({"contract": name, "state": state, "reason": why, "alternative": alt})
+            elif state == "declared":
+                declared.append({"contract": name, "reason": why})
+        rank = (len(missing), sum(x["state"] == "unknown" for x in missing))   # fewest gaps, then fewest unknowns
+        if best is None or rank < best[3]:
+            best = (inp.get("path"), missing, declared, rank)
+    res.update(input=best[0], missing=best[1], declared=best[2], status="blocked" if best[1] else "pass")
+    return res
+
+
+def load_catalog(catalog: Path | None = None) -> dict:
+    p = Path(catalog) if catalog else CATALOG
+    try:
+        doc = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return {str(m.get("id")): m for m in doc.get("modules") or [] if isinstance(m, dict)}
+
+
+def check_methods(root: Path, ids: list[str], catalog: Path | None = None) -> tuple[Findings, list[dict]]:
+    """M1: a method whose input contract needs a fact the inspection lacks is blocked. Only that method: each id
+    gets its own verdict, and a method that needs nothing the inspection covers passes."""
+    F = Findings()
+    mods = load_catalog(catalog)
+    if not mods:
+        F.h("M0", f"the methods catalog could not be read ({catalog or CATALOG})")
+        return F, []
+    doc = load(root, INSPECTION_FILE) or {}
+    inputs = [e for e in doc.get("inputs") or [] if isinstance(e, dict)]
+    intake = load(root, "bra/intake.json") or {}
+    out = []
+    for mid in ids:
+        if mid not in mods:
+            F.h("M0", f"method '{mid}' is not a module id in the methods catalog")
+            out.append({"id": mid, "status": "unknown_method"})
+            continue
+        r = method_input_check(mods[mid], inputs, intake)
+        out.append(r)
+        where = f" on {r['input']}" if r["input"] else ""
+        for x in r["missing"]:
+            verb = "could not be established" if x["state"] == "unknown" else "is not met"
+            F.h("M1", f"method '{mid}' is blocked{where}: it needs {x['contract']}, which {verb}: {x['reason']}. "
+                      f"Only this method is blocked. Descriptive alternative: {x['alternative']}")
+        if r["status"] == "pass":
+            for x in r["declared"]:
+                F.w("M2", f"method '{mid}'{where}: {x['contract']} rests on a declared fact, not an observed one: "
+                          f"{x['reason']}")
+    return F, out
+
+
+def cmd_inspect(a) -> int:
+    root = Path(a.root).expanduser().resolve()
+    F = check_inspection(root)
+    ids = list(a.method or []) or [str(m) for m in (load(root, "bra/design.json") or {}).get("methods") or []]
+    results: list[dict] = []
+    if ids:
+        MF, results = check_methods(root, ids, Path(a.catalog) if a.catalog else None)
+        if not any(r.get("checked") for r in results):   # no named method reads the inspection: its own
+            F.warn = F.hard + F.warn                      # faults do not block them
+            F.hard = []
+        F.hard += MF.hard
+        F.warn += MF.warn
+    if a.json:
+        print(json.dumps({"gate": "inspect", "hard": F.hard, "warn": F.warn, "methods": results}, indent=1))
+        return 1 if F.hard else 0
+    rc = F.emit("inspect", False)
+    for r in results:
+        if r["status"] == "pass":
+            note = f"checked {', '.join(r['checked'])}" if r["checked"] else "its contract needs no inspected fact"
+            print(f"  ok   method '{r['id']}': {note}"
+                  + (f"; not checked: {', '.join(r['not_checked'])}" if r.get("not_checked") else ""))
+    return rc
+
+
+# ----------------------------------------------------------------------------------------------- run receipts
+# Astra D7: a result is planned (in the design), ran (a receipt in bra/runs/, written by `bra_registry.py run`)
+# and verified (a registry entry). The registry and the report accept a number only from a script whose last run
+# succeeded, on the script as it is now, with the files that run wrote still unchanged.
+RUNS_DIR = "bra/runs"
+OUTPUT_DIRS = ("results", "Reports")
+RECEIPT_ID = re.compile(r"[\w.\-]+-\d{8}T\d{6}Z(?:-\d+)?")
+
+
+def script_rel(root: Path, script: str) -> str:
+    """The script's path relative to the project, as receipts store it."""
+    p = Path(script).expanduser()
+    p = p if p.is_absolute() else root / p
+    try:
+        return p.resolve().relative_to(root.resolve()).as_posix()
+    except ValueError:
+        return str(script)
+
+
+def load_receipts(root: Path) -> list[dict]:
+    out = []
+    d = root / RUNS_DIR
+    for p in sorted(d.glob("*.json")) if d.is_dir() else []:
+        try:
+            r = json.loads(p.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if isinstance(r, dict) and r.get("id") and r.get("script"):
+            out.append(r)
+    return sorted(out, key=lambda r: (str(r.get("end_utc") or ""), str(r["id"])))
+
+
+def check_receipt(root: Path, script: str) -> tuple[dict | None, str]:
+    """The receipt that lets `script` feed the registry, or None and the plain reason why not."""
+    rel = script_rel(root, script)
+    hint = f"run: bra_registry.py --root {root} run {rel}"
+    mine = [r for r in load_receipts(root) if r.get("script") == rel]
+    sp = root / rel
+    if not mine or not sp.is_file():
+        return None, f"{rel} has no run receipt: this script has not run successfully since it last changed; {hint}"
+    r = mine[-1]
+    if r.get("exit_status") != 0:
+        return None, f"the last run of {rel} failed (exit {r.get('exit_status')}, receipt {r['id']}); fix it, then {hint}"
+    if sha256(sp) != r.get("script_sha256"):
+        return None, f"{rel} changed after receipt {r['id']}: this script has not run successfully since it last changed; {hint}"
+    outs = r.get("outputs") or []
+    if not outs:
+        return None, (f"receipt {r['id']}: the run wrote no file under {' or '.join(d + '/' for d in OUTPUT_DIRS)}; "
+                      "a registered number must come from a file the script wrote")
+    for o in outs:
+        op = root / str(o.get("path") or "")
+        if not op.is_file():
+            return None, f"output {o.get('path')} of receipt {r['id']} is gone; {hint}"
+        st = op.stat()
+        if (st.st_size, st.st_mtime_ns) != (o.get("size"), o.get("mtime_ns")) and sha256(op) != o.get("sha256"):
+            return None, f"output {o.get('path')} changed after the run (receipt {r['id']}); {hint}"
+    return r, ""
+
+
 # ----------------------------------------------------------------------------------------------- lint
 ALLOW = re.compile(r"bra-lint:\s*allow\s+(S\d+)\b(.*)", re.I)
 PY_STOCHASTIC = re.compile(
@@ -1045,6 +1364,70 @@ def check_pack_gaps(F: Findings, text: str, skills_body: str) -> None:
             F.h("R7", f"Pack gaps row '{g}' must say what was searched in the skill index")
 
 
+def _tables(body: str) -> list[list[list[str]]]:
+    """Every markdown table in body, as rows of cells (header first, separator dropped)."""
+    out, cur = [], []
+    for ln in body.splitlines() + [""]:
+        if ln.strip().startswith("|"):
+            cells = [c.strip() for c in ln.strip().strip("|").split("|")]
+            if not all(re.fullmatch(r":?-{2,}:?", c) for c in cells):
+                cur.append(cells)
+        elif cur:
+            out.append(cur)
+            cur = []
+    return out
+
+
+NOT_DONE = re.compile(r"^(no|not run|not verified|none|n/a|-|)$", re.I)
+
+
+def check_run_status(F: Findings, root: Path, text: str, results: dict) -> None:
+    """R9: the Results section says for each result whether it was planned, ran (receipt id) and was verified
+    (registry key). A row may be planned and not run; it may not be verified without a successful run."""
+    body = _section(text, "Results")
+    if body is None:
+        return  # R1 already reports the missing section
+    table = next((t for t in _tables(body) if {"planned", "ran", "verified"} <= {c.lower().split()[0] for c in t[0] if c}), None)
+    if table is None:
+        F.h("R9", "Results must hold the run-status table: | Result | Planned | Ran (receipt id) | Verified (registry key) |")
+        return
+    col = {c.lower().split()[0]: i for i, c in enumerate(table[0]) if c}
+    receipts = {r["id"]: r for r in load_receipts(root)}
+    listed = set()
+    for row in table[1:]:
+        cell = lambda k: row[col[k]].replace("`", "").strip() if col[k] < len(row) else ""  # noqa: E731
+        name = row[0] or "?"
+        if not cell("planned"):
+            F.h("R9", f"run-status row '{name}': Planned is empty (yes with the design item, or no)")
+        ran = None
+        if not NOT_DONE.match(cell("ran")):
+            m = RECEIPT_ID.search(cell("ran"))
+            ran = receipts.get(m.group(0)) if m else None
+            if ran is None or ran.get("exit_status") != 0:
+                F.h("R9", f"run-status row '{name}': Ran must name the receipt id of a successful run in {RUNS_DIR}/ "
+                          f"(got '{cell('ran')}'), or say 'not run'")
+        if NOT_DONE.match(cell("verified")):
+            continue
+        for key in [k for k in re.split(r"[,;\s]+", cell("verified").strip("[]")) if k]:
+            cur = (results.get(key) or {}).get("current") or {}
+            if key not in results:
+                F.h("R9", f"run-status row '{name}': '{key}' is not a registry key; a result is verified only by its "
+                          "registry entry")
+                continue
+            listed.add(key)
+            if ran is None:
+                F.h("R9", f"run-status row '{name}': {key} is marked verified but the row names no successful run")
+            elif cur.get("script") and script_rel(root, str(cur["script"])) != ran.get("script"):
+                F.h("R9", f"run-status row '{name}': receipt {ran['id']} is a run of {ran.get('script')}, but {key} "
+                          f"comes from {cur.get('script')}")
+    for key, e in results.items():
+        if (e.get("current") or {}).get("status") == "retired" or key in listed:
+            continue
+        if key.endswith(".q") and key[:-2] in listed:
+            continue
+        F.h("R9", f"registry key {key} is not in the run-status table")
+
+
 def check_report(root: Path, report: Path) -> Findings:
     F = check_status(root)
     if not report.is_file():
@@ -1075,6 +1458,8 @@ def check_report(root: Path, report: Path) -> Findings:
         if not results:
             F.h("R4", "the registry holds no results")
         design = load(root, "bra/design.json")
+        receipt_problem: dict = {}
+        check_run_status(F, root, text, results)
         for key, e in results.items():
             cur = e.get("current") or {}
             if cur.get("status") in ("retired",):
@@ -1090,6 +1475,10 @@ def check_report(root: Path, report: Path) -> Findings:
             lf = lint_file(sp, design)
             for x in lf.hard:
                 F.h("R5", f"registry key {key} comes from a script that fails lint: {x}")
+            if script not in receipt_problem:
+                receipt_problem[script] = check_receipt(root, script)[1]
+            if receipt_problem[script]:
+                F.h("R8", f"registry key {key}: {receipt_problem[script]}")
             if cur.get("p") not in (None, "") and not key.endswith(".q") and f"{key}.q" not in results \
                     and not (design or {}).get("multiple_testing") == "none_single_test":
                 F.h("R6", f"registry key {key}: has a p-value but no sibling key {key}.q holding its BH-FDR q (L032)")
@@ -1122,6 +1511,11 @@ def main(argv=None) -> int:
     p.add_argument("--root", required=True)
     p.add_argument("--json", action="store_true")
     p.add_argument("table")
+    p = sub.add_parser("inspect")
+    p.add_argument("--root", required=True)
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--method", action="append", help="module id; repeat for several. Default: design.methods")
+    p.add_argument("--catalog", help="methods-catalog.json (default: the plugin's)")
     p = sub.add_parser("lint")
     p.add_argument("--root")
     p.add_argument("--json", action="store_true")
@@ -1145,6 +1539,8 @@ def main(argv=None) -> int:
         return cmd_approve(a)
     if a.cmd == "status":
         return cmd_status(a)
+    if a.cmd == "inspect":
+        return cmd_inspect(a)
     if a.cmd == "lint":
         return cmd_lint(a)
     if a.cmd == "report":
