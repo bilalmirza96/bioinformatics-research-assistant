@@ -7,8 +7,13 @@
  "question_types": [
   "multiomic_regulation"
  ],
- "answers": "End-to-end scATAC-seq analysis: SnapATAC2 (Rust/Python, scales to millions of cells via spectral embedding), ArchR/Signac (R); pair with AMULET fragment-overlap doublet detection.",
- "extends": [],
+ "answers": "Runs scATAC-seq from fragments to QC, embedding, clusters and peaks (SnapATAC2 in Python; ArchR or Signac in R), with AMULET for ATAC doublets; use for chromatin-accessibility cell states and as input to RNA + ATAC integration.",
+ "extends": [
+  "multivi_peakvi",
+  "scenic_plus",
+  "glue_diagonal",
+  "celloracle"
+ ],
  "input_contract": [
   "scatac_fragments"
  ],
@@ -22,22 +27,22 @@
  ],
  "ecosystem": "Hybrid",
  "package": {
-  "name": "SnapATAC2 / ArchR / Signac + AMULET",
-  "url": "",
-  "install": "",
+  "name": "snapatac2",
+  "url": "https://pypi.org/project/snapatac2/",
+  "install": "pip install snapatac2",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41592-023-02139-9",
+  "pmid": "38191932",
+  "title": "A fast, scalable and versatile tool for analysis of single-cell omics data",
+  "journal": "Nature Methods",
+  "year": "2024"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1186/s13059-024-03356-x",
+  "finding": "Luo et al., Genome Biol 2024: 8 feature-engineering pipelines from 5 methods; feature aggregation, SnapATAC and SnapATAC2 outperform LSI-based methods, and SnapATAC2 and ArchR scale best on large data (abstract).",
   "citation": "Zhang et al. Nat Methods 2024 (SnapATAC2); Heumos et al. 2023"
  },
  "pack_skill": "bio-single-cell-scatac-analysis",
@@ -48,14 +53,15 @@
  },
  "author_decisions": [],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-023-02139-9 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "scATAC-seq & Chromatin",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
- }
+ },
+ "notes": "Combined id (four tools). paper is SnapATAC2. ArchR: doi:10.1038/s41588-021-00790-6 (Nat Genet 2021, PMID 33633365), https://github.com/GreenleafLab/ArchR. Signac: doi:10.1038/s41592-021-01282-5 (Nat Methods 2021, PMID 34725479), https://cran.r-project.org/package=Signac. AMULET: doi:10.1186/s13059-021-02469-x (Genome Biol 2021, PMID 34465366), https://github.com/UcarLab/AMULET. All four DOIs are Crossref journal-article, opened 2026-12-02. Install command taken from the PyPI page; the SnapATAC2 install page was not opened."
 }
