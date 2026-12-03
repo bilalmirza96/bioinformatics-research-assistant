@@ -7,8 +7,12 @@
  "question_types": [
   "clonal_cnv"
  ],
- "answers": "Widely used expression-only CNV inference when BAMs are unavailable and reliable diploid reference cells (immune/stromal) are present.",
- "extends": [],
+ "answers": "Infers large copy-number gains and losses from expression along the genome, relative to reference normal cells, to separate malignant from normal cells and outline subclones when no BAM files are at hand.",
+ "extends": [
+  "numbat",
+  "copykat_scevan",
+  "scomatic"
+ ],
  "input_contract": [
   "raw_counts",
   "normal_reference_cells"
@@ -17,13 +21,15 @@
   "expression_cnv_profiles"
  ],
  "contraindications": [
-  "Expression-only CNVs can be confounded by cell-type-specific chromosomal expression (e.g., MHC on chr6, Ig loci); cross-check with CopyKAT/SCEVAN."
+  "Needs reliable diploid reference cells (immune or stromal) from the same data; a poor reference gives false CNVs.",
+  "Cell-type-specific expression blocks (for example MHC on chr6, immunoglobulin loci) can look like CNVs; cross-check with CopyKAT or SCEVAN.",
+  "Expression-only CNV calls are inferred, not measured; results depend on dataset size, CNV load and the reference (Schmid 2025)."
  ],
  "ecosystem": "R",
  "package": {
-  "name": "inferCNV",
-  "url": "https://github.com/broadinstitute/infercnv/wiki/Home/5e884c3e39aa6874201ef389b67ca4f00a9d04fb",
-  "install": "",
+  "name": "infercnv",
+  "url": "https://bioconductor.org/packages/release/bioc/html/infercnv.html",
+  "install": "BiocManager::install(\"infercnv\")",
   "version_tested": ""
  },
  "paper": {
@@ -33,10 +39,10 @@
   "journal": "",
   "year": ""
  },
- "evidence_level": "unverified",
+ "evidence_level": "software_only",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1038/s41467-025-62359-9",
+  "finding": "Schmid et al. (Nat Commun 2025) tested six callers (InferCNV, copyKat, SCEVAN, CONICSmat, CaSpER, Numbat) on 21 scRNA-seq datasets with ground-truth CNVs: results depended on dataset size, the number and type of CNVs and the reference chosen; callers that use allelic information were more robust on large droplet datasets but slower.",
   "citation": "Tickle et al. Broad Institute"
  },
  "pack_skill": "bio-single-cell-cnv-inference",
@@ -45,16 +51,20 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call.",
+  "Author decision (module batch brief 2026-12-02; BRA lint S2): QC filtering runs before normalization."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "build agent",
+  "date": "2026-12-02",
+  "how": "Opened the Bioconductor page (HTTP 200, version 1.30.0): its citation is the package itself (doi:10.18129/B9.bioc.infercnv), not a paper. Opened the GitHub wiki: 'Please use the following citation: inferCNV of the Trinity CTAT Project'. No method paper exists."
  },
  "registry": {
   "sub_role": "Expression-Only CNV",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://www.sc-best-practices.org/"
- }
+ },
+ "notes": "Software only: inferCNV has no method paper. The Bioconductor citation is a software DOI (10.18129/B9.bioc.infercnv), so paper.doi stays empty. The wiki names earlier studies that used the approach, first Patel et al., Science 2014, doi:10.1126/science.1254257 (Crossref journal-article, opened 2026-12-02); those are not papers about this software. Licence BSD_3_clause + file LICENSE. The seed package.url (a wiki page pinned to a commit) was replaced by the Bioconductor page."
 }
