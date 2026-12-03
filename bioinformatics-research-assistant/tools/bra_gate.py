@@ -15,6 +15,9 @@ would make the CRA hooks treat it as a clinical project) and its results in Repo
   python3 bra_gate.py inspect  --root <dir> [--method <module id> ...]   # check bra/inspection.json (written
                                                      # by bra_inspect.py); with methods (or design.methods), block
                                                      # each method whose input contract needs a missing fact
+  python3 bra_gate.py freeze   --root <dir> [--table <feature table>]   # survival stage: stamp the hash and
+                                                     # time of the frozen feature in bra/feature_freeze.json
+  python3 bra_gate.py survival --root <dir>          # check the frozen feature (F1-F6); read-only
   python3 bra_gate.py lint     --root <dir> <script> [<script> ...]   # analysis-script rigor checks
   python3 bra_gate.py report   --root <dir> <report.md>               # report and registry checks
   add --json to any check for machine output
@@ -42,6 +45,13 @@ Why each check exists (lessons ported from CRA, ids kept):
          S15 no deconvolution on raw 2 um spatial bins
   S16    author decision 2026-11-29: doublet detection before SoupX/DecontX (Meier et al., bioRxiv 2026,
          doi:10.64898/2026.10.13.758369); CellBender may run first. Overrides the bioSkills order.
+  S17-S18 author directive A1 of 2026-12-02 (survival in BRA; Astra review C): S17 a cutoff searched against
+         the outcome (surv_cutpoint, maxstat, cutp) is exploratory and must say so; S18 a Cox model needs a
+         proportional-hazards check (warning)
+  F1-F6  author directive A1; Astra review C ("make the handoff a scientific contract"): an omics feature is
+         frozen in bra/feature_freeze.json (definition, units, denominator, aggregation, QC exclusions,
+         discovery status, table hash) before any script reads an outcome column. A feature tuned with the
+         outcome in view is not a prespecified feature
   R7     author directive 2026-11-28: every step the packs do not cover is reported as a pack gap
   D9     BRA-L002: read each tool's own docs and paper, show the benchmarks, and give a reason for every
          setting before the tool is used (doublet tools ran at defaults on author-filtered data, although
@@ -201,6 +211,9 @@ QUESTION_TEMPLATE = {
     "narrowed_claim": "",      # Q2, Q3, Q5: the narrower claim the data can support
     "validation_cohort": "", "no_validation_reason": "",   # Q4
     "landmark": "",            # Q5
+    # outcome questions only: names of the clinical columns that hold time, event or response. The feature
+    # freeze (F1-F6) uses them to tell which scripts read outcomes. Names only; read no values yet
+    "outcome_columns": [],
 }
 DESIGN_TEMPLATE = {
     "question": "", "exploratory": False,
@@ -609,10 +622,11 @@ def check_approval(root: Path) -> Findings:
 
 def check_status(root: Path) -> Findings:
     """Every gate that must pass before analysis scripts run, in stage order: intake, question (and the
-    author's approval of it), design (and the author's approval of it)."""
+    author's approval of it), design (and the author's approval of it). For an outcome question
+    (outcome_association, response_prediction, signature_validation) the frozen feature is checked too."""
     F = Findings()
     for chk in (check_intake(root), check_question(root), check_question_approval(root), check_design(root),
-                check_approval(root)):
+                check_approval(root), freeze_for_status(root)):
         F.hard += chk.hard
         F.warn += chk.warn
     return F
@@ -1111,6 +1125,213 @@ def check_receipt(root: Path, script: str) -> tuple[dict | None, str]:
     return r, ""
 
 
+# ----------------------------------------------------------------------------------------------- feature freeze
+# Survival stage (author directive A1 of 2026-12-02; Astra review C). Before any script reads an outcome column,
+# the omics feature is frozen in bra/feature_freeze.json. `bra_gate.py freeze` stamps the SHA-256 of the feature
+# table and the time. The gate then compares the file's modification time with the run receipts: the last run of
+# every script whose code names an outcome column must have started after the freeze.
+FREEZE_FILE = "bra/feature_freeze.json"
+DISCOVERY_STATUS = ("prespecified", "discovered_blind", "outcome_informed")
+SPECIMEN_TIMING = ("at_or_before_origin", "after_origin")
+CUTOFF_TYPES = ("continuous", "prespecified", "exploratory")
+FREEZE_TEXT = ("feature", "definition", "units", "denominator", "aggregation", "qc_exclusions", "time_origin")
+FREEZE_TEMPLATE = {
+    "feature": "",               # name of the patient-level feature (one row per patient in the table)
+    "definition": "",            # how it is computed, and by which script
+    "units": "",
+    "denominator": "",           # e.g. fraction of recovered cells of a lineage, or density per mm2 of tissue
+    "aggregation": "",           # the rule that turns cells or spots into one value per patient
+    "qc_exclusions": "",         # samples and cells excluded, and why ("none" is an answer)
+    "discovery_status": "",      # prespecified | discovered_blind | outcome_informed (then exploratory only)
+    "cutoff": {"type": "", "value": "", "source": ""},   # continuous | prespecified (value and source) | exploratory
+    "time_origin": "",           # when the clock starts (response endpoints: treatment start)
+    "specimen_timing": "",       # at_or_before_origin | after_origin
+    "landmark": "", "narrowed_claim": "",   # one of them when the specimen was taken after the time origin
+    "outcome_columns": [],       # clinical columns holding time, event or response (also read from the question)
+    "feature_table": {"path": "", "sha256": ""},   # sha256 is written by `bra_gate.py freeze`
+    "frozen_utc": "",            # written by `bra_gate.py freeze`
+}
+
+
+def needs_survival(root: Path) -> bool:
+    """The survival stage applies when the approved question is about an outcome."""
+    return (load(root, QUESTION_FILE) or {}).get("question_type") in OUTCOME_TYPES
+
+
+def outcome_columns(root: Path) -> list[str]:
+    """Outcome column names from the question, the design and the freeze, in that order, without repeats."""
+    cols: list[str] = []
+    for rel in (QUESTION_FILE, "bra/design.json", FREEZE_FILE):
+        v = (load(root, rel) or {}).get("outcome_columns")
+        for c in v if isinstance(v, list) else []:
+            c = str(c).strip()
+            if c and c not in cols:
+                cols.append(c)
+    return cols
+
+
+def reads_outcomes(script: Path, cols: list[str]) -> list[str]:
+    """The outcome columns a script's code names. A comment does not count."""
+    if not cols or not script.is_file():
+        return []
+    try:
+        raw = _cells(script)
+    except (OSError, ValueError):
+        return []
+    lang = "r" if script.suffix.lower() in (".r", ".rmd", ".qmd") else "py"
+    code = "\n".join(_strip_comments(raw, lang))
+    return [c for c in cols if re.search(rf"(?<!\w){re.escape(c)}(?!\w)", code)]
+
+
+def _receipt_time(r: dict) -> float | None:
+    for key in ("start_utc", "end_utc"):
+        try:
+            t = dt.datetime.strptime(str(r.get(key)), "%Y-%m-%dT%H:%M:%SZ")
+        except ValueError:
+            continue
+        return t.replace(tzinfo=dt.timezone.utc).timestamp()
+    return None
+
+
+def outcome_runs(root: Path, cols: list[str], scripts: list[str] | None = None) -> list[tuple[dict, list[str]]]:
+    """The last receipt of each script whose code names an outcome column (limited to `scripts` when given)."""
+    last: dict[str, dict] = {}
+    for r in load_receipts(root):
+        last[str(r["script"])] = r
+    only = {script_rel(root, s) for s in scripts} if scripts is not None else None
+    out = []
+    for script, r in sorted(last.items()):
+        if only is not None and script not in only:
+            continue
+        named = reads_outcomes(root / script, cols)
+        if named:
+            out.append((r, named))
+    return out
+
+
+def _table_header(path: Path) -> list[str]:
+    """Column names of a delimited text table; [] for any other file."""
+    if path.suffix.lower() not in (".csv", ".tsv", ".txt"):
+        return []
+    try:
+        with open(path, newline="", encoding="utf-8-sig") as f:
+            first = f.readline()
+    except (OSError, UnicodeDecodeError):
+        return []
+    sep = "\t" if first.count("\t") > first.count(",") else ","
+    return [c.strip().strip('"') for c in first.rstrip("\r\n").split(sep)]
+
+
+def check_feature_freeze(root: Path, scripts: list[str] | None = None) -> Findings:
+    """F1 the freeze exists; F2 its fields are filled; F3 the feature table is the one that was frozen;
+    F4 every script that names an outcome column last ran after the freeze; F5 a specimen taken after the time
+    origin needs a landmark or a narrower claim; F6 the frozen table holds no outcome column.
+    `scripts` limits F4 to those scripts (a registry write checks only the scripts it registers)."""
+    F = Findings()
+    cols = outcome_columns(root)
+    runs = outcome_runs(root, cols, scripts)
+    doc = load(root, FREEZE_FILE)
+    if doc is None:
+        F.h("F1", f"{FREEZE_FILE} is missing: freeze the feature (definition, units, denominator, aggregation, QC "
+                  "exclusions, discovery status) before any outcome column is read; fill the file, then run "
+                  "`bra_gate.py freeze` (skills/internal/survival/SKILL.md)")
+        for r, named in runs:
+            F.h("F4", f"{r['script']} names outcome column(s) {', '.join(named)} and ran (receipt {r['id']}) with no "
+                      "frozen feature; freeze the feature, then run the script again")
+        return F
+    for key in FREEZE_TEXT:
+        if not _txt(doc, key):
+            F.h("F2", f"{key} is empty")
+        elif is_placeholder(doc.get(key)):
+            F.h("F2", f"{key} = '{doc.get(key)}' is a placeholder, not an answer")
+    if doc.get("discovery_status") not in DISCOVERY_STATUS:
+        F.h("F2", f"discovery_status must be one of {list(DISCOVERY_STATUS)}")
+    elif doc.get("discovery_status") == "outcome_informed":
+        F.w("F2", "discovery_status is outcome_informed: the feature was chosen with the outcome in view, so every "
+                  "result on it is exploratory")
+    if doc.get("specimen_timing") not in SPECIMEN_TIMING:
+        F.h("F2", f"specimen_timing must be one of {list(SPECIMEN_TIMING)}")
+    elif doc.get("specimen_timing") == "after_origin" and not _txt(doc, "landmark") and not _txt(doc, "narrowed_claim"):
+        F.h("F5", f"the specimen was taken after the time origin ('{_txt(doc, 'time_origin')}'), so the feature was "
+                  "not known when the clock started. Write landmark (start the clock at specimen collection, among "
+                  "patients still at risk then) or narrowed_claim")
+    cut = doc.get("cutoff") if isinstance(doc.get("cutoff"), dict) else {}
+    if cut.get("type") not in CUTOFF_TYPES:
+        F.h("F2", f"cutoff.type must be one of {list(CUTOFF_TYPES)} (continuous is the default choice)")
+    elif cut.get("type") == "prespecified" and not (_txt(cut, "value") and _txt(cut, "source")):
+        F.h("F2", "a prespecified cutoff needs cutoff.value and cutoff.source (where it was fixed before these outcomes)")
+    elif cut.get("type") == "exploratory":
+        F.w("F2", "cutoff.type is exploratory: report the cutoff result as exploratory, beside the continuous feature")
+    if not cols:
+        F.h("F2", "no outcome column is named: list the clinical columns that hold time, event or response in "
+                  f"outcome_columns ({QUESTION_FILE} or {FREEZE_FILE})")
+    ft = doc.get("feature_table") if isinstance(doc.get("feature_table"), dict) else {}
+    rel = _txt(ft, "path")
+    tp = Path(rel) if Path(rel).is_absolute() else root / rel
+    if not rel or not tp.is_file():
+        F.h("F3", f"feature_table.path '{rel}' is not a file: name the patient-level feature table")
+    elif not _txt(ft, "sha256") or not _txt(doc, "frozen_utc"):
+        F.h("F3", "the freeze is not stamped: run `bra_gate.py freeze --root <project>` to record the table's "
+                  "SHA-256 and the time")
+    elif sha256(tp) != ft.get("sha256"):
+        F.h("F3", f"{rel} changed after the freeze; a changed feature is a new feature. Run `bra_gate.py freeze` "
+                  "again, then run every outcome script again")
+    if rel and tp.is_file():
+        inside = [c for c in _table_header(tp) if c in cols]
+        if inside:
+            F.h("F6", f"{rel} holds outcome column(s) {', '.join(inside)}: the frozen table carries the patient id "
+                      "and the feature only; outcomes are joined later, in the model script")
+    frozen_at = int((root / FREEZE_FILE).stat().st_mtime)
+    for r, named in runs:
+        t = _receipt_time(r)
+        if t is None or t < frozen_at:
+            F.h("F4", f"{r['script']} names outcome column(s) {', '.join(named)}; its last run (receipt {r['id']}) "
+                      f"started before {FREEZE_FILE} was last written. Run it again on the frozen feature. If the "
+                      "feature was changed after outcomes were seen, set discovery_status to outcome_informed")
+    return F
+
+
+def freeze_for_status(root: Path) -> Findings:
+    """The freeze as `status` sees it. Status must pass before any script runs, so two findings are warnings
+    here: no freeze yet while no outcome script has run (the feature may not exist yet), and an outcome script
+    that must run again (F4; it could never run again if status failed). The registry and the report gate use
+    the strict check for the scripts whose results they take."""
+    F = Findings()
+    if not needs_survival(root):
+        return F
+    S = check_feature_freeze(root)
+    F.warn += S.warn
+    missing = load(root, FREEZE_FILE) is None
+    for x in S.hard:
+        code = x.split(":")[0]
+        if (code == "F1" and len(S.hard) == 1) or (code == "F4" and not missing):
+            F.warn.append(x)
+        else:
+            F.hard.append(x)
+    return F
+
+
+def cmd_freeze(a) -> int:
+    root = Path(a.root).expanduser().resolve()
+    p = root / FREEZE_FILE
+    if not p.is_file():
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(json.dumps(FREEZE_TEMPLATE, indent=1) + "\n")
+        print(f"bra_gate: wrote the template {FREEZE_FILE}; fill it, then run `bra_gate.py freeze` again")
+        return 1
+    doc = load(root, FREEZE_FILE) or {}
+    was = doc.get("feature_table") if isinstance(doc.get("feature_table"), dict) else {}
+    rel = script_rel(root, a.table) if a.table else _txt(was, "path")
+    tp = Path(rel) if Path(rel).is_absolute() else root / rel
+    if rel and tp.is_file():
+        now = dict(was, path=rel, sha256=sha256(tp))
+        if now != was or not _txt(doc, "frozen_utc"):     # a new table or new content is a new freeze
+            doc["feature_table"] = now
+            doc["frozen_utc"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            p.write_text(json.dumps(doc, indent=1) + "\n")
+    return check_feature_freeze(root).emit("freeze", a.json)
+
+
 # ----------------------------------------------------------------------------------------------- lint
 ALLOW = re.compile(r"bra-lint:\s*allow\s+(S\d+)\b(.*)", re.I)
 PY_STOCHASTIC = re.compile(
@@ -1163,6 +1384,10 @@ FINE_BINS = re.compile(r"square_002um|bin_size\s*=\s*2\b|002um", re.I)
 DECONV = re.compile(r"cell2location|rctd|spacexr|\bcard\b|stereoscope|destvi|tangram", re.I)
 BIN_TO_CELL = re.compile(r"bin2cell|b2c\.|cellpose|baysor|stardist|segment|square_008um|square_016um", re.I)
 AMBIENT_SOFT = re.compile(r"\b(SoupChannel|autoEstCont|adjustCounts|decontX|decontx|soupx)\b", re.I)
+CUTPOINT = re.compile(r"\b(surv_cutpoint|surv_categorize|maxstat|cutp|optimal[._]cutpoints?|cutpointr)\b")
+EXPLORATORY_CUT = re.compile(r"#\s*bra:\s*exploratory cutoff", re.I)
+COX_MODEL = re.compile(r"\b(coxph|CoxPHFitter|CoxPHSurvivalAnalysis|CoxnetSurvivalAnalysis)\b")
+PH_CHECK = re.compile(r"cox\.zph|check_assumptions|proportional_hazard_test|schoenfeld", re.I)
 DOUBLET_CALL = re.compile(r"\b(scDblFinder|scrublet|doubletdetection|BoostClassifier|doubletFinder|DoubletFinder|"
                           r"cxds|bcds|cxds_bcds_hybrid|scds|SOLO)\b", re.I)
 
@@ -1302,6 +1527,24 @@ def lint_file(path: Path, design: dict | None) -> Findings:
         elif dbl.start() > amb.start():
             hit("S16", f"{amb.group(1)} runs before doublet detection; SoupX and DecontX mask doublets (Meier 2026). "
                        "Call doublets first, or use CellBender")
+
+    # S17 a cutoff searched against the outcome is exploratory and must say so (author directive A1, 2026-12-02)
+    cp = CUTPOINT.search(code)
+    if cp:
+        if EXPLORATORY_CUT.search(raw):
+            F.w("S17", f"{name}: {cp.group(1)} searches the cutoff that best separates the outcome; it is labelled "
+                       "exploratory. Report it as exploratory, beside the result for the continuous feature")
+        else:
+            hit("S17", f"{cp.group(1)} searches the cutoff that best separates the outcome, which inflates the "
+                       "effect and its P value. Use the continuous feature or a cutoff fixed beforehand, or add the "
+                       "line '# bra: exploratory cutoff' and report the result as exploratory")
+
+    # S18 a Cox model needs a proportional-hazards check (warning)
+    cx = COX_MODEL.search(code)
+    if cx and not PH_CHECK.search(code):
+        hit("S18", f"{cx.group(1)} with no proportional-hazards check in this script (cox.zph, check_assumptions, "
+                   "proportional_hazard_test or Schoenfeld residuals); a hazard ratio is one number only if hazards "
+                   "are proportional", warn=True)
     return F
 
 
@@ -1482,6 +1725,14 @@ def check_report(root: Path, report: Path) -> Findings:
             if cur.get("p") not in (None, "") and not key.endswith(".q") and f"{key}.q" not in results \
                     and not (design or {}).get("multiple_testing") == "none_single_test":
                 F.h("R6", f"registry key {key}: has a p-value but no sibling key {key}.q holding its BH-FDR q (L032)")
+        if needs_survival(root):                       # results of outcome scripts need a feature frozen first
+            cols = outcome_columns(root)
+            scripts = sorted({str((e.get("current") or {}).get("script")) for e in results.values()
+                              if (e.get("current") or {}).get("script")
+                              and (e.get("current") or {}).get("status") != "retired"})
+            reading = [s for s in scripts if reads_outcomes(root / s, cols)]
+            if reading:
+                F.hard += [x for x in check_feature_freeze(root, reading).hard if x not in F.hard]
     return F
 
 
@@ -1516,6 +1767,13 @@ def main(argv=None) -> int:
     p.add_argument("--json", action="store_true")
     p.add_argument("--method", action="append", help="module id; repeat for several. Default: design.methods")
     p.add_argument("--catalog", help="methods-catalog.json (default: the plugin's)")
+    p = sub.add_parser("freeze")
+    p.add_argument("--root", required=True)
+    p.add_argument("--json", action="store_true")
+    p.add_argument("--table", help="the patient-level feature table (default: feature_table.path in the file)")
+    p = sub.add_parser("survival")
+    p.add_argument("--root", required=True)
+    p.add_argument("--json", action="store_true")
     p = sub.add_parser("lint")
     p.add_argument("--root")
     p.add_argument("--json", action="store_true")
@@ -1541,6 +1799,10 @@ def main(argv=None) -> int:
         return cmd_status(a)
     if a.cmd == "inspect":
         return cmd_inspect(a)
+    if a.cmd == "freeze":
+        return cmd_freeze(a)
+    if a.cmd == "survival":
+        return cmd_check(a, check_feature_freeze, "survival")
     if a.cmd == "lint":
         return cmd_lint(a)
     if a.cmd == "report":
