@@ -11,7 +11,9 @@
  "extends": [
   "pyscenic",
   "spectra",
-  "cnmf"
+  "cnmf",
+  "cox_lifelines",
+  "gsva_ssgsea_scoring"
  ],
  "input_contract": [
   "log1p_matrix_or_de_stats"
