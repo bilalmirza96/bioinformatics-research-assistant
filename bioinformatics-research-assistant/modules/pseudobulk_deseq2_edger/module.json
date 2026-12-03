@@ -11,7 +11,9 @@
  "extends": [
   "decoupler",
   "dreamlet_dreampy",
-  "sccoda_sccomp"
+  "sccoda_sccomp",
+  "gsva_ssgsea_scoring",
+  "cox_lifelines"
  ],
  "input_contract": [
   "raw_counts",
