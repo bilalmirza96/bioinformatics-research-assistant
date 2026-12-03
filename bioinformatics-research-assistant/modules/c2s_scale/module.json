@@ -6,10 +6,17 @@
  "stage_name": "Cell Type Annotation & Foundation Model Representations",
  "question_types": [
   "cell_state_discovery",
-  "atlas_mapping"
+  "atlas_mapping",
+  "perturbation_response"
  ],
- "answers": "27B-parameter LLM unifying rank-ordered cell sentences with biomedical text/RL fine-tuning (Yale/Google 2025-2026); experimentally validated dual-context virtual screen (silmitasertib/CX-4945).",
- "extends": [],
+ "answers": "Turns each cell into a 'cell sentence' of gene names ranked by expression and feeds it to a language model for cell embeddings, cell-type prediction and text tasks; exploratory, to be compared with a PCA baseline.",
+ "extends": [
+  "scib_metrics",
+  "scvi",
+  "pca",
+  "celltypist",
+  "popv"
+ ],
  "input_contract": [
   "raw_counts",
   "text_metadata"
@@ -19,23 +26,26 @@
   "perturbation_predictions"
  ],
  "contraindications": [
-  "Heavy multi-GPU inference/fine-tuning cost; requires experimental or baseline validation for novel claims."
+  "Needs a GPU and a model download from Hugging Face; the 27B Gemma-2 checkpoint needs multi-GPU memory.",
+  "Input must be normalized and log10(1+x) transformed as in tutorial 0, not natural-log data.",
+  "Embeddings and predicted labels need a simple-baseline comparison on the same cells before any claim (BRA lint S13).",
+  "Perturbation or drug predictions from the model are hypotheses; they need experimental validation."
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "Cell2Sentence-Scale (C2S-Scale 27B)",
+  "name": "cell2sentence",
   "url": "https://github.com/vandijklab/cell2sentence",
-  "install": "",
+  "install": "pip install cell2sentence==1.1.0",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1101/2025.04.14.648850",
+  "pmid": "41279114",
+  "title": "Scaling Large Language Models for Next-Generation Single-Cell Analysis",
+  "journal": "bioRxiv",
+  "year": "2025"
  },
- "evidence_level": "unverified",
+ "evidence_level": "preprint",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -43,20 +53,25 @@
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://github.com/vandijklab/cell2sentence",
+  "licence": "Apache-2.0 (repository LICENSE and README). The package setup.cfg, and so PyPI, states 'BY-NC-ND'; the two disagree. Model weights on Hugging Face: CC-BY-4.0 (model cards).",
+  "retrieved": "2026-12-02"
  },
- "author_decisions": [],
+ "author_decisions": [
+  "BRA lint S13 (methods review 2026-11-29, restated in the build brief 2026-12-02): foundation-model embeddings are compared with a simple baseline (HVG+PCA, Harmony or scVI) on the same cells with the same downstream classifier; both results are reported.",
+  "BRA rule S2 (research protocol minimum): QC filtering and doublet calls come before any normalization.",
+  "Between-condition differential expression on the resulting labels or embeddings uses pseudobulk or donor-level mixed models (L029, BRA lint S9), never cells as replicates."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1101/2025.04.14.648850 type posted-content; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Multimodal Text-Transcriptome LLM",
   "evidence_tier": "Tier3_AuthorOrContested",
   "evidence_status": "unverified",
   "source_url": "https://www.biorxiv.org/content/10.1101/2025.04.14.648850v4.full-text"
- }
+ },
+ "notes": "Preprint only: the bioRxiv API lists four versions (latest 2026-01-01) and no journal version on 2026-12-02. The example follows tutorials 0 and 2 with the C2S-Pythia-410M cell-type-prediction model, the model the embedding tutorial uses. The C2S-Scale Gemma-2 2B and 27B checkpoints (https://huggingface.co/vandijklab/C2S-Scale-Gemma-2-27B) are loaded as their model cards show; that route is not in the example. The README install line pins 1.1.0; setup.cfg on master and PyPI are at 1.2.0. Licence conflict: see code_source.licence; settle it before any redistribution. Baseline code: scanpy tutorial 'Preprocessing and clustering' (BSD-3-Clause) and scikit-learn user guide (BSD-3-Clause). Example parsed with Python and linted; not run (package and weights not installed on the build machine)."
 }
