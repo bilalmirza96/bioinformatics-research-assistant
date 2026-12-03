@@ -12,18 +12,38 @@ purpose: that name marks a CRA clinical project, whose HALT guards would then go
       --source-key cd8 --date 2026-11-28 --reason "first run"
   python3 bra_registry.py --root <project> upsert-batch --from Reports/results_A03.json
   python3 bra_registry.py --root <project> render
+  python3 bra_registry.py --root <project> run scripts/03_de.py [-- <script arguments>]
+  python3 bra_registry.py run scripts/03_de.py          (the project is found from the script or the directory)
 
 Before writing, every result's --script must exist under scripts/ and pass `bra_gate.py lint`, and the question
 and design must be approved: a number from an unlinted or unapproved run never enters the registry. When the
 design tests at patient level (test_level pseudobulk, mixed_model or patient), bra/contrast.json must exist and
 hold no hard finding (`bra_gate.py contrast`, run after QC): a contrast that did not survive QC yields no result.
+
+`run` executes one script under scripts/ (.py with ~/.venvs/data/bin/python when it exists, else this Python;
+.R with Rscript; BRA_PYTHON and BRA_RSCRIPT override) from the project folder, after the same approval and lint
+checks. It shows the script's output and keeps it in bra/runs/<id>.log, and writes the receipt
+bra/runs/<script-stem>-<UTC time>.json: command, argv, cwd, start and end (UTC), wall seconds, exit status,
+interpreter path and version, versions of the packages the script imports, SHA-256 of the input files named in
+bra/intake.json (reused from bra/runs/input_hashes.json while size and mtime are unchanged), and SHA-256 of every
+file the run created or changed under results/ or Reports/. `run` exits with the script's exit status.
+
+A write (upsert, upsert-batch) then needs that receipt (Astra D7): the last run of the script succeeded, the script
+is unchanged since, and the files the run wrote exist and are unchanged. A result's source file under results/ or
+Reports/ must be one of them. A lint-clean script that never ran yields no result.
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
+import re
+import shlex
+import shutil
 import subprocess
 import sys
+import threading
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -32,6 +52,28 @@ import bra_gate as G  # noqa: E402
 
 REL = "Reports/OMICS_RESULTS_REGISTRY.json"
 WRITE_CMDS = {"upsert", "upsert-batch"}
+DATA_PY = Path.home() / ".venvs/data/bin/python"
+HASH_CACHE = G.RUNS_DIR + "/input_hashes.json"
+PY_IMPORT = re.compile(r"^\s*(?:import|from)\s+([A-Za-z_]\w*)", re.M)
+R_IMPORT = re.compile(r"\b(?:library|require|requireNamespace|loadNamespace)\s*\(\s*[\"']?([A-Za-z][\w.]*)|\b([A-Za-z][\w.]*)::")
+# run inside the script's own interpreter: its version, and the installed version of each imported package
+PY_PROBE = """import json, sys
+import importlib.metadata as md
+try:
+    dists = md.packages_distributions()
+except Exception:
+    dists = {}
+out = {}
+for name in sys.argv[1:]:
+    for dist in dists.get(name, [name]):
+        try:
+            out[dist] = md.version(dist)
+        except Exception:
+            pass
+print(json.dumps({"version": sys.version.split()[0], "packages": out}))
+"""
+R_PROBE = ("a <- commandArgs(TRUE); cat(R.version.string, '\\n'); for (p in a) { v <- tryCatch(as.character("
+           "utils::packageVersion(p)), error = function(e) NA); if (!is.na(v)) cat(p, v, '\\n') }")
 
 
 def cra_registry_tool() -> Path:
@@ -50,41 +92,200 @@ def cra_registry_tool() -> Path:
              "plugin or set CRA_PLUGIN_ROOT")
 
 
-def _scripts_in(cmd: str, args: list[str], root: Path) -> list[str]:
+def _arg(args: list[str], flag: str) -> str:
+    return args[args.index(flag) + 1] if flag in args and args.index(flag) + 1 < len(args) else ""
+
+
+def _results_in(cmd: str, args: list[str], root: Path) -> list[tuple[str, str]]:
+    """(script, source file) of every result the command would write."""
     if cmd == "upsert":
-        return [args[args.index("--script") + 1]] if "--script" in args else [""]
-    src = args[args.index("--from") + 1] if "--from" in args else ""
+        return [(_arg(args, "--script"), _arg(args, "--source-file"))]
+    src = _arg(args, "--from")
     p = Path(src) if Path(src).is_absolute() else root / src
     try:
         payloads = json.loads(p.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         sys.exit(f"bra_registry: cannot read {src}: {exc}")
-    return [str(x.get("script") or "") for x in payloads if (x.get("op") or "upsert") == "upsert"]
+    return [(str(x.get("script") or ""), str(x.get("source_file") or "")) for x in payloads
+            if (x.get("op") or "upsert") == "upsert"]
 
 
-def preflight(cmd: str, args: list[str], root: Path) -> None:
+def check_scripts(root: Path, scripts: list[str], what: str) -> dict | None:
+    """Approval and lint: the checks shared by a registry write and a run. Returns the design."""
     st = G.check_status(root)
     if st.hard:
         sys.exit("bra_registry: refused, the project is not approved:\n  " + "\n  ".join(st.hard))
     design = G.load(root, "bra/design.json")
     bad = []
-    for s in _scripts_in(cmd, args, root):
+    for s in scripts:
         sp = (root / s).resolve()
         if not s or not sp.is_file() or (root / "scripts").resolve() not in sp.parents:
             bad.append(f"script '{s}' must be a file under scripts/")
             continue
         bad += G.lint_file(sp, design).hard
     if bad:
-        sys.exit("bra_registry: refused, results must come from lint-clean scripts under scripts/:\n  "
-                 + "\n  ".join(bad))
+        sys.exit(f"bra_registry: refused, {what} lint-clean scripts under scripts/:\n  " + "\n  ".join(bad))
+    return design
+
+
+def preflight(cmd: str, args: list[str], root: Path) -> None:
+    results = _results_in(cmd, args, root)
+    design = check_scripts(root, [s for s, _ in results], "results must come from")
     if G.needs_contrast(design):
         ct = G.check_contrast(root)
         if ct.hard:
             sys.exit("bra_registry: refused, the post-QC contrast check has not passed "
                      f"(test_level {design.get('test_level')}):\n  " + "\n  ".join(ct.hard))
+    bad = []
+    for s, source in dict.fromkeys(results):
+        receipt, problem = G.check_receipt(root, s)
+        if receipt is None:
+            bad.append(problem)
+            continue
+        src = G.script_rel(root, source) if source else ""
+        if src.split("/")[0] in G.OUTPUT_DIRS and src not in {o.get("path") for o in receipt.get("outputs") or []}:
+            bad.append(f"{src} was not written by the last successful run of {receipt['script']} (receipt "
+                       f"{receipt['id']}); a result's source file must come from the run that is registered")
+    if bad:
+        sys.exit("bra_registry: refused, a result needs a successful run receipt:\n  " + "\n  ".join(dict.fromkeys(bad)))
+
+
+# ----------------------------------------------------------------------------------------------- run
+def _utc(t: float) -> str:
+    return dt.datetime.fromtimestamp(t, dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def _interpreter(script: Path) -> tuple[str, str]:
+    ext = script.suffix.lower()
+    if ext == ".py":
+        exe = os.environ.get("BRA_PYTHON") or (str(DATA_PY) if DATA_PY.is_file() else sys.executable)
+        return exe, "python"
+    if ext == ".r":
+        exe = os.environ.get("BRA_RSCRIPT") or shutil.which("Rscript")
+        if not exe:
+            sys.exit("bra_registry: Rscript was not found on PATH (set BRA_RSCRIPT)")
+        return exe, "R"
+    sys.exit(f"bra_registry: run takes a .py or .R script; {script.name} is neither. Receipts cover scripts only")
+
+
+def _versions(exe: str, lang: str, script: Path) -> tuple[str, dict]:
+    """Interpreter version and the versions of the packages the script imports (a plain scan of its text)."""
+    text = script.read_text(encoding="utf-8", errors="replace")
+    try:
+        if lang == "python":
+            names = sorted(set(PY_IMPORT.findall(text)))
+            r = subprocess.run([exe, "-c", PY_PROBE, *names], capture_output=True, text=True, timeout=60)
+            doc = json.loads(r.stdout)
+            return doc["version"], dict(sorted(doc["packages"].items()))
+        names = sorted({a or b for a, b in R_IMPORT.findall(text)} - {"", "base", "utils", "stats", "methods"})
+        r = subprocess.run([exe, "-e", R_PROBE, *names], capture_output=True, text=True, timeout=60)
+        lines = [ln.split() for ln in r.stdout.splitlines() if ln.strip()]
+        return " ".join(lines[0]) if lines else "unknown", {ln[0]: ln[1] for ln in lines[1:] if len(ln) == 2}
+    except (OSError, ValueError, KeyError, subprocess.SubprocessError):
+        return "unknown", {}
+
+
+def _snapshot(root: Path) -> dict:
+    snap = {}
+    for d in G.OUTPUT_DIRS:
+        for p in (root / d).rglob("*") if (root / d).is_dir() else []:
+            if p.is_file() and p.relative_to(root).as_posix() != REL:
+                st = p.stat()
+                snap[p.relative_to(root).as_posix()] = (st.st_size, st.st_mtime_ns)
+    return snap
+
+
+def _input_hashes(root: Path) -> list[dict]:
+    """SHA-256 of the raw files named in the intake; a stored hash is reused while size and mtime are unchanged."""
+    cache = G.load(root, HASH_CACHE) or {}
+    out = []
+    for d in (G.load(root, "bra/intake.json") or {}).get("datasets") or []:
+        for rf in d.get("raw_files") or []:
+            rel = str(rf.get("path") or "")
+            p = Path(rel) if Path(rel).is_absolute() else root / rel
+            if not rel or not p.is_file():
+                out.append({"path": rel, "missing": True})
+                continue
+            st = p.stat()
+            c = cache.get(rel) or {}
+            reused = (c.get("size"), c.get("mtime_ns")) == (st.st_size, st.st_mtime_ns) and bool(c.get("sha256"))
+            digest = c["sha256"] if reused else G.sha256(p)
+            cache[rel] = {"sha256": digest, "size": st.st_size, "mtime_ns": st.st_mtime_ns}
+            out.append({"path": rel, "sha256": digest, "size": st.st_size, "hash_reused": reused,
+                        "matches_intake": digest == rf.get("sha256")})
+    (root / HASH_CACHE).write_text(json.dumps(cache, indent=1) + "\n")
+    return out
+
+
+def _pump(src, dst, log, lock) -> None:
+    for chunk in iter(lambda: src.readline(), b""):
+        dst.write(chunk)
+        dst.flush()
+        with lock:
+            log.write(chunk)
+
+
+def cmd_run(root: Path, rest: list[str]) -> int:
+    if not rest or rest[0].startswith("-"):
+        sys.exit("bra_registry: usage: bra_registry.py --root <project> run scripts/<script> [-- <arguments>]")
+    script, extra = rest[0], rest[1:]
+    extra = extra[1:] if extra[:1] == ["--"] else extra
+    rel = G.script_rel(root, script)
+    check_scripts(root, [rel], "a run takes only")
+    sp = root / rel
+    exe, lang = _interpreter(sp)
+    (root / G.RUNS_DIR).mkdir(parents=True, exist_ok=True)
+    version, packages = _versions(exe, lang, sp)
+    inputs = _input_hashes(root)
+    script_hash = G.sha256(sp)
+    before = _snapshot(root)
+    start = time.time()
+    rid = f"{sp.stem}-{dt.datetime.fromtimestamp(start, dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
+    base, n = rid, 1
+    while (root / G.RUNS_DIR / f"{rid}.json").exists():           # two runs of one script in the same second
+        n += 1
+        rid = f"{base}-{n}"
+    argv = [exe, str(sp), *extra]
+    log_rel = f"{G.RUNS_DIR}/{rid}.log"
+    status: int | None = None
+    try:
+        with open(root / log_rel, "wb") as log:
+            proc = subprocess.Popen(argv, cwd=root, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+            lock = threading.Lock()
+            pumps = [threading.Thread(target=_pump, args=(proc.stdout, sys.stdout.buffer, log, lock)),
+                     threading.Thread(target=_pump, args=(proc.stderr, sys.stderr.buffer, log, lock))]
+            for t in pumps:
+                t.start()
+            try:
+                status = proc.wait()
+            except KeyboardInterrupt:
+                proc.kill()
+                status = 130
+            for t in pumps:
+                t.join()
+    finally:
+        end = time.time()
+        after = _snapshot(root)
+        outputs = [{"path": p, "sha256": G.sha256(root / p), "size": sz, "mtime_ns": mt}
+                   for p, (sz, mt) in sorted(after.items()) if before.get(p) != (sz, mt)]
+        receipt = {"id": rid, "script": rel, "script_sha256": script_hash, "command": shlex.join(argv), "argv": argv,
+                   "cwd": str(root), "start_utc": _utc(start), "end_utc": _utc(end),
+                   "wall_seconds": round(end - start, 3), "exit_status": status,
+                   "status": "success" if status == 0 else "failed",
+                   "interpreter": {"path": exe, "version": version}, "packages": packages,
+                   "inputs": inputs, "outputs": outputs, "log": log_rel}
+        (root / G.RUNS_DIR / f"{rid}.json").write_text(json.dumps(receipt, indent=1) + "\n")
+    print(f"bra_registry: run {'succeeded' if status == 0 else f'FAILED (exit {status})'}; receipt "
+          f"{G.RUNS_DIR}/{rid}.json; {len(outputs)} output file(s) under {' or '.join(G.OUTPUT_DIRS)}", file=sys.stderr)
+    return status if status is not None else 1
 
 
 def main(argv: list[str]) -> int:
+    if len(argv) >= 2 and argv[0] == "run":               # no --root: find the project from the script or here
+        found = G.find_root(Path(argv[1]).expanduser().resolve().parent) or G.find_root(Path.cwd())
+        if found is None:
+            sys.exit(f"bra_registry: no BRA project found from {argv[1]}; pass --root <project>")
+        argv = ["--root", str(found), *argv]
     if len(argv) < 3 or argv[0] != "--root":
         print(__doc__)
         return 2
@@ -94,6 +295,8 @@ def main(argv: list[str]) -> int:
     cmd, rest = argv[2], argv[3:]
     if "--registry" in rest:
         sys.exit("bra_registry: do not pass --registry; BRA always writes " + REL)
+    if cmd == "run":
+        return cmd_run(root, rest)
     if cmd in WRITE_CMDS:
         preflight(cmd, rest, root)
     if cmd == "init":
