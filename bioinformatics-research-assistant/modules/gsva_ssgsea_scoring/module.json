@@ -1,0 +1,67 @@
+{
+ "id": "gsva_ssgsea_scoring",
+ "name": "GSVA and ssGSEA sample-level signature scores",
+ "kind": "full",
+ "stage_id": "S08",
+ "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+ "question_types": [
+  "pathway_program",
+  "signature_validation"
+ ],
+ "answers": "Scores a fixed gene signature in each bulk or pseudobulk sample (GSVA or ssGSEA), giving one patient-level value per signature to freeze and hand to survival or response models.",
+ "extends": [
+  "cox_lifelines",
+  "km_logrank_survival",
+  "time_dependent_roc",
+  "penalized_cox_glmnet"
+ ],
+ "input_contract": [
+  "bulk_expression_matrix",
+  "gene_sets",
+  "one_sample_per_patient"
+ ],
+ "output_contract": [
+  "signature_scores_per_sample"
+ ],
+ "contraindications": [
+  "GSVA scores depend on the other samples in the matrix (kernel CDF across samples): scoring discovery and validation cohorts together leaks information; score each cohort alone, or use ssGSEA with normalize=FALSE for single-sample scores.",
+  "A bulk signature score can support a signature association; it does not show which cell type expresses the signature.",
+  "Use kcdf=\"Poisson\" only for integer counts; keep the default for log-CPM, log-TPM or microarray values (GSVA vignette).",
+  "Very small gene sets give unstable scores; set minSize and report how many signature genes were found.",
+  "Do not score single cells with it as a default; this module is for bulk or pseudobulk samples."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "GSVA",
+  "url": "https://bioconductor.org/packages/release/bioc/html/GSVA.html",
+  "install": "BiocManager::install(\"GSVA\")",
+  "version_tested": "2.6.15"
+ },
+ "paper": {
+  "doi": "10.1186/1471-2105-14-7",
+  "pmid": "",
+  "title": "GSVA: gene set variation analysis for microarray and RNA-Seq data",
+  "journal": "BMC Bioinformatics",
+  "year": "2013"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://bioconductor.org/packages/release/bioc/vignettes/GSVA/inst/doc/GSVA.html",
+  "licence": "Artistic-2.0 (GSVA DESCRIPTION, version 3.1.4, devel branch)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`)."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1186/1471-2105-14-7 type journal-article; package.url HTTP 200"
+ },
+ "notes": "Code source is the package vignette, section 'Quick start' (vignettes/GSVA.Rmd, read from https://github.com/rcastelo/GSVA, devel branch) and the help page ssgseaParam. ssGSEA itself is Barbie et al., Nature 2009 (doi not opened here). Example run with GSVA 2.6.15, the version installed on the build machine. The pack skill bio-pathway-analysis-gsea covers ranked-list GSEA, not sample-level scores, so this is a full module."
+}
