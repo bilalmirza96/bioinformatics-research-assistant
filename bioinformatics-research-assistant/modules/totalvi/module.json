@@ -7,8 +7,12 @@
  "question_types": [
   "multiomic_regulation"
  ],
- "answers": "Gold-standard joint probabilistic model for CITE-seq (RNA + surface protein ADTs) that separates foreground protein signal from ambient antibody background.",
- "extends": [],
+ "answers": "Models CITE-seq RNA and surface-protein counts together, giving a joint latent space and protein values with antibody background removed; use for batch-aware CITE-seq integration.",
+ "extends": [
+  "seurat_wnn",
+  "scarches",
+  "mofa_plus"
+ ],
  "input_contract": [
   "raw_counts",
   "adt_protein_counts",
@@ -23,19 +27,19 @@
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "totalVI (scvi-tools)",
+  "name": "scvi-tools",
   "url": "https://pypi.org/project/scvi-tools/",
-  "install": "",
+  "install": "pip install -U scvi-tools",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41592-020-01050-x",
+  "pmid": "33589839",
+  "title": "Joint probabilistic modeling of single-cell multi-omic data with totalVI",
+  "journal": "Nature Methods",
+  "year": "2021"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -47,16 +51,19 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Author decision 2026-12-02 (brief; scvi-tools docs): scVI-family models take raw counts (layer=\"counts\"). Enforced by BRA lint S8."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-020-01050-x type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "CITE-seq Joint Modeling",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
- }
+ },
+ "notes": "GPU recommended. Official tutorial: scverse/scvi-tutorials multimodal/totalVI.ipynb. Lead only: Liu et al., Nat Methods 2025, doi:10.1038/s41592-025-02856-3; its abstract names no ranking."
 }
