@@ -5,8 +5,13 @@
  "stage_id": "S01",
  "stage_name": "Read Alignment, Quantification & Demultiplexing",
  "question_types": [],
- "answers": "Vendor-validated default for 10x Chromium 3'/5', Flex (probe-based FFPE), VDJ, and Multiome assays.",
- "extends": [],
+ "answers": "10x Genomics' own pipeline for Chromium 3' and 5' gene expression, feature barcodes, V(D)J and Flex; returns BAM, unfiltered and filtered matrices.",
+ "extends": [
+  "cellbender",
+  "souporcell",
+  "soupx",
+  "dropletqc_miqc"
+ ],
  "input_contract": [
   "raw_fastq",
   "10x_reference"
@@ -17,44 +22,48 @@
   "aligned_bam"
  ],
  "contraindications": [
-  "Non-10x chemistries; tight HPC CPU-hour budgets where STARsolo/alevin-fry is 5-10x faster."
+  "Non-10x chemistries.",
+  "The licence is not open source: use only with 10x Genomics products or data from them; no redistribution (repository LICENSE).",
+  "Flex (probe-based) samples use cellranger multi, not cellranger count (source text).",
+  "Slower than STARsolo or alevin-fry by the registry's account; Bruning et al. 2022 report strong runtime differences between mappers."
  ],
  "ecosystem": "CLI",
  "package": {
   "name": "10x Cell Ranger / Cell Ranger ARC",
-  "url": "",
-  "install": "",
+  "url": "https://github.com/10XGenomics/cellranger",
+  "install": "Download the supported release binaries from https://www.10xgenomics.com/support/software/cell-ranger/downloads (repository README); there is no pip, conda or CRAN package.",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/ncomms14049",
+  "pmid": "28091601",
+  "title": "Massively parallel digital transcriptional profiling of single cells",
+  "journal": "Nature Communications",
+  "year": "2017"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1093/gigascience/giac001",
+  "finding": "Bruning et al., GigaScience 2022 compared Cell Ranger 6, STARsolo, Kallisto, Alevin and Alevin-fry on three 10x datasets: STARsolo, Cell Ranger 6, Alevin-fry and Alevin gave similar gene sets and runtimes differed strongly; Kallisto reported the most cells, with extra low-content cells and likely mapping artefacts.",
   "citation": "sc-best-practices 2026"
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://github.com/10XGenomics/cellranger",
+  "licence": "10x Genomics licence (repository LICENSE file; not open source): internal use only, in connection with 10x Genomics products or data generated with them; no redistribution or sublicensing.",
+  "retrieved": "2026-12-02"
  },
  "author_decisions": [],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/ncomms14049 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "10x Vendor Pipeline",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://www.sc-best-practices.org/"
- }
+ },
+ "notes": "Combined id: Cell Ranger and Cell Ranger ARC (multiome). Paper: Zheng et al. 2017, the 10x Chromium paper commonly cited for Cell Ranger; the opened sources (repository README, LICENSE, command-line source) do not name a paper to cite, and the 10x documentation site refused automated reading (bot checkpoint, HTTP 429) on 2026-12-02, so 10x's own citation guidance and its count tutorial were NOT opened. The example is built from the repository's command-line definition of `cellranger count` (lib/rust/cr_wrap/src) and must be checked against the 10x documentation before a run. Cell Ranger ARC: no separate paper or package page was opened. Compiled with Python but not run."
 }
