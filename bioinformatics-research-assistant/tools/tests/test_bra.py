@@ -1,8 +1,11 @@
-"""Tests for the BRA gates, lint, guard, registry wrapper and skill text. Run: python3 -m pytest -q tools/tests"""
+"""Tests for the BRA gates, lint, guard, registry wrapper, input inspection, run receipts and skill text. Run: python3 -m pytest -q tools/tests"""
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
+import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -13,6 +16,7 @@ PLUGIN = Path(__file__).resolve().parents[2]
 TOOLS = PLUGIN / "tools"
 sys.path.insert(0, str(TOOLS))
 import bra_gate as G  # noqa: E402
+import bra_inspect as BI  # noqa: E402
 
 GUARD = PLUGIN / "hooks" / "bra_guard.py"
 QUOTE = "Yes, approved, go ahead with the pseudobulk design"
@@ -396,15 +400,41 @@ def write_registry(root: Path, script: str) -> None:
     (root / G.REGISTRY).write_text(json.dumps(reg))
 
 
+def fake_receipt(root: Path, script: str, exit_status: int = 0, stamp: str = "20261128T120000Z") -> str:
+    """A receipt as `bra_registry.py run` writes it, for a run that wrote one file under Reports/."""
+    out = root / f"Reports/out_{Path(script).stem}.json"
+    if not out.exists():
+        out.write_text("{}")
+    st = out.stat()
+    rid = f"{Path(script).stem}-{stamp}"
+    rec = {"id": rid, "script": script, "script_sha256": sha(root / script), "exit_status": exit_status,
+           "status": "success" if exit_status == 0 else "failed",
+           "end_utc": f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}T{stamp[9:11]}:{stamp[11:13]}:{stamp[13:15]}Z",
+           "outputs": [{"path": out.relative_to(root).as_posix(), "sha256": sha(out), "size": st.st_size,
+                        "mtime_ns": st.st_mtime_ns}]}
+    (root / "bra/runs").mkdir(exist_ok=True)
+    (root / f"bra/runs/{rid}.json").write_text(json.dumps(rec))
+    return rid
+
+
+def status_table(*rows: str) -> str:
+    return "| Result | Planned | Ran (receipt id) | Verified (registry key) |\n|---|---|---|---|\n" + "\n".join(rows)
+
+
+def report_body(results: str) -> str:
+    body = REPORT.replace("## 5. Skills used\ntext", "## 5. Skills used\n| Stage | Script | Skill | Tool |\n|---|---|---|---|\n| 1 | s | bio-x | scanpy |")
+    body = body.replace("## 13. Reproducibility\ntext", "## 13. Reproducibility\nseed 42; scanpy version 1.12.4")
+    body = body.replace("## 6. Pack gaps\ntext", "## 6. Pack gaps\nNo pack gaps.")
+    return body.replace("## 9. Results\ntext", "## 9. Results\n" + results)
+
+
 def test_report_gate(tmp_path):
     root = make_project(tmp_path, approve=True)
     (root / "scripts/01_qc.py").write_text(GOOD_PY)
     write_registry(root, "scripts/01_qc.py")
-    body = REPORT.replace("## 5. Skills used\ntext", "## 5. Skills used\n| Stage | Script | Skill | Tool |\n|---|---|---|---|\n| 1 | s | bio-x | scanpy |")
-    body = body.replace("## 13. Reproducibility\ntext", "## 13. Reproducibility\nseed 42; scanpy version 1.12.4")
-    body = body.replace("## 6. Pack gaps\ntext", "## 6. Pack gaps\nNo pack gaps.")
+    rid = fake_receipt(root, "scripts/01_qc.py")
     rp = root / "Reports/analysis_report_test_2026-11-28.md"
-    rp.write_text(body)
+    rp.write_text(report_body(status_table(f"| DE x | yes | {rid} | DE.x |")))
     F = G.check_report(root, rp)
     assert not F.hard, F.hard
     (root / "scripts/01_qc.py").write_text("sc.tl.leiden(a)\n")   # script no longer lint-clean
@@ -418,8 +448,10 @@ def test_report_gate(tmp_path):
 def _gap_report(root: Path, gaps_section: str) -> Path:
     (root / "scripts/01_qc.py").write_text(GOOD_PY)
     write_registry(root, "scripts/01_qc.py")
+    rid = fake_receipt(root, "scripts/01_qc.py")
     body = REPORT.replace("## 5. Skills used\ntext", "## 5. Skills used\n| Stage | Script | Skill | Tool |\n|---|---|---|---|\n"
                           "| 1 QC | s | bio-x | scanpy |\n| 2 Velocity | s | none (gap) | custom |")
+    body = body.replace("## 9. Results\ntext", "## 9. Results\n" + status_table(f"| DE x | yes | {rid} | DE.x |"))
     body = body.replace("## 13. Reproducibility\ntext", "## 13. Reproducibility\nseed 42; scanpy version 1.12.4")
     body = body.replace("## 6. Pack gaps\ntext", "## 6. Pack gaps\n" + gaps_section)
     rp = root / "Reports/analysis_report_gap_2026-11-28.md"
@@ -1153,3 +1185,430 @@ def test_registry_refuses_without_a_passing_contrast(tmp_path):
 def test_analyze_skill_orders_the_contrast_check():
     text = (PLUGIN / "skills/internal/analyze/SKILL.md").read_text()
     assert "bra_gate.py contrast" in text and "before any inferential script" in text
+
+
+
+# ------------------------------------------------- input inspection (plan section 4, Astra D6)
+GENES_HUMAN = ["MT-CO1", "MT-ND1", "CD3E", "CD8A", "LYZ", "SPP1"]
+
+
+def write_10x(d: Path, values, genes=GENES_HUMAN, n_cells: int = 5, field: str = "integer") -> Path:
+    """A tiny 10x matrix folder: gzip matrix.mtx, features.tsv and barcodes.tsv."""
+    d.mkdir(parents=True, exist_ok=True)
+    lines = [f"%%MatrixMarket matrix coordinate {field} general", "%metadata_json: {}",
+             f"{len(genes)} {n_cells} {len(values)}"]
+    lines += [f"{i % len(genes) + 1} {i % n_cells + 1} {v}" for i, v in enumerate(values)]
+    with gzip.open(d / "matrix.mtx.gz", "wt") as f:
+        f.write("\n".join(lines) + "\n")
+    with gzip.open(d / "features.tsv.gz", "wt") as f:
+        f.write("".join(f"ENSG{i:011d}\t{g}\tGene Expression\n" for i, g in enumerate(genes)))
+    with gzip.open(d / "barcodes.tsv.gz", "wt") as f:
+        f.write("".join(f"BC{i}-1\n" for i in range(n_cells)))
+    return d
+
+
+def inspect(root: Path, path: Path, *extra: str) -> dict:
+    assert BI.main([str(path), "--root", str(root), *extra]) == 0
+    doc = json.loads((root / "bra/inspection.json").read_text())
+    return doc["inputs"][-1]["facts"]
+
+
+def n_codes(root: Path) -> tuple[set, set]:
+    F = G.check_inspection(root)
+    return {x.split(":")[0] for x in F.hard}, {x.split(":")[0] for x in F.warn}
+
+
+def write_h5ad(path: Path, *, counts_layer: bool = True, donor_col: str | None = "patient", mouse: bool = False,
+               spatial: bool = False) -> Path:
+    why = "not importable in this Python; run the tests with ~/.venvs/data/bin/python"
+    ad = pytest.importorskip("anndata", reason="anndata " + why)
+    np = pytest.importorskip("numpy", reason="numpy " + why)
+    sp = pytest.importorskip("scipy.sparse", reason="scipy " + why)
+    pd = pytest.importorskip("pandas", reason="pandas " + why)
+    rng = np.random.default_rng(42)
+    counts = sp.csr_matrix(rng.poisson(1.0, size=(60, 8)).astype("float32"))
+    norm = counts.copy()
+    norm.data = np.log1p(norm.data / 3.0)
+    genes = ["mt-Co1", "mt-Nd1", "Cd3e", "Cd8a", "Lyz2", "Spp1", "Actb", "Gapdh"] if mouse else \
+        ["MT-CO1", "MT-ND1", "CD3E", "CD8A", "LYZ", "SPP1", "ACTB", "GAPDH"]
+    obs = pd.DataFrame({"cluster": pd.Categorical([str(i % 3) for i in range(60)])}, index=[f"c{i}" for i in range(60)])
+    if donor_col:
+        obs[donor_col] = pd.Categorical([f"P{i % 4 + 1}" for i in range(60)])
+    a = ad.AnnData(X=norm, obs=obs, var=pd.DataFrame(index=genes))
+    if counts_layer:
+        a.layers["counts"] = counts
+    if spatial:
+        a.obsm["spatial"] = rng.random((60, 2))
+    a.write_h5ad(path)
+    return path
+
+
+def test_inspect_h5ad_layers_counts_donors_and_mito(tmp_path):
+    root = make_project(tmp_path)
+    facts = inspect(root, write_h5ad(root / "data/raw/x.h5ad"))
+    assert facts["layers"]["value"] == ["counts"] and facts["layers"]["status"] == "observed"
+    cp = facts["count_provenance"]
+    assert cp["value"] == "integer" and cp["status"] == "observed" and "not proof" in cp["how"]
+    assert facts["counts_matrix"]["value"] == "layers/counts"
+    assert facts["matrices"]["value"]["X"]["verdict"] == "non_integer"        # X is log-normalized
+    assert facts["n_cells"]["value"] == 60 and facts["n_genes"]["value"] == 8
+    assert facts["donor_key"]["value"] == "patient" and facts["donor_key"]["status"] == "declared"
+    cpd = facts["cells_per_donor"]
+    assert cpd["status"] == "declared" and cpd["value"]["n_donors"] == 4 and cpd["value"]["counts"]["P1"] == 15
+    assert facts["mito_prefix"]["value"] == "MT-" and facts["mito_prefix"]["status"] == "observed"
+    assert facts["spatial_coordinates"]["value"] is False and facts["spatial_bin_size_um"]["status"] == "unknown"
+    assert not n_codes(root)[0]
+
+
+def test_inspect_h5ad_normalized_only_mouse_no_donor_key(tmp_path):
+    root = make_project(tmp_path)
+    facts = inspect(root, write_h5ad(root / "data/raw/m.h5ad", counts_layer=False, donor_col=None, mouse=True,
+                                     spatial=True))
+    assert facts["count_provenance"]["value"] == "non_integer" and facts["count_provenance"]["status"] == "observed"
+    assert facts["counts_matrix"]["status"] == "unknown"
+    assert facts["mito_prefix"]["value"] == "mt-"
+    assert facts["donor_key"]["status"] == "unknown" and facts["donor_key"]["value"] is None
+    assert "--donor-key" in facts["donor_key"]["how"]
+    assert facts["spatial_coordinates"]["value"] is True
+    hard, warn = n_codes(root)
+    assert not hard and "N3" in warn                                          # unknown facts warn, never stop
+    facts = inspect(root, root / "data/raw/m.h5ad", "--donor-key", "cluster")   # the caller names the key
+    assert facts["donor_key"]["value"] == "cluster" and facts["cells_per_donor"]["value"]["n_donors"] == 3
+    assert len(json.loads((root / "bra/inspection.json").read_text())["inputs"]) == 1   # same path: replaced
+
+
+def test_inspect_10x_folder_integer_and_normalized(tmp_path):
+    root = make_project(tmp_path)
+    facts = inspect(root, write_10x(root / "data/raw/s1/filtered_feature_bc_matrix", [1, 2, 5, 1, 3, 7, 1]))
+    assert facts["format"]["value"] == "10x_mtx"
+    assert facts["count_provenance"]["value"] == "integer" and "not a random sample" in facts["count_provenance"]["how"]
+    assert facts["n_genes"]["value"] == 6 and facts["n_cells"]["value"] == 5
+    assert facts["mito_prefix"]["value"] == "MT-"
+    assert facts["donor_key"]["status"] == "unknown" and "bra/intake.json" in facts["donor_key"]["how"]
+    assert facts["spatial_platform"]["value"] == "none"
+    facts = inspect(root, write_10x(root / "data/raw/s2", [0.69, 1.38, 2.2, 0.69], field="real",
+                                    genes=["mt-Co1", "Cd3e", "Lyz2"]))
+    assert facts["count_provenance"]["value"] == "non_integer"
+    assert facts["mito_prefix"]["value"] == "mt-"
+    assert len(json.loads((root / "bra/inspection.json").read_text())["inputs"]) == 2
+    assert not n_codes(root)[0]
+
+
+def test_inspect_spatial_bin_size_from_folder_names_and_scalefactors(tmp_path):
+    root = make_project(tmp_path)
+    outs = root / "data/raw/hd/outs"
+    for um in ("002", "008", "016"):
+        write_10x(outs / f"binned_outputs/square_{um}um/filtered_feature_bc_matrix", [1, 2, 3])
+        (outs / f"binned_outputs/square_{um}um/spatial").mkdir()
+        (outs / f"binned_outputs/square_{um}um/spatial/tissue_positions.parquet").write_bytes(b"PAR1")
+    facts = inspect(root, outs)
+    b = facts["spatial_bin_size_um"]
+    assert b["value"] == [2.0, 8.0, 16.0] and b["status"] == "declared" and "folder name" in b["how"]
+    assert facts["spatial_platform"]["value"] == "Visium HD" and facts["spatial_platform"]["status"] == "declared"
+    assert facts["spatial_coordinates"]["value"] is True
+    assert facts["count_provenance"]["value"] == "integer" and facts["format"]["value"] == "spaceranger"
+    one = outs / "binned_outputs/square_008um"
+    (one / "spatial/scalefactors_json.json").write_text(json.dumps({"bin_size_um": 8.0, "microns_per_pixel": 0.27}))
+    b = inspect(root, one)["spatial_bin_size_um"]
+    assert b["value"] == [8.0] and b["status"] == "observed"                  # read from the file, not the name
+    vis = root / "data/raw/visium/outs"                                       # standard Visium: no size in the file
+    write_10x(vis / "filtered_feature_bc_matrix", [1, 2])
+    (vis / "spatial").mkdir()
+    (vis / "spatial/scalefactors_json.json").write_text(json.dumps({"spot_diameter_fullres": 90.1}))
+    (vis / "spatial/tissue_positions_list.csv").write_text("BC0-1,1,0,0,10,10\n")
+    facts = inspect(root, vis)
+    assert facts["spatial_platform"]["value"] == "Visium" and facts["spatial_bin_size_um"]["status"] == "unknown"
+    assert facts["spatial_coordinates"]["value"] is True
+
+
+def test_inspect_csv_counts_table_and_rds(tmp_path):
+    root = make_project(tmp_path)
+    t = root / "data/raw/bulk.csv"
+    t.write_text("gene,S1,S2,S3\n" + "".join(f"{g},{i},{i * 2},0\n" for i, g in enumerate(GENES_HUMAN, 1)))
+    facts = inspect(root, t)
+    assert facts["format"]["value"] == "table" and facts["count_provenance"]["value"] == "integer"
+    assert facts["n_genes"]["value"] == 6 and facts["n_cells"]["value"] == 3 and facts["mito_prefix"]["value"] == "MT-"
+    t2 = root / "data/raw/tpm.tsv"
+    t2.write_text("gene\tS1\tS2\nmt-Co1\t1.5\t0.25\nCd3e\t3.25\t0\n")
+    facts = inspect(root, t2)
+    assert facts["count_provenance"]["value"] == "non_integer" and facts["mito_prefix"]["value"] == "mt-"
+    rds = root / "data/raw/obj.rds"
+    rds.write_bytes(b"not read")
+    facts = inspect(root, rds)
+    assert all(facts[k]["status"] == "unknown" and "needs R" in facts[k]["how"] for k in G.INSPECTION_FACTS)
+    (root / "bra/r_facts.json").write_text(json.dumps({"count_provenance": "integer", "n_cells": 10, "mito_prefix": None}))
+    facts = inspect(root, rds, "--r-facts", str(root / "bra/r_facts.json"))
+    assert facts["count_provenance"]["value"] == "integer" and facts["count_provenance"]["status"] == "declared"
+    assert facts["n_cells"]["value"] == 10 and facts["mito_prefix"]["status"] == "unknown"
+    assert not n_codes(root)[0]
+
+
+def test_inspection_contract_and_stale_file(tmp_path):
+    root = make_project(tmp_path)
+    assert n_codes(root)[0] == {"N0"}                                         # no inspection yet
+    d = write_10x(root / "data/raw/s1", [1, 2, 3])
+    inspect(root, d)
+    hard, warn = n_codes(root)
+    assert not hard and "N4" in warn                                          # intake raw file counts.h5 not inspected
+    assert G.main(["inspect", "--root", str(root)]) == 0
+    doc = json.loads((root / "bra/inspection.json").read_text())
+    doc["inputs"][0]["facts"]["count_provenance"] = {"value": "integer", "status": "sure", "how": "trust me"}
+    doc["inputs"][0]["facts"]["n_cells"] = {"value": 5, "status": "unknown", "how": "edited"}
+    del doc["inputs"][0]["facts"]["mito_prefix"]
+    (root / "bra/inspection.json").write_text(json.dumps(doc))
+    assert sum(x.startswith("N1") for x in G.check_inspection(root).hard) == 3
+    inspect(root, d)
+    write_10x(d, [1, 2, 3, 4])                                                # the data changed after inspection
+    assert "N2" in n_codes(root)[0]
+    assert G.main(["inspect", "--root", str(root)]) == 1
+
+
+CAT_MODS = [{"id": "count_model", "name": "Count model", "input_contract": ["raw_counts", "batch_key"]},
+            {"id": "pb_de", "name": "Pseudobulk DE", "input_contract": ["raw_counts", "donor_id_replicates>=3"]},
+            {"id": "pb_big", "name": "Mixed model", "input_contract": ["donor_id_replicates>=10"]},
+            {"id": "niche", "name": "Niche", "input_contract": ["spatial_coords", "cell_type_labels"]},
+            {"id": "fine_bins", "name": "Bin to cell", "input_contract": ["2um_bins"]},
+            {"id": "plots", "name": "Marker plots", "input_contract": ["log1p_matrix", "pca_embedding_or_counts"]}]
+
+
+def catalog(tmp: Path) -> Path:
+    p = tmp / "catalog.json"
+    p.write_text(json.dumps({"modules": CAT_MODS}))
+    return p
+
+
+def blocked(root: Path, cat: Path, *ids: str) -> dict:
+    F, res = G.check_methods(root, list(ids), cat)
+    assert all(x.startswith(("M1", "M2")) for x in F.hard + F.warn), F.hard
+    return {r["id"]: r["status"] for r in res}
+
+
+def test_method_blocked_only_when_its_contract_fact_is_missing(tmp_path):
+    root, cat = make_project(tmp_path), catalog(tmp_path)
+    ids = [m["id"] for m in CAT_MODS]
+    st = blocked(root, cat, *ids)                                             # no inspection at all
+    assert st["plots"] == "pass" and all(st[i] == "blocked" for i in ids if i != "plots")
+    inspect(root, write_h5ad(root / "data/raw/m.h5ad", counts_layer=False, donor_col=None))   # normalized only
+    st = blocked(root, cat, *ids)
+    assert st == {"count_model": "blocked", "pb_de": "blocked", "pb_big": "blocked", "niche": "blocked",
+                  "fine_bins": "blocked", "plots": "pass"}
+    F, _ = G.check_methods(root, ["count_model"], cat)
+    assert len(F.hard) == 1 and "method 'count_model' is blocked" in F.hard[0] and "raw_counts" in F.hard[0]
+    assert "Descriptive alternative" in F.hard[0] and "Only this method" in F.hard[0]
+    F, _ = G.check_methods(root, ["pb_de"], cat)
+    assert len(F.hard) == 2 and any("donor_key is unknown" in x for x in F.hard)
+    inspect(root, write_h5ad(root / "data/raw/x.h5ad", spatial=True))         # counts, 4 donors, coordinates
+    st = blocked(root, cat, *ids)
+    assert st == {"count_model": "pass", "pb_de": "pass", "pb_big": "blocked", "niche": "pass",
+                  "fine_bins": "blocked", "plots": "pass"}
+    F, res = G.check_methods(root, ["pb_de", "pb_big", "fine_bins"], cat)
+    assert any(x.startswith("M2") and "pb_de" in x and "declared" in x for x in F.warn)
+    assert any("4 donor(s) found and 10 needed" in x for x in F.hard)
+    assert any("fine_bins" in x and "spatial_bin_size_um is unknown" in x for x in F.hard)
+    assert next(r for r in res if r["id"] == "pb_de")["input"] == "data/raw/x.h5ad"
+    assert G.check_methods(root, ["nope"], cat)[0].hard[0].startswith("M0")
+    # the command: a blocked method fails its own call; a passing method's call exits 0
+    assert G.main(["inspect", "--root", str(root), "--catalog", str(cat), "--method", "fine_bins"]) == 1
+    assert G.main(["inspect", "--root", str(root), "--catalog", str(cat), "--method", "count_model"]) == 0
+    assert G.main(["inspect", "--root", str(root), "--catalog", str(cat), "--method", "plots"]) == 0
+    doc = json.loads((root / "bra/design.json").read_text())                  # without --method: design.methods
+    doc["methods"] = ["count_model", "pb_big"]
+    (root / "bra/design.json").write_text(json.dumps(doc))
+    assert G.main(["inspect", "--root", str(root), "--catalog", str(cat)]) == 1
+
+
+def test_method_donors_come_from_intake_for_a_10x_folder_and_bins_from_the_folder(tmp_path):
+    root, cat = make_project(tmp_path, n_pat=4), catalog(tmp_path)
+    outs = root / "data/raw/hd"
+    for um in ("008", "016"):
+        write_10x(outs / f"square_{um}um/filtered_feature_bc_matrix", [1, 2, 3])
+    inspect(root, outs)
+    st = blocked(root, cat, "pb_de", "pb_big", "fine_bins", "niche")
+    assert st == {"pb_de": "pass", "pb_big": "blocked", "fine_bins": "blocked", "niche": "blocked"}
+    F, _ = G.check_methods(root, ["fine_bins"], cat)
+    assert "bin sizes present are [8.0, 16.0]" in F.hard[0]
+    write_10x(outs / "square_002um/filtered_feature_bc_matrix", [1, 2, 3])
+    inspect(root, outs)
+    assert blocked(root, cat, "fine_bins") == {"fine_bins": "pass"}
+
+
+def test_design_methods_field_is_optional_and_checked(tmp_path):
+    root = make_project(tmp_path)
+    assert "methods" in G.DESIGN_TEMPLATE
+    doc = json.loads((root / "bra/design.json").read_text())
+    d14 = lambda: (any(x.startswith("D14") for x in G.check_design(root).hard),  # noqa: E731
+                   any(x.startswith("D14") for x in G.check_design(root).warn))
+    doc["methods"] = "scvi"
+    (root / "bra/design.json").write_text(json.dumps(doc))
+    assert d14() == (True, False)
+    doc["methods"] = ["no_such_module_id"]
+    (root / "bra/design.json").write_text(json.dumps(doc))
+    assert d14() == (False, True)
+    del doc["methods"]
+    (root / "bra/design.json").write_text(json.dumps(doc))
+    assert d14() == (False, False)
+
+
+def test_shipped_catalog_contract_names_map_to_inspection_facts():
+    mods = G.load_catalog()
+    assert mods, "methods-catalog.json did not load"
+    names = {c for m in mods.values() for c in m.get("input_contract") or []}
+    mapped = {c for c in names if any(pat.match(c) for pat, _, _ in G.CONTRACT_FACTS)}
+    assert "raw_counts" in mapped                                             # the table reaches the real catalog
+    for c in mapped:
+        assert "_or_" not in c and not c.endswith("_optional"), c             # a choice is never a hard need
+
+
+def test_intake_and_analyze_skills_wire_the_inspector_and_the_receipt():
+    intake = (PLUGIN / "skills/internal/intake/SKILL.md").read_text()
+    assert "bra_inspect.py" in intake and "bra_gate.py inspect" in intake and "Rscript -e" in intake
+    analyze = (PLUGIN / "skills/internal/analyze/SKILL.md").read_text()
+    assert "bra_gate.py inspect --root <project> --method" in analyze
+    assert "bra_registry.py --root <project> run" in analyze
+    template = (PLUGIN / "skills/references/report-template.md").read_text()
+    assert "| Result | Planned | Ran (receipt id) | Verified (registry key) |" in template
+
+
+# ------------------------------------------------- run receipts (plan section 5, Astra D7)
+REG_TOOL = TOOLS / "bra_registry.py"
+OK_SCRIPT = ("import json, sys\n"
+             "json.dump({'cd8': 1.2, 'args': sys.argv[1:]}, open('Reports/de.json', 'w'))\n"
+             "print('wrote Reports/de.json')\n")
+FAIL_SCRIPT = OK_SCRIPT + "sys.exit(3)\n"
+
+
+def run_script(root: Path, script: str, *args: str, with_root: bool = True) -> subprocess.CompletedProcess:
+    cmd = [sys.executable, str(REG_TOOL)] + (["--root", str(root)] if with_root else []) + ["run", script, *args]
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=root, env={**os.environ, "BRA_PYTHON": sys.executable})
+
+
+def upsert(root: Path, script: str, source: str = "Reports/de.json") -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(REG_TOOL), "--root", str(root), "upsert", "--id", "DE.cd8", "--label", "x",
+                           "--value", "1.2", "--script", script, "--source-file", source], capture_output=True, text=True)
+
+
+def receipt_project(tmp: Path) -> Path:
+    root = make_project(tmp, approve=True)
+    contrast(root, paired_rows())                                             # past the contrast preflight
+    return root
+
+
+def test_receipt_lint_clean_script_never_run_is_refused(tmp_path):
+    root = receipt_project(tmp_path)
+    (root / "scripts/03_de.py").write_text(OK_SCRIPT)
+    r = upsert(root, "scripts/03_de.py")
+    assert r.returncode != 0 and "has not run successfully since it last changed" in r.stderr
+    assert "bra_registry.py --root" in r.stderr and "run scripts/03_de.py" in r.stderr
+    assert G.check_receipt(root, "scripts/03_de.py")[0] is None
+
+
+def test_receipt_failed_run_is_refused(tmp_path):
+    root = receipt_project(tmp_path)
+    (root / "scripts/03_de.py").write_text(FAIL_SCRIPT)
+    r = run_script(root, "scripts/03_de.py")
+    assert r.returncode == 3                                                  # the script's own exit status
+    rec = G.load_receipts(root)[-1]
+    assert rec["exit_status"] == 3 and rec["status"] == "failed"
+    r = upsert(root, "scripts/03_de.py")
+    assert r.returncode != 0 and "failed (exit 3" in r.stderr
+
+
+def test_receipt_success_is_recorded_and_accepted(tmp_path):
+    root = receipt_project(tmp_path)
+    (root / "scripts/03_de.py").write_text(OK_SCRIPT)
+    r = run_script(root, "scripts/03_de.py", "--", "--alpha", "0.05")
+    assert r.returncode == 0 and "wrote Reports/de.json" in r.stdout          # output is streamed
+    rec = G.load_receipts(root)[-1]
+    assert re.fullmatch(r"03_de-\d{8}T\d{6}Z", rec["id"]) and rec["script"] == "scripts/03_de.py"
+    assert rec["exit_status"] == 0 and rec["argv"][-2:] == ["--alpha", "0.05"] and rec["cwd"] == str(root.resolve())
+    assert rec["script_sha256"] == sha(root / "scripts/03_de.py") and rec["wall_seconds"] >= 0
+    assert rec["start_utc"].endswith("Z") and rec["end_utc"] >= rec["start_utc"]
+    assert rec["interpreter"]["path"] == sys.executable
+    assert rec["interpreter"]["version"] == ".".join(str(x) for x in sys.version_info[:3])
+    assert [o["path"] for o in rec["outputs"]] == ["Reports/de.json"]         # not the contrast table from before
+    assert rec["outputs"][0]["sha256"] == sha(root / "Reports/de.json")
+    assert rec["inputs"] == [{"path": "data/raw/counts.h5", "sha256": sha(root / "data/raw/counts.h5"), "size": 9,
+                              "hash_reused": False, "matches_intake": True}]
+    assert "wrote Reports/de.json" in (root / rec["log"]).read_text()
+    assert json.loads((root / "Reports/de.json").read_text())["args"] == ["--alpha", "0.05"]
+    got, problem = G.check_receipt(root, "scripts/03_de.py")
+    assert got and got["id"] == rec["id"] and not problem
+    r = upsert(root, "scripts/03_de.py")
+    assert "bra_registry: refused" not in r.stderr                            # past every BRA check
+    r = upsert(root, "scripts/03_de.py", source="Reports/contrast_table.csv")
+    assert r.returncode != 0 and "was not written by the last successful run" in r.stderr
+    assert run_script(root, "scripts/03_de.py", with_root=False).returncode == 0   # project found from the script
+    recs = G.load_receipts(root)
+    assert len(recs) == 2 and len({x["id"] for x in recs}) == 2               # a second run gets its own receipt
+    assert all(x["inputs"][0]["hash_reused"] for x in recs[1:]) or recs[0]["inputs"][0]["hash_reused"]
+
+
+def test_receipt_records_package_versions(tmp_path):
+    root = receipt_project(tmp_path)
+    (root / "scripts/04.py").write_text("import json\nimport pytest\nfrom pathlib import Path\n"
+                                        "Path('Reports/o.json').write_text(json.dumps({'a': 1}))\n")
+    assert run_script(root, "scripts/04.py").returncode == 0
+    assert G.load_receipts(root)[-1]["packages"] == {"pytest": pytest.__version__}   # stdlib imports carry no version
+
+
+def test_receipt_script_edited_after_the_run_is_refused(tmp_path):
+    root = receipt_project(tmp_path)
+    (root / "scripts/03_de.py").write_text(OK_SCRIPT)
+    assert run_script(root, "scripts/03_de.py").returncode == 0
+    (root / "scripts/03_de.py").write_text(OK_SCRIPT + "# changed the threshold\n")
+    r = upsert(root, "scripts/03_de.py")
+    assert r.returncode != 0 and "has not run successfully since it last changed" in r.stderr
+
+
+def test_receipt_output_changed_or_gone_after_the_run_is_refused(tmp_path):
+    root = receipt_project(tmp_path)
+    (root / "scripts/03_de.py").write_text(OK_SCRIPT)
+    assert run_script(root, "scripts/03_de.py").returncode == 0
+    (root / "Reports/de.json").write_text(json.dumps({"cd8": 9.9}))
+    r = upsert(root, "scripts/03_de.py")
+    assert r.returncode != 0 and "Reports/de.json changed after the run" in r.stderr
+    (root / "Reports/de.json").unlink()
+    assert "is gone" in G.check_receipt(root, "scripts/03_de.py")[1]
+
+
+def test_receipt_run_needs_approval_lint_and_a_script(tmp_path):
+    root = make_project(tmp_path)                                             # design not approved
+    (root / "scripts/01.py").write_text(OK_SCRIPT)
+    r = run_script(root, "scripts/01.py")
+    assert r.returncode != 0 and "not approved" in r.stderr and not G.load_receipts(root)
+    assert G.main(["approve", "--root", str(root), "--by", "Author", "--quote", QUOTE]) == 0
+    (root / "scripts/02.py").write_text("sc.tl.leiden(a)\n")
+    r = run_script(root, "scripts/02.py")
+    assert r.returncode != 0 and "lint" in r.stderr and not G.load_receipts(root)
+    (root / "notes.py").write_text(OK_SCRIPT)
+    assert "under scripts/" in run_script(root, "notes.py").stderr
+    (root / "scripts/03.sh").write_text("echo hi\n")
+    assert ".py or .R" in run_script(root, "scripts/03.sh").stderr
+    assert not G.load_receipts(root)
+
+
+def test_report_gate_needs_receipts_and_the_run_status_table(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    (root / "scripts/01_qc.py").write_text(GOOD_PY)
+    write_registry(root, "scripts/01_qc.py")
+    rp = root / "Reports/analysis_report_test_2026-11-28.md"
+    codes = lambda: {x.split(":")[0] for x in G.check_report(root, rp).hard}  # noqa: E731
+    rp.write_text(report_body("text"))                                        # no run, no table
+    assert codes() == {"R8", "R9"}
+    rid = fake_receipt(root, "scripts/01_qc.py")
+    rp.write_text(report_body(status_table(f"| DE x | yes | {rid} | DE.x |")))
+    assert not G.check_report(root, rp).hard
+    rp.write_text(report_body(status_table(f"| DE x | yes | `{rid}` | DE.x |", "| Trajectory | yes | not run | no |")))
+    assert not G.check_report(root, rp).hard                                  # planned and not run is honest
+    for row, why in ((f"| DE x | yes | {rid} | DE.zzz |", "not a registry key"),
+                     ("| DE x | yes | not run | DE.x |", "names no successful run"),
+                     ("| DE x | yes | 01_qc-20200101T000000Z | DE.x |", "receipt id of a successful run"),
+                     (f"| DE x |  | {rid} | DE.x |", "Planned is empty"),
+                     (f"| Other | yes | {rid} | no |", "DE.x is not in the run-status table")):
+        rp.write_text(report_body(status_table(row)))
+        assert any(x.startswith("R9") and why in x for x in G.check_report(root, rp).hard), why
+    rp.write_text(report_body(status_table(f"| DE x | yes | {rid} | DE.x |")))
+    (root / "Reports/out_01_qc.json").write_text("{\"edited\": true}")        # output changed after the run
+    assert codes() == {"R8"}
+    fake_receipt(root, "scripts/01_qc.py", exit_status=1, stamp="20991231T235959Z")   # a later, failed run
+    assert any(x.startswith("R8") and "failed" in x for x in G.check_report(root, rp).hard)
