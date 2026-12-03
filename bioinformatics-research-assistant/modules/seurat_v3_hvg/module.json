@@ -5,8 +5,12 @@
  "stage_id": "S03",
  "stage_name": "Normalization, Variance Stabilization & Feature Selection",
  "question_types": [],
- "answers": "Mandatory batch-aware HVG selection (2,000-5,000 genes) before PCA/integration so batch-specific genes do not dominate latent space.",
- "extends": [],
+ "answers": "Selects highly variable genes from raw counts (scanpy flavor seurat_v3, per batch with batch_key) before PCA or integration, so batch-specific genes do not dominate the latent space.",
+ "extends": [
+  "pca",
+  "harmony",
+  "scvi"
+ ],
  "input_contract": [
   "raw_counts"
  ],
@@ -18,22 +22,22 @@
  ],
  "ecosystem": "Hybrid",
  "package": {
-  "name": "Batch-Aware HVG Selection (seurat_v3 / deviance)",
+  "name": "scanpy",
   "url": "https://pypi.org/project/scanpy/",
-  "install": "",
+  "install": "pip install 'scanpy[leiden]'",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1016/j.cell.2019.05.031",
+  "pmid": "31178118",
+  "title": "Comprehensive Integration of Single-Cell Data",
+  "journal": "Cell",
+  "year": "2019"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1038/s41592-021-01336-8",
+  "finding": "Luecken et al. 2022 (68 method and preprocessing combinations, 13 atlas-level tasks): highly variable gene selection improves the performance of data integration methods.",
   "citation": "Luecken et al. Nat Methods 2022 (scIB); sc-best-practices 2026"
  },
  "pack_skill": "scanpy",
@@ -42,12 +46,15 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Author decision (research-protocol.md; restated in the module batch brief 2026-12-02; BRA lint S2): QC filtering runs before normalization."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1016/j.cell.2019.05.031 type journal-article; package.url HTTP 200"
  },
+ "notes": "Combined id. Tool 1: scanpy.pp.highly_variable_genes(flavor=\"seurat_v3\", batch_key=...), the variance-stabilizing selection of Seurat v3 (Stuart et al. 2019, the paper recorded here). Tool 2: deviance feature selection; paper doi:10.1186/s13059-019-1861-6 (Townes et al., Genome Biology 2019; Crossref journal-article, opened 2026-12-02; Crossref lists a correction, doi:10.1186/s13059-020-02109-w); package scry, https://bioconductor.org/packages/release/bioc/html/scry.html (HTTP 200 on 2026-12-02). The 2,000 to 5,000 gene range in the registry text was not checked against a source.",
  "registry": {
   "sub_role": "Feature Selection",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
