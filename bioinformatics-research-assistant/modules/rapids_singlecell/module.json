@@ -52,9 +52,9 @@
  },
  "author_decisions": [],
  "verified": {
-  "by": "build agent",
+  "by": "verify_evidence.py",
   "date": "2026-12-02",
-  "how": "DataCite record of doi:10.48550/arXiv.2603.02402 opened (resourceTypeGeneral Preprint, publisher arXiv, 2026); Crossref returns 404 because arXiv DOIs are registered with DataCite; package.url HTTP 200"
+  "how": "DataCite doi:10.48550/arXiv.2603.02402 type posted-content; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "GPU Scanpy Acceleration",
