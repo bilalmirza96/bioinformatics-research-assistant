@@ -29,7 +29,7 @@ Status is derived by the checker and written to the catalog, never to `module.js
 - `stub`: kind is `full`, `evidence_level` is `unverified`, and `code_source.url` and `code_source.licence` are
   both empty. A stub was seeded from the registry and awaits published code. Its label line is
   `BRA module (own; code from not yet recorded)`. Stubs are allowed so the catalog can be built batch by batch.
-  They are listed under "Stubs awaiting published code" and are never suggested.
+  They are listed under "Stubs awaiting published code". The suggester lists them last, marked "no published code yet", and never as a first choice.
 
 ## Fields of `module.json`
 
