@@ -5,8 +5,11 @@
  "stage_id": "S01",
  "stage_name": "Read Alignment, Quantification & Demultiplexing",
  "question_types": [],
- "answers": "Genotype-free or reference-SNP genetic demultiplexing of pooled donors and ground-truth cross-donor doublet detection.",
- "extends": [],
+ "answers": "Assigns cells of a pooled capture to donors from their genotypes, with or without reference genotypes, and calls cross-donor doublets.",
+ "extends": [
+  "htodemux_hashsolo",
+  "scdblfinder"
+ ],
  "input_contract": [
   "aligned_bam",
   "filtered_counts"
@@ -16,44 +19,49 @@
   "genetic_doublets"
  ],
  "contraindications": [
-  "Single-donor captures; datasets lacking BAM files."
+  "Single-donor captures.",
+  "No BAM file (souporcell needs the Cell Ranger BAM and barcodes).",
+  "Clusters are anonymous unless known genotypes are supplied.",
+  "Heavy: up to about 24 GB RAM for human, about twice the BAM size on disk, several hours (souporcell README).",
+  "More than 16 donors: use souporcell3 with k-harmonic means (README)."
  ],
  "ecosystem": "CLI",
  "package": {
-  "name": "Souporcell / Vireo",
-  "url": "",
-  "install": "",
+  "name": "souporcell / Vireo (vireoSNP)",
+  "url": "https://github.com/wheaton5/souporcell",
+  "install": "singularity pull --arch amd64 library://wheaton5/souporcell/souporcell:release",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41592-020-0820-1",
+  "pmid": "32366989",
+  "title": "Souporcell: robust clustering of single-cell RNA-seq data by genotype without reference genotypes",
+  "journal": "Nature Methods",
+  "year": "2020"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1186/s13059-024-03224-8",
+  "finding": "Neavin et al., Genome Biology 2024 (Demuxafy) evaluated genetic demultiplexing and doublet detecting methods and found that the consensus intersection of several methods improved singlet/doublet separation and donor assignment over single methods.",
   "citation": "Heumos et al. Nat Rev Genet 2023"
  },
  "pack_skill": null,
  "code_source": {
-  "url": "",
-  "licence": "",
-  "retrieved": ""
+  "url": "https://github.com/wheaton5/souporcell",
+  "licence": "MIT (souporcell LICENSE file). Vireo: Apache License 2.0 (vireo LICENSE file).",
+  "retrieved": "2026-12-02"
  },
  "author_decisions": [],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-020-0820-1 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Genetic Demultiplexing",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
- }
+ },
+ "notes": "Combined id: souporcell and Vireo. Second tool, Vireo: paper doi:10.1186/s13059-019-1865-2 (Huang et al., Genome Biology 2019, PMID 31836005); package URL https://pypi.org/project/vireoSNP/ (HTTP 200), install: pip install -U vireoSNP; manual at https://github.com/single-cell-genetics/vireo (doc/manual.rst). The souporcell README also lists the souporcell3 paper, doi:10.1093/bioinformatics/btag117 (Bioinformatics 2026, opened on Crossref). The Demuxafy abstract does not rank single tools; which tools it covered was not checked in the full text. The cellsnp-lite manual link in the Vireo docs returned HTTP 404 on 2026-12-02, so the genotyping step is named but not shown. Compiled with Python but not run."
 }
