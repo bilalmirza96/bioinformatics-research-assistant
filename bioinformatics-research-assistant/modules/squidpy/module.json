@@ -7,8 +7,13 @@
  "question_types": [
   "spatial_niche"
  ],
- "answers": "Core scverse spatial toolkit for spatial neighbor graphs, Moran's I / Geary's C spatially variable genes, co-occurrence, and neighborhood enrichment.",
- "extends": [],
+ "answers": "Builds spatial neighbour graphs and computes spatial statistics: spatially variable genes (Moran's I, Geary's C), neighbourhood enrichment, co-occurrence, ligand-receptor permutation tests. Use for the first spatial description of any dataset.",
+ "extends": [
+  "banksy_stagate_graphst",
+  "liana_plus",
+  "commot",
+  "spatialdata"
+ ],
  "input_contract": [
   "spatialdata_or_anndata"
  ],
@@ -22,19 +27,19 @@
  ],
  "ecosystem": "Python",
  "package": {
-  "name": "Squidpy",
+  "name": "squidpy",
   "url": "https://pypi.org/project/squidpy/",
-  "install": "",
+  "install": "pip install squidpy",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41592-021-01358-2",
+  "pmid": "35102346",
+  "title": "Squidpy: a scalable framework for spatial omics analysis",
+  "journal": "Nature Methods",
+  "year": "2022"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
   "doi": "",
   "finding": "",
@@ -46,16 +51,20 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Author decision (L032; BRA lint S3): every batch of p-values from spatial tests is BH-adjusted.",
+  "Unit of analysis (L029, D3): statistics computed on cells of one slide describe that slide; comparisons between conditions are made across patients or slides."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-021-01358-2 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Core Spatial Statistics",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://www.sc-best-practices.org/"
- }
+ },
+ "notes": "Install command from the Squidpy README. No independent benchmark recorded."
 }
