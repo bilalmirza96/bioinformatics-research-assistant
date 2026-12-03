@@ -5,8 +5,12 @@
  "stage_id": "S02",
  "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
  "question_types": [],
- "answers": "Mandatory tissue- and sample-adaptive outlier filtering (3-5 MAD on log1p total counts, n_genes, pct_mt) rather than fixed hard cutoffs.",
- "extends": [],
+ "answers": "Filters low-quality cells per sample with outlier thresholds in median absolute deviations (total counts, detected genes, mitochondrial fraction) instead of fixed cutoffs.",
+ "extends": [
+  "scdblfinder",
+  "shifted_log",
+  "analytic_pearson"
+ ],
  "input_contract": [
   "raw_counts"
  ],
@@ -14,26 +18,28 @@
   "qc_filtered_counts"
  ],
  "contraindications": [
-  "Never apply one global fixed MT% threshold across heterogeneous tissues or tumor vs normal without inspecting distributions."
+  "Never apply one fixed mitochondrial threshold across different tissues, or tumour and normal, without looking at the distributions.",
+  "Compute thresholds per sample, not on the pooled data.",
+  "Very stringent filtering can remove whole cell subpopulations with extreme properties (Germain et al. 2020)."
  ],
  "ecosystem": "Hybrid",
  "package": {
-  "name": "MAD-Adaptive Per-Sample QC (Scanpy/scater)",
+  "name": "Scanpy (MAD-based per-sample QC; scater in R)",
   "url": "https://pypi.org/project/scanpy/",
-  "install": "",
+  "install": "pip install scanpy",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1186/s13059-017-1382-0",
+  "pmid": "29409532",
+  "title": "SCANPY: large-scale single-cell gene expression data analysis",
+  "journal": "Genome Biology",
+  "year": "2018"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1186/s13059-020-02136-7",
+  "finding": "Germain et al., Genome Biology 2020 (pipeComp) compared MAD-based filters of increasing stringency: stricter filtering tended to raise clustering accuracy, but the gain plateaued and could turn harmful; most of the benefit came without very stringent filtering.",
   "citation": "Heumos et al. Nat Rev Genet 2023 (PMC10066026, Section 'Filtering low-quality cells and noise correction')"
  },
  "pack_skill": "bio-single-cell-preprocessing",
@@ -42,16 +48,19 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Author decision: QC filtering runs before normalization (BRA lint S2)."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1186/s13059-017-1382-0 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Adaptive Cell QC",
   "evidence_tier": "Tier1_IndependentLivingBenchmark",
   "evidence_status": "verified",
   "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
- }
+ },
+ "notes": "Combined id: the rule is a practice, not one package. Paper is the Scanpy paper its README asks users to cite. Second tool, scater (R): paper doi:10.1093/bioinformatics/btw777 (McCarthy et al., Bioinformatics 2017, PMID 28088763); package URL https://bioconductor.org/packages/release/bioc/html/scater.html (HTTP 200). The registry's source for the MAD rule is the best-practices review, doi:10.1038/s41576-023-00586-w (Heumos et al., Nature Reviews Genetics 2023; Crossref record opened, a review rather than a benchmark). The benchmark finding was read in the open full text (Europe PMC, PMC7465801)."
 }
