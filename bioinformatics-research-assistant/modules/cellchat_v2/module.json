@@ -7,36 +7,43 @@
  "question_types": [
   "cell_communication"
  ],
- "answers": "Pathway-level mass-action L-R communication with subunit/cofactor awareness and spatial extension (v2); rich comparative network visualization across conditions.",
- "extends": [],
+ "answers": "Scores ligand-receptor communication between labelled cell groups at pathway level (mass-action model that knows receptor subunits and cofactors) and compares the networks between conditions; version 2 adds spatial data.",
+ "extends": [
+  "liana_plus",
+  "nichenet_multinichenet",
+  "commot"
+ ],
  "input_contract": [
-  "log1p_matrix",
+  "normalized_expression",
   "cell_type_labels"
  ],
  "output_contract": [
   "pathway_lr_networks"
  ],
  "contraindications": [
-  "Single-method bias; cross-check top hits with LIANA+ consensus."
+  "Ligand-receptor co-expression motivates an experiment; it does not show signalling.",
+  "One method alone is not enough; cross-check the top pairs with a second method or the LIANA+ consensus (Liu 2022 advises at least two methods).",
+  "Needs cell-type labels; results change with label granularity and with group size.",
+  "Comparing conditions on pooled cells treats cells as replicates; state the number of donors per condition."
  ],
  "ecosystem": "R",
  "package": {
-  "name": "CellChat v2",
-  "url": "",
-  "install": "",
+  "name": "CellChat",
+  "url": "https://github.com/jinworks/CellChat",
+  "install": "devtools::install_github(\"jinworks/CellChat\")",
   "version_tested": ""
  },
  "paper": {
-  "doi": "",
-  "pmid": "",
-  "title": "",
-  "journal": "",
-  "year": ""
+  "doi": "10.1038/s41596-024-01045-4",
+  "pmid": "39289562",
+  "title": "CellChat for systematic analysis of cell–cell communication from single-cell transcriptomics",
+  "journal": "Nature Protocols",
+  "year": "2025"
  },
- "evidence_level": "unverified",
+ "evidence_level": "peer_reviewed",
  "benchmark": {
-  "doi": "",
-  "finding": "",
+  "doi": "10.1186/s13059-022-02783-y",
+  "finding": "Liu, Sun and Wang (Genome Biol 2022) scored 16 cell-cell interaction tools against spatial distance on 15 simulated and 5 real datasets: CellChat, CellPhoneDB, NicheNet and ICELLNET did better overall, tools disagreed widely, and the authors advise using at least two methods. Published before the current release of this tool.",
   "citation": "Jin et al. Nat Protoc 2025"
  },
  "pack_skill": "bio-single-cell-cell-communication",
@@ -45,16 +52,19 @@
   "licence": "",
   "retrieved": ""
  },
- "author_decisions": [],
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
  "verified": {
-  "by": "",
-  "date": "",
-  "how": ""
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41596-024-01045-4 type journal-article; package.url HTTP 200"
  },
  "registry": {
   "sub_role": "Pathway-Aware CCC",
   "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
   "evidence_status": "unverified",
   "source_url": "https://www.sc-best-practices.org/"
- }
+ },
+ "notes": "The README asks users of CellChat v2 to cite the Nature Protocols paper (paper.doi). First CellChat paper: Jin et al., Nat Commun 2021, doi:10.1038/s41467-021-21246-9 (Crossref journal-article, opened 2026-12-02). Package licence GPL-3 (DESCRIPTION, version 2.2.0.9001 on 2026-12-02). The README now also announces CellChat v3 (SpatialCellChat) in a separate repository; this module is v2. The Liu 2022 benchmark predates v2."
 }
