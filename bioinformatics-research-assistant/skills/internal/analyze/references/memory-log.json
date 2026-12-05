@@ -1,6 +1,6 @@
 {
   "_schema_version": "1.0",
-  "_description": "BioMedAgent self-evolving memory log. Each entry records a successful analysis pattern \u2014 tools, workflow, code, and performance metrics. Claude reads this before starting new analyses to reuse proven approaches and avoid past failures.",
+  "_description": "BioMedAgent self-evolving memory log. Each entry records a successful analysis pattern — tools, workflow, code, and performance metrics. Claude reads this before starting new analyses to reuse proven approaches and avoid past failures.",
   "_usage": "Before Phase 1 Step 4 (ToolScorer), search this log for entries matching the current task_category and task_subclass. If a match exists, use its tool_scores, workflow_stages, and code_patterns as a starting point instead of scoring from scratch.",
   "entries": [
     {
@@ -27,13 +27,13 @@
       "workflow_stages": [
         "Load data and identify target column",
         "Encode categoricals with LabelEncoder, fill NaN with median",
-        "Train/test split (80/20) \u2192 save train.csv, test.csv",
-        "Feature selection with SelectKBest(f_classif, k=min(10, n_features)) \u2192 save feature_selected.csv",
+        "Train/test split (80/20) → save train.csv, test.csv",
+        "Feature selection with SelectKBest(f_classif, k=min(10, n_features)) → save feature_selected.csv",
         "StandardScaler on selected features",
         "Train 3 classifiers: RandomForest(n_jobs=-1), SVC(max_iter=500, probability=True), LogisticRegression(max_iter=500)",
-        "Save predictions per classifier \u2192 {name}_predictions.csv",
-        "Compute accuracy + f1 per classifier \u2192 classification_results.csv",
-        "ROC curve for best classifier \u2192 roc_curve.png"
+        "Save predictions per classifier → {name}_predictions.csv",
+        "Compute accuracy + f1 per classifier → classification_results.csv",
+        "ROC curve for best classifier → roc_curve.png"
       ],
       "code_patterns": {
         "performance_critical": "Limit to 3 classifiers. Always n_jobs=-1 on RF. Always max_iter=500 on SVM/LR. StandardScaler before SVM/LR. Save after EACH model.",
@@ -43,7 +43,7 @@
       "failure_history": [
         {
           "what_failed": "Running 5+ classifiers including AdaBoost and GradientBoosting",
-          "why": "Timeout at 120s \u2014 too many models on large dataset",
+          "why": "Timeout at 120s — too many models on large dataset",
           "fix": "Reduced to 3 classifiers, added n_jobs=-1"
         }
       ],
@@ -73,13 +73,13 @@
       "workflow_stages": [
         "Load data and identify target column",
         "Encode categoricals, fill NaN with median",
-        "Train/test split (80/20) \u2192 save train.csv, test.csv",
-        "Feature selection with SelectKBest(f_regression) \u2192 save feature_selected.csv",
+        "Train/test split (80/20) → save train.csv, test.csv",
+        "Feature selection with SelectKBest(f_regression) → save feature_selected.csv",
         "StandardScaler on selected features",
         "Train 3 regressors: RandomForestRegressor(n_jobs=-1), SVR(max_iter=500), LinearRegression",
-        "Save predictions per regressor \u2192 {name}_predictions.csv",
-        "Compute RMSE, R2, MAE per regressor \u2192 regression_results.csv",
-        "Scatter plot actual vs predicted for best model \u2192 regression_plot.png"
+        "Save predictions per regressor → {name}_predictions.csv",
+        "Compute RMSE, R2, MAE per regressor → regression_results.csv",
+        "Scatter plot actual vs predicted for best model → regression_plot.png"
       ],
       "code_patterns": {
         "performance_critical": "Limit to 3 regressors. SVR(max_iter=500) prevents hang. StandardScaler required for SVR.",
@@ -117,17 +117,17 @@
       "workflow_stages": [
         "Load data, select numeric columns, encode categoricals",
         "StandardScaler on all features",
-        "K-Means(n_clusters=N, n_init=10) \u2192 save kmeans_result.csv",
-        "AgglomerativeClustering(n_clusters=N) \u2192 save hierarchical_result.csv",
-        "DBSCAN with auto-eps from NearestNeighbors \u2192 save dbscan_result.csv",
+        "K-Means(n_clusters=N, n_init=10) → save kmeans_result.csv",
+        "AgglomerativeClustering(n_clusters=N) → save hierarchical_result.csv",
+        "DBSCAN with auto-eps from NearestNeighbors → save dbscan_result.csv",
         "Silhouette score for each method",
-        "PCA(n_components=2) \u2192 scatter plot colored by cluster \u2192 clustering_visualization.png",
-        "Summary table \u2192 clustering_results.csv"
+        "PCA(n_components=2) → scatter plot colored by cluster → clustering_visualization.png",
+        "Summary table → clustering_results.csv"
       ],
       "code_patterns": {
         "n_clusters_detection": "Parse 'N classes' or 'N groups' from question. Default to 3.",
         "dbscan_eps": "Use NearestNeighbors(n_neighbors=5), eps = 90th percentile of k-distances",
-        "silhouette_guard": "Check n_clusters > 1 before computing silhouette. DBSCAN with 1 cluster \u2192 silhouette = -1"
+        "silhouette_guard": "Check n_clusters > 1 before computing silhouette. DBSCAN with 1 cluster → silhouette = -1"
       },
       "failure_history": [],
       "milestones_achieved": "3/3",
@@ -151,13 +151,13 @@
       },
       "workflow_stages": [
         "Load data, identify item column and transaction/member ID column",
-        "Group by transaction ID \u2192 list of items per transaction",
-        "TransactionEncoder \u2192 binary matrix",
-        "Apriori(min_support=0.01) \u2192 save frequent_itemsets.csv",
-        "association_rules(metric='confidence', min_threshold=0.1) \u2192 save association_rules.csv"
+        "Group by transaction ID → list of items per transaction",
+        "TransactionEncoder → binary matrix",
+        "Apriori(min_support=0.01) → save frequent_itemsets.csv",
+        "association_rules(metric='confidence', min_threshold=0.1) → save association_rules.csv"
       ],
       "code_patterns": {
-        "library": "mlxtend \u2014 install with pip if missing",
+        "library": "mlxtend — install with pip if missing",
         "column_detection": "Item column: look for 'item', 'description', 'product'. Transaction column: look for 'member', 'transaction', 'id'.",
         "frozenset_handling": "Convert frozenset to sorted comma-separated string before saving to CSV"
       },
@@ -186,8 +186,8 @@
         "Check torch.cuda.is_available() for GPU",
         "Build MiniUNet (encoder-decoder with Conv2d/ConvTranspose2d)",
         "If images found: load, resize to 64x64, normalize",
-        "Forward pass \u2192 threshold at 0.5 \u2192 save segmentation_result.png",
-        "Save model weights \u2192 model.pth"
+        "Forward pass → threshold at 0.5 → save segmentation_result.png",
+        "Save model weights → model.pth"
       ],
       "code_patterns": {
         "archive_handling": "ALWAYS extract .tar.gz BEFORE any other processing. Use tarfile.open(f, 'r:gz')",
@@ -225,7 +225,7 @@
         "Identify numeric value column",
         "For each group: scipy.stats.probplot(data, dist='norm', plot=ax)",
         "Subplots: 1 per group, side by side",
-        "Save \u2192 qq_plot.png"
+        "Save → qq_plot.png"
       ],
       "code_patterns": {
         "group_column_detection": "Search question for column names that appear in df.columns. Check for 'group', 'genotype', 'type', 'sex', 'treatment'.",
@@ -254,16 +254,16 @@
         "pd.crosstab with margins=True for totals",
         "pd.crosstab with normalize='all' for proportions",
         "Combine: counts + ' (' + percentages + '%)'",
-        "Save \u2192 cross_tabulation.csv"
+        "Save → cross_tabulation.csv"
       ],
       "code_patterns": {
-        "routing_critical": "Trigger on 'cross-tabulation', 'crosstab', 'contingency table', 'proportions', 'frequency table' \u2014 check BOTH question AND milestones for these keywords",
+        "routing_critical": "Trigger on 'cross-tabulation', 'crosstab', 'contingency table', 'proportions', 'frequency table' — check BOTH question AND milestones for these keywords",
         "weighted_crosstab": "If data has a Freq/Count column, use pd.crosstab(values=df['Freq'], aggfunc='sum')",
         "proportion_format": "Round to 1 decimal, format as 'N (X.X%)'"
       },
       "failure_history": [
         {
-          "what_failed": "Question didn't contain 'crosstab' keyword \u2014 only the milestone did",
+          "what_failed": "Question didn't contain 'crosstab' keyword — only the milestone did",
           "why": "Routing only checked question text, not milestones",
           "fix": "Check combined text (question + milestones) for routing keywords"
         }
@@ -293,11 +293,11 @@
         "Select numeric columns, encode categoricals with LabelEncoder",
         "Drop NaN rows",
         "CoxPHFitter().fit(df, duration_col=time_col, event_col=status_col)",
-        "cph.plot() \u2192 forest_plot.png",
-        "cph.summary \u2192 cox_results.csv"
+        "cph.plot() → forest_plot.png",
+        "cph.summary → cox_results.csv"
       ],
       "code_patterns": {
-        "library": "lifelines \u2014 install with pip if missing",
+        "library": "lifelines — install with pip if missing",
         "column_detection": "Time: 'time', 'survival_time', 'duration'. Event: 'status', 'event', 'dead', 'censored'.",
         "forest_plot": "cph.plot(ax=ax) draws the forest plot automatically. Add ax.axvline(x=0) for reference line."
       },
@@ -323,7 +323,7 @@
         "Identify group column and numeric value column",
         "For each group: ax.fill_between() + ax.plot() for line overlay",
         "Legend, axis labels, title",
-        "Save \u2192 area_plot.png"
+        "Save → area_plot.png"
       ],
       "code_patterns": {
         "fill_between": "ax.fill_between(range(len(data)), data, alpha=0.5, label=grp)"
@@ -349,7 +349,7 @@
         "Load data",
         "Identify label column ('labels', 'category', 'name') and value column ('values', 'count', 'freq')",
         "ax.pie(values, labels=labels, autopct='%1.1f%%', startangle=90)",
-        "Save \u2192 pie_chart.png"
+        "Save → pie_chart.png"
       ],
       "code_patterns": {
         "autopct": "Always include autopct='%1.1f%%' for percentage display"
@@ -379,11 +379,11 @@
         "For each group: data.plot.kde(ax=ax, label=grp)",
         "Legend, axis labels",
         "Check milestone for output format (JPG vs PNG)",
-        "Save \u2192 density_plot.{ext}"
+        "Save → density_plot.{ext}"
       ],
       "code_patterns": {
         "format_detection": "If milestones mention 'jpg format', save as .jpg. If 'png format', save as .png. Default: .png",
-        "kde": "Use DataFrame.plot.kde() \u2014 simpler than seaborn.kdeplot for basic density"
+        "kde": "Use DataFrame.plot.kde() — simpler than seaborn.kdeplot for basic density"
       },
       "failure_history": [],
       "milestones_achieved": "2/2",
@@ -413,7 +413,7 @@
         "ax.barh(range(n), zscores, color=colors)",
         "ax.axvline(x=0) for center reference",
         "Y-tick labels from first text column (car name, etc.)",
-        "Save \u2192 deviation_plot.png"
+        "Save → deviation_plot.png"
       ],
       "code_patterns": {
         "label_column": "Use first non-numeric column for y-axis labels. Truncate long labels.",
@@ -451,8 +451,8 @@
         "If Python fallback needed: use lifelines.KaplanMeierFitter"
       ],
       "code_patterns": {
-        "r_preferred_because": "survminer produces publication-ready KM plots with integrated risk tables, confidence bands, p-values, and median survival lines \u2014 lifelines cannot match this",
-        "python_fallback": "lifelines.KaplanMeierFitter + lifelines.statistics.logrank_test \u2014 functional but not publication quality",
+        "r_preferred_because": "survminer produces publication-ready KM plots with integrated risk tables, confidence bands, p-values, and median survival lines — lifelines cannot match this",
+        "python_fallback": "lifelines.KaplanMeierFitter + lifelines.statistics.logrank_test — functional but not publication quality",
         "data_interchange": "Save CSV from Python, read in R, save results as CSV, pick up in Python",
         "output_format": "Always PDF for R survival plots (vector graphics, publication standard)"
       },
@@ -572,8 +572,8 @@
       ],
       "code_patterns": {
         "r_preferred_because": "clusterProfiler has built-in access to GO, KEGG, Reactome, MSigDB databases and produces publication-quality enrichment plots. gseapy works but has fewer built-in databases.",
-        "python_fallback": "gseapy.enrichr() or gseapy.gsea() \u2014 functional but fewer plot options",
-        "gene_id_types": "ENSEMBL, ENTREZID, SYMBOL \u2014 use bitr() to convert between them",
+        "python_fallback": "gseapy.enrichr() or gseapy.gsea() — functional but fewer plot options",
+        "gene_id_types": "ENSEMBL, ENTREZID, SYMBOL — use bitr() to convert between them",
         "organism_dbs": "org.Hs.eg.db (human), org.Mm.eg.db (mouse), org.Rn.eg.db (rat)"
       },
       "failure_history": [],
@@ -620,6 +620,42 @@
       ],
       "milestones_achieved": "N/A (R seed pattern)",
       "execution_time_seconds": 120
+    },
+    {
+      "id": "mtme_stage7_2026-12-05",
+      "timestamp": "2026-12-05T20:44:51Z",
+      "task_category": "B",
+      "task_subclass": "Bulk signature vs ICI response, multi-cohort meta-analysis",
+      "question_signature": "reproduce published signature AUCs, then pool per-cohort logistic OR of a marker across public melanoma anti-PD-1 cohorts",
+      "tools_used": [
+        "pandas",
+        "scikit-learn",
+        "scipy",
+        "statsmodels",
+        "metafor"
+      ],
+      "tool_scores": {
+        "reproduction_gate": 10,
+        "per_cohort_logit": 9,
+        "metafor_pool": 10
+      },
+      "workflow_stages": [
+        "Freeze one pre-treatment sample per patient in intake",
+        "Reproduce source-paper table first (pipeline gate)",
+        "z-score within cohort over analytic samples only",
+        "Logit per cohort; cross-check ORs with R glm",
+        "metafor DL primary, REML+KH and leave-one-out as sensitivity"
+      ],
+      "code_patterns": {
+        "liu_scores": "geometric mean of TPM + 0.01 (Fehrenbacher, Huang, Roh, Rooney); Davoli = mean of per-gene ranks across all 121 samples; bold genes in Supp. Table 6c are excluded",
+        "gide_scale": "cBioPortal iAtlas Gide is already log2 upper-quartile; do not log again",
+        "registry": "bra_registry.py upsert-batch needs a JSON LIST of payloads, not a dict wrapper"
+      },
+      "failure_history": [
+        "upsert-batch failed on a dict file ('str' has no attribute 'get'); write a separate list file",
+        "Result: Gate C failed (pooled CXCL9 OR 1.77, 0.88-3.54, I2 77%); a single dominant cohort (Gide) drives heterogeneity"
+      ],
+      "outcome": "Gate B exact match; Gate C fail under frozen rule"
     }
   ]
 }
