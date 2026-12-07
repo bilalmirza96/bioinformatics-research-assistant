@@ -489,6 +489,27 @@
    "promoted_to": "tools/bra_gate.py intake",
    "promoted_date": "2026-12-02",
    "origin": "BRA"
+  },
+  {
+   "id": "BRA-L004-measure-before-splitting-a-run",
+   "date_added": "2026-12-07",
+   "originating_session": "Translational/Metastatic-TME-Atlas, phase1_tumour_calling inferCNV pass 1 and pass 2 (D-2026-12-06-04, D-2026-12-07-02)",
+   "category": "Compute planning",
+   "trigger_patterns": [
+    "two passes",
+    "split the run",
+    "timing test",
+    "run time",
+    "HMM",
+    "Bayesian filter",
+    "checkpoint",
+    "rerun",
+    "pass 2"
+   ],
+   "lesson": "inferCNV was split into a fast pass (HMM off) and a later HMM pass. The split rested on one unfinished timing run: 297 cells still running after 24 min on a VM shared with scATOMIC. Measured later on a free core, the same library took 55 s with HMM and Bayes, 3 to 4 times pass 1. The pass-1 script also deleted inferCNV's checkpoint folder, so pass 2 could not resume and repeated about 179 core-hours.",
+   "action": "Before splitting a run into stages: (1) time at least 3 library sizes to completion on a machine with no other jobs; an unfinished or shared-core run is not evidence. (2) Write the cost of one run against the split, with the repeated work, in the decision entry. (3) When a later stage is planned, keep the checkpoints it can resume from, or record why not and what that repeat costs.",
+   "deprecated": false,
+   "origin": "BRA"
   }
  ]
 }
