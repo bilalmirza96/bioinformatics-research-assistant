@@ -1,0 +1,68 @@
+{
+ "id": "glue_diagonal",
+ "name": "GLUE (scglue)",
+ "kind": "pointer",
+ "stage_id": "S13",
+ "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+ "question_types": [
+  "multiomic_regulation"
+ ],
+ "answers": "Integrates unpaired single-cell RNA and ATAC (or methylation) data through a prior graph that links genes to regulatory regions, and infers regulatory links; use when the modalities come from different cells.",
+ "extends": [
+  "scenic_plus",
+  "celloracle",
+  "snapatac2_archr_signac"
+ ],
+ "input_contract": [
+  "raw_counts",
+  "scatac_peak_matrix",
+  "genomic_prior_graph"
+ ],
+ "output_contract": [
+  "diagonal_joint_latent"
+ ],
+ "contraindications": [
+  "Not needed when paired 10x Multiome is available (use MultiVI/WNN instead)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "scglue",
+  "url": "https://pypi.org/project/scglue/",
+  "install": "pip install scglue  # or: conda install -c conda-forge -c bioconda scglue",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41587-022-01284-4",
+  "pmid": "35501393",
+  "title": "Multi-omics single-cell data integration and regulatory inference with graph-linked embedding",
+  "journal": "Nature Biotechnology",
+  "year": "2022"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Cao & Gao Nat Biotechnol 2022"
+ },
+ "pack_skill": "bio-single-cell-multimodal-integration",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author decision 2026-12-02 (brief): count models take raw counts. GLUE models raw counts with a negative binomial (GLUE tutorial, docs/training.ipynb: configure_dataset(rna, \"NB\", use_layer=\"counts\"))."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-022-01284-4 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Unpaired Diagonal Integration",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "Install commands from the GLUE README (https://github.com/gao-lab/GLUE), opened 2026-12-02. Lead only, not recorded as a benchmark: Liu et al., Nat Methods 2025, doi:10.1038/s41592-025-02856-3 (multitask benchmark of multimodal integration methods); its abstract names no ranking and the full text was not read."
+}

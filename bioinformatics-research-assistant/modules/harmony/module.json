@@ -1,0 +1,68 @@
+{
+ "id": "harmony",
+ "name": "Harmony",
+ "kind": "pointer",
+ "stage_id": "S05",
+ "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+ "question_types": [
+  "atlas_mapping"
+ ],
+ "answers": "Fast CPU batch correction of a PCA embedding; the first method to try for simple to moderate batch effects, and the simple baseline before deep models. Returns an embedding, not corrected counts.",
+ "extends": [
+  "scib_metrics",
+  "symphony",
+  "leiden"
+ ],
+ "input_contract": [
+  "pca_embedding",
+  "batch_key"
+ ],
+ "output_contract": [
+  "integrated_latent_space"
+ ],
+ "contraindications": [
+  "Returns a corrected embedding only; it does not output corrected counts.",
+  "On complex atlas-level tasks the scIB benchmark names scANVI, Scanorama, scVI and scGen as the methods that perform well (Luecken 2022)."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "harmony",
+  "url": "https://cran.r-project.org/package=harmony",
+  "install": "install.packages(\"harmony\")",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41592-019-0619-0",
+  "pmid": "31740819",
+  "title": "Fast, sensitive and accurate integration of single-cell data with Harmony",
+  "journal": "Nature Methods",
+  "year": "2019"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "10.1186/s13059-019-1850-9",
+  "finding": "Tran et al. 2020 (14 methods, five scenarios): Harmony, LIGER and Seurat 3 are the recommended methods; Harmony is recommended as the first to try because of its much shorter runtime.",
+  "citation": "Luecken et al. Nat Methods 2022 (scIB); Heumos et al. 2023"
+ },
+ "pack_skill": "bio-single-cell-batch-integration",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-019-0619-0 type journal-article; package.url HTTP 200"
+ },
+ "notes": "Python port: harmonypy, https://pypi.org/project/harmonypy/ (pip install harmonypy; HTTP 200 on 2026-12-02); its README asks users to cite Korsunsky et al. 2019 and also names a Harmony2 preprint, doi:10.64898/2026.03.16.711825 (not opened). A second benchmark, Luecken et al. 2022 (doi:10.1038/s41592-021-01336-8, opened), does not name Harmony among its top methods on complex tasks.",
+ "registry": {
+  "sub_role": "Fast Linear-Embedding Integration",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

@@ -1,0 +1,66 @@
+{
+ "id": "starsolo",
+ "name": "STARsolo",
+ "kind": "pointer",
+ "stage_id": "S01",
+ "stage_name": "Read Alignment, Quantification & Demultiplexing",
+ "question_types": [],
+ "answers": "Open-source STAR mode that maps and counts droplet scRNA-seq reads and returns a BAM plus spliced and unspliced counts; use it in place of Cell Ranger.",
+ "extends": [
+  "cellbender",
+  "souporcell",
+  "dropletqc_miqc",
+  "scvelo_velovi"
+ ],
+ "input_contract": [
+  "raw_fastq",
+  "reference_genome"
+ ],
+ "output_contract": [
+  "unfiltered_droplets",
+  "spliced_unspliced_counts",
+  "aligned_bam"
+ ],
+ "contraindications": [
+  "Starting from pre-computed count matrices/.h5ad; low-RAM machines (<32 GB)."
+ ],
+ "ecosystem": "CLI",
+ "package": {
+  "name": "STAR (STARsolo mode)",
+  "url": "https://github.com/alexdobin/STAR",
+  "install": "Download a release from https://github.com/alexdobin/STAR/releases and run `make STAR` in STAR/source (README); pre-compiled executables are in the repository's bin folder.",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1101/2021.05.05.442755",
+  "pmid": "",
+  "title": "STARsolo: accurate, fast and versatile mapping/quantification of single-cell and single-nucleus RNA-seq data",
+  "journal": "bioRxiv",
+  "year": "2021"
+ },
+ "evidence_level": "preprint",
+ "benchmark": {
+  "doi": "10.1093/gigascience/giac001",
+  "finding": "Bruning et al., GigaScience 2022 compared Cell Ranger 6, STARsolo, Kallisto, Alevin and Alevin-fry on three 10x datasets: STARsolo, Cell Ranger 6, Alevin-fry and Alevin gave similar gene sets and runtimes differed strongly; Kallisto reported the most cells, with extra low-content cells and likely mapping artefacts.",
+  "citation": "Heumos et al. Nat Rev Genet 2023"
+ },
+ "pack_skill": "bio-read-alignment-star-alignment",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1101/2021.05.05.442755 type posted-content; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Splice-Aware Alignment",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ },
+ "notes": "Paper is the STARsolo bioRxiv preprint (Kaminow, Yunusov and Dobin 2021); its Crossref record lists no journal version and PubMed has no record, so the level is preprint. The STAR README points to the STAR aligner paper (PubMed 23104886) instead; that DOI was not opened. The pack skill bio-read-alignment-star-alignment covers STAR alignment; check that it shows the --soloType options before relying on it for STARsolo (docs/STARsolo.md in the STAR repository)."
+}

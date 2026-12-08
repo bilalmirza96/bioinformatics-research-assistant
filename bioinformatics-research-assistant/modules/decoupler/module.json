@@ -1,0 +1,70 @@
+{
+ "id": "decoupler",
+ "name": "decoupleR (ULM / CollecTRI / PROGENy)",
+ "kind": "full",
+ "stage_id": "S08",
+ "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+ "question_types": [
+  "pathway_program"
+ ],
+ "answers": "Scores transcription factor and pathway activity from expression or DE statistics with a prior network (CollecTRI, PROGENy) and a chosen statistic (ULM); also builds donor-level pseudobulk.",
+ "extends": [
+  "pyscenic",
+  "spectra",
+  "cnmf",
+  "cox_lifelines",
+  "gsva_ssgsea_scoring"
+ ],
+ "input_contract": [
+  "log1p_matrix_or_de_stats"
+ ],
+ "output_contract": [
+  "tf_pathway_activities"
+ ],
+ "contraindications": [
+  "Prior-knowledge-dependent; cannot discover novel unannotated regulons.",
+  "The prior networks are downloaded from OmniPath at run time (network needed); the resources carry their own licences (decoupler tutorial omnipath/licenses).",
+  "decoupler 2 needs Python 3.12 or newer (decoupler README). The R package decoupleR is deprecated in favour of the Python package (decoupler README)."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "decoupler",
+  "url": "https://pypi.org/project/decoupler/",
+  "install": "pip install decoupler",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1093/bioadv/vbac016",
+  "pmid": "36699385",
+  "title": "decoupleR: ensemble of computational methods to infer biological activities from omics data",
+  "journal": "Bioinformatics Advances",
+  "year": "2022"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Badia-i-Mompel et al. Bioinform Adv 2022; sc-best-practices 2026"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/scverse/decoupler-tutorials",
+  "licence": "BSD-3-Clause (LICENSE of scverse/decoupler; the tutorials repository is also BSD-3-Clause per GitHub)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author decision (module batch brief 2026-12-02; BRA lint S9, L029): differential expression between conditions is tested at the donor level, by pseudobulk or a donor-level mixed model, never by a cell-level test across conditions."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1093/bioadv/vbac016 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "TF & Pathway Activity Inference",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ },
+ "notes": "The paper's own benchmark found the univariate linear model (ULM) best among its methods (stated in the decoupler tutorial); that is an author benchmark, so benchmark.doi stays empty. Example follows decoupler-tutorials scell/rna_psbk.ipynb (decoupler 2 API: dc.pp, dc.mt, dc.op). It also calls PyDESeq2 (doi:10.1093/bioinformatics/btad547) as the tutorial does. example.py was syntax-checked with Python's ast parser but not run: decoupler is not installed on the build machine, so package.version_tested is empty."
+}

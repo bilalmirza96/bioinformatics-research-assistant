@@ -35,5 +35,23 @@ For every raw file record `path` (inside the project), `sha256`, and `copied_fro
 Inline Python to inspect metadata is fine here; analysis scripts under `scripts/` are blocked by the guard
 until the design is approved.
 
-## 4. Gate
-Run `bra_gate.py intake`. Fix every HARD finding; answer every warning in the project CLAUDE.md. Next: design.
+## 4. Inspect each input (what the file is, read from the file)
+Run once per matrix file or folder in `data/raw/`:
+`python3 <plugin>/tools/bra_inspect.py <project>/data/raw/<file or folder> --root <project> [--donor-key <obs column>]`
+- It reads `.h5ad`, a 10x or Space Ranger folder, a 10x `.h5` and a CSV/TSV counts table: headers and a sample
+  only, never a whole matrix. It writes `bra/inspection.json`: layers, count provenance, cells, genes, donor key
+  and cells per donor, mito prefix (`MT-` or `mt-`), spatial platform, bin size in micrometres, coordinates.
+- Every fact is `observed` (read from the data), `declared` (taken from a column or folder name) or `unknown`.
+  Whole-number values are evidence of raw counts, not proof. Do not edit the file by hand; an unknown fact stays
+  unknown until a source settles it. Name the donor column with `--donor-key` when the tool finds none.
+- An `.rds` file is not read (it would load the whole object). Run this R recipe (Seurat object; needs R with
+  SeuratObject and jsonlite), then pass its JSON: `bra_inspect.py data/raw/<obj>.rds --root <project> --r-facts bra/r_facts.json`.
+  Facts from the recipe are recorded as `declared`.
+  ```
+  Rscript -e 'a <- commandArgs(TRUE); o <- readRDS(a[1]); m <- SeuratObject::LayerData(o, layer = "counts"); set.seed(42); v <- m@x[sample.int(length(m@x), min(20000, length(m@x)))]; g <- rownames(o); jsonlite::write_json(list(count_provenance = if (all(v == round(v)) && min(v) >= 0) "integer" else "non_integer", n_cells = ncol(o), n_genes = nrow(o), layers = SeuratObject::Layers(o), mito_prefix = if (any(startsWith(g, "MT-"))) "MT-" else if (any(startsWith(g, "mt-"))) "mt-" else NULL), a[2], auto_unbox = TRUE, null = "null")' data/raw/<obj>.rds bra/r_facts.json
+  ```
+- Check the contract: `python3 <plugin>/tools/bra_gate.py inspect --root <project>`. An unknown fact does not
+  stop the project. It blocks only the methods that need it (analyze rule 11).
+
+## 5. Gate
+Run `bra_gate.py intake`. Fix every HARD finding; answer every warning in the project CLAUDE.md. Next: question.

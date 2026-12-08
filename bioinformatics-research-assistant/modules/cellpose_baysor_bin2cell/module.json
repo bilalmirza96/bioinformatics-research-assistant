@@ -1,0 +1,67 @@
+{
+ "id": "cellpose_baysor_bin2cell",
+ "name": "Cellpose / Baysor / Bin2Cell",
+ "kind": "pointer",
+ "stage_id": "S14",
+ "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+ "question_types": [
+  "spatial_niche"
+ ],
+ "answers": "Turns images, transcripts or 2 um bins into cells: Cellpose segments nuclei or cells in images, Baysor segments from transcript positions (Xenium, MERFISH, CosMx), Bin2cell groups Visium HD 2 um bins into cells. Run before any cell-level spatial analysis.",
+ "extends": [
+  "squidpy",
+  "spatialdata",
+  "banksy_stagate_graphst",
+  "celltypist"
+ ],
+ "input_contract": [
+  "spatial_images_or_subcellular_bins"
+ ],
+ "output_contract": [
+  "segmented_single_cells"
+ ],
+ "contraindications": [
+  "Do not apply spot-deconvolution tools to raw 2um Visium HD bins before cell aggregation."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "cellpose",
+  "url": "https://pypi.org/project/cellpose/",
+  "install": "python -m pip install cellpose",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41592-020-01018-x",
+  "pmid": "33318659",
+  "title": "Cellpose: a generalist algorithm for cellular segmentation",
+  "journal": "Nature Methods",
+  "year": "2020"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Petukhov et al. Nat Biotechnol 2022; Polanski et al. Bioinformatics 2024 (Bin2Cell)"
+ },
+ "pack_skill": "bio-spatial-transcriptomics-high-resolution-binning",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "BRA lint S15 (review 2026-11-29; restated in the 2026-12-02 build brief): spot deconvolution never runs on raw 2 um Visium HD bins; aggregate bins (8 or 16 um) or segment them into cells first."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-020-01018-x type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Segmentation & Subcellular Binning",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "Combined id (three tools). paper is Cellpose. Baysor: doi:10.1038/s41587-021-01044-w (Petukhov et al., Nat Biotechnol 2021, PMID 34650268), https://github.com/kharchenkolab/Baysor (Linux binary from releases, or Julia package). Bin2cell: doi:10.1093/bioinformatics/btae546 (Polanski et al., Bioinformatics 2024, PMID 39250728), https://pypi.org/project/bin2cell/ (pip install bin2cell). All three DOIs are Crossref journal-article, opened 2026-12-02. The pack skill bio-spatial-transcriptomics-high-resolution-binning mentions Cellpose and bin2cell but not Baysor (grep 2026-12-02). Cellpose runs faster on a GPU and downloads model weights on first use."
+}

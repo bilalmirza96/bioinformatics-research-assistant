@@ -1,0 +1,79 @@
+{
+ "id": "scprint2",
+ "name": "scPRINT-2",
+ "kind": "full",
+ "stage_id": "S06",
+ "stage_name": "Cell Type Annotation & Foundation Model Representations",
+ "question_types": [
+  "cell_state_discovery",
+  "atlas_mapping"
+ ],
+ "answers": "Single-cell foundation model pretrained on about 350 million cells from 16 species; zero-shot cell embeddings, label prediction, denoising and gene-network inference, to be compared with a PCA baseline.",
+ "extends": [
+  "scib_metrics",
+  "scvi",
+  "pca",
+  "celltypist",
+  "popv",
+  "pyscenic"
+ ],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "fm_embeddings",
+  "denoised_counts",
+  "predicted_cell_types",
+  "inferred_grn"
+ ],
+ "contraindications": [
+  "Preprint only; no independent benchmark recorded.",
+  "Never deploy zero-shot without comparing against HVG+PCA or scVI on the target cohort (BRA lint S13).",
+  "Needs a lamin.ai (LaminDB) instance set up locally for ontologies, and a checkpoint download from Hugging Face.",
+  "Runs without a GPU but slowly (README); the embed command also runs PCA and UMAP and can need a lot of RAM (README).",
+  "GPL-3 code: call it, do not copy it into BRA."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "scprint2",
+  "url": "https://github.com/cantinilab/scPRINT-2",
+  "install": "uv pip install scprint2  # then: lamin init --storage ./testdb --name testdb --modules bionty; scprint2 easy_setup",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.64898/2025.12.11.693702",
+  "pmid": "",
+  "title": "scPRINT-2: Towards the next-generation of cell foundation models and benchmarks",
+  "journal": "bioRxiv",
+  "year": "2025"
+ },
+ "evidence_level": "preprint",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Kalfon, Peyre & Cantini bioRxiv 2025.12.11.693702 (v3 Posted Feb 11, 2026, doi:10.64898/2025.12.11.693702)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/cantinilab/scPRINT-2",
+  "licence": "GPL-3.0-or-later (repository LICENSE is GPL version 3; pyproject.toml says GPL-3.0-or-later). The PyPI record for scprint2 1.0.3 states MIT; the two disagree and the repository is taken as the stated licence.",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "BRA lint S13 (methods review 2026-11-29, restated in the build brief 2026-12-02): foundation-model embeddings are compared with a simple baseline (HVG+PCA, Harmony or scVI) on the same cells with the same downstream classifier; both results are reported.",
+  "BRA rule S2 (research protocol minimum): QC filtering and doublet calls come before any normalization.",
+  "Between-condition differential expression on the resulting labels or embeddings uses pseudobulk or donor-level mixed models (L029, BRA lint S9), never cells as replicates."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.64898/2025.12.11.693702 type posted-content; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Multi-Organism Cell Foundation Model",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "verified",
+  "source_url": "https://doi.org/10.64898/2025.12.11.693702"
+ },
+ "notes": "package.url changed from the registry's scPRINT (first model) repository to the scPRINT-2 repository. Preprint only: the bioRxiv API lists three versions (latest 2026-02-11) and no journal version on 2026-12-02. No PMID found. Example calls the documented command line (README 'basic command line'). cli.py appends '_embedded.h5ad' to --output_filename, and the Embedder stores the embedding in obsm['scprint_emb'] (scprint2/tasks/cell_emb.py). benchmark.citation is the method preprint itself. Baseline code: scanpy tutorial and scikit-learn user guide (both BSD-3-Clause). Example parsed with Python and linted; not run."
+}

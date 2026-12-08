@@ -1,0 +1,74 @@
+{
+ "id": "scomatic",
+ "name": "SComatic",
+ "kind": "full",
+ "stage_id": "S11",
+ "stage_name": "Cancer Genomics: CNV, Somatic Mutations & Clonal Lineage",
+ "question_types": [
+  "clonal_cnv"
+ ],
+ "answers": "Finds somatic single-nucleotide mutations in scRNA-seq or scATAC-seq BAM files without matched DNA sequencing, by comparing base counts between cell types and filtering germline, RNA-editing and recurrent artefact sites.",
+ "extends": [
+  "numbat",
+  "copykat_scevan"
+ ],
+ "input_contract": [
+  "aligned_bam_with_CB_tag",
+  "cell_type_labels_without_doublets",
+  "reference_fasta_indexed"
+ ],
+ "output_contract": [
+  "somatic_snv_calls_per_cell_type",
+  "single_cell_genotypes_optional"
+ ],
+ "contraindications": [
+  "Needs aligned BAM files with the cell barcode in the CB tag; it cannot run on a count-only .h5ad.",
+  "Needs cell-type labels with doublets removed (README: do not include doublets in the annotation file).",
+  "With the default settings a site needs coverage in at least two cell types (--min_cell_types 2) and a mutation is called somatic only when one cell type carries it (--max_cell_types 1); a sample with one cell type cannot be called this way.",
+  "The shipped panel of normals and RNA-editing list are for human hg38.",
+  "Free for academic use only; other users need a commercial licence (README, License section).",
+  "Calls are limited to expressed or accessible sites with enough coverage; absence of a call is not absence of a mutation."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "SComatic",
+  "url": "https://github.com/cortes-ciriano-lab/SComatic",
+  "install": "git clone https://github.com/cortes-ciriano-lab/SComatic && conda create -n SComatic -c bioconda python=3.7 r-base=3.6.1 samtools datamash bedtools && conda activate SComatic && pip install -r requirements.txt && Rscript r_requirements_install.R",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41587-023-01863-z",
+  "pmid": "37414936",
+  "title": "De novo detection of somatic mutations in high-throughput single-cell profiling data sets",
+  "journal": "Nature Biotechnology",
+  "year": "2024"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Muyas et al. Nat Biotechnol 2024 (42:758-767)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/cortes-ciriano-lab/SComatic",
+  "licence": "No LICENSE file in the repository. README, License section: 'SComatic is free for academic use only'; others must obtain a commercial licence from EMBLEM.",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. SComatic's README also says the cell-type file must not contain doublets.",
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-023-01863-z type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "De Novo Single-Cell Somatic SNVs",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.researchgate.net/publication/372162749_De_novo_detection_of_somatic_mutations_in_high-throughput_single-cell_profiling_data_sets"
+ },
+ "notes": "Example follows README.md and docs/SComaticExample.md (steps 1 to 4.2 and the high-quality-region filter). SComatic is a set of command-line Python scripts, so example.py only builds and runs those commands. Not run on the build machine (SComatic is not installed); package.version_tested is empty. The registry's F1 figures were removed from 'answers' because they were not checked against the paper. No independent benchmark found in this pass; benchmark.citation is the method paper."
+}

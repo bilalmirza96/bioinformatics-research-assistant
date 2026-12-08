@@ -1,0 +1,71 @@
+{
+ "id": "cox_lifelines",
+ "name": "Cox proportional hazards model (lifelines)",
+ "kind": "pointer",
+ "stage_id": "S16",
+ "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+ "question_types": [
+  "outcome_association",
+  "signature_validation"
+ ],
+ "answers": "Estimates the hazard ratio of a frozen patient-level feature, kept continuous, with a 95% CI, adjusted for prespecified clinical covariates, and checks proportional hazards.",
+ "extends": [
+  "penalized_cox_glmnet",
+  "time_dependent_roc",
+  "landmark_analysis",
+  "random_survival_forest"
+ ],
+ "input_contract": [
+  "patient_feature_table",
+  "frozen_feature",
+  "time_and_event_columns",
+  "prespecified_covariates"
+ ],
+ "output_contract": [
+  "hazard_ratio_with_ci",
+  "events_per_variable",
+  "proportional_hazards_check"
+ ],
+ "contraindications": [
+  "Fewer than about 10 events per model term: the model is overfitted; fit the feature alone or with one covariate and say what the study cannot show.",
+  "Proportional hazards rejected or curves cross: one hazard ratio misleads; report RMST or a time-varying effect (pack skill).",
+  "A hazard ratio from the cohort that defined the feature is discovery, not validation; validate a frozen feature in a cohort with no shared patients.",
+  "Specimen taken after the time origin: landmark_analysis first (gate F5).",
+  "Binary response endpoints: use logistic_response_model."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "lifelines",
+  "url": "https://pypi.org/project/lifelines/",
+  "install": "pip install lifelines",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.21105/joss.01317",
+  "pmid": "",
+  "title": "lifelines: survival analysis in Python",
+  "journal": "Journal of Open Source Software",
+  "year": "2019"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": "bio-clinical-biostatistics-survival-analysis",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`).",
+  "BRA lint S18 (2026-12-02): a Cox model is reported with a proportional-hazards check."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.21105/joss.01317 type journal-article; package.url HTTP 200"
+ },
+ "notes": "The pack skill fits CoxPHFitter and runs proportional_hazard_test and check_assumptions (lifelines) and names the R equivalents (coxph, cox.zph). lifelines 0.30.3 is MIT licensed (PyPI metadata, opened 2026-12-02)."
+}

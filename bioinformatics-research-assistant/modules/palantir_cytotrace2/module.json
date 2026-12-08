@@ -1,0 +1,69 @@
+{
+ "id": "palantir_cytotrace2",
+ "name": "Palantir / CytoTRACE 2",
+ "kind": "full",
+ "stage_id": "S09",
+ "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+ "question_types": [
+  "trajectory_fate"
+ ],
+ "answers": "Palantir gives pseudotime, fate probabilities and entropy from a chosen start cell; CytoTRACE 2 predicts developmental potency per cell and can support the choice of the start.",
+ "extends": [
+  "cellrank2",
+  "moscot"
+ ],
+ "input_contract": [
+  "pca_embedding_or_counts"
+ ],
+ "output_contract": [
+  "pseudotime",
+  "differentiation_potency"
+ ],
+ "contraindications": [
+  "Palantir requires selecting a biologically valid root cell.",
+  "CytoTRACE 2 is licensed for non-commercial use only (Stanford Non-Commercial Software License Agreement).",
+  "CytoTRACE 2 input must be raw or CPM/TPM counts, not log-transformed (CytoTRACE 2 README).",
+  "Palantir takes one modality's continuous manifold; do not run it across disconnected cell types."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "palantir",
+  "url": "https://pypi.org/project/palantir/",
+  "install": "pip install palantir",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41587-019-0068-4",
+  "pmid": "30899105",
+  "title": "Characterization of cell fate probabilities in single-cell data with Palantir",
+  "journal": "Nature Biotechnology",
+  "year": "2019"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Setty et al. Nat Biotechnol 2019 (Palantir); Kang et al. Nat Methods 2025 Nov;22(11):2258-2263 (CytoTRACE 2, PMID:41145665, doi:10.1038/s41592-025-02857-2)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/dpeerlab/Palantir",
+  "licence": "MIT (Palantir LICENSE). CytoTRACE 2 is under the Stanford Non-Commercial Software License Agreement: non-commercial use only",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author decision (module batch brief 2026-12-02; BRA lint S2): QC filtering runs before normalization."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-019-0068-4 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Potency & Markov Fate",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://pubmed.ncbi.nlm.nih.gov/41145665/"
+ },
+ "notes": "Two tools under one id. paper.doi is Palantir (Setty 2019). Second tool, CytoTRACE 2: paper doi:10.1038/s41592-025-02857-2 (PMID 41145665; Crossref journal-article, Nat Methods 2025, opened 2026-12-02); package https://github.com/digitalcytometry/cytotrace2 (Python package in cytotrace2_python/, installed from a git clone into the conda environment environment_py.yml; https://pypi.org/project/cytotrace2-py/ also returned HTTP 200 but the README gives the clone route). Code sources: Palantir notebooks/Palantir_sample_notebook.ipynb and the CytoTRACE 2 cytotrace2_python/README.md. The CytoTRACE 2 README does not mention a GPU. Crossref lists an Author Correction to the Palantir paper, doi:10.1038/s41587-019-0282-0 (opened). run_palantir and run_diffusion_maps take a seed argument (read in the Palantir source, src/palantir/core.py and utils.py). No independent benchmark DOI was opened. example.py was syntax-checked with Python's ast parser but not run (neither package is installed on the build machine)."
+}

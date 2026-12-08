@@ -1,0 +1,63 @@
+{
+ "id": "scvelo_velovi",
+ "name": "scVelo / VeloVI",
+ "kind": "pointer",
+ "stage_id": "S09",
+ "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+ "question_types": [
+  "trajectory_fate"
+ ],
+ "answers": "Estimates RNA velocity from spliced and unspliced counts (scVelo dynamical model; veloVI adds a deep generative model with uncertainty); use only for transient, non-steady-state systems.",
+ "extends": [
+  "cellrank2"
+ ],
+ "input_contract": [
+  "spliced_unspliced_counts"
+ ],
+ "output_contract": [
+  "velocity_vectors",
+  "latent_time"
+ ],
+ "contraindications": [
+  "Fails on mature/steady-state tissues, multi-rate kinetic genes, or datasets lacking unspliced counts; ALWAYS inspect gene phase portraits and cross-check with CellRank 2 / CytoTRACE."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "scvelo",
+  "url": "https://pypi.org/project/scvelo/",
+  "install": "pip install -U scvelo",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41587-020-0591-3",
+  "pmid": "32747759",
+  "title": "Generalizing RNA velocity to transient cell states through dynamical modeling",
+  "journal": "Nature Biotechnology",
+  "year": "2020"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Bergen et al. Nat Biotechnol 2020; Gayoso et al. Nat Biotechnol 2024 (VeloVI)"
+ },
+ "pack_skill": "scvelo",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-020-0591-3 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "RNA Velocity Kinetics",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "Two tools under one id. paper.doi is scVelo (Bergen 2020). Second tool, veloVI: paper doi:10.1038/s41592-023-01994-w (PMID 37735568; Crossref journal-article, Nature Methods, published online 2023, volume 21 dated 2024; opened 2026-12-02); package https://pypi.org/project/velovi/ (HTTP 200), install pip install velovi. The registry text names Nat Biotechnol for veloVI; Crossref gives Nature Methods. No independent benchmark DOI was opened."
+}

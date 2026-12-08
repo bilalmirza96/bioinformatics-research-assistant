@@ -1,0 +1,65 @@
+{
+ "id": "penalized_cox_glmnet",
+ "name": "Penalized Cox regression (glmnet, elastic net)",
+ "kind": "full",
+ "stage_id": "S16",
+ "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+ "question_types": [
+  "outcome_association"
+ ],
+ "answers": "Builds a multi-gene prognostic signature from many candidate features with an elastic-net Cox model and cross-validated penalty; the result is a signature to freeze and validate, not a validated one.",
+ "extends": [
+  "time_dependent_roc",
+  "random_survival_forest"
+ ],
+ "input_contract": [
+  "patient_by_feature_matrix",
+  "time_and_event_columns",
+  "discovery_cohort_only"
+ ],
+ "output_contract": [
+  "selected_features_and_coefficients",
+  "cross_validated_c_index",
+  "risk_score"
+ ],
+ "contraindications": [
+  "Small cohorts (few events): selection is unstable; prefer one prespecified continuous feature in a plain Cox model.",
+  "Performance measured on the patients used for selection is optimistic; any screening of features must sit inside the cross-validation, and the claim needs an independent cohort.",
+  "Coefficients after selection have no valid P values or confidence intervals from the same data.",
+  "Freeze the genes, coefficients, preprocessing and success criterion before any validation outcome is read; check that no patient is in both cohorts."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "glmnet",
+  "url": "https://cran.r-project.org/package=glmnet",
+  "install": "install.packages('glmnet')",
+  "version_tested": "5.2"
+ },
+ "paper": {
+  "doi": "10.18637/jss.v039.i05",
+  "pmid": "",
+  "title": "Regularization Paths for Cox's Proportional Hazards Model via Coordinate Descent",
+  "journal": "Journal of Statistical Software",
+  "year": "2011"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://glmnet.stanford.edu/articles/Coxnet.html",
+  "licence": "GPL-2 (glmnet DESCRIPTION, version 5.2)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`)."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.18637/jss.v039.i05 type journal-article; package.url HTTP 200"
+ },
+ "notes": "Code source is the package vignette 'Regularized Cox Regression' (vignettes/Coxnet.Rmd, read from the CRAN mirror https://github.com/cran/glmnet). The package's CITATION also asks for Friedman et al. 2010 (doi:10.18637/jss.v033.i01, not opened here) and Tay et al. 2023 (doi:10.18637/jss.v106.i01, not opened here). The pack skill bio-machine-learning-survival-analysis covers the scikit-survival equivalent (CoxnetSurvivalAnalysis) and the evaluation rules. glmnet 5.x warns that the default cox.ties will change from breslow to efron in 5.1; set it explicitly in project code. Example run with glmnet 5.2."
+}

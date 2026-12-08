@@ -31,11 +31,21 @@ These override any bioSkills or K-Dense default. Codes match `tools/bra_gate.py`
 | S14 | Perturbation predictors are compared with a linear baseline | lint (warning) | DAG_05; Ahlmann-Eltze 2025 Nat Methods |
 | S15 | No spot deconvolution on raw 2 um bins; aggregate or segment into cells first | lint (warning) | DAG_10 |
 | S16 | Doublet detection on uncorrected counts before SoupX or DecontX; CellBender may run first. Overrides the bioSkills order | lint | Author decision 2026-11-29; Meier et al., bioRxiv 2026, doi:10.64898/2026.10.13.758369 |
+| S17 | No cutoff searched against the outcome (`surv_cutpoint`, `surv_categorize`, `maxstat`, `cutp`, `optimal_cutpoint`, `cutpointr`) unless the script carries the line `# bra: exploratory cutoff`; the result is then reported as exploratory, beside the continuous feature | lint (hard without the line; warning with it) | Author directive A1, 2026-12-02; Astra review C |
+| S18 | A Cox model (`coxph`, `CoxPHFitter`, `CoxPHSurvivalAnalysis`, `CoxnetSurvivalAnalysis`) comes with a proportional-hazards check (`cox.zph`, `check_assumptions`, `proportional_hazard_test`, Schoenfeld residuals) | lint (warning) | Author directive A1, 2026-12-02; bio-clinical-biostatistics-survival-analysis |
+| F1-F6 | Outcome questions: the omics feature is frozen in `bra/feature_freeze.json` (definition, units, denominator, aggregation, QC exclusions, discovery status, cutoff type, time origin, table SHA-256) before any script names an outcome column. F3 the table is unchanged since; F4 each outcome script last ran after the freeze; F5 a specimen taken after the time origin needs a landmark or a narrower claim; F6 the frozen table holds no outcome column | `bra_gate.py freeze`, `survival`, `status`; `bra_registry.py` (run, upsert); `bra_gate.py report` | Author directive A1, 2026-12-02; Astra review C |
+| M1 | A planned method (`design.methods`) whose input contract needs a fact the inspection lacks blocks runs and registry writes until the fact is settled or the method replaced; so does a missing `bra/inspection.json` | `bra_gate.py inspect`, `bra_registry.py` (run, upsert) | Astra review D6 |
 | R7 | Every step neither pack covers is reported: to the author when found, and in the report's Pack gaps table (stage, need, what was searched, closest skill) | `bra_gate.py report` | Author directive 2026-11-28 |
-| R1-R6 | Dated 14-section report; Stage/Skill table; seed and versions; every registry key from a lint-clean script; every p has a sibling `<id>.q` key | `bra_gate.py report`, `bra_registry.py` | L026, L045, L071 |
+| R1-R6 | Dated 15-section report; Stage/Skill table; seed and versions; every registry key from a lint-clean script; every p has a sibling `<id>.q` key | `bra_gate.py report`, `bra_registry.py` | L026, L045, L071 |
+| R8-R9 | Every registry key has a successful run receipt for the script as it is now; the report's run-status table says planned, ran, verified for each result | `bra_gate.py report`, `bra_registry.py run` | Astra review D7 |
+| R10 | One headline table per finding: effect with CI, denominator, strongest alternative, positive control, negative control, claim ceiling (`putative state`, `association`, `mechanism needs experiment`, `validated in independent cohort`), evidence level of each method, next decision (`stop`, `report as exploratory`, `advance to <named validation>`). The top ceiling needs an external cohort in the design | `bra_gate.py report` | Astra review C, D4 |
+| R11 | Wording stays at or below the ceiling: markers support a putative state; enrichment is a gene pattern, not activation; ligand-receptor co-expression motivates an experiment; "practice-changing" is never the default | `bra_gate.py report` (warning), red team | Astra review C |
 
 Not mechanically enforced (the report and red team must cover them):
 - Genomic platform and units are stated and never mixed silently (L093).
 - Claims of absence ("no difference", "not tested") are checked against the registry, never written from memory (L073).
 - Batch and patient are not confounded with condition; if they are, say so and do not claim a condition effect.
-- External validation uses a dataset that played no part in discovery.
+- External validation uses a dataset that played no part in discovery, and no patient is in both cohorts
+  (check patient ids, not accession names).
+- Survival and response models report events and events per variable, the time origin, and whether the
+  specimen was taken at or before it (`skills/internal/survival/SKILL.md`).

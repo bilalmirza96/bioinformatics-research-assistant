@@ -1,0 +1,75 @@
+{
+ "id": "transcriptformer",
+ "name": "TranscriptFormer (CZI)",
+ "kind": "full",
+ "stage_id": "S06",
+ "stage_name": "Cell Type Annotation & Foundation Model Representations",
+ "question_types": [
+  "cell_state_discovery",
+  "atlas_mapping"
+ ],
+ "answers": "Generative cross-species foundation model (CZI; up to 112 million cells, 12 species) that returns cell embeddings and contextual gene embeddings from raw counts; exploratory, to be compared with a PCA baseline.",
+ "extends": [
+  "scib_metrics",
+  "scvi",
+  "pca",
+  "celltypist",
+  "popv"
+ ],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "fm_embeddings",
+  "generative_expression"
+ ],
+ "contraindications": [
+  "Needs a GPU (A100 40 GB recommended; 16 GB works with batch size 1 to 4) and a weights download from AWS S3 (README).",
+  "Needs Python 3.11 or later and PyTorch 2.5.1 or earlier (README); use a separate environment.",
+  "Genes need Ensembl IDs in var['ensembl_id']; input is raw counts, clipped at 30 by default.",
+  "Always validate zero-shot embeddings against a simple baseline on the same cells (BRA lint S13)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "transcriptformer",
+  "url": "https://github.com/czi-ai/transcriptformer",
+  "install": "uv pip install transcriptformer",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1126/science.aec8514",
+  "pmid": "42096520",
+  "title": "TranscriptFormer: A generative cell atlas across 1.5 billion years of evolution",
+  "journal": "Science",
+  "year": "2026"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "CZI / bioRxiv Apr 2025"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/czi-ai/transcriptformer",
+  "licence": "MIT (repository LICENSE.md; pyproject.toml)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "BRA lint S13 (methods review 2026-11-29, restated in the build brief 2026-12-02): foundation-model embeddings are compared with a simple baseline (HVG+PCA, Harmony or scVI) on the same cells with the same downstream classifier; both results are reported.",
+  "BRA rule S2 (research protocol minimum): QC filtering and doublet calls come before any normalization.",
+  "Between-condition differential expression on the resulting labels or embeddings uses pseudobulk or donor-level mixed models (L029, BRA lint S9), never cells as replicates."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1126/science.aec8514 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Cross-Species Generative FM",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "unverified",
+  "source_url": "https://chanzuckerberg.com/blog/transcriptformer-model-overview/"
+ },
+ "notes": "Journal version used: the bioRxiv API gives 10.1126/science.aec8514 as the published version of preprint 10.1101/2025.04.25.650731 (both opened on Crossref 2026-12-02). The README still cites the preprint. Example calls the documented command line (README 'Using the TranscriptFormer CLI'). No independent benchmark DOI was opened. Baseline code: scanpy tutorial and scikit-learn user guide (both BSD-3-Clause). Example parsed with Python and linted; not run."
+}

@@ -7,10 +7,15 @@ description: BRA design - fix the question, comparison, unit of analysis, test l
 
 Goal: `bra/design.json` that passes `bra_gate.py design`, then the author's recorded approval.
 
+Precondition: the author approved `bra/question.json` (question stage). The gate fails with D11 until then.
+Read `bra/question.json` and `bra/suggestions.json` first: the design answers that question and no other.
+
 ## 1. Decide, with a reason for each choice
 | Field | Rule |
 |---|---|
-| `question` | One sentence; say `exploratory: true` if it is hypothesis-generating |
+| `question` | One sentence; when the question was narrowed, the narrowed claim. `exploratory` must match the question's `aim` |
+| `estimand` | `comparison`, `unit`, `population`, `endpoint`, copied from `bra/question.json` (D12). Do not ask the author again; a change goes back to the question stage. The report reuses it |
+| `min_patients_per_group` | Fewest patients per group, per target cell type, that the contrast needs after QC; default 3, never below 2 (D13). The post-QC contrast check reads it |
 | `unit_of_analysis` | The independent unit: almost always `patient` (or `sample` when each patient gives one) |
 | `test_level` | `pseudobulk` or `mixed_model` for group comparisons in single-cell data; `cell` only with a written `justification` (L029). Look up the method: `grep -i "pseudobulk\|differential" skill-index.tsv` |
 | `comparison` | `variable` from `samples[]` and its `groups` |
@@ -19,6 +24,7 @@ Goal: `bra/design.json` that passes `bra_gate.py design`, then the author's reco
 | `seed` | 42 |
 | `small_cohort_sensitivity` | With six or fewer patients: leave-one-patient-out and a dominance check (L030) |
 | `validation` | External dataset if one exists (`type: external`, `datasets`); otherwise `reason` |
+| `methods` | Optional. Module ids (from `methods-catalog.json`) the analysis plans to run. `bra_gate.py inspect --root <project>` checks each one's input contract against `bra/inspection.json`; a blocked method is replaced or the claim made descriptive before approval |
 
 Check the design against the matching bioSkills skill (for example `bio-experimental-design-*`,
 `bio-single-cell-*`, `bio-differential-expression-*`) and cite it in the design notes.
@@ -29,6 +35,7 @@ Do this for every tool before it runs on real data. A default is a setting too.
 2. Write what the authors say about input data, settings and limits.
 3. Compare this with the data: platform, author filtering, sample size, merged captures.
 4. Find the independent benchmarks for the task. Also find the authors' own benchmark, and mark it.
+   Candidates come from `bra/suggestions.json` (`answers`; `extensions` only if the author asked for them).
    Start from `<plugin>/skills/references/methods-landscape.md` (author directive 2026-12-01): its section for
    the step lists what large atlases did, the benchmarks with their rankings, and newer ML and AI methods with
    their evidence level. Check each entry you use against its source; the file is a map, not proof.
@@ -37,7 +44,7 @@ Do this for every tool before it runs on real data. A default is a setting too.
 7. Show the author a table of the candidate tools and their benchmark results, with a recommendation.
    Include the landscape's newer methods that fit the data, each marked: independent benchmark, authors' own
    benchmark only, or preprint. A foundation model or other new tool runs only beside a classical baseline
-   (lint S13/S14). A chosen tool that no pack covers is a pack gap (analyze rule 8).
+   (lint S13/S14). A chosen tool that no pack covers is a pack gap (analyze rule 9).
 8. The author selects the tool. Do not run the full analysis before this.
 
 Standing choice (author decision 2026-11-29, lint S16): call doublets on uncorrected counts before SoupX or

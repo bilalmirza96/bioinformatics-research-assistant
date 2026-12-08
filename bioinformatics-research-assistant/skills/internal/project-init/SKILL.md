@@ -14,7 +14,7 @@ description: Start a BRA omics project - folder, bra/ state files, CLAUDE.md, em
    sibling folder; the clinical project later copies BRA's output table into its own `data/raw/` with a
    manifest.
 3. **Scaffold.** `python3 <plugin>/tools/bra_gate.py init --root <project> --name "<Project>" --question "<one sentence>" --modality <scrna|bulk-rna|spatial|atac|chip|methylation|variants|proteomics|multi-omics>`
-   This writes `bra/project.json`, templates for `bra/intake.json` and `bra/design.json`, and the folders
+   This writes `bra/project.json`, templates for `bra/intake.json`, `bra/question.json` and `bra/design.json`, and the folders
    `data/raw`, `data/processed`, `scripts`, `Reports`, `figures`.
 4. **Registry.** `python3 <plugin>/tools/bra_registry.py --root <project> init`
 5. **CLAUDE.md** with the five workspace sections (Overview, Status, Key paths, Conventions, Open questions).

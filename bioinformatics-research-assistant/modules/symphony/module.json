@@ -1,0 +1,68 @@
+{
+ "id": "symphony",
+ "name": "Symphony",
+ "kind": "pointer",
+ "stage_id": "S05",
+ "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+ "question_types": [
+  "atlas_mapping"
+ ],
+ "answers": "Fast CPU mapping of query cells into a prebuilt Harmony reference embedding, with transfer of the reference annotations to the query.",
+ "extends": [
+  "azimuth_singler",
+  "milo"
+ ],
+ "input_contract": [
+  "log1p_matrix",
+  "harmony_reference"
+ ],
+ "output_contract": [
+  "mapped_query_latent",
+  "predicted_cell_types"
+ ],
+ "contraindications": [
+  "Needs a reference built with Symphony and Harmony; the query is mapped into that fixed linear embedding.",
+  "The registry calls it less flexible than scArches for nonlinear cross-modality shifts; that comparison was not checked against a source."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "symphony",
+  "url": "https://cran.r-project.org/package=symphony",
+  "install": "install.packages(\"symphony\")",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41467-021-25957-x",
+  "pmid": "34620862",
+  "title": "Efficient and precise single-cell reference atlas mapping with Symphony",
+  "journal": "Nature Communications",
+  "year": "2021"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Kang et al. Nat Commun 2021"
+ },
+ "pack_skill": "bio-machine-learning-atlas-mapping",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41467-021-25957-x type journal-article; package.url HTTP 200"
+ },
+ "notes": "A Python port exists, https://pypi.org/project/symphonypy/ (HTTP 200 on 2026-12-02; not otherwise checked). No independent benchmark was opened; the registry's citation is the method paper itself.",
+ "registry": {
+  "sub_role": "Fast CPU Reference Mapping",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

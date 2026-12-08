@@ -1,0 +1,66 @@
+{
+ "id": "pyscenic",
+ "name": "pySCENIC (GRNBoost2 + cisTarget + AUCell)",
+ "kind": "pointer",
+ "stage_id": "S08",
+ "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+ "question_types": [
+  "pathway_program"
+ ],
+ "answers": "Infers transcription factor regulons from RNA alone (GRNBoost2 co-expression, cisTarget motif pruning, AUCell scoring); use when no chromatin data exist.",
+ "extends": [
+  "scenic_plus",
+  "celloracle",
+  "decoupler"
+ ],
+ "input_contract": [
+  "raw_counts",
+  "cistarget_motif_dbs"
+ ],
+ "output_contract": [
+  "tf_regulons",
+  "aucell_scores"
+ ],
+ "contraindications": [
+  "High false-positive rate without chromatin accessibility; run multi-seed stability consensus or use SCENIC+ if ATAC is available."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "pyscenic",
+  "url": "https://pypi.org/project/pyscenic/",
+  "install": "pip install pyscenic",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41596-020-0336-2",
+  "pmid": "32561888",
+  "title": "A scalable SCENIC workflow for single-cell gene regulatory network analysis",
+  "journal": "Nature Protocols",
+  "year": "2020"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Van de Sande et al. Nat Protoc 2020; sc-best-practices 2026"
+ },
+ "pack_skill": "bio-gene-regulatory-networks-scenic-regulons",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41596-020-0336-2 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "RNA-Only GRN Inference",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ },
+ "notes": "paper.doi is the pySCENIC workflow paper (Van de Sande 2020). The pySCENIC README also asks to cite the original SCENIC paper, doi:10.1038/nmeth.4463 (PMID 28991892; Crossref journal-article, opened 2026-12-02). An independent GRN benchmark exists (Pratapa 2020, doi:10.1038/s41592-019-0690-6, Crossref record opened) but its finding for this method was not read, so benchmark stays empty."
+}

@@ -1,0 +1,66 @@
+{
+ "id": "biomni",
+ "name": "Biomni",
+ "kind": "full",
+ "stage_id": "S15",
+ "stage_name": "Autonomous AI Agents & Reproducible Workflow Orchestration",
+ "question_types": [],
+ "answers": "General biomedical AI agent that plans a task, retrieves tools and runs code. In BRA it is an assistant only: it may draft code or ideas, and nothing it returns is used until it passes BRA's gates.",
+ "extends": [],
+ "input_contract": [
+  "biomedical_task",
+  "local_data_or_apis"
+ ],
+ "output_contract": [
+  "executed_code_and_reports"
+ ],
+ "contraindications": [
+  "Never give it patient-level data unless the language model runs on this machine (README: source=\"Custom\" with a local base_url); a cloud model receives what the agent reads.",
+  "Its outputs are drafts: no result enters a registry or report before BRA's gates (design, lint, contrast, report) pass on the code it wrote.",
+  "The agent executes generated code with full system privileges; run it in an isolated environment.",
+  "The default data lake download is about 11 GB and parts of it are licensed for non-commercial use only (license_info.md).",
+  "The method paper is a preprint; agent answers are not reproducible run to run."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "biomni",
+  "url": "https://pypi.org/project/biomni/",
+  "install": "pip install biomni --upgrade  # inside the biomni_e1 conda environment (biomni_env/README.md)",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1101/2025.05.30.656746",
+  "pmid": "40501924",
+  "title": "Biomni: A General-Purpose Biomedical AI Agent",
+  "journal": "bioRxiv",
+  "year": "2025"
+ },
+ "evidence_level": "preprint",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Huang et al. Stanford bioRxiv 2025"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/snap-stanford/Biomni",
+  "licence": "Apache-2.0 (LICENSE file; GitHub licence field). Bundled data sources carry their own licences (license_info.md)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author rule 2026-12-02 (build brief): BRA may use an AI agent only as an assistant; every output passes BRA's own gates (intake, question, design, lint, contrast, report) before it is used or reported.",
+  "Author rule 2026-12-02 (build brief): no patient-level data may leave the machine. Use a local model endpoint, or public or fully de-identified data only."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1101/2025.05.30.656746 type posted-content; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "General Biomedical AI Agent",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "unverified",
+  "source_url": "https://github.com/snap-stanford/biomni"
+ },
+ "notes": "Crossref shows no journal version of the preprint (relation field empty, 2026-12-02). Example follows the README 'Basic Usage', 'Controlling Datalake Loading' and 'Biomni-R0' (local endpoint) sections; parsed with Python but not run. The README carries a security warning: Biomni executes LLM-generated code with full system privileges and should run in an isolated or sandboxed environment."
+}

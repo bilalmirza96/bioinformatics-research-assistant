@@ -169,54 +169,62 @@ Stage 3: Visualization
 
 ---
 
-## Example 4: Survival Analysis (Visualization)
+## Example 4: Survival on an Omics Feature (Survival stage)
 
-**User request:** "Plot survival curve from clinical_data.csv using time, status, and treatment_group columns"
+**User request:** "Is the SPP1+ macrophage fraction associated with overall survival in this cohort?"
+
+A bare Kaplan-Meier plot is not the workflow. The question type is `outcome_association`, so the analysis
+goes through the survival stage (`<plugin>/skills/internal/survival/SKILL.md`): the feature is frozen before
+any outcome column is read.
 
 **Workflow:**
 ```
-Stage 0: Plot survival curve
-  Tool: survival_curve
-  Input: clinical_data.csv, time="time", event="status", variable="treatment_group"
-  Output: survival_curve.png
-  Description: Generate Kaplan-Meier survival curves stratified by treatment group,
-  with log-rank test p-value.
+Stage 0: Build the patient-level feature (no outcome column is read)
+  Skill: the stage's pack skill (for example bio-single-cell-cell-annotation), TAM taxonomy module
+  Input: annotated single-cell object
+  Output: Reports/feature_table.csv (patient_id, spp1_mac_fraction)
+  Description: One value per patient. State the denominator (fraction of recovered myeloid cells, not
+  density per tissue area), the aggregation rule and the QC exclusions.
+
+Stage 1: Freeze the feature
+  Tool: bra_gate.py freeze --root <project>
+  Input: Reports/feature_table.csv, bra/feature_freeze.json (filled)
+  Output: bra/feature_freeze.json with the table's SHA-256 and the time
+  Description: Definition, units, denominator, aggregation, QC exclusions, discovery status, cutoff type
+  (continuous), time origin, whether the specimen was taken at or before it, and the outcome column names.
+  Show the author.
+
+Stage 2: Describe the outcome data
+  Skill: bio-clinical-biostatistics-survival-analysis
+  Input: clinical table
+  Output: Reports/events.json
+  Description: Patients, events, median follow-up. With few events, plan one model with the continuous
+  feature and say what the cohort cannot show.
+
+Stage 3: Cox model on the continuous feature
+  Skill: bio-clinical-biostatistics-survival-analysis (module cox_lifelines)
+  Input: Reports/feature_table.csv joined to the clinical table by patient_id
+  Output: Reports/cox.json (hazard ratio per SD, 95% CI, P, events, events per variable, PH test)
+  Description: Feature kept continuous; prespecified covariates only; proportional hazards checked
+  (lint S18). A specimen taken after the time origin goes through module landmark_analysis first.
+
+Stage 4: Kaplan-Meier curves by a prespecified split (display only)
+  Skill: bio-clinical-biostatistics-survival-analysis (module km_logrank_survival)
+  Input: the same joined table
+  Output: figures/exploratory/km.png, Reports/km.json
+  Description: Median split or a published cutoff, fixed in the freeze. A cutoff searched against survival
+  (module maxstat_cutpoint) needs the line "# bra: exploratory cutoff" (lint S17) and is reported as
+  exploratory.
+
+Stage 5: Register and report
+  Tool: bra_registry.py run / upsert-batch; report stage
+  Description: Each script runs with a receipt after the freeze. The registry refuses an outcome result
+  whose script last ran before the freeze. Publication figures and prose go to CRA
+  (<plugin>/skills/references/handoff-to-cra.md).
 ```
 
-**Python implementation:**
-```python
-def action0(data_path, time_col, event_col, variable_col):
-    """Survival curve — implements survival_curve"""
-    import pandas as pd
-    import matplotlib.pyplot as plt
-    from lifelines import KaplanMeierFitter
-    from lifelines.statistics import logrank_test
-
-    df = pd.read_csv(data_path)
-    fig, ax = plt.subplots(figsize=(10, 6))
-    kmf = KaplanMeierFitter()
-
-    groups = df[variable_col].unique()
-    for group in groups:
-        mask = df[variable_col] == group
-        kmf.fit(df[mask][time_col], df[mask][event_col], label=str(group))
-        kmf.plot_survival_function(ax=ax)
-
-    # Log-rank test if exactly 2 groups
-    if len(groups) == 2:
-        g1 = df[df[variable_col] == groups[0]]
-        g2 = df[df[variable_col] == groups[1]]
-        result = logrank_test(g1[time_col], g2[time_col],
-                              g1[event_col], g2[event_col])
-        ax.set_title(f"Survival Curve (log-rank p={result.p_value:.4f})")
-
-    ax.set_xlabel("Time")
-    ax.set_ylabel("Survival Probability")
-    plt.tight_layout()
-    plt.savefig("survival_curve.png", dpi=150)
-    plt.close()
-    return "survival_curve.png"
-```
+The code for stages 3 and 4 is in the pack skill and the module pages (`<plugin>/modules/cox_lifelines/`,
+`<plugin>/modules/km_logrank_survival/`); do not write a survival model from memory.
 
 ---
 

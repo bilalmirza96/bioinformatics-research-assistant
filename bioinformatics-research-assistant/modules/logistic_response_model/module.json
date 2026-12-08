@@ -1,0 +1,65 @@
+{
+ "id": "logistic_response_model",
+ "name": "Logistic regression for binary response (statsmodels)",
+ "kind": "pointer",
+ "stage_id": "S16",
+ "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+ "question_types": [
+  "response_prediction"
+ ],
+ "answers": "Estimates the odds ratio of a frozen patient-level feature, kept continuous, for a binary response (for example pathological complete response) with a 95% CI; from treated-only data it shows association, not benefit.",
+ "extends": [
+  "time_dependent_roc"
+ ],
+ "input_contract": [
+  "patient_feature_table",
+  "frozen_feature",
+  "binary_response_column",
+  "prespecified_covariates"
+ ],
+ "output_contract": [
+  "odds_ratio_with_ci",
+  "events_per_variable"
+ ],
+ "contraindications": [
+  "Treated-only cohort: association with response only, never differential benefit (gate Q3).",
+  "Post-treatment specimen: the feature cannot predict the response it was measured after (gate Q2).",
+  "Fewer than about 10 patients in the smaller response class per model term: fit the feature alone; with separation use the Firth penalty (pack skill).",
+  "An AUROC needs a bootstrap CI (lint S4) and held-out or independent patients.",
+  "No cutoff searched against the response unless labelled exploratory (the S17 rule applies to any outcome)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "statsmodels",
+  "url": "https://pypi.org/project/statsmodels/",
+  "install": "pip install statsmodels",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "software_only",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": "bio-clinical-biostatistics-logistic-regression",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`)."
+ ],
+ "verified": {
+  "by": "build agent",
+  "date": "2026-12-02",
+  "how": "Opened the pack skill bio-clinical-biostatistics-logistic-regression (primary tool statsmodels); logistic regression is a standard model with no single method paper, so software_only. package.url HTTP 200"
+ },
+ "notes": "Added so that response_prediction has an answering module; the build brief listed the survival modules only. The frozen-feature rules of the survival stage apply unchanged to binary response endpoints. extends names time_dependent_roc only as the follow-up when the endpoint is also followed over time."
+}

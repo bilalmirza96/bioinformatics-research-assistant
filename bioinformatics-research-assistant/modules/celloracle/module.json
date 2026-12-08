@@ -1,0 +1,66 @@
+{
+ "id": "celloracle",
+ "name": "CellOracle",
+ "kind": "pointer",
+ "stage_id": "S08",
+ "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+ "question_types": [
+  "perturbation_response",
+  "pathway_program"
+ ],
+ "answers": "Simulates the shift in cell identity after an in-silico transcription factor knockout or overexpression, from a GRN fitted to the data and a base GRN.",
+ "extends": [
+  "scenic_plus",
+  "pyscenic",
+  "cellrank2"
+ ],
+ "input_contract": [
+  "log1p_matrix",
+  "base_grn_or_scatac"
+ ],
+ "output_contract": [
+  "in_silico_tf_ko_shifts"
+ ],
+ "contraindications": [
+  "Assumes local linear propagation on observed manifold; cannot predict truly novel states outside training manifold."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "celloracle",
+  "url": "https://pypi.org/project/celloracle/",
+  "install": "pip install celloracle",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41586-022-05688-9",
+  "pmid": "36755098",
+  "title": "Dissecting cell identity via network inference and in silico gene perturbation",
+  "journal": "Nature",
+  "year": "2023"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Kamimoto et al. Nature 2023"
+ },
+ "pack_skill": "bio-gene-regulatory-networks-perturbation-simulation",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41586-022-05688-9 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "GRN-Based TF Perturbation",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "No independent benchmark DOI was opened for this module; the registry's citation text is a lead only. In-silico perturbation results are predictions that need an experiment."
+}

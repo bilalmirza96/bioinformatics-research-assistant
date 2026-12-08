@@ -1,0 +1,71 @@
+{
+ "id": "copykat_scevan",
+ "name": "CopyKAT / SCEVAN",
+ "kind": "pointer",
+ "stage_id": "S11",
+ "stage_name": "Cancer Genomics: CNV, Somatic Mutations & Clonal Lineage",
+ "question_types": [
+  "clonal_cnv"
+ ],
+ "answers": "Calls aneuploid (tumour) versus diploid (normal) cells and subclones from a count matrix when no normal reference cells and no BAM files are at hand (CopyKAT; SCEVAN does the same with a variational segmentation).",
+ "extends": [
+  "numbat",
+  "infercnv",
+  "scomatic",
+  "cox_lifelines"
+ ],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "aneuploid_diploid_calls",
+  "subclonal_cnv"
+ ],
+ "contraindications": [
+  "Misses copy-neutral or near-diploid tumours (for example some haematologic or MSI-high tumours); always check calls against lineage markers.",
+  "Expression-only CNV calls are inferred, not measured; confirm key events with DNA data when it exists.",
+  "Results depend on dataset size, the CNV load and the reference chosen (Schmid 2025)."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "copykat",
+  "url": "https://github.com/navinlabcode/copykat",
+  "install": "devtools::install_github(\"navinlabcode/copykat\")",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41587-020-00795-2",
+  "pmid": "33462507",
+  "title": "Delineating copy number and clonal substructure in human tumors from single-cell transcriptomes",
+  "journal": "Nature Biotechnology",
+  "year": "2021"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "10.1038/s41467-025-62359-9",
+  "finding": "Schmid et al. (Nat Commun 2025) tested six callers (InferCNV, copyKat, SCEVAN, CONICSmat, CaSpER, Numbat) on 21 scRNA-seq datasets with ground-truth CNVs: results depended on dataset size, the number and type of CNVs and the reference chosen; callers that use allelic information were more robust on large droplet datasets but slower.",
+  "citation": "Gao et al. Nat Biotechnol 2021; De Falco et al. Nat Commun 2023"
+ },
+ "pack_skill": "bio-single-cell-cnv-inference",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call.",
+  "Author decision (module batch brief 2026-12-02; BRA lint S2): QC filtering runs before normalization."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-020-00795-2 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Reference-Free Aneuploidy Calling",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "Two tools under one id. paper.doi is CopyKAT (GPL-2, DESCRIPTION version 1.2.5). SCEVAN: De Falco et al., Nat Commun 2023, doi:10.1038/s41467-023-36790-9 (Crossref journal-article, opened 2026-12-02), package https://github.com/AntonioDeFalco/SCEVAN, install devtools::install_github(\"miccec/yaGST\") then devtools::install_github(\"AntonioDeFalco/SCEVAN\") (GPL-2, DESCRIPTION version 1.0.3)."
+}

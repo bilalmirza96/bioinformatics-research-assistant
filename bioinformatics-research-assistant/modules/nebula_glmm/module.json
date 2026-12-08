@@ -1,0 +1,70 @@
+{
+ "id": "nebula_glmm",
+ "name": "NEBULA (Single-Cell Negative Binomial Mixed Model)",
+ "kind": "full",
+ "stage_id": "S07",
+ "stage_name": "Differential Expression & Compositional/Differential Abundance",
+ "question_types": [
+  "differential_expression"
+ ],
+ "answers": "Fits a cell-level negative binomial mixed model with a donor random effect; use when cell-level covariates must be modelled and the cohort has many donors.",
+ "extends": [
+  "pseudobulk_deseq2_edger",
+  "dreamlet_dreampy",
+  "decoupler"
+ ],
+ "input_contract": [
+  "raw_counts",
+  "donor_id_replicates>=10"
+ ],
+ "output_contract": [
+  "sc_mixed_model_de_table"
+ ],
+ "contraindications": [
+  "Avoid with <10 biological replicates per group (use pseudobulk DESeq2/edgeR/dreamlet instead); verify against pseudobulk.",
+  "Testing a subject-level variable (for example condition per donor) needs more than 30 subjects; with fewer, use DESeq2 or edgeR on pseudobulk (NEBULA README, 'Special attention paid to testing subject-level variables'). This is stricter than the registry's 10 donors per group.",
+  "p-values returned by nebula are raw; adjust them (NEBULA README). Filter genes with convergence code -20 or lower.",
+  "Model raw counts with an offset; do not pass normalized counts together with an offset (NEBULA README)."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "nebula",
+  "url": "https://cran.r-project.org/package=nebula",
+  "install": "install.packages('nebula')",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s42003-021-02146-6",
+  "pmid": "34040149",
+  "title": "NEBULA is a fast negative binomial mixed model for differential or co-expression analysis of large-scale multi-subject single-cell data",
+  "journal": "Communications Biology",
+  "year": "2021"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "He et al. Commun Biol 2021;4(1):629 (doi:10.1038/s42003-021-02146-6); Heumos et al. PMC10066026 Section 'Differential gene expression analysis' (mixed models with donor random effects)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/lhe17/nebula",
+  "licence": "MIT + file LICENSE (nebula DESCRIPTION, version 1.5.9)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author decision (module batch brief 2026-12-02; BRA lint S9, L029): differential expression between conditions is tested at the donor level, by pseudobulk or a donor-level mixed model, never by a cell-level test across conditions."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s42003-021-02146-6 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Single-Cell Mixed-Model DE",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ },
+ "notes": "The NEBULA README asks for more than 30 subjects when a subject-level variable is tested; the registry text says 10 or more per group. The README is the official source and is recorded in contraindications; input_contract keeps the registry token. No independent benchmark DOI was opened for this module. example.R was parsed with R but not run: nebula is not installed on the build machine, so package.version_tested is empty."
+}

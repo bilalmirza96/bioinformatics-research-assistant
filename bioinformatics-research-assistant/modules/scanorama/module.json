@@ -1,0 +1,67 @@
+{
+ "id": "scanorama",
+ "name": "Scanorama",
+ "kind": "pointer",
+ "stage_id": "S05",
+ "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+ "question_types": [
+  "atlas_mapping"
+ ],
+ "answers": "Panoramic mutual-nearest-neighbour stitching of batches with partly overlapping cell types; returns an integrated embedding and optional corrected expression.",
+ "extends": [
+  "scib_metrics",
+  "leiden"
+ ],
+ "input_contract": [
+  "log1p_matrix",
+  "batch_key"
+ ],
+ "output_contract": [
+  "integrated_latent_space",
+  "corrected_expression"
+ ],
+ "contraindications": [
+  "The registry warns of over-correction and of strain above 500,000 cells compared with scVI; that figure was not checked against a source."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "scanorama",
+  "url": "https://pypi.org/project/scanorama/",
+  "install": "pip install scanorama",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41587-019-0113-3",
+  "pmid": "31061482",
+  "title": "Efficient integration of heterogeneous single-cell transcriptomes using Scanorama",
+  "journal": "Nature Biotechnology",
+  "year": "2019"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "10.1038/s41592-021-01336-8",
+  "finding": "Luecken et al. 2022 (68 method and preprocessing combinations, 13 atlas-level tasks): scANVI, Scanorama, scVI and scGen perform well, particularly on complex integration tasks.",
+  "citation": "Luecken et al. Nat Methods 2022 (scIB)"
+ },
+ "pack_skill": "bio-single-cell-batch-integration",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call.",
+  "Author decision (research-protocol.md; restated in the module batch brief 2026-12-02; BRA lint S2): QC filtering runs before normalization."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-019-0113-3 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "MNN Panoramic Integration",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

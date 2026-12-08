@@ -1,0 +1,70 @@
+{
+ "id": "mebocost_compass",
+ "name": "MEBOCOST / Compass / scFEA",
+ "kind": "pointer",
+ "stage_id": "S10",
+ "stage_name": "Cell-Cell & Metabolite Communication",
+ "question_types": [
+  "cell_communication"
+ ],
+ "answers": "MEBOCOST scores metabolite-mediated communication (enzyme expression in the sender, sensor in the receiver); Compass (flux balance analysis) and scFEA (graph neural network) estimate metabolic flux states per cell from expression.",
+ "extends": [
+  "liana_plus",
+  "decoupler"
+ ],
+ "input_contract": [
+  "normalized_expression",
+  "cell_type_labels"
+ ],
+ "output_contract": [
+  "metabolite_sender_receiver_pairs",
+  "per_cell_flux_estimates"
+ ],
+ "contraindications": [
+  "Ligand-receptor co-expression motivates an experiment; it does not show signalling.",
+  "Enzyme and sensor expression is indirect evidence of metabolite secretion and sensing; no metabolite is measured. Confirm with metabolomics or spatial imaging.",
+  "Compass needs a linear-programming solver (its README names CPLEX) and long CPU time.",
+  "scFEA is free for academic non-commercial use only (its LICENSE)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "MEBOCOST",
+  "url": "https://github.com/kaifuchenlab/MEBOCOST",
+  "install": "git clone https://github.com/kaifuchenlab/MEBOCOST && cd MEBOCOST && pip install -r requirements.txt && python -m pip install .",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1093/nar/gkaf569",
+  "pmid": "40568942",
+  "title": "MEBOCOST maps metabolite-mediated intercellular communications using single-cell RNA-seq",
+  "journal": "Nucleic Acids Research",
+  "year": "2025"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Zheng et al. 2022; Wagner et al. Cell 2021"
+ },
+ "pack_skill": "bio-single-cell-metabolite-communication",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1093/nar/gkaf569 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Metabolic Communication & Flux",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "Three tools under one id. paper.doi is MEBOCOST (the README asks for this citation; its preprint was doi:10.1101/2022.05.30.494067). Compass: Wagner et al., Cell 2021, doi:10.1016/j.cell.2021.05.045, package https://github.com/wagnerlab-berkeley/Compass (BSD 3-Clause). scFEA: Alghamdi et al., Genome Research 2021, doi:10.1101/gr.271205.120, package https://github.com/changwn/scFEA (academic non-commercial licence). All three DOIs are Crossref journal-article, opened 2026-12-02; the three package pages returned HTTP 200. MEBOCOST licence BSD 3-Clause (LICENSE). No independent benchmark found in this pass."
+}

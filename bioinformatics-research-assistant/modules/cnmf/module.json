@@ -1,0 +1,68 @@
+{
+ "id": "cnmf",
+ "name": "cNMF (Consensus Non-Negative Matrix Factorization)",
+ "kind": "full",
+ "stage_id": "S08",
+ "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+ "question_types": [
+  "pathway_program",
+  "cell_state_discovery"
+ ],
+ "answers": "Finds gene expression programs and their per-cell usage without labels by consensus NMF over many restarts; use for identity and activity programs, for example tumour meta-programs.",
+ "extends": [
+  "spectra",
+  "decoupler",
+  "cox_lifelines",
+  "gsva_ssgsea_scoring"
+ ],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "gene_expression_programs",
+  "program_usages"
+ ],
+ "contraindications": [
+  "Computationally intensive across K sweeps; requires manual K selection via stability vs error plot.",
+  "Input is raw counts of cells that already passed QC and doublet removal; cells with zero counts of the selected genes make prepare() fail (cNMF README change log, version 1.4)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "cnmf",
+  "url": "https://pypi.org/project/cnmf/",
+  "install": "pip install cnmf",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.7554/eLife.43803",
+  "pmid": "31282856",
+  "title": "Identifying gene expression programs of cell-type identity and cellular activity with single-cell RNA-Seq",
+  "journal": "eLife",
+  "year": "2019"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Kotliar et al. eLife 2019"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/dylkot/cNMF",
+  "licence": "MIT (LICENSE file in the repository)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.7554/eLife.43803 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Unsupervised Gene Programs",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "No independent benchmark DOI was opened for this module. The batch-correction preprocessing in the README (Preprocess class) is described in a separate bioRxiv preprint, doi:10.1101/2024.05.03.592310 (not opened) and is not part of the example. example.py was syntax-checked with Python's ast parser but not run: cnmf is not installed on the build machine, so package.version_tested is empty."
+}

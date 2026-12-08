@@ -1,0 +1,69 @@
+{
+ "id": "kb_python",
+ "name": "kallisto | bustools (kb-python)",
+ "kind": "full",
+ "stage_id": "S01",
+ "stage_name": "Read Alignment, Quantification & Demultiplexing",
+ "question_types": [],
+ "answers": "Pseudoaligns and counts droplet scRNA-seq reads with kallisto and bustools in one command; fast and light, with no BAM output.",
+ "extends": [
+  "cellbender",
+  "dropletqc_miqc",
+  "scvelo_velovi"
+ ],
+ "input_contract": [
+  "raw_fastq",
+  "transcriptome_index"
+ ],
+ "output_contract": [
+  "unfiltered_droplets",
+  "spliced_unspliced_counts"
+ ],
+ "contraindications": [
+  "A later step needs a BAM file (variant calling, souporcell, Vireo).",
+  "Probe-based 10x Flex data (registry).",
+  "Bruning et al. 2022: Kallisto reported the most cells, with an excess of low-content cells and extra genes that are likely mapping artefacts; apply cell calling and QC with care.",
+  "The README's kb sweep is an ambient-removal step; in BRA it may run only after doublet detection."
+ ],
+ "ecosystem": "CLI",
+ "package": {
+  "name": "kb-python (kallisto | bustools)",
+  "url": "https://pypi.org/project/kb-python/",
+  "install": "pip install kb-python",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41587-021-00870-2",
+  "pmid": "33795888",
+  "title": "Modular, efficient and constant-memory single-cell RNA-seq preprocessing",
+  "journal": "Nature Biotechnology",
+  "year": "2021"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "10.1093/gigascience/giac001",
+  "finding": "Bruning et al., GigaScience 2022 compared Cell Ranger 6, STARsolo, Kallisto, Alevin and Alevin-fry on three 10x datasets: STARsolo, Cell Ranger 6, Alevin-fry and Alevin gave similar gene sets and runtimes differed strongly; Kallisto reported the most cells, with extra low-content cells and likely mapping artefacts.",
+  "citation": "Heumos et al. Nat Rev Genet 2023"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/pachterlab/kb_python",
+  "licence": "BSD 2-Clause (kb_python LICENSE file)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-021-00870-2 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Lightweight Pseudoalignment",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ },
+ "notes": "Paper is the one the kb-python README names first (Melsted, Booeshaghi et al. 2021). The README's Cite section also lists the kb-python protocol paper; its journal version is doi:10.1038/s41596-024-01057-0 (Nature Protocols 2024, opened on Crossref). Example follows the README (kb ref, kb count); compiled with Python but not run. The nascent/mature (spliced and unspliced) workflow is in the kallisto tutorials, which were not opened, so the example does not show it."
+}

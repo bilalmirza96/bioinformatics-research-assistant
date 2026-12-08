@@ -1,0 +1,67 @@
+{
+ "id": "seurat_wnn",
+ "name": "Seurat v5 WNN (Weighted Nearest Neighbors)",
+ "kind": "pointer",
+ "stage_id": "S13",
+ "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+ "question_types": [
+  "multiomic_regulation"
+ ],
+ "answers": "Builds one neighbour graph from two modalities measured in the same cells (CITE-seq or 10x Multiome), weighting each modality per cell; use for joint clustering and UMAP in R.",
+ "extends": [
+  "totalvi",
+  "azimuth_singler",
+  "leiden"
+ ],
+ "input_contract": [
+  "pca_embedding",
+  "second_modality_embedding"
+ ],
+ "output_contract": [
+  "joint_wnn_graph"
+ ],
+ "contraindications": [
+  "Requires paired modalities measured in the same cells; does not natively integrate unpaired batches without upstream alignment."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "Seurat",
+  "url": "https://cran.r-project.org/package=Seurat",
+  "install": "install.packages('Seurat')",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1016/j.cell.2021.04.048",
+  "pmid": "34062119",
+  "title": "Integrated analysis of multimodal single-cell data",
+  "journal": "Cell",
+  "year": "2021"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Hao et al. Cell 2021; Heumos et al. 2023"
+ },
+ "pack_skill": "bio-single-cell-multimodal-integration",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author decision (research-protocol.md; BRA lint S2): QC filtering runs before normalization."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1016/j.cell.2021.04.048 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Paired Multimodal Graph",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ },
+ "notes": "WNN is FindMultiModalNeighbors in Seurat (Hao et al. 2021). Lead only: Liu et al., Nat Methods 2025, doi:10.1038/s41592-025-02856-3; its abstract names no ranking."
+}

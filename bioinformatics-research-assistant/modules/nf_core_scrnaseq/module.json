@@ -1,0 +1,66 @@
+{
+ "id": "nf_core_scrnaseq",
+ "name": "nf-core/scrnaseq",
+ "kind": "pointer",
+ "stage_id": "S15",
+ "stage_name": "Autonomous AI Agents & Reproducible Workflow Orchestration",
+ "question_types": [],
+ "answers": "Runs alignment and counting for many samples as one containerized, version-pinned Nextflow pipeline (simpleaf, kallisto, STARsolo or Cell Ranger); use for multi-sample or multi-study processing that must be auditable.",
+ "extends": [
+  "cellbender",
+  "scdblfinder",
+  "mad_qc"
+ ],
+ "input_contract": [
+  "raw_fastq",
+  "samplesheet"
+ ],
+ "output_contract": [
+  "reproducible_count_matrices",
+  "multiqc_report"
+ ],
+ "contraindications": [
+  "Overkill for interactive single-cohort exploration; essential for multi-study atlas ingestion."
+ ],
+ "ecosystem": "CLI",
+ "package": {
+  "name": "nf-core/scrnaseq",
+  "url": "https://nf-co.re/scrnaseq",
+  "install": "nextflow run nf-core/scrnaseq -profile <docker/singularity/.../institute> --input samplesheet.csv --fasta <genome.fa> --gtf <annotation.gtf> --protocol 10XV2 --aligner <simpleaf/kallisto/star/cellranger> --outdir <OUTDIR>",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41587-020-0439-x",
+  "pmid": "32055031",
+  "title": "The nf-core framework for community-curated bioinformatics pipelines",
+  "journal": "Nature Biotechnology",
+  "year": "2020"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Open Problems Nat Biotechnol 2025 (uses Nextflow); nf-core"
+ },
+ "pack_skill": "bio-workflow-management-nf-core-pipelines",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author decision 2026-11-29 (restated 2026-12-02, A2): downstream of the pipeline, doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-020-0439-x type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Deterministic Pipeline Orchestration",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11030530/"
+ },
+ "notes": "paper is the nf-core framework paper (Ewels et al. 2020). The pipeline itself is cited by its Zenodo record, doi:10.5281/zenodo.3568187 (DataCite DOI, resolves HTTP 200; not a Crossref record), as the pipeline README asks. Pipeline licence MIT. Run command from the pipeline README. The registry name also listed Nextflow DSL2 and Snakemake, which are workflow languages covered by the pack skills bio-workflow-management-nextflow-pipelines and bio-workflow-management-snakemake-workflows. The pack skill bio-workflow-management-nf-core-pipelines does not name scrnaseq specifically (grep 2026-12-02)."
+}

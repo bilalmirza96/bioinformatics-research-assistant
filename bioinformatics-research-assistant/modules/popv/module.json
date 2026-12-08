@@ -1,0 +1,75 @@
+{
+ "id": "popv",
+ "name": "PopV (Popular Vote Consensus)",
+ "kind": "pointer",
+ "stage_id": "S06",
+ "stage_name": "Cell Type Annotation & Foundation Model Representations",
+ "question_types": [
+  "cell_state_discovery",
+  "atlas_mapping"
+ ],
+ "answers": "Transfers labels from an annotated reference by running several classifiers and taking a Cell Ontology-aware consensus vote; the agreement score flags cells whose label is uncertain.",
+ "extends": [
+  "celltypist",
+  "azimuth_singler",
+  "scanvi",
+  "infercnv",
+  "milo",
+  "sccoda_sccomp",
+  "pseudobulk_deseq2_edger"
+ ],
+ "input_contract": [
+  "raw_counts",
+  "reference_atlas"
+ ],
+ "output_contract": [
+  "consensus_cell_types",
+  "ontology_uncertainty"
+ ],
+ "contraindications": [
+  "Heavier compute than single classifiers; requires matching reference ontology."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "popV",
+  "url": "https://pypi.org/project/popV/",
+  "install": "pip install popv",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41588-024-01993-3",
+  "pmid": "39567746",
+  "title": "Consensus prediction of cell type labels in single-cell data with popV",
+  "journal": "Nature Genetics",
+  "year": "2024"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Ergen et al. Nat Genet 2024;56(12):2731-2738 (doi:10.1038/s41588-024-01993-3; PMC11631762)"
+ },
+ "pack_skill": "bio-machine-learning-atlas-mapping",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "BRA rule S2 (research protocol minimum): QC filtering and doublet calls come before any normalization.",
+  "Raw counts are kept (layer 'counts'); count models such as scVI read the raw layer (BRA lint S8).",
+  "Between-condition differential expression on the resulting labels or embeddings uses pseudobulk or donor-level mixed models (L029, BRA lint S9), never cells as replicates."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41588-024-01993-3 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Consensus Ensemble Annotation",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11631762/"
+ },
+ "notes": "benchmark.citation is the method paper itself (Ergen et al., Nat Genet 2024), not an independent benchmark; benchmark.doi stays empty."
+}

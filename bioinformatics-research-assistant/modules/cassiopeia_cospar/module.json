@@ -1,0 +1,71 @@
+{
+ "id": "cassiopeia_cospar",
+ "name": "Cassiopeia / Startle / CoSpar",
+ "kind": "pointer",
+ "stage_id": "S11",
+ "stage_name": "Cancer Genomics: CNV, Somatic Mutations & Clonal Lineage",
+ "question_types": [
+  "clonal_cnv",
+  "trajectory_fate"
+ ],
+ "answers": "Builds single-cell lineage trees from CRISPR-Cas9 lineage-tracing barcodes (Cassiopeia, Startle) and joins clonal barcodes with transcriptomes to infer fate maps between time points (CoSpar).",
+ "extends": [
+  "cellrank2",
+  "moscot"
+ ],
+ "input_contract": [
+  "lineage_barcodes_or_mtdna",
+  "log1p_matrix"
+ ],
+ "output_contract": [
+  "clonal_lineage_trees",
+  "transition_maps"
+ ],
+ "contraindications": [
+  "Needs experimental lineage barcodes (CRISPR scars or static expressed barcodes) or high-coverage mitochondrial variant calls; it cannot run on expression alone.",
+  "Barcode dropout and repeated identical edits (homoplasy) distort trees; report the missing-data rate per cell.",
+  "A clone that is small or sampled at one time point gives weak fate evidence.",
+  "The Cassiopeia ILP solver needs Gurobi (optional; Cassiopeia README)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "cassiopeia-lineage",
+  "url": "https://github.com/YosefLab/Cassiopeia",
+  "install": "pip install git+https://github.com/YosefLab/Cassiopeia@master#egg=cassiopeia-lineage",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1186/s13059-020-02000-8",
+  "pmid": "32290857",
+  "title": "Inference of single-cell phylogenies from lineage tracing data using Cassiopeia",
+  "journal": "Genome Biology",
+  "year": "2020"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Jones et al. Genome Biol 2020; Wang et al. Nat Biotechnol 2022"
+ },
+ "pack_skill": "bio-single-cell-lineage-tracing",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1186/s13059-020-02000-8 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Clonal Lineage Reconstruction",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "Three tools under one id. paper.doi is Cassiopeia. CoSpar: Wang et al., Nat Biotechnol 2022, doi:10.1038/s41587-022-01209-1, package https://pypi.org/project/cospar/ (pip install --upgrade cospar; MIT). Startle: Sashittal et al., Cell Systems 2023, doi:10.1016/j.cels.2023.11.005, package https://github.com/raphael-group/startle (conda install -c schmidt73 startle; MIT). All three DOIs are Crossref journal-article, opened 2026-12-02. Cassiopeia licence MIT. No independent benchmark recorded; the registry citations are the method papers."
+}

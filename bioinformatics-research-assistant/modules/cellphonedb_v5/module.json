@@ -1,0 +1,70 @@
+{
+ "id": "cellphonedb_v5",
+ "name": "CellPhoneDB v5",
+ "kind": "pointer",
+ "stage_id": "S10",
+ "stage_name": "Cell-Cell & Metabolite Communication",
+ "question_types": [
+  "cell_communication"
+ ],
+ "answers": "Tests which curated ligand-receptor pairs, including multi-subunit complexes and non-peptide ligands, are specific to a pair of labelled cell groups, by permuting the labels; can restrict pairs to cell groups that share a microenvironment.",
+ "extends": [
+  "liana_plus",
+  "nichenet_multinichenet",
+  "commot"
+ ],
+ "input_contract": [
+  "normalized_expression",
+  "cell_type_labels"
+ ],
+ "output_contract": [
+  "specific_lr_interactions"
+ ],
+ "contraindications": [
+  "Ligand-receptor co-expression motivates an experiment; it does not show signalling.",
+  "Permutation testing is slow on very large datasets unless cells are subsampled.",
+  "Needs cell-type labels; a permutation P value says the pair is specific to the two groups, not that the ligand acts on the receiver.",
+  "One method alone is not enough; cross-check with a second method (Liu 2022)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "cellphonedb",
+  "url": "https://pypi.org/project/cellphonedb/",
+  "install": "pip install cellphonedb",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41596-024-01137-1",
+  "pmid": "40133495",
+  "title": "CellPhoneDB v5: inferring cell–cell communication from single-cell multiomics data",
+  "journal": "Nature Protocols",
+  "year": "2025"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "10.1186/s13059-022-02783-y",
+  "finding": "Liu, Sun and Wang (Genome Biol 2022) scored 16 cell-cell interaction tools against spatial distance on 15 simulated and 5 real datasets: CellChat, CellPhoneDB, NicheNet and ICELLNET did better overall, tools disagreed widely, and the authors advise using at least two methods. Published before the current release of this tool.",
+  "citation": "Troule et al. Nat Protoc 2025"
+ },
+ "pack_skill": "bio-single-cell-cell-communication",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41596-024-01137-1 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Curated Specificity CCC",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "The README (github.com/ventolab/CellphoneDB) lists one paper per version and names Troule et al., Nat Protoc 2025 for v5 (paper.doi). Package licence MIT (LICENSE; pyproject version 5.0.1 on 2026-12-02). The Liu 2022 benchmark tested an earlier CellPhoneDB version."
+}

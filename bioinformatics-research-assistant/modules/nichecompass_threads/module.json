@@ -1,0 +1,74 @@
+{
+ "id": "nichecompass_threads",
+ "name": "NicheCompass",
+ "kind": "full",
+ "stage_id": "S14",
+ "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+ "question_types": [
+  "spatial_niche",
+  "cell_communication"
+ ],
+ "answers": "Learns cell niches from a spatial neighbour graph with a latent space whose axes are prior gene programs (ligand-receptor, metabolite, combined interaction); use to find niches and name the communication programs that mark them.",
+ "extends": [
+  "squidpy",
+  "banksy_stagate_graphst",
+  "liana_plus",
+  "nichenet_multinichenet"
+ ],
+ "input_contract": [
+  "spatial_coords",
+  "raw_counts"
+ ],
+ "output_contract": [
+  "interpretable_spatial_niches",
+  "niche_gene_programs"
+ ],
+ "contraindications": [
+  "Needs cell-resolution or near cell-resolution spatial data with raw counts and coordinates; segment or aggregate Visium HD 2 um bins first.",
+  "Several slides: check sample alignment and batch mixing before reading niches across samples.",
+  "Gene programs are prior knowledge (OmniPath, NicheNet, MEBOCOST); an active program is a hypothesis about communication, not proof of it.",
+  "The authors recommend a GPU; Apple silicon and multi-GPU training are not supported (installation guide)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "nichecompass",
+  "url": "https://pypi.org/project/nichecompass/",
+  "install": "pip install nichecompass  # after PyTorch, PyG, torch_scatter and torch_sparse, as the installation guide says",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41588-025-02120-6",
+  "pmid": "40102688",
+  "title": "Quantitative characterization of cell niches in spatially resolved omics data",
+  "journal": "Nature Genetics",
+  "year": "2025"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Birk et al. Nat Genet 2025 (NicheCompass); emerging spatial niche models 2025-2026"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/Lotfollahi-lab/nichecompass",
+  "licence": "BSD-3-Clause (LICENSE file; GitHub licence field)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author decision 2026-12-02 (brief; scvi-tools docs): NicheCompass, like scVI-family models, takes raw counts (layer=\"counts\"). (tutorial: counts_key=\"counts\").",
+  "BRA lint S15 (review 2026-11-29; restated in the 2026-12-02 build brief): spot deconvolution never runs on raw 2 um Visium HD bins; aggregate bins (8 or 16 um) or segment them into cells first."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41588-025-02120-6 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Interpretable Spatial Niche Modeling",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13053676/"
+ },
+ "notes": "The registry name was 'NicheCompass / THREADS'. No spatial-niche method named THREADS could be identified (web search 2026-12-02 found none), so this module covers NicheCompass only and the id is kept. Example follows docs/tutorials/notebooks/mouse_cns_single_sample.ipynb; parsed with Python but not run (nichecompass is not installed on the build machine). No independent benchmark found. Python 3.10 per the installation guide."
+}

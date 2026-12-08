@@ -1,0 +1,63 @@
+{
+ "id": "htodemux_hashsolo",
+ "name": "HTODemux / HashSolo / DemuxEM",
+ "kind": "pointer",
+ "stage_id": "S01",
+ "stage_name": "Read Alignment, Quantification & Demultiplexing",
+ "question_types": [],
+ "answers": "Assigns hashed cells or nuclei (HTO, MULTI-seq, CellPlex) to their sample and flags cross-sample doublets.",
+ "extends": [
+  "souporcell",
+  "scdblfinder"
+ ],
+ "input_contract": [
+  "hto_counts",
+  "filtered_counts"
+ ],
+ "output_contract": [
+  "sample_assignments",
+  "hash_doublets"
+ ],
+ "contraindications": [
+  "Unhashed single-sample captures."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "HTODemux (Seurat) / HashSolo (scanpy) / DemuxEM",
+  "url": "https://cran.r-project.org/package=Seurat",
+  "install": "install.packages('Seurat')",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1186/s13059-018-1603-1",
+  "pmid": "30567574",
+  "title": "Cell Hashing with barcoded antibodies enables multiplexing and doublet detection for single cell genomics",
+  "journal": "Genome Biology",
+  "year": "2018"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "10.1093/nargab/lqad086",
+  "finding": "Howitt et al., NAR Genomics and Bioinformatics 2023 compared seven HTO demultiplexers (including HTODemux and HashSolo) against genetic ground truth: all performed similarly on high-quality hashing data; methods that assume a bimodal count distribution did poorly on lower-quality data.",
+  "citation": "sc-best-practices 2026"
+ },
+ "pack_skill": "bio-single-cell-hashing-demultiplexing",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1186/s13059-018-1603-1 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Hashing Demultiplexing",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "Combined id of three tools. Paper is the Cell Hashing paper (Stoeckius et al. 2018), which introduced the hashing method behind Seurat's HTODemux. HashSolo: paper doi:10.1016/j.cels.2020.05.010 (Bernstein et al., Cell Systems 2020; the scanpy function scanpy.external.pp.hashsolo asks users to cite it); package URL https://pypi.org/project/scanpy/. DemuxEM: paper doi:10.1038/s41467-019-10756-2 (Gaublomme et al., Nature Communications 2019); package URL https://pypi.org/project/demuxEM/ (HTTP 200). DemuxEM was not part of the Howitt benchmark's seven tools as listed in its abstract."
+}

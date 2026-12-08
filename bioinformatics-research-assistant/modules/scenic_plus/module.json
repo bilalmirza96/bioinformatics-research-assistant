@@ -1,0 +1,66 @@
+{
+ "id": "scenic_plus",
+ "name": "SCENIC+",
+ "kind": "pointer",
+ "stage_id": "S08",
+ "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+ "question_types": [
+  "multiomic_regulation",
+  "pathway_program"
+ ],
+ "answers": "Infers enhancer-driven regulons (TF to accessible enhancer to target gene) from paired or matched scRNA-seq and scATAC-seq.",
+ "extends": [
+  "celloracle",
+  "pyscenic"
+ ],
+ "input_contract": [
+  "raw_counts",
+  "scatac_fragments",
+  "cistarget_motif_dbs"
+ ],
+ "output_contract": [
+  "enhancer_driven_grns"
+ ],
+ "contraindications": [
+  "Requires scATAC-seq alongside scRNA-seq; heavy compute and database setup."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "scenicplus",
+  "url": "https://github.com/aertslab/scenicplus",
+  "install": "git clone https://github.com/aertslab/scenicplus && cd scenicplus && pip install .",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41592-023-01938-4",
+  "pmid": "37443338",
+  "title": "SCENIC+: single-cell multiomic inference of enhancers and gene regulatory networks",
+  "journal": "Nature Methods",
+  "year": "2023"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Bravo Gonzalez-Blas et al. Nat Methods 2023"
+ },
+ "pack_skill": "bio-gene-regulatory-networks-multiomics-grn",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-023-01938-4 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Multi-Omic Enhancer GRN",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "Installed from a git clone in a fresh conda environment with Python 3.11, Linux only (SCENIC+ README). No independent benchmark DOI was opened for this module."
+}

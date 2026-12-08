@@ -1,0 +1,73 @@
+{
+ "id": "cpa_biolord",
+ "name": "CPA / Biolord / PerturbNet",
+ "kind": "pointer",
+ "stage_id": "S12",
+ "stage_name": "Perturbation Modeling, In-Silico Screening & Virtual Cells",
+ "question_types": [
+  "perturbation_response"
+ ],
+ "answers": "Deep generative models that split a cell's expression into basal state, perturbation and covariates, to predict responses to drug doses, combinations or contexts not measured (CPA; biolord and PerturbNet are related models).",
+ "extends": [
+  "linear_pert_baseline",
+  "gears",
+  "state_arc"
+ ],
+ "input_contract": [
+  "raw_counts",
+  "perturbation_dose_covariates"
+ ],
+ "output_contract": [
+  "disentangled_counterfactuals"
+ ],
+ "contraindications": [
+  "In an independent benchmark CPA did not beat simple baselines for double perturbations (Ahlmann-Eltze 2025); always report a linear or mean baseline on the same split.",
+  "Evaluate on held-out perturbations or held-out contexts, never on cells from the training conditions.",
+  "A prediction is a hypothesis for an experiment, not a measured response.",
+  "Training needs PyTorch and in practice a GPU."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "cpa-tools",
+  "url": "https://github.com/theislab/cpa",
+  "install": "pip install git+https://github.com/theislab/cpa",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.15252/msb.202211517",
+  "pmid": "37154091",
+  "title": "Predicting cellular responses to complex perturbations in high‐throughput screens",
+  "journal": "Molecular Systems Biology",
+  "year": "2023"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "10.1038/s41592-025-02772-6",
+  "finding": "Ahlmann-Eltze, Huber and Anders (Nat Methods 2025) compared five foundation models and two other deep-learning models (GEARS and CPA) with simple baselines for single and double perturbation prediction: none outperformed the baselines.",
+  "citation": "Lotfollahi et al. Mol Syst Biol 2023; Piran et al. Nat Biotechnol 2024"
+ },
+ "pack_skill": "bio-gene-regulatory-networks-perturbation-simulation",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "BRA lint S14 (methods review 2026-11-29): a perturbation predictor is reported next to a linear or mean baseline on the same split (module linear_pert_baseline; Ahlmann-Eltze 2025).",
+  "Author decision (module batch brief 2026-12-02; BRA lint S8): scVI-family models take raw counts, passed as layer=\"counts\"; never log-normalized values.",
+  "Author decision (module batch brief 2026-12-02; BRA lint S2): QC filtering runs before normalization.",
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.15252/msb.202211517 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Disentangled Counterfactual Model",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://lifesciencesaihandbook.com/cells/virtual-cells.html"
+ },
+ "notes": "Three tools under one id. paper.doi is CPA; install command from https://cpa-tools.readthedocs.io/en/latest/installation.html (opened 2026-12-02; PyTorch >= 1.13.1 first). CPA licence: LICENSE file is BSD 3-Clause, pyproject.toml says MIT. biolord: Piran et al., Nat Biotechnol 2024, doi:10.1038/s41587-023-02079-x, package https://pypi.org/project/biolord/ (pip install biolord; BSD 3-Clause). PerturbNet: Yu et al., Mol Syst Biol 2025, doi:10.1038/s44320-025-00131-3, package https://github.com/welch-lab/PerturbNet (pip install --upgrade PerturbNet; GPL-3). All three DOIs are Crossref journal-article, opened 2026-12-02. The pack skill covers CPA; it does not name biolord or PerturbNet. The benchmark tested CPA only, on double perturbations."
+}

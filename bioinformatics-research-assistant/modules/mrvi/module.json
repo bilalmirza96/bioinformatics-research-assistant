@@ -1,0 +1,75 @@
+{
+ "id": "mrvi",
+ "name": "MrVI (Multi-Resolution Variational Inference)",
+ "kind": "full",
+ "stage_id": "S05",
+ "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+ "question_types": [
+  "atlas_mapping",
+  "composition_change"
+ ],
+ "answers": "Multi-sample deep generative model: a sample-invariant cell-state space (u), a sample-aware space (z), and per-cell sample-to-sample distances, for cohorts with comparable cells across many samples.",
+ "extends": [
+  "milo",
+  "dreamlet_dreampy",
+  "scib_metrics"
+ ],
+ "input_contract": [
+  "raw_counts",
+  "sample_key",
+  "batch_key"
+ ],
+ "output_contract": [
+  "sample_invariant_u",
+  "sample_aware_z",
+  "sample_distance_matrices"
+ ],
+ "contraindications": [
+  "Needs comparable observations across many samples (same tissue or cell line); not for a handful of samples (scvi-tools tutorial).",
+  "More resource-intensive than scVI and LDVAE (Kassab 2026 preprint).",
+  "Its per-cell differential expression is exploratory in BRA; between-condition DE claims use pseudobulk or donor-level mixed models."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "scvi-tools",
+  "url": "https://pypi.org/project/scvi-tools/",
+  "install": "pip install -U scvi-tools",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41592-025-02808-x",
+  "pmid": "41083897",
+  "title": "Deep generative modeling of sample-level heterogeneity in single-cell genomics",
+  "journal": "Nature Methods",
+  "year": "2025"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "10.64898/2026.02.10.705093",
+  "finding": "Kassab et al. 2026 (preprint; scVI, MrVI, LDVAE on four datasets, 960 trainings): MrVI is stable and excels at batch correction in multi-protocol settings but is more resource-intensive; scVI performs best overall. One author is an scvi-tools co-author, so it is not fully independent.",
+  "citation": "Boyeau et al. Nat Methods 2025; Kassab, Maniero & da Veiga Beltrame bioRxiv 2026.02.10.705093 (DOI date 2026.02.10, Posted Feb 12, 2026, doi:10.64898/2026.02.10.705093)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://docs.scvi-tools.org/en/stable/tutorials/notebooks/scrna/MrVI_tutorial.html",
+  "licence": "BSD-3-Clause (scvi-tools LICENSE)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author decision (module batch brief 2026-12-02; BRA lint S8): scVI-family models take raw counts, passed as layer=\"counts\"; never log-normalized values.",
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call.",
+  "Author decision (L029; restated in the module batch brief 2026-12-02): between-condition differential expression uses pseudobulk or donor-level mixed models, not cell-level tests."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-025-02808-x type journal-article; package.url HTTP 200"
+ },
+ "notes": "Notebook source: https://github.com/scverse/scvi-tutorials/blob/main/scrna/MrVI_tutorial.ipynb. The registry's settings (n_latent 20 to 40, u=20, n_layers=1, n_hidden=128, avoid n_layers=3) were not found in the benchmark abstract and are not repeated; only the Crossref abstract of the benchmark was read. GPU strongly recommended (the tutorial trains 400 epochs on 30,000 cells). Example parsed with Python but not run (version_tested empty).",
+ "registry": {
+  "sub_role": "Cohort-Level Sample-Aware Integration",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://doi.org/10.64898/2026.02.10.705093"
+ }
+}

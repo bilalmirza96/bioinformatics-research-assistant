@@ -1,0 +1,67 @@
+{
+ "id": "scirpy_immcantation",
+ "name": "scirpy / Dandelion / Immcantation",
+ "kind": "pointer",
+ "stage_id": "S13",
+ "stage_name": "Single-Cell Multi-Omics (ATAC, CITE-seq, TCR/BCR, Long-Read)",
+ "question_types": [
+  "multiomic_regulation"
+ ],
+ "answers": "Defines T- and B-cell clonotypes from single-cell VDJ data and joins them to expression (scirpy, Dandelion); Immcantation adds B-cell clonal lineage and somatic hypermutation analysis. Use for clonal expansion, sharing and diversity.",
+ "extends": [
+  "totalvi",
+  "milo",
+  "sccoda_sccomp"
+ ],
+ "input_contract": [
+  "vdj_airr_tables",
+  "h5ad_or_zarr"
+ ],
+ "output_contract": [
+  "clonotypes",
+  "repertoire_diversity",
+  "shm_lineages"
+ ],
+ "contraindications": [
+  "Requires paired 5' VDJ sequencing."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "scirpy",
+  "url": "https://pypi.org/project/scirpy/",
+  "install": "pip install scirpy",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1093/bioinformatics/btaa611",
+  "pmid": "32614448",
+  "title": "Scirpy: a Scanpy extension for analyzing single-cell T-cell receptor-sequencing data",
+  "journal": "Bioinformatics",
+  "year": "2020"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Sturm et al. Bioinformatics 2020; sc-best-practices 2026"
+ },
+ "pack_skill": "bio-tcr-bcr-analysis-scirpy-analysis",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1093/bioinformatics/btaa611 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Immune Repertoire (TCR/BCR)",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "Combined id (three tools). paper is scirpy. Dandelion: doi:10.1038/s41587-023-01734-7 (Suo et al., Nat Biotechnol 2023, PMID 37055623), package https://pypi.org/project/sc-dandelion/. Immcantation (Change-O): doi:10.1093/bioinformatics/btv359 (Gupta et al., Bioinformatics 2015, PMID 26069265), portal https://immcantation.readthedocs.io/. Both DOIs are Crossref journal-article, opened 2026-12-02. The pack also has bio-tcr-bcr-analysis-immcantation-analysis for the Immcantation part. Diversity or expansion compared between conditions is tested at donor level."
+}

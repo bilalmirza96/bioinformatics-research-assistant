@@ -19,28 +19,71 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
    stage's files and writing to `data/processed/`, `Reports/` and `figures/`. Results that will be reported
    are written by a script to a JSON in `Reports/`.
 2. **Lint before running.** `python3 <plugin>/tools/bra_gate.py lint --root <project> scripts/NN_<step>.py`.
-   The guard runs the same lint and refuses a failing script. Rules S1-S16 are in
+   The guard runs the same lint and refuses a failing script. Rules S1-S18 are in
    `<plugin>/skills/references/rigor-standards.md`. Use `# bra-lint: allow Sx <reason>` only when the rule
-   truly does not apply, and repeat the reason in the report.
+   truly does not apply, and repeat the reason in the report. Then run it with a receipt (rule 12).
 3. **Seeds 42, QC before normalization, pseudobulk or mixed models for group tests, BH-FDR on every family of
    p-values, bootstrap CIs on every AUROC, paired tests for paired designs, myeloid states only through
-   `templates/tam-taxonomy/tam_taxonomy.py` (at least 3 genes per state), GENIE panel coverage.**
-4. **Small cohorts** (six or fewer patients): per-patient contribution to each cell pool, and leave-one-patient-out
+   `templates/tam-taxonomy/tam_taxonomy.py` (at least 3 genes per state), GENIE panel coverage. No cutoff
+   searched against an outcome unless the script says `# bra: exploratory cutoff` (S17); a Cox model comes with
+   a proportional-hazards check (S18).**
+4. **Contrast check after QC, before any inferential script.** When QC is done, a script writes one
+   patient-level table (CSV): `sample, patient, group, pair_id, site, batch, regimen`, then one column per
+   target cell type holding its cells after QC. `group` holds the design's comparison groups. Then run
+   `python3 <plugin>/tools/bra_gate.py contrast --root <project> <table.csv>` (writes `bra/contrast.json`).
+   It stops (C1-C3) when a group has fewer patients with cells than the design's `min_patients_per_group`, a
+   declared pair lost a member, or site, batch or regimen perfectly separates the groups; it warns (C4, C5)
+   when one patient gives more than half a group's cells or an arm has fewer than 3 patients. On a hard
+   finding do not run DE, composition, correlation or any other test: show the author the table and go back
+   to design (a narrower contrast, another cell type, or descriptive work). Batch correction does not repair
+   site = group. A known, accepted overlap is recorded in `design.contrast_exceptions`
+   (`[{"factor": "site", "reason": "..."}]`), which reopens the design approval. Re-run the check when QC or
+   the design changes. The registry refuses results without a passing check for patient-level designs.
+5. **Small cohorts** (six or fewer patients): per-patient contribution to each cell pool, and leave-one-patient-out
    for every headline result (L030).
-5. **Register as you go**, not at the end (L071): after each stage that yields a reported number,
+6. **Register as you go**, not at the end (L071): after each stage that yields a reported number,
    `python3 <plugin>/tools/bra_registry.py --root <project> upsert-batch --from Reports/results_<stage>.json`.
    Each payload carries `id`, `label`, `value`, `ci`, `p`, `n` (patients, not cells), `analysis_id`,
-   `script`, `source_file`, `source_key`, `date`, `reason`. A tested result also gets a sibling key
+   `script`, `source_file`, `source_key`, `date`, `reason`. The registry refuses a result whose script has no
+   successful run receipt (rule 12). A tested result also gets a sibling key
    `<id>.q` holding its BH-FDR q (the CRA registry schema has no q field; the report gate checks the pair).
-6. **Verify before claiming.** Re-run the stage fresh, read the numbers from the output file, and compare with
+7. **Verify before claiming.** Re-run the stage fresh, read the numbers from the output file, and compare with
    the registry (science-superpowers `verifying-results-before-claiming`).
-7. **Figures for publication** go to CRA `visualize` (House Figure Style) with the registered values;
+8. **Figures for publication** go to CRA `visualize` (House Figure Style) with the registered values;
    exploratory plots may use the skill's defaults in `figures/exploratory/`.
-8. **Pack gaps are always reported.** When no bioSkills or K-Dense skill covers a step, tell the author at
-   once, in the workflow you present for approval before coding: the step, what you searched for in the index,
-   and the closest skill and why it does not fit. The stage is written as project code in `scripts/`, marked
-   `Skill: none (gap)`, and listed in the report's Pack gaps section (`bra_gate.py report` R7 fails otherwise).
-   It never becomes a BRA skill. For the gap, `<plugin>/skills/references/methods-landscape.md` names the
-   published tools, their docs and their benchmarks; write the glue code from the tool authors' own docs.
-9. **Memory.** After a successful run append the pattern to `references/memory-log.json` (skills used,
+9. **Pack skill first, then a BRA module; gaps are always reported.** When no bioSkills or K-Dense skill
+   covers a step, look in `<plugin>/skills/references/methods-landscape.md` for a full module. If one fits, read
+   `<plugin>/modules/<id>/MODULE.md` and its example, and mark the stage `Skill: BRA module <id>` with its
+   evidence level. If none fits, tell the author at once, in the workflow you present for approval before
+   coding: the step, what you searched for in the index and the catalog, and the closest skill or module and
+   why it does not fit. The stage is written as project code in `scripts/` from the tool authors' own docs,
+   marked `Skill: none (gap)`, and listed in the report's Pack gaps section (`bra_gate.py report` R7 fails
+   otherwise). BRA never writes a new algorithm (author directive A4, 2026-12-02).
+10. **Memory.** After a successful run append the pattern to `references/memory-log.json` (skills used,
    failures and fixes).
+11. **Check each method's inputs before running it.** For every planned method that is a catalog module
+   (`design.methods`, or the module behind the stage's skill):
+   `python3 <plugin>/tools/bra_gate.py inspect --root <project> --method <module id>`. It compares the module's
+   `input_contract` with `bra/inspection.json` (intake step 4). A method is blocked (M1) only when its own
+   contract needs a fact that is unknown or not met: raw counts, a donor key or enough donors, spatial
+   coordinates, a bin size. Do not run a blocked method and do not work around it (no "assume the matrix is
+   counts"). Settle the fact from a source and inspect again, or tell the author and offer the descriptive
+   alternative the finding names. Every other method goes on. A pass that rests on a `declared` fact (M2) is
+   confirmed against the metadata and noted in the report.
+12. **Run every script with a receipt.**
+   `python3 <plugin>/tools/bra_registry.py --root <project> run scripts/NN_<step>.py [-- <arguments>]`
+   runs it with the data venv Python or Rscript, shows its output, and writes `bra/runs/<id>.json` (command,
+   times, exit status, versions, input and output SHA-256) and `bra/runs/<id>.log`. Outputs are the files the run
+   created or changed under `results/` or `Reports/`: write every reported number there. A script that was
+   written and linted but not run this way is **planned**, not done: say so, and never describe its expected
+   output as a result. Editing the script, or any file the run wrote, after the run voids the receipt: run it
+   again. The run's exit status is the script's.
+13. **Outcome questions go through the survival stage.** When the question type is `outcome_association`,
+   `response_prediction` or `signature_validation`, stop when the omics feature exists and read
+   `<plugin>/skills/internal/survival/SKILL.md`. Freeze the feature in `bra/feature_freeze.json`
+   (`python3 <plugin>/tools/bra_gate.py freeze --root <project>`) before any script names an outcome column.
+   `bra_registry.py run` refuses such a script without a freeze, and the registry refuses its results unless
+   its last run is newer than the freeze (F1-F6).
+14. **Planned methods are checked before every run.** When `design.methods` is set, `bra_registry.py` (run and
+   upsert) refuses while `bra/inspection.json` is missing or a planned module fails its input check (M1, rule
+   11). Settle the fact and inspect again, or replace the method in the design (the author approves again).

@@ -1,0 +1,76 @@
+{
+ "id": "state_arc",
+ "name": "STATE (Arc Institute)",
+ "kind": "full",
+ "stage_id": "S12",
+ "stage_name": "Perturbation Modeling, In-Silico Screening & Virtual Cells",
+ "question_types": [
+  "perturbation_response"
+ ],
+ "answers": "Transformer model from the Arc Institute that predicts how a set of cells shifts after a genetic or chemical perturbation, including in cell contexts not seen in training; trained or run with the 'state' command-line tool.",
+ "extends": [
+  "linear_pert_baseline",
+  "gears",
+  "mixscape_pertpy"
+ ],
+ "input_contract": [
+  "raw_counts_qc_passed",
+  "perturbation_labels",
+  "cell_type_or_context_labels",
+  "split_config_toml"
+ ],
+ "output_contract": [
+  "predicted_perturbed_cells",
+  "cell_eval_metrics"
+ ],
+ "contraindications": [
+  "Report a linear or mean baseline on the same split (BRA lint S14); no independent benchmark of STATE is recorded here.",
+  "Transfer to unseen cell lines remains hard: Arc's own Virtual Cell Challenge 2026 wrap-up (19 Nov 2026) says the winning entry covered 44% of the distance between the cell-context mean and a replicate experiment on held-out lines.",
+  "Code is CC BY-NC-SA 4.0 and model weights have a non-commercial licence and an acceptable-use policy: no commercial use.",
+  "Training expects a GPU (the default training config sets devices: 1 GPU) and pretrained checkpoints are a separate model download.",
+  "A prediction is a hypothesis for an experiment, not a measured response."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "arc-state",
+  "url": "https://github.com/ArcInstitute/state",
+  "install": "uv tool install arc-state",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1016/j.cell.2026.07.052",
+  "pmid": "42673963",
+  "title": "Predicting cellular responses to perturbation across diverse contexts with State",
+  "journal": "Cell",
+  "year": "2026"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Arc Institute Virtual Cell Challenge 2026 Wrap-Up (Nov 19, 2026)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/ArcInstitute/state",
+  "licence": "CC BY-NC-SA 4.0 for the code (LICENSE). Model weights and output: Arc Research Institute State Model Non-Commercial License and Acceptable Use Policy (MODEL_LICENSE.md, MODEL_ACCEPTABLE_USE_POLICY.md).",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "BRA lint S14 (methods review 2026-11-29): a perturbation predictor is reported next to a linear or mean baseline on the same split (module linear_pert_baseline; Ahlmann-Eltze 2025).",
+  "Author decision (module batch brief 2026-12-02; BRA lint S2): QC filtering runs before normalization.",
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1016/j.cell.2026.07.052 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Virtual Cell Perturbation Model",
+  "evidence_tier": "Tier3_AuthorOrContested",
+  "evidence_status": "verified",
+  "source_url": "https://arcinstitute.org/news/virtual-cell-challenge-2026-wrap-up"
+ },
+ "notes": "paper.doi is the journal version (Cell 2026; Crossref journal-article and PubMed 42673963, opened 2026-12-02). The repository README still links the preprint, doi:10.1101/2025.06.26.661135 (Crossref posted-content). Example follows README.md ('State Transition Model (ST)': preprocess_train, train, predict, infer); STATE is a command-line tool, so example.py only builds and runs those commands. training.train_seed=42 is the key and default in src/state/configs/training/default.yaml. Not run on the build machine (arc-state is not installed; needs a GPU). The challenge statement in contraindications was read on https://arcinstitute.org/news/virtual-cell-challenge-2026-wrap-up on 2026-12-02; it is Arc's own report about challenge entries, not an independent benchmark of STATE."
+}

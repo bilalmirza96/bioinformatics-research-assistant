@@ -1,0 +1,75 @@
+{
+ "id": "uce",
+ "name": "UCE (Universal Cell Embeddings)",
+ "kind": "full",
+ "stage_id": "S06",
+ "stage_name": "Cell Type Annotation & Foundation Model Representations",
+ "question_types": [
+  "cell_state_discovery",
+  "atlas_mapping"
+ ],
+ "answers": "Universal Cell Embeddings: zero-shot cell embeddings that place genes by their ESM2 protein embeddings, so datasets and species can share one space; exploratory, to be compared with a PCA baseline.",
+ "extends": [
+  "scib_metrics",
+  "scvi",
+  "pca",
+  "celltypist",
+  "popv"
+ ],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "fm_embeddings"
+ ],
+ "contraindications": [
+  "Must pass a baseline comparison against HVG+PCA or scVI on the target cohort (BRA lint S13).",
+  "Needs a GPU: the README sizes batch 25 for the 33-layer model and 100 for the 4-layer model on an 80 GB GPU.",
+  "Model and protein-embedding files are downloaded automatically (4-layer) or from Figshare (33-layer).",
+  "var_names must be gene symbols, not Ensembl IDs; .X must be counts (README).",
+  "Embeddings from the 4-layer and 33-layer models are not compatible with each other (README)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "UCE",
+  "url": "https://github.com/snap-stanford/UCE",
+  "install": "git clone https://github.com/snap-stanford/UCE.git && cd UCE && pip install -r requirements.txt",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41586-026-10689-z",
+  "pmid": "42420460",
+  "title": "Universal cell embedding provides a foundation model for cell biology",
+  "journal": "Nature",
+  "year": "2026"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Rosen, Roohani, Agarwal, Samotorcan, Tabula Sapiens Consortium, Quake & Leskovec, bioRxiv 2023.11.28.568918 (doi:10.1101/2023.11.28.568918; cited in Kedzierska et al. PMC12007350 Ref 11)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/snap-stanford/UCE",
+  "licence": "MIT (repository LICENSE)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "BRA lint S13 (methods review 2026-11-29, restated in the build brief 2026-12-02): foundation-model embeddings are compared with a simple baseline (HVG+PCA, Harmony or scVI) on the same cells with the same downstream classifier; both results are reported.",
+  "BRA rule S2 (research protocol minimum): QC filtering and doublet calls come before any normalization.",
+  "Between-condition differential expression on the resulting labels or embeddings uses pseudobulk or donor-level mixed models (L029, BRA lint S9), never cells as replicates."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41586-026-10689-z type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Cross-Species Protein-Anchored FM",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12007350/"
+ },
+ "notes": "Journal version used: the README bibtex cites Rosen et al., Nature 2026, doi 10.1038/s41586-026-10689-z (opened on Crossref 2026-12-02). The preprint was 10.1101/2023.11.28.568918. No pip package: the official route is the script eval_single_anndata.py in the repository. The README names the output dir/{dataset_name}.h5ad; evaluate.py writes {dir}{name}_uce_adata.h5ad, which the example reads. No independent benchmark DOI was opened: the registry cites Kedzierska 2025, whose abstract names only scGPT and Geneformer. Baseline code: scanpy tutorial and scikit-learn user guide (both BSD-3-Clause). Example parsed with Python and linted; not run."
+}

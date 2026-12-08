@@ -1,0 +1,68 @@
+{
+ "id": "commot",
+ "name": "COMMOT",
+ "kind": "pointer",
+ "stage_id": "S10",
+ "stage_name": "Cell-Cell & Metabolite Communication",
+ "question_types": [
+  "cell_communication"
+ ],
+ "answers": "For spatial transcriptomics: infers where ligand-receptor signalling could flow between spots or cells with collective optimal transport, which lets ligands and receptors compete and caps the signalling distance.",
+ "extends": [
+  "squidpy",
+  "liana_plus",
+  "nichecompass_threads"
+ ],
+ "input_contract": [
+  "spatial_coords",
+  "normalized_expression"
+ ],
+ "output_contract": [
+  "spatial_ot_lr_flows"
+ ],
+ "contraindications": [
+  "Ligand-receptor co-expression motivates an experiment; it does not show signalling.",
+  "Needs spatial coordinates; it cannot run on dissociated scRNA-seq.",
+  "The distance limit per ligand-receptor pair is a setting; record the value and the reason (design rule D9).",
+  "Spots that mix several cell types blur sender and receiver identity."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "commot",
+  "url": "https://pypi.org/project/commot/",
+  "install": "pip install commot",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41592-022-01728-4",
+  "pmid": "36690742",
+  "title": "Screening cell–cell communication in spatial transcriptomics via collective optimal transport",
+  "journal": "Nature Methods",
+  "year": "2023"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Cang et al. Nat Methods 2023"
+ },
+ "pack_skill": "bio-spatial-transcriptomics-spatial-communication",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-022-01728-4 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Spatial Optimal-Transport CCC",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "Citation as the README of github.com/zcang/COMMOT gives it. Package licence MIT (LICENSE.md). No independent benchmark was found in this pass; benchmark.citation is the method paper itself."
+}

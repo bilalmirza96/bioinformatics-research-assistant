@@ -1,0 +1,68 @@
+{
+ "id": "rctd",
+ "name": "RCTD (spacexr)",
+ "kind": "pointer",
+ "stage_id": "S14",
+ "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+ "question_types": [
+  "spatial_niche"
+ ],
+ "answers": "Estimates the cell-type mix of each spot (Visium, Slide-seq) from a scRNA-seq reference, correcting for platform effects; runs on CPU. Use when a GPU is not available or as a second deconvolution method.",
+ "extends": [
+  "cell2location",
+  "squidpy",
+  "banksy_stagate_graphst"
+ ],
+ "input_contract": [
+  "spatial_spot_counts",
+  "scrna_reference"
+ ],
+ "output_contract": [
+  "spot_celltype_weights"
+ ],
+ "contraindications": [
+  "Requires matched scRNA-seq reference."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "spacexr",
+  "url": "https://github.com/dmcable/spacexr",
+  "install": "devtools::install_github(\"dmcable/spacexr\", build_vignettes = FALSE)",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41587-021-00830-w",
+  "pmid": "33603203",
+  "title": "Robust decomposition of cell type mixtures in spatial transcriptomics",
+  "journal": "Nature Biotechnology",
+  "year": "2021"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "10.1038/s41592-022-01480-9",
+  "finding": "Li et al., Nat Methods 2022: 16 integration methods on 45 paired and 32 simulated datasets; Cell2location, SpatialDWLS and RCTD were the top performers for cell-type deconvolution of spots (abstract).",
+  "citation": "Cable et al. Nat Biotechnol 2022; Open Problems Spatial Decomposition"
+ },
+ "pack_skill": "bio-spatial-transcriptomics-spatial-deconvolution",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "BRA lint S15 (review 2026-11-29; restated in the 2026-12-02 build brief): spot deconvolution never runs on raw 2 um Visium HD bins; aggregate bins (8 or 16 um) or segment them into cells first.",
+  "Counts, not normalized values, in both the reference and the spatial data (the spacexr README works from counts matrices)."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-021-00830-w type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Fast CPU Spot Deconvolution",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://openproblems.bio/benchmarks/spatial_decomposition"
+ },
+ "notes": "Install command from the spacexr README. The Open Problems run time in the registry text was not checked."
+}

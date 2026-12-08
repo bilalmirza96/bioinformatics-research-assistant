@@ -1,0 +1,67 @@
+{
+ "id": "cellvoyager",
+ "name": "CellVoyager",
+ "kind": "full",
+ "stage_id": "S15",
+ "stage_name": "Autonomous AI Agents & Reproducible Workflow Orchestration",
+ "question_types": [],
+ "answers": "AI agent that reads an .h5ad dataset and a paper summary, proposes new hypotheses and tests them in a Jupyter notebook. In BRA it is an assistant for exploratory ideas only; its notebooks pass BRA's gates before any result is used.",
+ "extends": [],
+ "input_contract": [
+  "h5ad_or_zarr",
+  "research_hypothesis_or_manuscript"
+ ],
+ "output_contract": [
+  "autonomous_analysis_notebooks",
+  "novel_biological_insights"
+ ],
+ "contraindications": [
+  "It sends dataset context to cloud models (OpenAI, Anthropic keys in .env): never give it patient-level data; public or fully de-identified data only.",
+  "Never trust autonomous agent outputs without human/statistical gate verification (pseudobulk, FDR, negative controls).",
+  "Every hypothesis it generates is exploratory; confirmatory claims need a pre-specified design and an independent cohort.",
+  "Not a pip package: it runs from a clone of the repository in its own conda environment."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "CellVoyager",
+  "url": "https://github.com/zou-group/CellVoyager",
+  "install": "git clone https://github.com/zou-group/CellVoyager.git && cd CellVoyager && conda env create -f environment.yml && conda activate CellVoyager",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41592-026-03029-6",
+  "pmid": "41845065",
+  "title": "CellVoyager: AI CompBio agent generates new insights by autonomously analyzing biological data",
+  "journal": "Nature Methods",
+  "year": "2026"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Alber, Chen, Sun, Isakova, Wilk & Zou, Nat Methods 2026 Apr;23(4):749-759 (PMID:41845065, doi:10.1038/s41592-026-03029-6)"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/zou-group/CellVoyager",
+  "licence": "MIT (LICENSE file; GitHub licence field)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author rule 2026-12-02 (build brief): BRA may use an AI agent only as an assistant; every output passes BRA's own gates (intake, question, design, lint, contrast, report) before it is used or reported.",
+  "Author rule 2026-12-02 (build brief): no patient-level data may leave the machine. Use a local model endpoint, or public or fully de-identified data only.",
+  "Author decision (L029; BRA lint S9): between-condition differential expression uses pseudobulk or donor-level mixed models, never cells as replicates."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-026-03029-6 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Autonomous Hypothesis-Generating Agent",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://pubmed.ncbi.nlm.nih.gov/41845065/"
+ },
+ "notes": "Example follows the README 'Terminal' and 'Example' sections; the README gives a shell command, which example.py passes unchanged to subprocess. Parsed with Python but not run. The registry's benchmark citation is the method paper itself, not an independent benchmark."
+}

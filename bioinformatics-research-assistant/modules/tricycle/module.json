@@ -1,0 +1,69 @@
+{
+ "id": "tricycle",
+ "name": "Tricycle / Scanpy score_genes_cell_cycle",
+ "kind": "full",
+ "stage_id": "S03",
+ "stage_name": "Normalization, Variance Stabilization & Feature Selection",
+ "question_types": [],
+ "answers": "Estimates a continuous cell-cycle position (0 to 2pi) by projecting library-size-normalized log expression onto a fixed reference embedding; inspect the result before any regression, because proliferation can be biological signal.",
+ "extends": [
+  "pca",
+  "leiden"
+ ],
+ "input_contract": [
+  "log1p_matrix",
+  "gene_ids_and_species"
+ ],
+ "output_contract": [
+  "cell_cycle_position",
+  "cell_cycle_stage"
+ ],
+ "contraindications": [
+  "Blindly regressing out cell cycle in tumor cohorts destroys malignant cycling states.",
+  "Input must be library-size normalized before the tricycle functions (vignette).",
+  "The built-in reference covers human and mouse; other species need a new reference (vignette).",
+  "estimate_Schwabe_stage is a convenience stage caller and not part of the tricycle method (vignette)."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "tricycle",
+  "url": "https://bioconductor.org/packages/release/bioc/html/tricycle.html",
+  "install": "BiocManager::install(\"tricycle\")",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1186/s13059-021-02581-y",
+  "pmid": "35101061",
+  "title": "Universal prediction of cell-cycle position using transfer learning",
+  "journal": "Genome Biology",
+  "year": "2022"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Heumos et al. Nat Rev Genet 2023"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://bioconductor.org/packages/release/bioc/vignettes/tricycle/inst/doc/tricycle.html",
+  "licence": "GPL-3 (tricycle DESCRIPTION)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author decision (research-protocol.md; restated in the module batch brief 2026-12-02; BRA lint S2): QC filtering runs before normalization.",
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1186/s13059-021-02581-y type journal-article; package.url HTTP 200"
+ },
+ "notes": "Combined id. Tool 1 (the example): tricycle, R/Bioconductor. Tool 2: scanpy.tl.score_genes_cell_cycle, a discrete S and G2M score from user-supplied gene lists; its own method reference was not looked up; the package paper is doi:10.1186/s13059-017-1382-0 (scanpy, Genome Biology 2018; Crossref journal-article, opened 2026-12-02), package https://pypi.org/project/scanpy/ (HTTP 200 on 2026-12-02). No scanpy cell-cycle code is in this module. Vignette source: https://github.com/hansenlab/tricycle/blob/master/vignettes/tricycle.Rmd (DESCRIPTION there: version 1.3.6, GPL-3). Example parsed with R but not run: tricycle is not installed on the build machine (version_tested empty). No independent benchmark was opened; the registry's citation (Heumos 2023) is a review and stays a lead.",
+ "registry": {
+  "sub_role": "Cell Cycle Scoring",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ }
+}

@@ -1,0 +1,60 @@
+{
+ "id": "scdblfinder",
+ "name": "scDblFinder",
+ "kind": "pointer",
+ "stage_id": "S02",
+ "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+ "question_types": [],
+ "answers": "Calls doublets per capture on raw counts; a top-ranked general doublet detector in the registry's cited benchmarks. In BRA it runs before SoupX or DecontX.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "doublet_calls"
+ ],
+ "contraindications": [
+  "Never run pooled across multiple batches/lanes simultaneously; run per capture lane."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "scDblFinder",
+  "url": "https://bioconductor.org/packages/release/bioc/html/scDblFinder.html",
+  "install": "BiocManager::install(\"scDblFinder\")",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.12688/f1000research.73600.2",
+  "pmid": "35814628",
+  "title": "Doublet identification in single-cell sequencing data using scDblFinder",
+  "journal": "F1000Research",
+  "year": "2022"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Germain et al. F1000Research 2021;10:979 (doi:10.12688/f1000research.73600.2); Heumos et al. PMC10066026; Meier et al. bioRxiv 2026.10.13.758369"
+ },
+ "pack_skill": "bio-single-cell-doublet-detection",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.12688/f1000research.73600.2 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Gold-Standard Doublet Detection",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://doi.org/10.64898/2026.10.13.758369"
+ },
+ "notes": "paper.doi is version 2 (2022-05-16), which Crossref records as the new version of 10.12688/f1000research.73600.1 (2021-09-28). F1000Research publishes first and reviews after; Crossref types both versions journal-article."
+}

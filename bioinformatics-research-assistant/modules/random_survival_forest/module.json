@@ -1,0 +1,64 @@
+{
+ "id": "random_survival_forest",
+ "name": "Random survival forest (scikit-survival)",
+ "kind": "pointer",
+ "stage_id": "S16",
+ "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+ "question_types": [
+  "outcome_association"
+ ],
+ "answers": "Fits a non-linear survival predictor from many patient-level features without a proportional-hazards assumption; judged only by out-of-sample prediction, so it needs a large cohort.",
+ "extends": [
+  "time_dependent_roc"
+ ],
+ "input_contract": [
+  "patient_by_feature_matrix",
+  "time_and_event_columns",
+  "discovery_cohort_only"
+ ],
+ "output_contract": [
+  "risk_scores",
+  "out_of_sample_c_index",
+  "permutation_importance"
+ ],
+ "contraindications": [
+  "Small cohorts or few events: a forest cannot be validated; use one continuous feature in a Cox model.",
+  "It gives no hazard ratio; do not report variable importance as an effect size.",
+  "The C-index alone is not enough: report time-dependent AUC, the Brier score and calibration on held-out patients (pack skill).",
+  "Preprocessing and feature screening must sit inside the cross-validation pipeline (leakage)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "scikit-survival",
+  "url": "https://pypi.org/project/scikit-survival/",
+  "install": "pip install scikit-survival",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1214/08-AOAS169",
+  "pmid": "",
+  "title": "Random survival forests",
+  "journal": "The Annals of Applied Statistics",
+  "year": "2008"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": "scikit-survival",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`)."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1214/08-AOAS169 type journal-article; package.url HTTP 200"
+ },
+ "notes": "paper.doi is the method paper (Ishwaran et al. 2008). The software paper is Polsterl S. scikit-survival: A Library for Time-to-Event Analysis Built on Top of scikit-learn. J Mach Learn Res 2020;21(212):1-6; JMLR issues no DOI, so none is recorded and it was not opened on Crossref. scikit-survival 0.28.0 is GPL-3.0-or-later (PyPI metadata, opened 2026-12-02). The R package randomForestSRC is the method authors' own implementation; not used here. bio-machine-learning-survival-analysis gives the model-choice and evaluation rules."
+}

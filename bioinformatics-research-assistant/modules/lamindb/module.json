@@ -1,0 +1,61 @@
+{
+ "id": "lamindb",
+ "name": "LaminDB",
+ "kind": "pointer",
+ "stage_id": "S00",
+ "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+ "question_types": [],
+ "answers": "Tracks datasets, their lineage and ontology-checked metadata across cohorts; use it when several datasets must stay findable and versioned.",
+ "extends": [
+  "tiledb_soma"
+ ],
+ "input_contract": [
+  "h5ad_or_zarr",
+  "metadata_table"
+ ],
+ "output_contract": [
+  "versioned_artifact_registry"
+ ],
+ "contraindications": [
+  "Requires schema discipline; unnecessary for one-off exploratory scripts."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "LaminDB",
+  "url": "https://pypi.org/project/lamindb/",
+  "install": "pip install lamindb",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "software_only",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "sc-best-practices 2026 (integrated in tutorials)"
+ },
+ "pack_skill": "lamindb",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "build agent",
+  "date": "2026-12-02",
+  "how": "Opened the LaminDB README (github.com/laminlabs/lamindb, main) and its LICENSE; the README carries no paper citation and the repository has no CITATION file. A Crossref bibliographic search for LaminDB returned only the CRAN record of the laminr client (10.32614/cran.package.laminr), no article. package.url HTTP 200."
+ },
+ "registry": {
+  "sub_role": "Lineage & Ontology Governance",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "Software only: no method paper found on 2026-12-02 (README has no citation; Crossref search found none). Licence: Apache-2.0 (repository LICENSE file)."
+}

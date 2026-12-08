@@ -1,0 +1,68 @@
+{
+ "id": "leiden",
+ "name": "Leiden Community Detection",
+ "kind": "pointer",
+ "stage_id": "S04",
+ "stage_name": "Dimensionality Reduction, Manifold Learning & Clustering",
+ "question_types": [
+  "cell_state_discovery"
+ ],
+ "answers": "Graph clustering on the kNN graph; the Leiden algorithm guarantees connected communities, which Louvain does not. Sweep resolutions and check cluster stability.",
+ "extends": [
+  "celltypist",
+  "azimuth_singler",
+  "cnmf",
+  "milo"
+ ],
+ "input_contract": [
+  "knn_graph"
+ ],
+ "output_contract": [
+  "cluster_labels"
+ ],
+ "contraindications": [
+  "Never treat clusters as ground-truth biological types without marker/reference validation; avoid Louvain (can yield disconnected communities)."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "scanpy",
+  "url": "https://pypi.org/project/scanpy/",
+  "install": "pip install 'scanpy[leiden]'",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41598-019-41695-z",
+  "pmid": "30914743",
+  "title": "From Louvain to Leiden: guaranteeing well-connected communities",
+  "journal": "Scientific Reports",
+  "year": "2019"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Heumos et al. Nat Rev Genet 2023; sc-best-practices 2026"
+ },
+ "pack_skill": "bio-single-cell-clustering",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call.",
+  "Standing rule (BRA lint S12): no clustering, distances or tests on UMAP or t-SNE coordinates."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41598-019-41695-z type journal-article; package.url HTTP 200"
+ },
+ "notes": "scanpy.tl.leiden calls the leidenalg or igraph implementation; the algorithm's own package is https://pypi.org/project/leidenalg/ (pip install leidenalg; HTTP 200 on 2026-12-02), whose README asks users to cite Traag, Waltman & van Eck 2019. No independent benchmark was opened; the registry's citations are leads.",
+ "registry": {
+  "sub_role": "Graph Clustering",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

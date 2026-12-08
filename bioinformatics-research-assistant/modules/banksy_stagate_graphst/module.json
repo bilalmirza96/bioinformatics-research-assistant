@@ -1,0 +1,68 @@
+{
+ "id": "banksy_stagate_graphst",
+ "name": "BANKSY / STAGATE / GraphST",
+ "kind": "pointer",
+ "stage_id": "S14",
+ "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+ "question_types": [
+  "spatial_niche"
+ ],
+ "answers": "Finds spatial domains by clustering each cell or spot together with its neighbourhood: BANKSY (neighbour-augmented features, R or Python), STAGATE and GraphST (graph neural networks). Use to map tissue regions.",
+ "extends": [
+  "squidpy",
+  "nichecompass_threads",
+  "cell2location",
+  "commot"
+ ],
+ "input_contract": [
+  "spatial_coords",
+  "log1p_matrix"
+ ],
+ "output_contract": [
+  "spatial_domains"
+ ],
+ "contraindications": [
+  "Always verify spatial domains against H&E histopathology; avoid over-smoothing sharp tumor-stroma boundaries."
+ ],
+ "ecosystem": "Hybrid",
+ "package": {
+  "name": "Banksy",
+  "url": "https://bioconductor.org/packages/release/bioc/html/Banksy.html",
+  "install": "BiocManager::install(\"Banksy\")",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41588-024-01664-3",
+  "pmid": "38413725",
+  "title": "BANKSY unifies cell typing and tissue domain segmentation for scalable spatial omics data analysis",
+  "journal": "Nature Genetics",
+  "year": "2024"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Singhal et al. Nat Genet 2024 (BANKSY); Dong & Zhang Nat Commun 2022"
+ },
+ "pack_skill": "bio-spatial-transcriptomics-spatial-domains",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author decision (research-protocol.md; BRA lint S2): QC filtering runs before normalization."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41588-024-01664-3 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Spatial Domain Identification",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "Combined id (three tools). paper is BANKSY. STAGATE: doi:10.1038/s41467-022-29439-6 (Dong & Zhang, Nat Commun 2022, PMID 35365632), https://github.com/zhanglabtools/STAGATE. GraphST: doi:10.1038/s41467-023-36796-3 (Long et al., Nat Commun 2023, PMID 36859400), https://github.com/JinmiaoChenLab/GraphST. All three DOIs are Crossref journal-article, opened 2026-12-02. STAGATE and GraphST need a GPU for large data. Lead only, not recorded as a benchmark: Yuan et al., Nat Methods 2024, doi:10.1038/s41592-024-02215-8 (13 spatial clustering methods, 34 slices); its abstract names no winner and it was not checked which of the three tools it includes."
+}

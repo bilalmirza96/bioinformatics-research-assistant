@@ -1,0 +1,63 @@
+{
+ "id": "anndata_zarr",
+ "name": "AnnData / Zarr",
+ "kind": "pointer",
+ "stage_id": "S00",
+ "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+ "question_types": [],
+ "answers": "Stores a count matrix with its cell and gene annotations as AnnData (h5ad or Zarr); backed or Zarr storage keeps large matrices on disk.",
+ "extends": [
+  "lamindb",
+  "tiledb_soma",
+  "rapids_singlecell",
+  "spatialdata"
+ ],
+ "input_contract": [
+  "count_matrix"
+ ],
+ "output_contract": [
+  "h5ad_or_zarr"
+ ],
+ "contraindications": [
+  "Avoid dense in-memory conversion on >100k cells."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "anndata (with Zarr storage)",
+  "url": "https://pypi.org/project/anndata/",
+  "install": "pip install anndata",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.21105/joss.04371",
+  "pmid": "",
+  "title": "anndata: Access and store annotated data matrices",
+  "journal": "Journal of Open Source Software",
+  "year": "2024"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Heumos et al. Nat Rev Genet 2023; sc-best-practices 2026"
+ },
+ "pack_skill": "anndata",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.21105/joss.04371 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Core Data Container",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "Combined id: AnnData and Zarr. Paper is the anndata publication its README asks users to cite (JOSS 2024; no PMID found on PubMed). Second tool, Zarr: storage library with no paper recorded here; package URL https://pypi.org/project/zarr/ (HTTP 200 on 2026-12-02); the K-Dense pack skill zarr-python covers it. The anndata README also asks for the scverse paper, doi:10.1038/s41587-023-01733-8 (opened on Crossref)."
+}

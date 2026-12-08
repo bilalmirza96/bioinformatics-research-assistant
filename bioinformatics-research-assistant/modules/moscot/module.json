@@ -1,0 +1,66 @@
+{
+ "id": "moscot",
+ "name": "Moscot (Multi-Scale Optimal Transport)",
+ "kind": "full",
+ "stage_id": "S09",
+ "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+ "question_types": [
+  "trajectory_fate"
+ ],
+ "answers": "Couples cells across measured time points (and across space or modalities) by optimal transport to give ancestors, descendants and cell-type transition tables.",
+ "extends": [
+  "cellrank2"
+ ],
+ "input_contract": [
+  "integrated_latent_space",
+  "timepoints_or_spatial_coords"
+ ],
+ "output_contract": [
+  "ot_transport_maps",
+  "descendant_ancestors"
+ ],
+ "contraindications": [
+  "Requires real temporal or spatial/lineage structure to anchor transport plans.",
+  "Built on JAX (OTT); a GPU is optional and speeds up large problems. Install JAX as its own documentation says (moscot README).",
+  "The temporal problem needs a numeric time column and a shared latent space across time points."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "moscot",
+  "url": "https://pypi.org/project/moscot/",
+  "install": "pip install moscot",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41586-024-08453-2",
+  "pmid": "39843746",
+  "title": "Mapping cells through time and space with moscot",
+  "journal": "Nature",
+  "year": "2025"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Klein et al. Nature 2025"
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/theislab/moscot_notebooks",
+  "licence": "BSD-3-Clause (LICENSE of theislab/moscot)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41586-024-08453-2 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Optimal Transport Coupling",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "Example follows tutorials/200_temporal_problem.ipynb of theislab/moscot_notebooks, which downloads a tutorial dataset. The moscot README asks to also cite the paper that introduced the specific model used. No independent benchmark DOI was opened. example.py was syntax-checked with Python's ast parser but not run: moscot is not installed on the build machine, so package.version_tested is empty."
+}

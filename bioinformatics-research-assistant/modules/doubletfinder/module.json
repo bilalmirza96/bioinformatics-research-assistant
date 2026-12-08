@@ -1,0 +1,65 @@
+{
+ "id": "doubletfinder",
+ "name": "DoubletFinder",
+ "kind": "pointer",
+ "stage_id": "S02",
+ "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+ "question_types": [],
+ "answers": "Calls doublets in a Seurat object from the share of artificial doublets among each cell's neighbours (pANN).",
+ "extends": [
+  "soupx",
+  "decontx"
+ ],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "doublet_calls"
+ ],
+ "contraindications": [
+  "Needs a pK parameter sweep and an expected doublet rate for each capture.",
+  "Run per capture, on raw uncorrected counts, before SoupX or DecontX.",
+  "The registry says scDblFinder is faster and more accurate (lead from the scDblFinder paper, not an independent benchmark)."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "DoubletFinder",
+  "url": "https://github.com/chris-mcginnis-ucsf/DoubletFinder",
+  "install": "remotes::install_github('chris-mcginnis-ucsf/DoubletFinder', force = TRUE)",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1016/j.cels.2019.03.003",
+  "pmid": "30954475",
+  "title": "DoubletFinder: Doublet Detection in Single-Cell RNA Sequencing Data Using Artificial Nearest Neighbors",
+  "journal": "Cell Systems",
+  "year": "2019"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "10.1016/j.cels.2020.11.008",
+  "finding": "Xi and Li, Cell Systems 2021 benchmarked nine doublet detectors on 16 real and 112 synthetic datasets: DoubletFinder had the best detection accuracy overall and cxds the highest computational efficiency.",
+  "citation": "Germain et al. 2022"
+ },
+ "pack_skill": "bio-single-cell-doublet-detection",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1016/j.cels.2019.03.003 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Seurat Doublet Detection",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
+ },
+ "notes": "Paper: McGinnis, Murrow and Gartner, Cell Systems 2019 (Crossref record opened). The independent benchmark (Xi and Li 2021) ranks DoubletFinder first for detection accuracy; it predates scDblFinder."
+}

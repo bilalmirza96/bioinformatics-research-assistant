@@ -1,0 +1,71 @@
+{
+ "id": "scvi",
+ "name": "scVI (Single-Cell Variational Inference)",
+ "kind": "pointer",
+ "stage_id": "S05",
+ "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+ "question_types": [
+  "atlas_mapping"
+ ],
+ "answers": "Unsupervised deep generative integration of raw counts across batches, studies and protocols; returns a batch-corrected latent space and a model reusable for scANVI and scArches.",
+ "extends": [
+  "scanvi",
+  "scib_metrics",
+  "scarches",
+  "mrvi"
+ ],
+ "input_contract": [
+  "raw_counts",
+  "batch_key"
+ ],
+ "output_contract": [
+  "integrated_latent_space",
+  "scvi_model"
+ ],
+ "contraindications": [
+  "Needs raw counts (never log1p values).",
+  "For two samples of one chemistry a simpler method such as Harmony may be enough; always compare with the PCA baseline."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "scvi-tools",
+  "url": "https://pypi.org/project/scvi-tools/",
+  "install": "pip install -U scvi-tools",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41592-018-0229-2",
+  "pmid": "30504886",
+  "title": "Deep generative modeling for single-cell transcriptomics",
+  "journal": "Nature Methods",
+  "year": "2018"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "10.1038/s41592-021-01336-8",
+  "finding": "Luecken et al. 2022 (68 method and preprocessing combinations, 13 atlas-level tasks): scANVI, Scanorama, scVI and scGen perform well, particularly on complex integration tasks.",
+  "citation": "Lopez et al. Nat Methods 2018 (doi:10.1038/s41592-018-0229-2); Luecken et al. Nat Methods 2022; Kassab et al. bioRxiv 2026.02.10.705093 (Posted Feb 12, 2026, doi:10.64898/2026.02.10.705093)"
+ },
+ "pack_skill": "scvi-tools",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author decision (module batch brief 2026-12-02; BRA lint S8): scVI-family models take raw counts, passed as layer=\"counts\"; never log-normalized values.",
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41592-018-0229-2 type journal-article; package.url HTTP 200"
+ },
+ "notes": "GPU recommended for training. A second benchmark, Kassab et al. 2026 (preprint, doi:10.64898/2026.02.10.705093, Crossref posted-content, opened; one author is an scvi-tools co-author), reports that scVI performs best overall among scVI, MrVI and LDVAE and that HVG-only training generally beats full-gene training. scvi-tools asks users to cite the library paper as well, doi:10.1038/s41587-021-01206-w (opened).",
+ "registry": {
+  "sub_role": "Atlas-Scale Unsupervised Integration",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "verified",
+  "source_url": "https://doi.org/10.64898/2026.02.10.705093"
+ }
+}

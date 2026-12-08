@@ -1,0 +1,71 @@
+{
+ "id": "numbat",
+ "name": "Numbat",
+ "kind": "pointer",
+ "stage_id": "S11",
+ "stage_name": "Cancer Genomics: CNV, Somatic Mutations & Clonal Lineage",
+ "question_types": [
+  "clonal_cnv"
+ ],
+ "answers": "Calls copy-number events per cell from expression plus phased allele counts (haplotype-aware hidden Markov model), gives each cell a tumour probability and builds a tumour clone tree.",
+ "extends": [
+  "scomatic",
+  "copykat_scevan",
+  "infercnv"
+ ],
+ "input_contract": [
+  "raw_counts",
+  "aligned_bam_or_allele_counts"
+ ],
+ "output_contract": [
+  "haplotype_cnv_calls",
+  "malignant_probabilities",
+  "clonal_phylogeny"
+ ],
+ "contraindications": [
+  "Needs BAM files (or allele counts from them) and population phasing: cellsnp-lite, eagle2 and a phasing reference panel. It cannot run its allele model on a count-only .h5ad.",
+  "Heavier runtime than expression-only callers (Schmid 2025).",
+  "Phasing uses a human reference panel; other species need a different route."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "numbat",
+  "url": "https://github.com/kharchenkolab/numbat",
+  "install": "install.packages('numbat', dependencies = TRUE)",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41587-022-01468-y",
+  "pmid": "36163550",
+  "title": "Haplotype-aware analysis of somatic copy number variations from single-cell transcriptomes",
+  "journal": "Nature Biotechnology",
+  "year": "2023"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "10.1038/s41467-025-62359-9",
+  "finding": "Schmid et al. (Nat Commun 2025) tested six callers (InferCNV, copyKat, SCEVAN, CONICSmat, CaSpER, Numbat) on 21 scRNA-seq datasets with ground-truth CNVs: results depended on dataset size, the number and type of CNVs and the reference chosen; callers that use allelic information were more robust on large droplet datasets but slower.",
+  "citation": "Gao et al. Nat Biotechnol 2023"
+ },
+ "pack_skill": "bio-single-cell-cnv-inference",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-022-01468-y type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Haplotype-Aware Malignant & CNV",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ },
+ "notes": "Install command from the package vignette (vignettes/numbat.Rmd, opened 2026-12-02), which also offers a Docker image and requires cellsnp-lite and eagle2 on the PATH. CRAN page https://cran.r-project.org/package=numbat returned HTTP 200. Licence MIT + file LICENSE (DESCRIPTION version 1.5.2)."
+}

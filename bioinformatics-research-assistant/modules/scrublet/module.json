@@ -1,0 +1,65 @@
+{
+ "id": "scrublet",
+ "name": "Scrublet",
+ "kind": "pointer",
+ "stage_id": "S02",
+ "stage_name": "Quality Control, Ambient RNA Removal & Doublet Detection",
+ "question_types": [],
+ "answers": "Calls doublets in Python from simulated doublets and a nearest-neighbour score; use it to stay within Scanpy.",
+ "extends": [
+  "soupx",
+  "decontx"
+ ],
+ "input_contract": [
+  "raw_counts"
+ ],
+ "output_contract": [
+  "doublet_calls"
+ ],
+ "contraindications": [
+  "The doublet-score threshold may need manual setting; check the score histogram.",
+  "Run per capture, on raw uncorrected counts, before SoupX or DecontX.",
+  "The registry says scDblFinder is more accurate (lead, not checked here)."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "Scrublet",
+  "url": "https://pypi.org/project/scrublet/",
+  "install": "pip install scrublet",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1016/j.cels.2018.11.005",
+  "pmid": "30954476",
+  "title": "Scrublet: Computational Identification of Cell Doublets in Single-Cell Transcriptomic Data",
+  "journal": "Cell Systems",
+  "year": "2019"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Germain et al. 2022; Oct 2026 bioRxiv"
+ },
+ "pack_skill": "bio-single-cell-doublet-detection",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author decision 2026-11-29 (restated 2026-12-02, A2): doublet detection runs before SoupX or DecontX; CellBender may run first on the raw droplet matrix. Enforced by BRA lint S16. This overrides the pack order and any registry text that calls the order an open conflict."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1016/j.cels.2018.11.005 type journal-article; package.url HTTP 200"
+ },
+ "registry": {
+  "sub_role": "Python Doublet Detection",
+  "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.biorxiv.org/content/10.64898/2026.10.13.758369v1.full-text"
+ },
+ "notes": "Paper is the Cell Systems paper the Scrublet README points to (Wolock, Lopez and Klein 2019). Scanpy also ships the method as scanpy.pp.scrublet. Benchmark lead not confirmed: Xi and Li, Cell Systems 2021 (doi:10.1016/j.cels.2020.11.008) benchmarked nine doublet detectors, but its abstract does not list them and the full text could not be opened, so benchmark.doi stays empty."
+}

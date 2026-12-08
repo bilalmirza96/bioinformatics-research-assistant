@@ -53,8 +53,9 @@ BioMedAgent selects its methods, tools and code patterns **only** from two insta
 **Hand-offs to CRA** (`<plugin>/skills/references/handoff-to-cra.md`). CRA is used only for work that is not computation:
 publication figures go through CRA `visualize` (House Figure Style, `fig_style.py`); prose goes through
 the `write-*` skills; literature and citations through `literature-review`; slides through `present`;
-pre-submission checks through `manuscript-qc`. Clinical and registry cohort statistics are not BRA
-work: they stay in CRA `analyze`.
+pre-submission checks through `manuscript-qc`. Registry and clinical-cohort statistics with no omics
+feature stay in CRA `analyze`. Survival and response models on an omics-derived patient feature are BRA work
+(author directive A1, 2026-12-02) and go through `<plugin>/skills/internal/survival/SKILL.md`.
 
 ## The Three-Phase Pipeline
 

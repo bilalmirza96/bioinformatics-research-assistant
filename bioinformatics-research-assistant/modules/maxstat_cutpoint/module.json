@@ -1,0 +1,63 @@
+{
+ "id": "maxstat_cutpoint",
+ "name": "Maximally selected rank statistics cutpoint (maxstat) - exploratory only",
+ "kind": "full",
+ "stage_id": "S16",
+ "stage_name": "Survival, Response & Signature Validation on Patient-Level Omics Features",
+ "question_types": [],
+ "answers": "EXPLORATORY ONLY: finds the cutoff of a continuous feature that best separates survival and gives a P value adjusted for the search; never a prespecified threshold and never a first-choice analysis.",
+ "extends": [
+  "cox_lifelines"
+ ],
+ "input_contract": [
+  "patient_feature_table",
+  "frozen_feature",
+  "time_and_event_columns"
+ ],
+ "output_contract": [
+  "exploratory_cutpoint",
+  "search_adjusted_p_value"
+ ],
+ "contraindications": [
+  "Never for a confirmatory claim, a validation cohort, or a cutoff described as prespecified.",
+  "The cutoff and the effect at that cutoff are optimistic even when the P value is adjusted; do not report the hazard ratio of the selected split as the effect size.",
+  "Do not carry the selected cutoff into Kaplan-Meier curves without the exploratory label on the figure.",
+  "Small cohorts: the selected cutoff is unstable; report the continuous feature instead.",
+  "The script must carry the line '# bra: exploratory cutoff' (lint S17) and feature_freeze.json must say cutoff.type exploratory."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "maxstat",
+  "url": "https://cran.r-project.org/package=maxstat",
+  "install": "install.packages('maxstat')",
+  "version_tested": "0.7.26"
+ },
+ "paper": {
+  "doi": "10.1016/S0167-9473(02)00225-6",
+  "pmid": "",
+  "title": "On the exact distribution of maximally selected rank statistics",
+  "journal": "Computational Statistics & Data Analysis",
+  "year": "2003"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://cran.r-project.org/web/packages/maxstat/vignettes/maxstat.pdf",
+  "licence": "GPL (>= 2) (maxstat DESCRIPTION, version 0.7-26)",
+  "retrieved": "2026-12-02"
+ },
+ "author_decisions": [
+  "Author directive A1 of 2026-12-02: BRA fits survival and response models on omics-derived patient features; CRA keeps registry and clinical-cohort survival and writes the prose. The feature is frozen in bra/feature_freeze.json before any outcome column is read (gate F1-F6, `bra_gate.py freeze`).",
+  "BRA lint S17 (2026-12-02): a cutoff searched against the outcome is exploratory and the script must carry the line '# bra: exploratory cutoff'."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1016/S0167-9473(02)00225-6 type journal-article; package.url HTTP 200"
+ },
+ "notes": "question_types is empty on purpose: the suggester never lists this module as an answer; it appears only as an extension of km_logrank_survival. The package ships no CITATION file; the vignette (vignettes/maxstat.Rnw, read from https://github.com/cran/maxstat) says it extends Hothorn & Lausen, whose paper is recorded. The original method is Lausen & Schumacher, Biometrics 1992;48:73-85 (not opened on Crossref: the request returned an empty body). survminer::surv_cutpoint wraps maxstat and falls under the same rule. Example run with maxstat 0.7.26."
+}

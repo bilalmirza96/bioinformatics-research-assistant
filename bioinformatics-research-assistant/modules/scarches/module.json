@@ -1,0 +1,70 @@
+{
+ "id": "scarches",
+ "name": "scArches (Architectural Surgery)",
+ "kind": "pointer",
+ "stage_id": "S05",
+ "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+ "question_types": [
+  "atlas_mapping"
+ ],
+ "answers": "Maps a new query dataset onto a frozen, pretrained reference model (scVI, scANVI, totalVI and others) by transfer learning, without sharing the raw reference data or retraining from scratch.",
+ "extends": [
+  "popv",
+  "milo",
+  "scib_metrics"
+ ],
+ "input_contract": [
+  "raw_counts",
+  "pretrained_reference_model"
+ ],
+ "output_contract": [
+  "mapped_query_latent",
+  "predicted_cell_types"
+ ],
+ "contraindications": [
+  "The query gene space must match the features of the reference model.",
+  "Needs raw counts for the scVI-family reference models."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "scArches",
+  "url": "https://pypi.org/project/scArches/",
+  "install": "pip install -U scarches",
+  "version_tested": ""
+ },
+ "paper": {
+  "doi": "10.1038/s41587-021-01001-7",
+  "pmid": "34462589",
+  "title": "Mapping single-cell data to reference atlases by transfer learning",
+  "journal": "Nature Biotechnology",
+  "year": "2021"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": "",
+  "citation": "Lotfollahi et al. Nat Biotechnol 2022; sc-best-practices 2026"
+ },
+ "pack_skill": "bio-machine-learning-atlas-mapping",
+ "code_source": {
+  "url": "",
+  "licence": "",
+  "retrieved": ""
+ },
+ "author_decisions": [
+  "Author decision (module batch brief 2026-12-02; BRA lint S8): scVI-family models take raw counts, passed as layer=\"counts\"; never log-normalized values.",
+  "Standing rule (L033; BRA lint S1): seed 42 on every stochastic call."
+ ],
+ "verified": {
+  "by": "verify_evidence.py",
+  "date": "2026-12-02",
+  "how": "Crossref doi:10.1038/s41587-021-01001-7 type journal-article; package.url HTTP 200"
+ },
+ "notes": "Crossref dates the paper 2021-08-30 (online); the issue is Nat Biotechnol 40(1):121-130, 2022. Install line from the scArches docs (docs/installation.rst in theislab/scarches, which writes it with sudo; sudo is left out here). GPU recommended. No independent benchmark was opened; the registry's citations are leads.",
+ "registry": {
+  "sub_role": "Query-to-Reference Surgery",
+  "evidence_tier": "Tier1_IndependentLivingBenchmark",
+  "evidence_status": "unverified",
+  "source_url": "https://www.sc-best-practices.org/"
+ }
+}

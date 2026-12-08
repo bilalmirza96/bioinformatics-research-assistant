@@ -1,8 +1,11 @@
-"""Tests for the BRA gates, lint, guard, registry wrapper and skill text. Run: python3 -m pytest -q tools/tests"""
+"""Tests for the BRA gates, lint, guard, registry wrapper, input inspection, run receipts and skill text. Run: python3 -m pytest -q tools/tests"""
 from __future__ import annotations
 
+import gzip
 import hashlib
 import json
+import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -13,6 +16,7 @@ PLUGIN = Path(__file__).resolve().parents[2]
 TOOLS = PLUGIN / "tools"
 sys.path.insert(0, str(TOOLS))
 import bra_gate as G  # noqa: E402
+import bra_inspect as BI  # noqa: E402
 
 GUARD = PLUGIN / "hooks" / "bra_guard.py"
 QUOTE = "Yes, approved, go ahead with the pseudobulk design"
@@ -26,6 +30,29 @@ GOOD_TOOL = {"name": "scDblFinder", "version": "1.26.9", "task": "doublet scores
                              "finding": "among the best doublet tools"}],
              "settings": {"dbr.sd": {"value": 1, "reason": "author-filtered data; cells loaded not known (vignette)"},
                           "samples": {"value": "capture id", "reason": "doublets form only within one capture"}}}
+
+
+GOOD_QUESTION = {"decision": "run the validation cohort if the state rises after treatment",
+                 "aim": "confirmatory", "question_type": "differential_expression",
+                 "population": "adults with resectable esophageal cancer", "specimen": "tumor biopsy",
+                 "timepoint": "longitudinal", "comparison": "post vs pre", "endpoint": "gene expression per cell type",
+                 "time_origin": "", "unit_of_inference": "patient", "smallest_effect": "log2 fold change of 1",
+                 "treatment_arms": "treated_only", "narrowed_claim": "", "validation_cohort": "",
+                 "no_validation_reason": "no second cohort exists", "landmark": ""}
+QUESTION_QUOTE = "Yes, that is the question I want answered"
+
+
+def write_question(root: Path, approve: bool = True, **over) -> dict:
+    q = dict(GOOD_QUESTION, **over)
+    (root / "bra/question.json").write_text(json.dumps(q))
+    if approve:
+        assert G.main(["approve", "--root", str(root), "--stage", "question", "--by", "Author",
+                       "--quote", QUESTION_QUOTE]) == 0
+    return q
+
+
+def q_codes(root: Path) -> set:
+    return {x.split(":")[0] for x in G.check_question(root).hard}
 
 
 def sha(p: Path) -> str:
@@ -51,7 +78,10 @@ def make_project(tmp: Path, *, paired: bool = True, n_pat: int = 4, approve: boo
                             "raw_files": [{"path": "data/raw/counts.h5", "sha256": sha(raw), "copied_from": "https://example.org"}]}],
               "samples": samples, "pairing": "paired" if paired else "none", "metadata_verified": True}
     (root / "bra/intake.json").write_text(json.dumps(intake))
+    q = write_question(root, comparison="post vs pre" if paired else "A vs B")
     design = dict(G.DESIGN_TEMPLATE, question="post vs pre", paired=paired,
+                  estimand={"comparison": q["comparison"], "unit": "patient", "population": q["population"],
+                            "endpoint": q["endpoint"]},
                   comparison={"variable": "condition", "groups": ["pre", "post"] if paired else ["A", "B"]},
                   small_cohort_sensitivity={"leave_one_patient_out": True, "dominance_check": True},
                   validation={"type": "none", "datasets": [], "reason": "no second cohort exists"},
@@ -360,7 +390,25 @@ def test_guard_blocks_file_tool_write_to_approvals(tmp_path):
 
 
 # ------------------------------------------------------------------------------------------- report
-REPORT = "\n".join(f"## {i}. {s}\ntext\n" for i, s in enumerate(G.REPORT_SECTIONS, 1))
+HEADLINE_ROWS = {"Finding": "The x score is higher after treatment (association)",
+                 "Effect (95% CI)": "log2 fold change 1.2 (95% CI 0.1 to 2.0), q = 0.04 [DE.x]",
+                 "Denominator": "4 patients, 4 complete pairs; 1,900 cells",
+                 "Strongest alternative explanation": "Fewer cells were recovered from treated tissue",
+                 "Positive control": "Known treatment-induced genes rise in the same contrast",
+                 "Negative control": "Not run: housekeeping-gene scores should not differ",
+                 "Claim ceiling": "association",
+                 "Method evidence": "pseudobulk_deseq2_edger: peer_reviewed; project scoring script: not in catalog",
+                 "Next decision": "report as exploratory"}
+
+
+def headline(**over) -> str:
+    """One headline table (report section 12). A value of None drops the row."""
+    rows = {**HEADLINE_ROWS, **{k.replace("_", " "): v for k, v in over.items()}}
+    return "| Item | Entry |\n|---|---|\n" + "\n".join(f"| {k} | {v} |" for k, v in rows.items() if v is not None)
+
+
+REPORT = "\n".join(f"## {i}. {s}\n{headline() if s == 'Headline review' else 'text'}\n"
+                   for i, s in enumerate(G.REPORT_SECTIONS, 1))
 
 
 def write_registry(root: Path, script: str) -> None:
@@ -370,15 +418,41 @@ def write_registry(root: Path, script: str) -> None:
     (root / G.REGISTRY).write_text(json.dumps(reg))
 
 
+def fake_receipt(root: Path, script: str, exit_status: int = 0, stamp: str = "20261128T120000Z") -> str:
+    """A receipt as `bra_registry.py run` writes it, for a run that wrote one file under Reports/."""
+    out = root / f"Reports/out_{Path(script).stem}.json"
+    if not out.exists():
+        out.write_text("{}")
+    st = out.stat()
+    rid = f"{Path(script).stem}-{stamp}"
+    rec = {"id": rid, "script": script, "script_sha256": sha(root / script), "exit_status": exit_status,
+           "status": "success" if exit_status == 0 else "failed",
+           "end_utc": f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}T{stamp[9:11]}:{stamp[11:13]}:{stamp[13:15]}Z",
+           "outputs": [{"path": out.relative_to(root).as_posix(), "sha256": sha(out), "size": st.st_size,
+                        "mtime_ns": st.st_mtime_ns}]}
+    (root / "bra/runs").mkdir(exist_ok=True)
+    (root / f"bra/runs/{rid}.json").write_text(json.dumps(rec))
+    return rid
+
+
+def status_table(*rows: str) -> str:
+    return "| Result | Planned | Ran (receipt id) | Verified (registry key) |\n|---|---|---|---|\n" + "\n".join(rows)
+
+
+def report_body(results: str) -> str:
+    body = REPORT.replace("## 5. Skills used\ntext", "## 5. Skills used\n| Stage | Script | Skill | Tool |\n|---|---|---|---|\n| 1 | s | bio-x | scanpy |")
+    body = body.replace("## 14. Reproducibility\ntext", "## 14. Reproducibility\nseed 42; scanpy version 1.12.4")
+    body = body.replace("## 6. Pack gaps\ntext", "## 6. Pack gaps\nNo pack gaps.")
+    return body.replace("## 9. Results\ntext", "## 9. Results\n" + results)
+
+
 def test_report_gate(tmp_path):
     root = make_project(tmp_path, approve=True)
     (root / "scripts/01_qc.py").write_text(GOOD_PY)
     write_registry(root, "scripts/01_qc.py")
-    body = REPORT.replace("## 5. Skills used\ntext", "## 5. Skills used\n| Stage | Script | Skill | Tool |\n|---|---|---|---|\n| 1 | s | bio-x | scanpy |")
-    body = body.replace("## 13. Reproducibility\ntext", "## 13. Reproducibility\nseed 42; scanpy version 1.12.4")
-    body = body.replace("## 6. Pack gaps\ntext", "## 6. Pack gaps\nNo pack gaps.")
+    rid = fake_receipt(root, "scripts/01_qc.py")
     rp = root / "Reports/analysis_report_test_2026-11-28.md"
-    rp.write_text(body)
+    rp.write_text(report_body(status_table(f"| DE x | yes | {rid} | DE.x |")))
     F = G.check_report(root, rp)
     assert not F.hard, F.hard
     (root / "scripts/01_qc.py").write_text("sc.tl.leiden(a)\n")   # script no longer lint-clean
@@ -392,9 +466,11 @@ def test_report_gate(tmp_path):
 def _gap_report(root: Path, gaps_section: str) -> Path:
     (root / "scripts/01_qc.py").write_text(GOOD_PY)
     write_registry(root, "scripts/01_qc.py")
+    rid = fake_receipt(root, "scripts/01_qc.py")
     body = REPORT.replace("## 5. Skills used\ntext", "## 5. Skills used\n| Stage | Script | Skill | Tool |\n|---|---|---|---|\n"
                           "| 1 QC | s | bio-x | scanpy |\n| 2 Velocity | s | none (gap) | custom |")
-    body = body.replace("## 13. Reproducibility\ntext", "## 13. Reproducibility\nseed 42; scanpy version 1.12.4")
+    body = body.replace("## 9. Results\ntext", "## 9. Results\n" + status_table(f"| DE x | yes | {rid} | DE.x |"))
+    body = body.replace("## 14. Reproducibility\ntext", "## 14. Reproducibility\nseed 42; scanpy version 1.12.4")
     body = body.replace("## 6. Pack gaps\ntext", "## 6. Pack gaps\n" + gaps_section)
     rp = root / "Reports/analysis_report_gap_2026-11-28.md"
     rp.write_text(body)
@@ -440,19 +516,27 @@ def test_registry_refuses_master_registry_flag(tmp_path):
 def test_router_is_small_and_routes_every_stage():
     text = (PLUGIN / "skills/bioinformatics-research-assistant/SKILL.md").read_text()
     assert len(text.split()) * 1.33 < 1000, "router over its 1000-token budget"
-    for stage in ("project-init", "intake", "design", "analyze", "report", "resume-project"):
+    for stage in ("project-init", "intake", "question", "design", "analyze", "survival", "report", "resume-project"):
         assert f"skills/internal/{stage}/SKILL.md" in text
         assert (PLUGIN / f"skills/internal/{stage}/SKILL.md").is_file()
 
 
 def test_no_analysis_skills_of_our_own():
-    # Author directive 2026-11-28: methods come only from bioSkills and K-Dense. BRA's skills are the router and
-    # the six process stages; any other SKILL.md would be a home-grown analysis skill.
+    # Author directive A4 (2026-12-02) replaces "methods come only from bioSkills and K-Dense" (2026-11-28): pack
+    # skills first, then BRA modules built from published code, each labelled. Modules live in modules/, never in
+    # skills/: BRA's skills are still the router and the eight process stages (survival added 2026-12-02, A1), so
+    # 112 modules add no skill descriptions to a session.
     found = sorted(p.parent.name for p in (PLUGIN / "skills").rglob("SKILL.md"))
-    assert found == sorted(["bioinformatics-research-assistant", "project-init", "intake", "design", "analyze",
-                            "report", "resume-project"]), found
+    assert found == sorted(["bioinformatics-research-assistant", "project-init", "intake", "question", "design", "analyze",
+                            "survival", "report", "resume-project"]), found
     router = (PLUGIN / "skills/bioinformatics-research-assistant/SKILL.md").read_text()
-    assert "BRA writes no analysis skills of its own" in router
+    for needle in ("Pack skills first, then BRA modules", "BRA writes no new algorithm", "`BRA module`",
+                   "`peer_reviewed`, `preprint`,", "A preprint is allowed and labelled", "modules/SCHEMA.md",
+                   "Cap every claim"):
+        assert needle in router, needle
+    assert "come only from" not in router
+    analyze = (PLUGIN / "skills/internal/analyze/SKILL.md").read_text()
+    assert "Skill: BRA module <id>" in analyze and "Skill: none (gap)" in analyze
 
 
 def test_engine_uses_only_the_two_packs():
@@ -570,3 +654,1411 @@ def test_methods_landscape_is_wired_in():
         PLUGIN / "skills/bioinformatics-research-assistant/SKILL.md").read_text()
     for stage in ("design", "analyze"):
         assert "methods-landscape.md" in (PLUGIN / f"skills/internal/{stage}/SKILL.md").read_text(), stage
+
+
+# ------------------------------------------------- module schema and catalog (expert upgrade 2026-12-02)
+import build_catalog as BC  # noqa: E402
+
+PACK_SKILL = "bio-single-cell-doublet-detection"
+
+
+def _module(mid: str, **over) -> dict:
+    mod = {"id": mid, "name": mid.upper(), "kind": "full", "stage_id": "S02", "stage_name": "QC",
+           "question_types": [], "answers": "one line", "extends": [], "input_contract": ["raw_counts"],
+           "output_contract": ["calls"], "contraindications": [], "ecosystem": "R",
+           "package": {"name": mid, "url": "", "install": "", "version_tested": ""},
+           "paper": {"doi": "", "pmid": "", "title": "", "journal": "", "year": ""},
+           "evidence_level": "unverified", "benchmark": {"doi": "", "finding": ""}, "pack_skill": None,
+           "code_source": {"url": "", "licence": "", "retrieved": ""}, "author_decisions": [],
+           "verified": {"by": "", "date": "", "how": ""}}
+    mod.update(over)
+    return mod
+
+
+def _pointer(mid: str = "ptr", **over) -> dict:
+    return _module(mid, **dict({"kind": "pointer", "pack_skill": PACK_SKILL}, **over))
+
+
+def _full(mid: str = "ful", **over) -> dict:
+    base = {"paper": {"doi": "10.1000/xyz123", "pmid": "", "title": "", "journal": "", "year": ""},
+            "evidence_level": "peer_reviewed", "question_types": ["differential_expression"],
+            "code_source": {"url": "https://example.org/pkg/vignette", "licence": "MIT", "retrieved": "2026-12-02"},
+            "verified": {"by": "verify_evidence.py", "date": "2026-12-02", "how": "Crossref type journal-article"}}
+    return _module(mid, **dict(base, **over))
+
+
+def _write_module(modules: Path, mod: dict, example: bool | None = None) -> Path:
+    folder = modules / mod["id"]
+    folder.mkdir(parents=True)
+    (folder / "module.json").write_text(BC.dump_json(mod))
+    label = BC.label_line(mod)
+    (folder / "MODULE.md").write_text(f"# {mod['name']}\n\n{label}\n")
+    if example if example is not None else BC.status_of(mod) == "full":
+        (folder / "example.R").write_text(f"# {label}\nset.seed(42)\n")
+    return folder
+
+
+def _index(tmp: Path) -> Path:
+    p = tmp / "skill-index.tsv"
+    p.write_text("pack\tcategory\tname\tpath\tdescription\n"
+                 f"bioSkills\tsingle-cell\t{PACK_SKILL}\t~/x/SKILL.md\tDetect doublets\n")
+    return p
+
+
+def _module_errors(tmp: Path, mod: dict, **kw) -> list:
+    folder = _write_module(tmp / "modules", mod, **kw)
+    return BC.validate_module(folder, BC.load_skill_names(_index(tmp)))[1]
+
+
+def _catalog_args(tmp: Path) -> list:
+    return ["--modules", str(tmp / "modules"), "--index", str(_index(tmp)), "--out-dir", str(tmp / "out")]
+
+
+def test_skill_index_names_come_from_the_name_column():
+    names = BC.load_skill_names(BC.SKILL_INDEX)
+    assert PACK_SKILL in names and "scanpy" in names
+    assert "bioSkills" not in names and "name" not in names
+
+
+@pytest.mark.parametrize("make,status", [(_pointer, "pointer"), (_full, "full"), (lambda: _module("stb"), "stub")])
+def test_module_schema_accepts_good_modules(tmp_path, make, status):
+    mod = make()
+    assert BC.status_of(mod) == status
+    assert _module_errors(tmp_path, mod) == []
+
+
+def test_module_schema_full_needs_licence(tmp_path):
+    mod = _full(code_source={"url": "https://example.org/pkg/vignette", "licence": "", "retrieved": "2026-12-02"})
+    errs = _module_errors(tmp_path, mod)
+    assert any("code_source.licence" in x for x in errs), errs
+
+
+def test_module_schema_full_needs_code_doi_and_example(tmp_path):
+    mod = _full(paper={"doi": "", "pmid": "", "title": "", "journal": "", "year": ""}, evidence_level="unverified")
+    errs = _module_errors(tmp_path, mod, example=False)
+    assert any("paper.doi" in x for x in errs) and any("example.R or example.py" in x for x in errs), errs
+    # software_only needs no paper, but still a signed check
+    ok = _full("sw", paper={"doi": "", "pmid": "", "title": "", "journal": "", "year": ""},
+               evidence_level="software_only",
+               verified={"by": "Bilal Mirza", "date": "2026-12-02", "how": "no paper; repository read"})
+    assert _module_errors(tmp_path, ok) == []
+
+
+def test_module_schema_pointer_unknown_pack_skill(tmp_path):
+    errs = _module_errors(tmp_path, _pointer(pack_skill="bio-no-such-skill"))
+    assert any("not in skill-index.tsv" in x for x in errs), errs
+    errs = _module_errors(tmp_path, _pointer("ptr2", pack_skill=None))
+    assert any("needs pack_skill" in x for x in errs), errs
+
+
+def test_module_schema_unknown_question_type(tmp_path):
+    errs = _module_errors(tmp_path, _pointer(question_types=["differential_expression", "mind_reading"]))
+    assert any("unknown question_type 'mind_reading'" in x for x in errs), errs
+
+
+def test_module_schema_unknown_evidence_level(tmp_path):
+    errs = _module_errors(tmp_path, _pointer(evidence_level="trust_me"))
+    assert any("unknown evidence_level 'trust_me'" in x for x in errs), errs
+
+
+def test_module_schema_level_needs_a_signed_lookup(tmp_path):
+    errs = _module_errors(tmp_path, _pointer(evidence_level="peer_reviewed"))
+    assert any("verified.by" in x for x in errs) and any("needs paper.doi" in x for x in errs), errs
+
+
+def test_module_schema_label_line_and_folder_name(tmp_path):
+    folder = _write_module(tmp_path / "modules", _pointer())
+    (folder / "MODULE.md").write_text("# no label here\n")
+    errs = BC.validate_module(folder, {PACK_SKILL})[1]
+    assert any("label line" in x for x in errs), errs
+    other = _write_module(tmp_path / "modules", _pointer("right_name"))
+    other.rename(tmp_path / "modules" / "wrong_name")
+    errs = BC.validate_module(tmp_path / "modules" / "wrong_name", {PACK_SKILL})[1]
+    assert any("does not match the folder name" in x for x in errs), errs
+
+
+def test_module_schema_collects_every_error(tmp_path):
+    mod = _pointer(pack_skill="bio-no-such-skill", evidence_level="trust_me", question_types=["mind_reading"])
+    del mod["answers"]
+    mod["surprise"] = 1
+    errs = _module_errors(tmp_path, mod)
+    assert len(errs) >= 5, errs
+
+
+def test_catalog_build_is_deterministic(tmp_path, capsys):
+    for mod in (_pointer("zeta", stage_id="S07", stage_name="DE"), _full("alpha", extends=["zeta"]), _module("stb")):
+        _write_module(tmp_path / "modules", mod)
+    args = _catalog_args(tmp_path)
+    assert BC.main(args) == 0
+    out = tmp_path / "out"
+    first = {n: (out / n).read_bytes() for n in (BC.CATALOG_NAME, BC.LANDSCAPE_NAME)}
+    assert BC.main(args) == 0
+    assert first == {n: (out / n).read_bytes() for n in first}
+    cat = json.loads(first[BC.CATALOG_NAME])
+    assert [m["id"] for m in cat["modules"]] == ["alpha", "stb", "zeta"]           # stage, then id
+    assert cat["counts"] == {"full": 1, "pointer": 1, "stub": 1, "total": 3}
+    page = first[BC.LANDSCAPE_NAME].decode()
+    assert "doublet detection runs before" in page                                 # author decisions win
+    assert page.index("`stb`") > page.index("## Stubs awaiting published code")    # stubs only under that heading
+    assert page.index("`alpha`") < page.index("## Stubs awaiting published code")
+    capsys.readouterr()
+
+
+def test_catalog_check_detects_drift(tmp_path, capsys):
+    folder = _write_module(tmp_path / "modules", _pointer())
+    args = _catalog_args(tmp_path)
+    assert BC.main(args + ["--check"]) == 1                    # nothing written yet
+    assert not (tmp_path / "out").exists()                     # --check never writes
+    assert BC.main(args) == 0 and BC.main(args + ["--check"]) == 0
+    mod = json.loads((folder / "module.json").read_text())
+    mod["answers"] = "a changed line"
+    (folder / "module.json").write_text(BC.dump_json(mod))
+    before = (tmp_path / "out" / BC.CATALOG_NAME).read_bytes()
+    assert BC.main(args + ["--check"]) == 1
+    assert "DRIFT" in capsys.readouterr().out
+    assert (tmp_path / "out" / BC.CATALOG_NAME).read_bytes() == before
+
+
+def test_catalog_build_fails_on_any_bad_module(tmp_path, capsys):
+    _write_module(tmp_path / "modules", _pointer())
+    _write_module(tmp_path / "modules", _pointer("bad", extends=["nobody"]))
+    assert BC.main(_catalog_args(tmp_path)) == 1
+    assert "extends unknown module 'nobody'" in capsys.readouterr().out
+    assert not (tmp_path / "out").exists()
+
+
+def test_real_modules_build_with_zero_errors():
+    catalog, landscape, errs = BC.build(BC.MODULES_DIR, BC.SKILL_INDEX)
+    assert errs == []
+    mods = json.loads(catalog)["modules"]
+    assert len(mods) >= 103
+    by_id = {m["id"]: m for m in mods}
+    assert by_id["soupx"]["status"] == "full" and by_id["scdblfinder"]["status"] == "pointer"
+    for m in mods:  # an unverified method never carries a level; a stub never carries code
+        assert m["status"] != "stub" or m["evidence_level"] == "unverified"
+    # the committed files are current
+    assert (BC.OUT_DIR / BC.CATALOG_NAME).read_text() == catalog
+    assert (BC.OUT_DIR / BC.LANDSCAPE_NAME).read_text() == landscape
+
+
+def test_real_example_files_pass_lint():
+    examples = [p for name in BC.EXAMPLES for p in sorted(BC.MODULES_DIR.glob(f"*/{name}"))]
+    assert any(p.parent.name == "soupx" for p in examples)
+    for p in examples:
+        assert G.lint_file(p, None).hard == [], p
+
+
+# ------------------------------------------------- question stage (expert upgrade 2026-12-02, plan section 2)
+import bra_suggest as BS  # noqa: E402
+
+# Astra's worked example: does a macrophage state predict benefit, asked of post-treatment resections only
+ESO = dict(GOOD_QUESTION, aim="exploratory", question_type="response_prediction", timepoint="post-treatment",
+           specimen="surgical resection", comparison="responders vs non-responders",
+           endpoint="pathologic response", time_origin="surgery", no_validation_reason="")
+
+
+def test_question_q1_required_fields_and_controlled_lists(tmp_path):
+    root = make_project(tmp_path)
+    assert not G.check_question(root).hard
+    write_question(root, approve=False, decision="", population="unknown", question_type="find_cool_cells",
+                   aim="both", timepoint="later", unit_of_inference="lesion", treatment_arms="some")
+    hard = [x for x in G.check_question(root).hard if x.startswith("Q1")]
+    for word in ("decision", "population", "question_type", "aim", "timepoint", "unit_of_inference", "treatment_arms"):
+        assert any(word in x for x in hard), word
+    (root / "bra/question.json").unlink()
+    assert q_codes(root) == {"Q1"}
+
+
+def test_question_q1_smallest_effect_hard_only_when_confirmatory(tmp_path):
+    root = make_project(tmp_path)
+    write_question(root, approve=False, smallest_effect="")
+    assert "Q1" in q_codes(root)
+    write_question(root, approve=False, smallest_effect="", aim="exploratory")
+    F = G.check_question(root)
+    assert not F.hard and any(x.startswith("Q1") for x in F.warn)
+
+
+def test_question_q2_post_treatment_cannot_predict(tmp_path):
+    root = make_project(tmp_path)
+    write_question(root, approve=False, **dict(ESO, treatment_arms="controlled"))
+    assert q_codes(root) == {"Q2"}
+    assert G.main(["approve", "--root", str(root), "--stage", "question", "--by", "A", "--quote", QUESTION_QUOTE]) == 1
+    write_question(root, approve=False, **dict(ESO, treatment_arms="controlled", question_type="outcome_association"))
+    assert q_codes(root) == {"Q2"}
+    write_question(root, approve=False, **dict(ESO, treatment_arms="controlled",
+                   narrowed_claim="the state differs by response among resected patients"))
+    assert not q_codes(root)
+    write_question(root, approve=False, **dict(ESO, treatment_arms="controlled", timepoint="pre-treatment",
+                                               time_origin="diagnosis"))
+    assert not q_codes(root)                                     # pre-treatment biopsies can predict
+
+
+def test_question_q3_treated_only_is_association_only(tmp_path):
+    root = make_project(tmp_path)
+    pre = dict(ESO, timepoint="pre-treatment", specimen="biopsy", time_origin="diagnosis")
+    write_question(root, approve=False, **pre)
+    assert q_codes(root) == {"Q3"}
+    write_question(root, approve=False, **dict(pre, narrowed_claim="the state marks good responders"))
+    assert q_codes(root) == {"Q3"}                               # narrowed, but does not say association
+    write_question(root, approve=False, **dict(pre, narrowed_claim="association with response among treated patients"))
+    assert not q_codes(root)
+    # a benefit claim in the words, whatever the question type
+    write_question(root, approve=False, question_type="composition_change",
+                   decision="use the state to pick patients who benefit from chemoradiation")
+    assert q_codes(root) == {"Q3"}
+    write_question(root, approve=False, question_type="composition_change", treatment_arms="controlled",
+                   decision="use the state to pick patients who benefit from chemoradiation")
+    assert not q_codes(root)
+
+
+def test_question_q4_confirmatory_needs_cohort_or_reason(tmp_path):
+    root = make_project(tmp_path)
+    write_question(root, approve=False, no_validation_reason="")
+    assert q_codes(root) == {"Q4"}
+    write_question(root, approve=False, no_validation_reason="", validation_cohort="GSE000002, different patients")
+    assert not q_codes(root)
+    write_question(root, approve=False, no_validation_reason="", aim="exploratory")
+    assert not q_codes(root)
+
+
+def test_question_q5_outcome_needs_time_origin_at_or_after_specimen(tmp_path):
+    root = make_project(tmp_path)
+    surv = dict(GOOD_QUESTION, question_type="outcome_association", timepoint="pre-treatment",
+                endpoint="overall survival", treatment_arms="controlled", time_origin="")
+    write_question(root, approve=False, **surv)
+    assert q_codes(root) == {"Q5"}
+    write_question(root, approve=False, **dict(surv, time_origin="diagnosis"))
+    assert not q_codes(root)
+    # an outcome named only in the endpoint still counts
+    write_question(root, approve=False, question_type="composition_change", endpoint="recurrence-free survival")
+    assert q_codes(root) == {"Q5"}
+    # resection specimen, clock started at diagnosis: the feature did not exist yet
+    post = dict(surv, timepoint="post-treatment", time_origin="diagnosis",
+                narrowed_claim="")
+    write_question(root, approve=False, **post)
+    assert q_codes(root) == {"Q2", "Q5"}
+    write_question(root, approve=False, **dict(post, question_type="signature_validation"))
+    assert q_codes(root) == {"Q5"}
+    write_question(root, approve=False, **dict(post, question_type="signature_validation", landmark="surgery"))
+    assert not q_codes(root)
+    write_question(root, approve=False, **dict(post, question_type="signature_validation", time_origin="surgery"))
+    assert not q_codes(root)
+
+
+def test_design_needs_an_approved_question(tmp_path):
+    root = make_project(tmp_path)
+    assert not G.check_design(root).hard
+    (root / "bra/approvals/question.json").unlink()
+    assert any(x.startswith("D11") for x in G.check_design(root).hard)
+    assert G.main(["approve", "--root", str(root), "--by", "A", "--quote", QUOTE]) == 1
+    assert G.main(["status", "--root", str(root)]) == 1
+    write_question(root, comparison="post vs pre")
+    assert not G.check_design(root).hard
+    write_question(root, approve=False, comparison="post vs pre", decision="something else")   # edited after approval
+    hard = G.check_status(root).hard
+    assert any(x.startswith("QA2") for x in hard) and any(x.startswith("D11") for x in hard)
+
+
+def test_design_estimand_must_match_the_question(tmp_path):
+    root = make_project(tmp_path)
+    d = json.loads((root / "bra/design.json").read_text())
+    d["estimand"] = {"comparison": "post vs pre", "unit": "cell", "population": "", "endpoint": "survival"}
+    d["exploratory"] = True
+    d["min_patients_per_group"] = 1
+    (root / "bra/design.json").write_text(json.dumps(d))
+    hard = G.check_design(root).hard
+    d12 = [x for x in hard if x.startswith("D12")]
+    for word in ("estimand.population is empty", "estimand.endpoint", "estimand.unit", "exploratory"):
+        assert any(word in x for x in d12), word
+    assert any(x.startswith("D13") for x in hard)
+    del d["estimand"]
+    (root / "bra/design.json").write_text(json.dumps(d))
+    assert sum(x.startswith("D12") and "is empty" in x for x in G.check_design(root).hard) == 4
+
+
+def test_question_approval_goes_through_the_guard_quote_check(tmp_path):
+    root = make_project(tmp_path)
+    cmd = f'python3 {TOOLS}/bra_gate.py approve --root {root} --stage question --by Author --quote "{QUESTION_QUOTE}"'
+    r = run_guard("bash", {"tool_input": {"command": cmd}, "cwd": str(root),
+                           "transcript_path": transcript(tmp_path, "what does Q2 mean?")})
+    assert r.returncode == 2
+    r = run_guard("bash", {"tool_input": {"command": cmd}, "cwd": str(root),
+                           "transcript_path": transcript(tmp_path, QUESTION_QUOTE)})
+    assert r.returncode == 0, r.stderr
+    r = run_guard("write", {"tool_input": {"file_path": str(root / "bra/approvals/question.json")}, "cwd": str(root)})
+    assert r.returncode == 2
+
+
+def test_init_writes_a_question_template_and_report_template_reuses_the_estimand(tmp_path):
+    root = tmp_path / "new"
+    assert G.main(["init", "--root", str(root), "--name", "T", "--question", "q", "--modality", "scrna"]) == 0
+    q = json.loads((root / "bra/question.json").read_text())
+    for key in ("decision", "aim", "question_type", "population", "specimen", "timepoint", "comparison", "endpoint",
+                "time_origin", "unit_of_inference", "smallest_effect", "treatment_arms"):
+        assert key in q, key
+    assert set(G.ESTIMAND_KEYS) == set(json.loads((root / "bra/design.json").read_text())["estimand"])
+    template = (PLUGIN / "skills/references/report-template.md").read_text()
+    assert "bra/question.json" in template and "`estimand`" in template
+    skill = (PLUGIN / "skills/internal/question/SKILL.md").read_text()
+    for needle in ("bra_suggest.py", "--stage question", "Complete responders", "one question per message"):
+        assert needle in skill, needle
+    assert set(G.QUESTION_TYPES) == set(BC.QUESTION_TYPES)
+
+
+# ------------------------------------------------- suggester
+def _cat(mid: str, qts, level="unverified", kind="pointer", status=None, extends=(), bench="") -> dict:
+    return {"id": mid, "name": mid.upper(), "kind": kind, "question_types": list(qts), "answers": f"{mid} answers",
+            "extends": list(extends), "evidence_level": level, "benchmark": {"doi": bench, "finding": ""},
+            "pack_skill": f"bio-{mid}" if kind == "pointer" else None,
+            "code_source": {"url": "" if status == "stub" else "https://example.org", "licence": "", "retrieved": ""},
+            "status": status or kind}
+
+
+SMALL_CATALOG = [
+    _cat("stub_de", ["differential_expression"], kind="full", status="stub"),
+    _cat("unver_ptr", ["differential_expression"]),
+    _cat("pre_ptr", ["differential_expression"], level="preprint"),
+    _cat("peer_full", ["differential_expression"], level="peer_reviewed", kind="full", extends=["ext_only"]),
+    _cat("peer_ptr", ["differential_expression"], level="peer_reviewed"),
+    _cat("peer_ptr_bench", ["differential_expression"], level="peer_reviewed", bench="10.1000/b"),
+    _cat("soft_ptr", ["differential_expression"], level="software_only"),
+    _cat("ext_only", ["trajectory_fate"], level="peer_reviewed"),
+    _cat("gsea", ["pathway_program"], level="peer_reviewed"),
+    _cat("niche", ["spatial_niche"], level="peer_reviewed"),
+    _cat("qc_step", [], level="peer_reviewed"),
+]
+
+
+def test_suggester_ranking(tmp_path):
+    s = BS.suggest(GOOD_QUESTION, SMALL_CATALOG, "10x 3p v3; scrna")
+    assert [a["id"] for a in s["answers"]] == ["peer_ptr_bench", "peer_ptr", "peer_full", "pre_ptr", "soft_ptr",
+                                               "unver_ptr", "stub_de"]
+    by = {a["id"]: a for a in s["answers"]}
+    assert by["peer_ptr"]["source"] == "pack skill bio-peer_ptr" and by["peer_full"]["source"] == "BRA module"
+    assert "no published code yet" in by["stub_de"]["source"]
+    assert by["peer_ptr"]["first_choice"] and not by["unver_ptr"]["first_choice"] and not by["stub_de"]["first_choice"]
+    assert "qc_step" not in {x["id"] for x in s["answers"] + s["extensions"]}      # supporting steps are not answers
+    assert s["narrowed_question"] is None
+
+
+def test_suggester_extensions_and_neighbours(tmp_path):
+    s = BS.suggest(GOOD_QUESTION, SMALL_CATALOG, "10x 3p v3; scrna")
+    ext = {e["id"]: e for e in s["extensions"]}
+    assert set(ext) == {"ext_only", "gsea"}                       # extends first, then the neighbour table
+    assert [e["id"] for e in s["extensions"]][0] == "ext_only" and ext["ext_only"]["why"] == "extends peer_full"
+    assert ext["gsea"]["why"] == "neighbouring question: pathway_program"
+    assert all(e["role"] == "extension" and not e["first_choice"] for e in s["extensions"])
+    s = BS.suggest(dict(GOOD_QUESTION, question_type="cell_communication"), SMALL_CATALOG, "10x 3p v3; scrna")
+    assert not s["answers"] and "no module" in s["note"]
+    niche = next(e for e in s["extensions"] if e["id"] == "niche")
+    assert "spatial" in niche["needs"]                            # needs data the project does not have
+    s = BS.suggest(dict(GOOD_QUESTION, question_type="cell_communication"), SMALL_CATALOG, "Visium spatial")
+    assert "needs" not in next(e for e in s["extensions"] if e["id"] == "niche")
+
+
+def test_suggester_cli_narrows_and_works_on_the_shipped_catalog(tmp_path, capsys):
+    root = make_project(tmp_path)
+    write_question(root, approve=False, **ESO)
+    assert BS.main(["--root", str(root)]) == 0
+    out = capsys.readouterr().out
+    assert "Narrower question" in out and "Q2" in out and "Q3" in out
+    s = json.loads((root / "bra/suggestions.json").read_text())
+    assert s["narrowed_question"]["rules"] == ["Q2", "Q3"] and s["narrowed_question"]["written"] == ""
+    assert s["data_type"] == "10x 3p v3; scrna"
+    shipped = {m["id"]: m for m in json.loads((PLUGIN / "skills/references/methods-catalog.json").read_text())["modules"]}
+    for e in s["answers"] + s["extensions"]:
+        assert shipped[e["id"]]["question_types"], e["id"]
+        assert e["first_choice"] is False or shipped[e["id"]]["evidence_level"] != "unverified"
+    for qt in G.QUESTION_TYPES:                                   # every type runs, verified modules or not
+        write_question(root, approve=False, question_type=qt, time_origin="diagnosis", treatment_arms="controlled")
+        assert BS.main(["--root", str(root), "--json"]) == 0
+        s = json.loads(capsys.readouterr().out)
+        assert all(qt in shipped[a["id"]]["question_types"] for a in s["answers"])
+        levels = [BS.EVIDENCE_RANK[a["evidence_level"]] for a in s["answers"] if a["status"] != "stub"]
+        assert levels == sorted(levels)
+    write_question(root, approve=False, question_type="nonsense")
+    assert BS.main(["--root", str(root)]) == 1
+    (root / "bra/question.json").unlink()
+    assert BS.main(["--root", str(root)]) == 2
+
+
+# ------------------------------------------------- post-QC contrast check (plan section 3, Astra D3)
+HEAD = "sample,patient,group,pair_id,site,batch,regimen,macrophage,cd8_t"
+
+
+def contrast(root: Path, rows: list, head: str = HEAD) -> tuple[int, set, set]:
+    table = root / "Reports/contrast_table.csv"
+    table.write_text("\n".join([head] + rows) + "\n")
+    rc = G.main(["contrast", "--root", str(root), "Reports/contrast_table.csv"])
+    rec = json.loads((root / "bra/contrast.json").read_text())
+    return rc, {x.split(":")[0] for x in rec["hard"]}, {x.split(":")[0] for x in rec["warn"]}
+
+
+def paired_rows(n: int = 4, mac=(200, 180), cd8=(300, 250)) -> list:
+    return [f"P{i}_{tp},P{i},{tp},P{i},S{i % 2},b{i},CROSS,{mac[j]},{cd8[j]}"
+            for i in range(1, n + 1) for j, tp in enumerate(("pre", "post"))]
+
+
+def unpaired_rows(site=("S1", "S2", "S1", "S2", "S1", "S2"), regimen=("X",) * 6, cells=(100,) * 6) -> list:
+    return [f"s{i},P{i},{'A' if i < 3 else 'B'},,{site[i]},b{i},{regimen[i]},{cells[i]},50" for i in range(6)]
+
+
+def test_contrast_valid_paired_design_passes(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    assert any(x.startswith("C0") for x in G.check_contrast(root).hard)          # not run yet
+    rc, hard, warn = contrast(root, paired_rows())
+    assert rc == 0 and not hard and not warn
+    rec = json.loads((root / "bra/contrast.json").read_text())
+    assert rec["targets"]["macrophage"]["pre"] == {"patients": 4, "cells": 800, "top_patient": "P4",
+                                                   "top_patient_share": 0.25}
+    assert rec["targets"]["macrophage"]["complete_pairs"] == 4 and rec["min_patients_per_group"] == 3
+    assert not G.check_contrast(root).hard
+    (root / "Reports/contrast_table.csv").write_text(HEAD + "\n")               # table changed after the check
+    assert any("changed after the contrast check" in x for x in G.check_contrast(root).hard)
+
+
+def test_contrast_lineage_lost_in_one_arm(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    rows = paired_rows()
+    rows = [r.replace(",180,", ",0,") if i in (1, 3) else r for i, r in enumerate(rows)]   # macrophages gone in 2 post
+    rc, hard, warn = contrast(root, rows)
+    assert rc == 1 and "C1" in hard
+    rec = json.loads((root / "bra/contrast.json").read_text())
+    assert any("macrophage: group 'post' has 2" in x for x in rec["hard"])
+    assert not any("cd8_t: group" in x for x in rec["hard"])                     # the other lineage still stands
+    assert rec["targets"]["macrophage"]["complete_pairs"] == 2 and "C2" in hard and "C2" in warn
+
+
+def test_contrast_many_cells_from_few_patients_do_not_rescue(tmp_path):
+    root = make_project(tmp_path, paired=False, n_pat=8, approve=True)
+    rows = [f"s{i},P{i},{'A' if i < 2 else 'B'},,S{i % 2},b{i},X,{5000 if i < 2 else 100},50" for i in range(6)]
+    rc, hard, warn = contrast(root, rows)
+    assert rc == 1 and hard == {"C1"} and "C5" in warn
+    d = json.loads((root / "bra/design.json").read_text())
+    d["min_patients_per_group"] = 2                                              # the design may lower the minimum
+    (root / "bra/design.json").write_text(json.dumps(d))
+    rc, hard, warn = contrast(root, rows)
+    assert rc == 0 and "C5" in warn
+
+
+def test_contrast_pair_lost(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    rc, hard, _ = contrast(root, paired_rows()[:-1])                             # P4 post removed by QC
+    assert rc == 1 and "C2" in hard
+    rec = json.loads((root / "bra/contrast.json").read_text())
+    assert any("pair 'P4' lost its post member" in x for x in rec["hard"])
+    no_ids = [",".join(c if k != 3 else "" for k, c in enumerate(r.split(","))) for r in paired_rows()]
+    rc, hard, _ = contrast(root, no_ids)                                         # paired design without pair ids
+    assert rc == 1 and hard == {"C2"}
+
+
+def test_contrast_site_equals_group(tmp_path):
+    root = make_project(tmp_path, paired=False, n_pat=8, approve=True)
+    rc, hard, _ = contrast(root, unpaired_rows())
+    assert rc == 0 and not hard
+    rc, hard, _ = contrast(root, unpaired_rows(site=("S1", "S1", "S1", "S2", "S2", "S2")))
+    assert rc == 1 and hard == {"C3"}
+    assert any("site perfectly separates" in x for x in json.loads((root / "bra/contrast.json").read_text())["hard"])
+    d = json.loads((root / "bra/design.json").read_text())                       # an accepted, recorded overlap
+    d["contrast_exceptions"] = [{"factor": "site", "reason": "each site ran one arm; stated as a limitation"}]
+    (root / "bra/design.json").write_text(json.dumps(d))
+    rc, hard, warn = contrast(root, unpaired_rows(site=("S1", "S1", "S1", "S2", "S2", "S2")))
+    assert rc == 0 and "C3" in warn
+
+
+def test_contrast_regimen_equals_group(tmp_path):
+    root = make_project(tmp_path, paired=False, n_pat=8, approve=True)
+    rc, hard, _ = contrast(root, unpaired_rows(regimen=("CROSS", "CROSS", "CROSS", "FLOT", "FLOT", "FLOT")))
+    assert rc == 1 and hard == {"C3"}
+    assert any("regimen perfectly separates" in x for x in json.loads((root / "bra/contrast.json").read_text())["hard"])
+    rc, hard, _ = contrast(root, unpaired_rows(regimen=("CROSS", "FLOT", "CROSS", "FLOT", "FLOT", "CROSS")))
+    assert rc == 0                                                               # one batch per patient is not a confound
+
+
+def test_contrast_one_patient_over_half_the_cells_warns(tmp_path):
+    root = make_project(tmp_path, paired=False, n_pat=8, approve=True)
+    rc, hard, warn = contrast(root, unpaired_rows(cells=(900, 100, 100, 100, 100, 100)))
+    assert rc == 0 and not hard and warn == {"C4"}
+    assert any("P0 gives 900 of 1100" in x for x in json.loads((root / "bra/contrast.json").read_text())["warn"])
+
+
+def test_contrast_bad_table(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    rc, hard, _ = contrast(root, ["P1_pre,P1,pre,many"], head="sample,patient,group,macrophage")
+    assert rc == 1 and hard == {"C0"}
+    rc, hard, _ = contrast(root, ["P1_pre,P1,pre"], head="sample,patient,group")
+    assert rc == 1 and hard == {"C0"}
+    assert G.main(["contrast", "--root", str(root), "Reports/none.csv"]) == 1
+
+
+def test_registry_refuses_without_a_passing_contrast(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    (root / "scripts/03_de.py").write_text(GOOD_PY)
+    cmd = [sys.executable, str(TOOLS / "bra_registry.py"), "--root", str(root), "upsert", "--id", "x",
+           "--label", "x", "--value", "1", "--script", "scripts/03_de.py"]
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    assert r.returncode != 0 and "contrast" in r.stderr and "bra/contrast.json is missing" in r.stderr
+    contrast(root, paired_rows()[:-1])
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    assert r.returncode != 0 and "C2" in r.stderr
+    contrast(root, paired_rows())
+    r = subprocess.run(cmd, capture_output=True, text=True)
+    assert "contrast check has not passed" not in r.stderr                        # past the BRA preflight
+    assert not G.needs_contrast({"test_level": "none"}) and not G.needs_contrast({"test_level": "cell"})
+    assert G.needs_contrast({"test_level": "mixed_model"}) and G.needs_contrast({"test_level": "patient"})
+
+
+def test_analyze_skill_orders_the_contrast_check():
+    text = (PLUGIN / "skills/internal/analyze/SKILL.md").read_text()
+    assert "bra_gate.py contrast" in text and "before any inferential script" in text
+
+
+
+# ------------------------------------------------- input inspection (plan section 4, Astra D6)
+GENES_HUMAN = ["MT-CO1", "MT-ND1", "CD3E", "CD8A", "LYZ", "SPP1"]
+
+
+def write_10x(d: Path, values, genes=GENES_HUMAN, n_cells: int = 5, field: str = "integer") -> Path:
+    """A tiny 10x matrix folder: gzip matrix.mtx, features.tsv and barcodes.tsv."""
+    d.mkdir(parents=True, exist_ok=True)
+    lines = [f"%%MatrixMarket matrix coordinate {field} general", "%metadata_json: {}",
+             f"{len(genes)} {n_cells} {len(values)}"]
+    lines += [f"{i % len(genes) + 1} {i % n_cells + 1} {v}" for i, v in enumerate(values)]
+    with gzip.open(d / "matrix.mtx.gz", "wt") as f:
+        f.write("\n".join(lines) + "\n")
+    with gzip.open(d / "features.tsv.gz", "wt") as f:
+        f.write("".join(f"ENSG{i:011d}\t{g}\tGene Expression\n" for i, g in enumerate(genes)))
+    with gzip.open(d / "barcodes.tsv.gz", "wt") as f:
+        f.write("".join(f"BC{i}-1\n" for i in range(n_cells)))
+    return d
+
+
+def inspect(root: Path, path: Path, *extra: str) -> dict:
+    assert BI.main([str(path), "--root", str(root), *extra]) == 0
+    doc = json.loads((root / "bra/inspection.json").read_text())
+    return doc["inputs"][-1]["facts"]
+
+
+def n_codes(root: Path) -> tuple[set, set]:
+    F = G.check_inspection(root)
+    return {x.split(":")[0] for x in F.hard}, {x.split(":")[0] for x in F.warn}
+
+
+def write_h5ad(path: Path, *, counts_layer: bool = True, donor_col: str | None = "patient", mouse: bool = False,
+               spatial: bool = False) -> Path:
+    why = "not importable in this Python; run the tests with ~/.venvs/data/bin/python"
+    ad = pytest.importorskip("anndata", reason="anndata " + why)
+    np = pytest.importorskip("numpy", reason="numpy " + why)
+    sp = pytest.importorskip("scipy.sparse", reason="scipy " + why)
+    pd = pytest.importorskip("pandas", reason="pandas " + why)
+    rng = np.random.default_rng(42)
+    counts = sp.csr_matrix(rng.poisson(1.0, size=(60, 8)).astype("float32"))
+    norm = counts.copy()
+    norm.data = np.log1p(norm.data / 3.0)
+    genes = ["mt-Co1", "mt-Nd1", "Cd3e", "Cd8a", "Lyz2", "Spp1", "Actb", "Gapdh"] if mouse else \
+        ["MT-CO1", "MT-ND1", "CD3E", "CD8A", "LYZ", "SPP1", "ACTB", "GAPDH"]
+    obs = pd.DataFrame({"cluster": pd.Categorical([str(i % 3) for i in range(60)])}, index=[f"c{i}" for i in range(60)])
+    if donor_col:
+        obs[donor_col] = pd.Categorical([f"P{i % 4 + 1}" for i in range(60)])
+    a = ad.AnnData(X=norm, obs=obs, var=pd.DataFrame(index=genes))
+    if counts_layer:
+        a.layers["counts"] = counts
+    if spatial:
+        a.obsm["spatial"] = rng.random((60, 2))
+    a.write_h5ad(path)
+    return path
+
+
+def test_inspect_h5ad_layers_counts_donors_and_mito(tmp_path):
+    root = make_project(tmp_path)
+    facts = inspect(root, write_h5ad(root / "data/raw/x.h5ad"))
+    assert facts["layers"]["value"] == ["counts"] and facts["layers"]["status"] == "observed"
+    cp = facts["count_provenance"]
+    assert cp["value"] == "integer" and cp["status"] == "observed" and "not proof" in cp["how"]
+    assert facts["counts_matrix"]["value"] == "layers/counts"
+    assert facts["matrices"]["value"]["X"]["verdict"] == "non_integer"        # X is log-normalized
+    assert facts["n_cells"]["value"] == 60 and facts["n_genes"]["value"] == 8
+    assert facts["donor_key"]["value"] == "patient" and facts["donor_key"]["status"] == "declared"
+    cpd = facts["cells_per_donor"]
+    assert cpd["status"] == "declared" and cpd["value"]["n_donors"] == 4 and cpd["value"]["counts"]["P1"] == 15
+    assert facts["mito_prefix"]["value"] == "MT-" and facts["mito_prefix"]["status"] == "observed"
+    assert facts["spatial_coordinates"]["value"] is False and facts["spatial_bin_size_um"]["status"] == "unknown"
+    assert not n_codes(root)[0]
+
+
+def test_inspect_h5ad_normalized_only_mouse_no_donor_key(tmp_path):
+    root = make_project(tmp_path)
+    facts = inspect(root, write_h5ad(root / "data/raw/m.h5ad", counts_layer=False, donor_col=None, mouse=True,
+                                     spatial=True))
+    assert facts["count_provenance"]["value"] == "non_integer" and facts["count_provenance"]["status"] == "observed"
+    assert facts["counts_matrix"]["status"] == "unknown"
+    assert facts["mito_prefix"]["value"] == "mt-"
+    assert facts["donor_key"]["status"] == "unknown" and facts["donor_key"]["value"] is None
+    assert "--donor-key" in facts["donor_key"]["how"]
+    assert facts["spatial_coordinates"]["value"] is True
+    hard, warn = n_codes(root)
+    assert not hard and "N3" in warn                                          # unknown facts warn, never stop
+    facts = inspect(root, root / "data/raw/m.h5ad", "--donor-key", "cluster")   # the caller names the key
+    assert facts["donor_key"]["value"] == "cluster" and facts["cells_per_donor"]["value"]["n_donors"] == 3
+    assert len(json.loads((root / "bra/inspection.json").read_text())["inputs"]) == 1   # same path: replaced
+
+
+def test_inspect_10x_folder_integer_and_normalized(tmp_path):
+    root = make_project(tmp_path)
+    facts = inspect(root, write_10x(root / "data/raw/s1/filtered_feature_bc_matrix", [1, 2, 5, 1, 3, 7, 1]))
+    assert facts["format"]["value"] == "10x_mtx"
+    assert facts["count_provenance"]["value"] == "integer" and "not a random sample" in facts["count_provenance"]["how"]
+    assert facts["n_genes"]["value"] == 6 and facts["n_cells"]["value"] == 5
+    assert facts["mito_prefix"]["value"] == "MT-"
+    assert facts["donor_key"]["status"] == "unknown" and "bra/intake.json" in facts["donor_key"]["how"]
+    assert facts["spatial_platform"]["value"] == "none"
+    facts = inspect(root, write_10x(root / "data/raw/s2", [0.69, 1.38, 2.2, 0.69], field="real",
+                                    genes=["mt-Co1", "Cd3e", "Lyz2"]))
+    assert facts["count_provenance"]["value"] == "non_integer"
+    assert facts["mito_prefix"]["value"] == "mt-"
+    assert len(json.loads((root / "bra/inspection.json").read_text())["inputs"]) == 2
+    assert not n_codes(root)[0]
+
+
+def test_inspect_spatial_bin_size_from_folder_names_and_scalefactors(tmp_path):
+    root = make_project(tmp_path)
+    outs = root / "data/raw/hd/outs"
+    for um in ("002", "008", "016"):
+        write_10x(outs / f"binned_outputs/square_{um}um/filtered_feature_bc_matrix", [1, 2, 3])
+        (outs / f"binned_outputs/square_{um}um/spatial").mkdir()
+        (outs / f"binned_outputs/square_{um}um/spatial/tissue_positions.parquet").write_bytes(b"PAR1")
+    facts = inspect(root, outs)
+    b = facts["spatial_bin_size_um"]
+    assert b["value"] == [2.0, 8.0, 16.0] and b["status"] == "declared" and "folder name" in b["how"]
+    assert facts["spatial_platform"]["value"] == "Visium HD" and facts["spatial_platform"]["status"] == "declared"
+    assert facts["spatial_coordinates"]["value"] is True
+    assert facts["count_provenance"]["value"] == "integer" and facts["format"]["value"] == "spaceranger"
+    one = outs / "binned_outputs/square_008um"
+    (one / "spatial/scalefactors_json.json").write_text(json.dumps({"bin_size_um": 8.0, "microns_per_pixel": 0.27}))
+    b = inspect(root, one)["spatial_bin_size_um"]
+    assert b["value"] == [8.0] and b["status"] == "observed"                  # read from the file, not the name
+    vis = root / "data/raw/visium/outs"                                       # standard Visium: no size in the file
+    write_10x(vis / "filtered_feature_bc_matrix", [1, 2])
+    (vis / "spatial").mkdir()
+    (vis / "spatial/scalefactors_json.json").write_text(json.dumps({"spot_diameter_fullres": 90.1}))
+    (vis / "spatial/tissue_positions_list.csv").write_text("BC0-1,1,0,0,10,10\n")
+    facts = inspect(root, vis)
+    assert facts["spatial_platform"]["value"] == "Visium" and facts["spatial_bin_size_um"]["status"] == "unknown"
+    assert facts["spatial_coordinates"]["value"] is True
+
+
+def test_inspect_csv_counts_table_and_rds(tmp_path):
+    root = make_project(tmp_path)
+    t = root / "data/raw/bulk.csv"
+    t.write_text("gene,S1,S2,S3\n" + "".join(f"{g},{i},{i * 2},0\n" for i, g in enumerate(GENES_HUMAN, 1)))
+    facts = inspect(root, t)
+    assert facts["format"]["value"] == "table" and facts["count_provenance"]["value"] == "integer"
+    assert facts["n_genes"]["value"] == 6 and facts["n_cells"]["value"] == 3 and facts["mito_prefix"]["value"] == "MT-"
+    t2 = root / "data/raw/tpm.tsv"
+    t2.write_text("gene\tS1\tS2\nmt-Co1\t1.5\t0.25\nCd3e\t3.25\t0\n")
+    facts = inspect(root, t2)
+    assert facts["count_provenance"]["value"] == "non_integer" and facts["mito_prefix"]["value"] == "mt-"
+    rds = root / "data/raw/obj.rds"
+    rds.write_bytes(b"not read")
+    facts = inspect(root, rds)
+    assert all(facts[k]["status"] == "unknown" and "needs R" in facts[k]["how"] for k in G.INSPECTION_FACTS)
+    (root / "bra/r_facts.json").write_text(json.dumps({"count_provenance": "integer", "n_cells": 10, "mito_prefix": None}))
+    facts = inspect(root, rds, "--r-facts", str(root / "bra/r_facts.json"))
+    assert facts["count_provenance"]["value"] == "integer" and facts["count_provenance"]["status"] == "declared"
+    assert facts["n_cells"]["value"] == 10 and facts["mito_prefix"]["status"] == "unknown"
+    assert not n_codes(root)[0]
+
+
+def test_inspection_contract_and_stale_file(tmp_path):
+    root = make_project(tmp_path)
+    assert n_codes(root)[0] == {"N0"}                                         # no inspection yet
+    d = write_10x(root / "data/raw/s1", [1, 2, 3])
+    inspect(root, d)
+    hard, warn = n_codes(root)
+    assert not hard and "N4" in warn                                          # intake raw file counts.h5 not inspected
+    assert G.main(["inspect", "--root", str(root)]) == 0
+    doc = json.loads((root / "bra/inspection.json").read_text())
+    doc["inputs"][0]["facts"]["count_provenance"] = {"value": "integer", "status": "sure", "how": "trust me"}
+    doc["inputs"][0]["facts"]["n_cells"] = {"value": 5, "status": "unknown", "how": "edited"}
+    del doc["inputs"][0]["facts"]["mito_prefix"]
+    (root / "bra/inspection.json").write_text(json.dumps(doc))
+    assert sum(x.startswith("N1") for x in G.check_inspection(root).hard) == 3
+    inspect(root, d)
+    write_10x(d, [1, 2, 3, 4])                                                # the data changed after inspection
+    assert "N2" in n_codes(root)[0]
+    assert G.main(["inspect", "--root", str(root)]) == 1
+
+
+CAT_MODS = [{"id": "count_model", "name": "Count model", "input_contract": ["raw_counts", "batch_key"]},
+            {"id": "pb_de", "name": "Pseudobulk DE", "input_contract": ["raw_counts", "donor_id_replicates>=3"]},
+            {"id": "pb_big", "name": "Mixed model", "input_contract": ["donor_id_replicates>=10"]},
+            {"id": "niche", "name": "Niche", "input_contract": ["spatial_coords", "cell_type_labels"]},
+            {"id": "fine_bins", "name": "Bin to cell", "input_contract": ["2um_bins"]},
+            {"id": "plots", "name": "Marker plots", "input_contract": ["log1p_matrix", "pca_embedding_or_counts"]}]
+
+
+def catalog(tmp: Path) -> Path:
+    p = tmp / "catalog.json"
+    p.write_text(json.dumps({"modules": CAT_MODS}))
+    return p
+
+
+def blocked(root: Path, cat: Path, *ids: str) -> dict:
+    F, res = G.check_methods(root, list(ids), cat)
+    assert all(x.startswith(("M1", "M2")) for x in F.hard + F.warn), F.hard
+    return {r["id"]: r["status"] for r in res}
+
+
+def test_method_blocked_only_when_its_contract_fact_is_missing(tmp_path):
+    root, cat = make_project(tmp_path), catalog(tmp_path)
+    ids = [m["id"] for m in CAT_MODS]
+    st = blocked(root, cat, *ids)                                             # no inspection at all
+    assert st["plots"] == "pass" and all(st[i] == "blocked" for i in ids if i != "plots")
+    inspect(root, write_h5ad(root / "data/raw/m.h5ad", counts_layer=False, donor_col=None))   # normalized only
+    st = blocked(root, cat, *ids)
+    assert st == {"count_model": "blocked", "pb_de": "blocked", "pb_big": "blocked", "niche": "blocked",
+                  "fine_bins": "blocked", "plots": "pass"}
+    F, _ = G.check_methods(root, ["count_model"], cat)
+    assert len(F.hard) == 1 and "method 'count_model' is blocked" in F.hard[0] and "raw_counts" in F.hard[0]
+    assert "Descriptive alternative" in F.hard[0] and "Only this method" in F.hard[0]
+    F, _ = G.check_methods(root, ["pb_de"], cat)
+    assert len(F.hard) == 2 and any("donor_key is unknown" in x for x in F.hard)
+    inspect(root, write_h5ad(root / "data/raw/x.h5ad", spatial=True))         # counts, 4 donors, coordinates
+    st = blocked(root, cat, *ids)
+    assert st == {"count_model": "pass", "pb_de": "pass", "pb_big": "blocked", "niche": "pass",
+                  "fine_bins": "blocked", "plots": "pass"}
+    F, res = G.check_methods(root, ["pb_de", "pb_big", "fine_bins"], cat)
+    assert any(x.startswith("M2") and "pb_de" in x and "declared" in x for x in F.warn)
+    assert any("4 donor(s) found and 10 needed" in x for x in F.hard)
+    assert any("fine_bins" in x and "spatial_bin_size_um is unknown" in x for x in F.hard)
+    assert next(r for r in res if r["id"] == "pb_de")["input"] == "data/raw/x.h5ad"
+    assert G.check_methods(root, ["nope"], cat)[0].hard[0].startswith("M0")
+    # the command: a blocked method fails its own call; a passing method's call exits 0
+    assert G.main(["inspect", "--root", str(root), "--catalog", str(cat), "--method", "fine_bins"]) == 1
+    assert G.main(["inspect", "--root", str(root), "--catalog", str(cat), "--method", "count_model"]) == 0
+    assert G.main(["inspect", "--root", str(root), "--catalog", str(cat), "--method", "plots"]) == 0
+    doc = json.loads((root / "bra/design.json").read_text())                  # without --method: design.methods
+    doc["methods"] = ["count_model", "pb_big"]
+    (root / "bra/design.json").write_text(json.dumps(doc))
+    assert G.main(["inspect", "--root", str(root), "--catalog", str(cat)]) == 1
+
+
+def test_method_donors_come_from_intake_for_a_10x_folder_and_bins_from_the_folder(tmp_path):
+    root, cat = make_project(tmp_path, n_pat=4), catalog(tmp_path)
+    outs = root / "data/raw/hd"
+    for um in ("008", "016"):
+        write_10x(outs / f"square_{um}um/filtered_feature_bc_matrix", [1, 2, 3])
+    inspect(root, outs)
+    st = blocked(root, cat, "pb_de", "pb_big", "fine_bins", "niche")
+    assert st == {"pb_de": "pass", "pb_big": "blocked", "fine_bins": "blocked", "niche": "blocked"}
+    F, _ = G.check_methods(root, ["fine_bins"], cat)
+    assert "bin sizes present are [8.0, 16.0]" in F.hard[0]
+    write_10x(outs / "square_002um/filtered_feature_bc_matrix", [1, 2, 3])
+    inspect(root, outs)
+    assert blocked(root, cat, "fine_bins") == {"fine_bins": "pass"}
+
+
+def test_design_methods_field_is_optional_and_checked(tmp_path):
+    root = make_project(tmp_path)
+    assert "methods" in G.DESIGN_TEMPLATE
+    doc = json.loads((root / "bra/design.json").read_text())
+    d14 = lambda: (any(x.startswith("D14") for x in G.check_design(root).hard),  # noqa: E731
+                   any(x.startswith("D14") for x in G.check_design(root).warn))
+    doc["methods"] = "scvi"
+    (root / "bra/design.json").write_text(json.dumps(doc))
+    assert d14() == (True, False)
+    doc["methods"] = ["no_such_module_id"]
+    (root / "bra/design.json").write_text(json.dumps(doc))
+    assert d14() == (False, True)
+    del doc["methods"]
+    (root / "bra/design.json").write_text(json.dumps(doc))
+    assert d14() == (False, False)
+
+
+def test_shipped_catalog_contract_names_map_to_inspection_facts():
+    mods = G.load_catalog()
+    assert mods, "methods-catalog.json did not load"
+    names = {c for m in mods.values() for c in m.get("input_contract") or []}
+    mapped = {c for c in names if any(pat.match(c) for pat, _, _ in G.CONTRACT_FACTS)}
+    assert "raw_counts" in mapped                                             # the table reaches the real catalog
+    for c in mapped:
+        assert "_or_" not in c and not c.endswith("_optional"), c             # a choice is never a hard need
+
+
+def test_intake_and_analyze_skills_wire_the_inspector_and_the_receipt():
+    intake = (PLUGIN / "skills/internal/intake/SKILL.md").read_text()
+    assert "bra_inspect.py" in intake and "bra_gate.py inspect" in intake and "Rscript -e" in intake
+    analyze = (PLUGIN / "skills/internal/analyze/SKILL.md").read_text()
+    assert "bra_gate.py inspect --root <project> --method" in analyze
+    assert "bra_registry.py --root <project> run" in analyze
+    template = (PLUGIN / "skills/references/report-template.md").read_text()
+    assert "| Result | Planned | Ran (receipt id) | Verified (registry key) |" in template
+
+
+# ------------------------------------------------- run receipts (plan section 5, Astra D7)
+REG_TOOL = TOOLS / "bra_registry.py"
+OK_SCRIPT = ("import json, sys\n"
+             "json.dump({'cd8': 1.2, 'args': sys.argv[1:]}, open('Reports/de.json', 'w'))\n"
+             "print('wrote Reports/de.json')\n")
+FAIL_SCRIPT = OK_SCRIPT + "sys.exit(3)\n"
+
+
+def run_script(root: Path, script: str, *args: str, with_root: bool = True) -> subprocess.CompletedProcess:
+    cmd = [sys.executable, str(REG_TOOL)] + (["--root", str(root)] if with_root else []) + ["run", script, *args]
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=root, env={**os.environ, "BRA_PYTHON": sys.executable})
+
+
+def upsert(root: Path, script: str, source: str = "Reports/de.json") -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(REG_TOOL), "--root", str(root), "upsert", "--id", "DE.cd8", "--label", "x",
+                           "--value", "1.2", "--script", script, "--source-file", source], capture_output=True, text=True)
+
+
+def receipt_project(tmp: Path) -> Path:
+    root = make_project(tmp, approve=True)
+    contrast(root, paired_rows())                                             # past the contrast preflight
+    return root
+
+
+def test_receipt_lint_clean_script_never_run_is_refused(tmp_path):
+    root = receipt_project(tmp_path)
+    (root / "scripts/03_de.py").write_text(OK_SCRIPT)
+    r = upsert(root, "scripts/03_de.py")
+    assert r.returncode != 0 and "has not run successfully since it last changed" in r.stderr
+    assert "bra_registry.py --root" in r.stderr and "run scripts/03_de.py" in r.stderr
+    assert G.check_receipt(root, "scripts/03_de.py")[0] is None
+
+
+def test_receipt_failed_run_is_refused(tmp_path):
+    root = receipt_project(tmp_path)
+    (root / "scripts/03_de.py").write_text(FAIL_SCRIPT)
+    r = run_script(root, "scripts/03_de.py")
+    assert r.returncode == 3                                                  # the script's own exit status
+    rec = G.load_receipts(root)[-1]
+    assert rec["exit_status"] == 3 and rec["status"] == "failed"
+    r = upsert(root, "scripts/03_de.py")
+    assert r.returncode != 0 and "failed (exit 3" in r.stderr
+
+
+def test_receipt_success_is_recorded_and_accepted(tmp_path):
+    root = receipt_project(tmp_path)
+    (root / "scripts/03_de.py").write_text(OK_SCRIPT)
+    r = run_script(root, "scripts/03_de.py", "--", "--alpha", "0.05")
+    assert r.returncode == 0 and "wrote Reports/de.json" in r.stdout          # output is streamed
+    rec = G.load_receipts(root)[-1]
+    assert re.fullmatch(r"03_de-\d{8}T\d{6}Z", rec["id"]) and rec["script"] == "scripts/03_de.py"
+    assert rec["exit_status"] == 0 and rec["argv"][-2:] == ["--alpha", "0.05"] and rec["cwd"] == str(root.resolve())
+    assert rec["script_sha256"] == sha(root / "scripts/03_de.py") and rec["wall_seconds"] >= 0
+    assert rec["start_utc"].endswith("Z") and rec["end_utc"] >= rec["start_utc"]
+    assert rec["interpreter"]["path"] == sys.executable
+    assert rec["interpreter"]["version"] == ".".join(str(x) for x in sys.version_info[:3])
+    assert [o["path"] for o in rec["outputs"]] == ["Reports/de.json"]         # not the contrast table from before
+    assert rec["outputs"][0]["sha256"] == sha(root / "Reports/de.json")
+    assert rec["inputs"] == [{"path": "data/raw/counts.h5", "sha256": sha(root / "data/raw/counts.h5"), "size": 9,
+                              "hash_reused": False, "matches_intake": True}]
+    assert "wrote Reports/de.json" in (root / rec["log"]).read_text()
+    assert json.loads((root / "Reports/de.json").read_text())["args"] == ["--alpha", "0.05"]
+    got, problem = G.check_receipt(root, "scripts/03_de.py")
+    assert got and got["id"] == rec["id"] and not problem
+    r = upsert(root, "scripts/03_de.py")
+    assert "bra_registry: refused" not in r.stderr                            # past every BRA check
+    r = upsert(root, "scripts/03_de.py", source="Reports/contrast_table.csv")
+    assert r.returncode != 0 and "was not written by the last successful run" in r.stderr
+    assert run_script(root, "scripts/03_de.py", with_root=False).returncode == 0   # project found from the script
+    recs = G.load_receipts(root)
+    assert len(recs) == 2 and len({x["id"] for x in recs}) == 2               # a second run gets its own receipt
+    assert all(x["inputs"][0]["hash_reused"] for x in recs[1:]) or recs[0]["inputs"][0]["hash_reused"]
+
+
+def test_receipt_records_package_versions(tmp_path):
+    root = receipt_project(tmp_path)
+    (root / "scripts/04.py").write_text("import json\nimport pytest\nfrom pathlib import Path\n"
+                                        "Path('Reports/o.json').write_text(json.dumps({'a': 1}))\n")
+    assert run_script(root, "scripts/04.py").returncode == 0
+    assert G.load_receipts(root)[-1]["packages"] == {"pytest": pytest.__version__}   # stdlib imports carry no version
+
+
+def test_receipt_script_edited_after_the_run_is_refused(tmp_path):
+    root = receipt_project(tmp_path)
+    (root / "scripts/03_de.py").write_text(OK_SCRIPT)
+    assert run_script(root, "scripts/03_de.py").returncode == 0
+    (root / "scripts/03_de.py").write_text(OK_SCRIPT + "# changed the threshold\n")
+    r = upsert(root, "scripts/03_de.py")
+    assert r.returncode != 0 and "has not run successfully since it last changed" in r.stderr
+
+
+def test_receipt_output_changed_or_gone_after_the_run_is_refused(tmp_path):
+    root = receipt_project(tmp_path)
+    (root / "scripts/03_de.py").write_text(OK_SCRIPT)
+    assert run_script(root, "scripts/03_de.py").returncode == 0
+    (root / "Reports/de.json").write_text(json.dumps({"cd8": 9.9}))
+    r = upsert(root, "scripts/03_de.py")
+    assert r.returncode != 0 and "Reports/de.json changed after the run" in r.stderr
+    (root / "Reports/de.json").unlink()
+    assert "is gone" in G.check_receipt(root, "scripts/03_de.py")[1]
+
+
+def test_receipt_run_needs_approval_lint_and_a_script(tmp_path):
+    root = make_project(tmp_path)                                             # design not approved
+    (root / "scripts/01.py").write_text(OK_SCRIPT)
+    r = run_script(root, "scripts/01.py")
+    assert r.returncode != 0 and "not approved" in r.stderr and not G.load_receipts(root)
+    assert G.main(["approve", "--root", str(root), "--by", "Author", "--quote", QUOTE]) == 0
+    (root / "scripts/02.py").write_text("sc.tl.leiden(a)\n")
+    r = run_script(root, "scripts/02.py")
+    assert r.returncode != 0 and "lint" in r.stderr and not G.load_receipts(root)
+    (root / "notes.py").write_text(OK_SCRIPT)
+    assert "under scripts/" in run_script(root, "notes.py").stderr
+    (root / "scripts/03.sh").write_text("echo hi\n")
+    assert ".py or .R" in run_script(root, "scripts/03.sh").stderr
+    assert not G.load_receipts(root)
+
+
+def test_report_gate_needs_receipts_and_the_run_status_table(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    (root / "scripts/01_qc.py").write_text(GOOD_PY)
+    write_registry(root, "scripts/01_qc.py")
+    rp = root / "Reports/analysis_report_test_2026-11-28.md"
+    codes = lambda: {x.split(":")[0] for x in G.check_report(root, rp).hard}  # noqa: E731
+    rp.write_text(report_body("text"))                                        # no run, no table
+    assert codes() == {"R8", "R9"}
+    rid = fake_receipt(root, "scripts/01_qc.py")
+    rp.write_text(report_body(status_table(f"| DE x | yes | {rid} | DE.x |")))
+    assert not G.check_report(root, rp).hard
+    rp.write_text(report_body(status_table(f"| DE x | yes | `{rid}` | DE.x |", "| Trajectory | yes | not run | no |")))
+    assert not G.check_report(root, rp).hard                                  # planned and not run is honest
+    for row, why in ((f"| DE x | yes | {rid} | DE.zzz |", "not a registry key"),
+                     ("| DE x | yes | not run | DE.x |", "names no successful run"),
+                     ("| DE x | yes | 01_qc-20200101T000000Z | DE.x |", "receipt id of a successful run"),
+                     (f"| DE x |  | {rid} | DE.x |", "Planned is empty"),
+                     (f"| Other | yes | {rid} | no |", "DE.x is not in the run-status table")):
+        rp.write_text(report_body(status_table(row)))
+        assert any(x.startswith("R9") and why in x for x in G.check_report(root, rp).hard), why
+    rp.write_text(report_body(status_table(f"| DE x | yes | {rid} | DE.x |")))
+    (root / "Reports/out_01_qc.json").write_text("{\"edited\": true}")        # output changed after the run
+    assert codes() == {"R8"}
+    fake_receipt(root, "scripts/01_qc.py", exit_status=1, stamp="20991231T235959Z")   # a later, failed run
+    assert any(x.startswith("R8") and "failed" in x for x in G.check_report(root, rp).hard)
+
+
+# ------------------------------------------------- survival stage (plan section 6, author directive A1, Astra C)
+CUT_R = 'set.seed(42)\nlibrary(survminer)\nres.cut <- surv_cutpoint(d, time = "time", event = "event", variables = "score")\n'
+
+
+def test_lint_cutpoint_search_needs_the_exploratory_line(tmp_path):
+    hard, _ = lint_codes(tmp_path, CUT_R, "s.R")
+    assert "S17" in hard
+    hard, warn = lint_codes(tmp_path, "# bra: exploratory cutoff\n" + CUT_R, "s.R")
+    assert "S17" not in hard and "S17" in warn                               # allowed, and still flagged for the report
+    for call in ("mt <- maxstat.test(Surv(t, e) ~ x, data=d, smethod='LogRank')", "cutp(fit)",
+                 "res.cat <- surv_categorize(res.cut)", "cp <- cutpointr(d, x, y)"):
+        assert "S17" in lint_codes(tmp_path, "set.seed(42)\n" + call + "\n", "s.R")[0], call
+    assert "S17" in lint_codes(tmp_path, "from cutpoints import optimal_cutpoint\nc = optimal_cutpoint(df)\n")[0]
+    hard, warn = lint_codes(tmp_path, "# maxstat was considered and not used\ncutpoint <- 0.5\nhigh <- d$score > cutpoint\n", "s.R")
+    assert "S17" not in hard | warn                                          # a fixed cutoff is not a search
+
+
+def test_lint_cox_model_needs_a_proportional_hazards_check(tmp_path):
+    py = "from lifelines import CoxPHFitter\ncph = CoxPHFitter()\ncph.fit(df, 'time', 'event')\n"
+    hard, warn = lint_codes(tmp_path, py)
+    assert "S18" in warn and "S18" not in hard
+    assert "S18" not in lint_codes(tmp_path, py + "cph.check_assumptions(df)\n")[1]
+    r = "library(survival)\nfit <- coxph(Surv(t, e) ~ x, data = d)\n"
+    assert "S18" in lint_codes(tmp_path, r, "s.R")[1]
+    assert "S18" not in lint_codes(tmp_path, r + "cox.zph(fit)\n", "s.R")[1]
+    sk = "from sksurv.linear_model import CoxnetSurvivalAnalysis\nm = CoxnetSurvivalAnalysis(l1_ratio=0.9)\n"
+    assert "S18" in lint_codes(tmp_path, sk)[1]
+    assert "S18" not in lint_codes(tmp_path, sk + "res = proportional_hazard_test(cph, df)\n")[1]
+    assert "S18" not in lint_codes(tmp_path, "# coxph is fitted in 07_cox.R\nx <- 1\n", "s.R")[1]
+
+
+SURV_SCRIPT = ("import json\n"
+               "outcome = ['os_months', 'os_event']\n"
+               "json.dump({'hr': 1.4, 'cols': outcome}, open('Reports/cox.json', 'w'))\n")
+FEATURE_SCRIPT = ("import json\n# os_months is not read here\n"
+                  "json.dump({'n': 4}, open('Reports/feature.json', 'w'))\n")
+
+
+def survival_project(tmp: Path) -> Path:
+    """An approved project whose question is an outcome association, with the outcome columns named."""
+    root = make_project(tmp)
+    q = write_question(root, question_type="outcome_association", timepoint="pre-treatment",
+                       endpoint="overall survival", time_origin="diagnosis", treatment_arms="controlled",
+                       outcome_columns=["os_months", "os_event"])
+    doc = json.loads((root / "bra/design.json").read_text())
+    doc["estimand"]["endpoint"] = q["endpoint"]
+    (root / "bra/design.json").write_text(json.dumps(doc))
+    assert G.main(["approve", "--root", str(root), "--by", "Author", "--quote", QUOTE]) == 0
+    contrast(root, paired_rows())
+    return root
+
+
+def write_freeze(root: Path, stamp: bool = True, table: str = "patient_id,spp1_fraction\nP1,0.2\nP2,0.4\n", **over) -> int:
+    (root / "Reports/feature_table.csv").write_text(table)
+    doc = dict(G.FREEZE_TEMPLATE, feature="SPP1+ macrophage fraction", definition="scripts/05_feature.py, TAM taxonomy",
+               units="fraction", denominator="recovered myeloid cells", aggregation="cells pooled per patient",
+               qc_exclusions="none", discovery_status="discovered_blind",
+               cutoff={"type": "continuous", "value": "", "source": ""}, time_origin="diagnosis",
+               specimen_timing="at_or_before_origin", feature_table={"path": "Reports/feature_table.csv", "sha256": ""})
+    doc.update(over)
+    (root / G.FREEZE_FILE).write_text(json.dumps(doc))
+    return G.main(["freeze", "--root", str(root)]) if stamp else -1
+
+
+def f_codes(root: Path) -> set:
+    return {x.split(":")[0] for x in G.check_feature_freeze(root).hard}
+
+
+def test_feature_freeze_missing(tmp_path):
+    root = survival_project(tmp_path)
+    assert G.needs_survival(root) and G.outcome_columns(root) == ["os_months", "os_event"]
+    assert f_codes(root) == {"F1"}
+    st = G.check_status(root)                                                 # the feature may not exist yet:
+    assert not st.hard and any(x.startswith("F1") for x in st.warn)           # status warns, omics scripts still run
+    (root / "scripts/05_feature.py").write_text(FEATURE_SCRIPT)               # names an outcome column in a comment only
+    assert run_script(root, "scripts/05_feature.py").returncode == 0
+    (root / "scripts/06_cox.py").write_text(SURV_SCRIPT)
+    assert G.reads_outcomes(root / "scripts/06_cox.py", G.outcome_columns(root)) == ["os_months", "os_event"]
+    r = run_script(root, "scripts/06_cox.py")                                 # reads outcomes: refused without a freeze
+    assert r.returncode != 0 and "feature freeze is not in order" in r.stderr and "F1" in r.stderr
+    assert [x["script"] for x in G.load_receipts(root)] == ["scripts/05_feature.py"]
+    fake_receipt(root, "scripts/06_cox.py", stamp="20200101T000000Z")         # it ran anyway, with no freeze
+    assert f_codes(root) == {"F1", "F4"} and {x.split(":")[0] for x in G.check_status(root).hard} == {"F1", "F4"}
+    assert G.main(["freeze", "--root", str(root)]) == 1                       # writes the template to fill
+    assert json.loads((root / G.FREEZE_FILE).read_text()) == G.FREEZE_TEMPLATE
+
+
+def test_feature_freeze_not_needed_for_other_question_types(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    assert not G.needs_survival(root)
+    assert not G.freeze_for_status(root).hard and not G.freeze_for_status(root).warn
+    (root / "scripts/06_cox.py").write_text(SURV_SCRIPT)
+    contrast(root, paired_rows())
+    assert run_script(root, "scripts/06_cox.py").returncode == 0
+
+
+def test_feature_freeze_present_and_its_fields(tmp_path):
+    root = survival_project(tmp_path)
+    assert write_freeze(root, stamp=False) == -1 and f_codes(root) == {"F3"}  # filled but not stamped
+    assert write_freeze(root) == 0 and not f_codes(root)
+    doc = json.loads((root / G.FREEZE_FILE).read_text())
+    assert doc["feature_table"]["sha256"] == sha(root / "Reports/feature_table.csv") and doc["frozen_utc"].endswith("Z")
+    assert not G.check_status(root).hard
+    assert G.main(["survival", "--root", str(root)]) == 0
+    before = (root / G.FREEZE_FILE).read_text()
+    assert G.main(["freeze", "--root", str(root)]) == 0                       # unchanged table: not stamped again
+    assert (root / G.FREEZE_FILE).read_text() == before
+    for over, code in (({"denominator": ""}, "F2"), ({"units": "unknown"}, "F2"), ({"discovery_status": "new"}, "F2"),
+                       ({"cutoff": {"type": "prespecified", "value": "0.3", "source": ""}}, "F2"),
+                       ({"specimen_timing": "after_origin"}, "F5")):
+        assert write_freeze(root, **over) == 1 and f_codes(root) == {code}, over
+    assert write_freeze(root, specimen_timing="after_origin", landmark="date of resection") == 0
+    assert write_freeze(root, table="patient_id,spp1_fraction,os_event\nP1,0.2,1\n") == 1 and f_codes(root) == {"F6"}
+    assert write_freeze(root) == 0
+    (root / "Reports/feature_table.csv").write_text("patient_id,spp1_fraction\nP1,0.9\nP2,0.4\n")
+    assert f_codes(root) == {"F3"} and any(x.startswith("F3") for x in G.check_status(root).hard)
+    assert G.main(["freeze", "--root", str(root)]) == 0 and not f_codes(root)    # a new freeze of the new table
+    q = json.loads((root / "bra/question.json").read_text())                  # no outcome column named anywhere
+    q["outcome_columns"] = []
+    (root / "bra/question.json").write_text(json.dumps(q))
+    assert "F2" in f_codes(root)
+    assert write_freeze(root, outcome_columns=["os_months"]) == 0 and G.outcome_columns(root) == ["os_months"]
+
+
+def test_feature_freeze_written_after_an_outcome_reading_run(tmp_path):
+    root = survival_project(tmp_path)
+    assert write_freeze(root) == 0
+    (root / "scripts/06_cox.py").write_text(SURV_SCRIPT)
+    assert run_script(root, "scripts/06_cox.py").returncode == 0              # freeze first, then the outcome script
+    assert not f_codes(root)
+    up = lambda: subprocess.run([sys.executable, str(REG_TOOL), "--root", str(root), "upsert", "--id", "COX.hr",  # noqa: E731
+                                 "--label", "x", "--value", "1.4", "--script", "scripts/06_cox.py",
+                                 "--source-file", "Reports/cox.json"], capture_output=True, text=True)
+    assert "bra_registry: refused" not in up().stderr
+    rec = root / f"bra/runs/{G.load_receipts(root)[-1]['id']}.json"           # the same run, dated before the freeze
+    doc = json.loads(rec.read_text())
+    doc["start_utc"] = doc["end_utc"] = "2020-01-01T00:00:00Z"
+    rec.write_text(json.dumps(doc))
+    assert f_codes(root) == {"F4"}
+    st = G.check_status(root)                                                 # status lets the script run again
+    assert not st.hard and any(x.startswith("F4") for x in st.warn)
+    r = up()                                                                  # but its result is not registered
+    assert r.returncode != 0 and "F4" in r.stderr and "started before" in r.stderr
+    assert not G.check_feature_freeze(root, ["scripts/05_other.py"]).hard     # F4 is limited to the named scripts
+    write_registry(root, "scripts/06_cox.py")                                 # the report gate refuses it too
+    rp = root / "Reports/analysis_report_test_2026-12-02.md"
+    rp.write_text(report_body(status_table(f"| DE x | yes | {doc['id']} | DE.x |")))
+    assert {x.split(":")[0] for x in G.check_report(root, rp).hard} == {"F4"}
+    (root / G.REGISTRY).unlink()
+    rp.unlink()
+    assert run_script(root, "scripts/06_cox.py").returncode == 0              # run again on the frozen feature
+    assert not f_codes(root) and "bra_registry: refused" not in up().stderr
+
+
+def set_methods(root: Path, ids: list) -> None:
+    doc = json.loads((root / "bra/design.json").read_text())
+    doc["methods"] = ids
+    (root / "bra/design.json").write_text(json.dumps(doc))
+    assert G.main(["approve", "--root", str(root), "--by", "Author", "--quote", QUOTE]) == 0
+    contrast(root, paired_rows())
+
+
+def test_registry_refuses_blocked_planned_method_and_missing_inspection(tmp_path):
+    root = receipt_project(tmp_path)
+    (root / "scripts/03_de.py").write_text(OK_SCRIPT)
+    assert run_script(root, "scripts/03_de.py").returncode == 0               # no design.methods: nothing to check
+    assert "bra_registry: refused" not in upsert(root, "scripts/03_de.py").stderr
+    set_methods(root, ["pseudobulk_deseq2_edger"])                            # needs raw_counts and >= 3 donors
+    for r in (run_script(root, "scripts/03_de.py"), upsert(root, "scripts/03_de.py")):
+        assert r.returncode != 0 and "bra/inspection.json is missing" in r.stderr and "design.methods" in r.stderr
+    inspect(root, write_h5ad(root / "data/raw/m.h5ad", counts_layer=False, donor_col=None))   # normalized only
+    for r in (run_script(root, "scripts/03_de.py"), upsert(root, "scripts/03_de.py")):
+        assert r.returncode != 0 and "fails its input check" in r.stderr
+        assert "M1" in r.stderr and "pseudobulk_deseq2_edger" in r.stderr and "raw_counts" in r.stderr
+    n = len(G.load_receipts(root))
+    set_methods(root, ["decoupler", "no_such_module_id"])                     # nothing the inspection must show
+    r = run_script(root, "scripts/03_de.py")
+    assert r.returncode == 0 and "not checked" in r.stderr and len(G.load_receipts(root)) == n + 1
+    set_methods(root, ["pseudobulk_deseq2_edger"])
+    inspect(root, write_h5ad(root / "data/raw/x.h5ad"))                       # counts and 4 donors: the check passes
+    assert run_script(root, "scripts/03_de.py").returncode == 0
+    assert "bra_registry: refused" not in upsert(root, "scripts/03_de.py").stderr
+
+
+SURVIVAL_MODULES = ("km_logrank_survival", "cox_lifelines", "penalized_cox_glmnet", "random_survival_forest",
+                    "time_dependent_roc", "landmark_analysis")
+
+
+def test_suggester_returns_the_survival_modules(tmp_path, capsys):
+    root = make_project(tmp_path)
+    ask = dict(timepoint="pre-treatment", endpoint="overall survival", time_origin="diagnosis", treatment_arms="controlled")
+
+    def suggest(qt: str) -> tuple[dict, dict]:
+        write_question(root, approve=False, question_type=qt, **ask)
+        capsys.readouterr()
+        assert BS.main(["--root", str(root), "--json"]) == 0
+        s = json.loads(capsys.readouterr().out)
+        return {a["id"]: a for a in s["answers"]}, {e["id"]: e for e in s["extensions"]}
+
+    ans, ext = suggest("outcome_association")
+    assert set(SURVIVAL_MODULES) <= set(ans)
+    assert all(ans[i]["first_choice"] for i in SURVIVAL_MODULES)
+    assert ans["cox_lifelines"]["source"] == "pack skill bio-clinical-biostatistics-survival-analysis"
+    assert ans["random_survival_forest"]["source"] == "pack skill scikit-survival"
+    assert "maxstat_cutpoint" not in ans and ext["maxstat_cutpoint"]["role"] == "extension"   # never an answer
+    assert ext["maxstat_cutpoint"]["answers"].startswith("EXPLORATORY ONLY")
+    ans, _ = suggest("response_prediction")
+    assert "logistic_response_model" in ans
+    ans, _ = suggest("signature_validation")
+    assert {"gsva_ssgsea_scoring", "cox_lifelines", "time_dependent_roc"} <= set(ans)
+    mods = G.load_catalog()
+    for src in ("pseudobulk_deseq2_edger", "decoupler", "cnmf", "copykat_scevan"):       # omics steps lead to survival
+        assert "cox_lifelines" in mods[src]["extends"], src
+    example = (PLUGIN / "modules/maxstat_cutpoint/example.R").read_text()
+    assert "# bra: exploratory cutoff" in example
+    F = G.lint_file(PLUGIN / "modules/maxstat_cutpoint/example.R", None)
+    assert not F.hard and any(x.startswith("S17") for x in F.warn)
+
+
+def test_survival_stage_is_wired_into_the_skills():
+    skill = (PLUGIN / "skills/internal/survival/SKILL.md").read_text()
+    for needle in ("bra/feature_freeze.json", "bra_gate.py freeze", "denominator", "time origin", "# bra: exploratory cutoff",
+                   "events per", "proportional hazards", "patient overlap", "logistic", "Small cohorts",
+                   "bio-clinical-biostatistics-survival-analysis", "bio-machine-learning-survival-analysis",
+                   "scikit-survival", *SURVIVAL_MODULES, "maxstat_cutpoint", "gsva_ssgsea_scoring"):
+        assert needle in skill, needle
+    assert len(skill.split()) < 1100, "the survival stage is process only and stays short"
+    question = (PLUGIN / "skills/internal/question/SKILL.md").read_text()
+    assert "skills/internal/survival/SKILL.md" in question and "outcome_columns" in question
+    assert "outcome_columns" in G.QUESTION_TEMPLATE
+    analyze = (PLUGIN / "skills/internal/analyze/SKILL.md").read_text()
+    assert "S1-S18" in analyze and "skills/internal/survival/SKILL.md" in analyze and "design.methods" in analyze
+    rigor = (PLUGIN / "skills/references/rigor-standards.md").read_text()
+    for code in ("| S17 |", "| S18 |", "| F1-F6 |"):
+        assert code in rigor, code
+    handoff = (PLUGIN / "skills/references/handoff-to-cra.md").read_text()
+    assert "Both plugins can fit survival" in handoff and "bra/feature_freeze.json" in handoff
+    assert "frozen patient-level feature table" in handoff
+    examples = (PLUGIN / "skills/internal/analyze/references/workflow-examples.md").read_text()
+    assert "skills/internal/survival/SKILL.md" in examples and "Tool: survival_curve" not in examples
+
+
+# ------------------------------------------------- headline review (plan section 7, Astra C and D4)
+def headline_project(tmp: Path) -> tuple[Path, Path]:
+    root = make_project(tmp, approve=True)
+    (root / "scripts/01_qc.py").write_text(GOOD_PY)
+    write_registry(root, "scripts/01_qc.py")
+    rid = fake_receipt(root, "scripts/01_qc.py")
+    rp = root / "Reports/analysis_report_test_2026-12-02.md"
+    rp.write_text(report_body(status_table(f"| DE x | yes | {rid} | DE.x |")))
+    return root, rp
+
+
+def with_headline(rp: Path, *tables: str) -> None:
+    text = report_body("X")                      # only to find the default section body
+    default = headline()
+    assert default in rp.read_text() and default in text
+    rp.write_text(rp.read_text().replace(default, "\n\n".join(tables)))
+
+
+def r10(root: Path, rp: Path) -> list:
+    return [x for x in G.check_report(root, rp).hard if x.startswith("R10")]
+
+
+def test_headline_table_present_and_complete(tmp_path):
+    root, rp = headline_project(tmp_path)
+    assert not G.check_report(root, rp).hard
+    good = rp.read_text()
+    with_headline(rp, "The x score went up.")                                   # prose, no table
+    assert any("one table per headline finding" in x for x in r10(root, rp))
+    for drop in ("Strongest_alternative_explanation", "Positive_control", "Negative_control", "Claim_ceiling",
+                 "Method_evidence", "Next_decision", "Denominator"):
+        rp.write_text(good)
+        with_headline(rp, headline(), headline(**{drop: None}))
+        hard = r10(root, rp)
+        assert hard and all("headline table 2" in x for x in hard), (drop, hard)
+    rp.write_text(good)
+    with_headline(rp, headline().replace("| Claim ceiling | association |", "| Claim ceiling | |"))
+    assert any("'claim ceiling' is empty" in x for x in r10(root, rp))
+    for key, bad in (("Negative_control", "none"), ("Positive_control", "TBD"), ("Denominator", "all cells"),
+                     ("Effect_(95%_CI)", "higher in responders"), ("Effect_(95%_CI)", "log2 fold change 1.2"),
+                     ("Method_evidence", "DESeq2"), ("Next_decision", "publish"), ("Next_decision", "advance to")):
+        rp.write_text(good)
+        with_headline(rp, headline(**{key: bad}))
+        assert r10(root, rp), (key, bad)
+    rp.write_text(good)                           # every allowed decision, a descriptive finding, a ### heading
+    with_headline(rp, "### H1\n" + headline(Next_decision="stop"),
+                  "### H2\n" + headline(Next_decision="advance to multiplex immunofluorescence on the paired blocks",
+                                        Claim_ceiling="**mechanism needs experiment**"),
+                  headline(**{"Effect_(95%_CI)": "descriptive: three clusters share the marker set",
+                              "Claim_ceiling": "`putative state`"}))
+    assert not G.check_report(root, rp).hard, G.check_report(root, rp).hard
+
+
+def test_headline_claim_ceiling_is_from_the_list(tmp_path):
+    root, rp = headline_project(tmp_path)
+    good = rp.read_text()
+    for ceiling in ("mechanism", "practice-changing", "causal", "validated"):
+        rp.write_text(good)
+        with_headline(rp, headline(Claim_ceiling=ceiling))
+        assert any("must be one of" in x for x in r10(root, rp)), ceiling
+    for ceiling in G.CLAIM_CEILINGS[:3]:
+        rp.write_text(good)
+        with_headline(rp, headline(Claim_ceiling=ceiling))
+        assert not r10(root, rp), ceiling
+    rp.write_text(good)                           # the top ceiling needs an external cohort in the design
+    with_headline(rp, headline(Claim_ceiling="validated in independent cohort"))
+    assert any("external validation" in x for x in r10(root, rp))
+
+
+def test_headline_method_evidence_matches_the_catalog_and_wording_warns(tmp_path):
+    root, rp = headline_project(tmp_path)
+    good = rp.read_text()
+    with_headline(rp, headline(Method_evidence="pseudobulk_deseq2_edger: preprint"))
+    assert any("'peer_reviewed' in the methods catalog" in x for x in r10(root, rp))
+    rp.write_text(good)
+    assert not G.check_report(root, rp).warn or not any(x.startswith("R11") for x in G.check_report(root, rp).warn)
+    with_headline(rp, headline(Finding="SPP1 macrophages drive resistance through SPP1-CD44 signalling"))
+    F = G.check_report(root, rp)
+    assert not F.hard and any(x.startswith("R11") and "drive" in x for x in F.warn)
+    rp.write_text(good.replace("## 13. Limitations\ntext", "## 13. Limitations\nThis is practice-changing."))
+    F = G.check_report(root, rp)
+    assert not F.hard and any(x.startswith("R11") and "practice-changing" in x for x in F.warn)
+
+
+def test_report_template_headline_example_passes_the_gate(tmp_path):
+    template = (PLUGIN / "skills/references/report-template.md").read_text()
+    for needle in ("## 12. Headline review", *G.CLAIM_CEILINGS, "`stop`, `report as exploratory`",
+                   "putative state", "not pathway activation", "motivates an experiment", "never the default"):
+        assert needle in template, needle
+    body = G._section_deep(template, "Headline review")
+    example = "\n".join(ln for ln in body.splitlines() if ln.startswith("|"))
+    root, rp = headline_project(tmp_path)
+    with_headline(rp, example)
+    assert not r10(root, rp), r10(root, rp)
+    skill = (PLUGIN / "skills/internal/report/SKILL.md").read_text()
+    for needle in ("Headline review", "claim ceiling", "strongest alternative explanation", "positive control",
+                   "negative control", "attacks each headline table", "R10"):
+        assert needle in skill, needle
+    assert "Limitations or Sensitivity sections" not in skill       # the old, separate red-team record is gone
+    assert len(skill.split()) < 520, "the report stage stays short"
+    assert "| R10 |" in (PLUGIN / "skills/references/rigor-standards.md").read_text()
+
+
+# ------------------------------------------------- Kang 2018 fixture (plan section 8, Astra D8)
+KANG = Path(__file__).resolve().parent / "fixtures" / "kang2018"
+
+
+def kang_project(tmp: Path) -> Path:
+    """A project built from the public-metadata fixture: intake, question and design copied in, both approved."""
+    root = tmp / "kang"
+    assert G.main(["init", "--root", str(root), "--name", "Kang 2018 fixture", "--modality", "scrna",
+                   "--question", "Which genes change in each blood cell type after IFN-beta?"]) == 0
+    for name in ("intake.json", "question.json", "design.json"):
+        (root / "bra" / name).write_text((KANG / name).read_text())
+    return root
+
+
+def test_kang_fixture_files_and_table():
+    for name in ("SOURCE.md", "build_fixture.py", "contrast_table.csv", "intake.json", "question.json",
+                 "design.json", "broken/contrast_table.csv"):
+        assert (KANG / name).is_file(), name
+    assert not list(KANG.rglob("*.gz")) and not list(KANG.rglob("*.mtx*")), "no downloaded data in the repository"
+    source = (KANG / "SOURCE.md").read_text()
+    intake = json.loads((KANG / "intake.json").read_text())
+    digest = intake["datasets"][0]["raw_files"][0]["sha256"]
+    assert digest in source and digest in (KANG / "build_fixture.py").read_text()
+    assert "GSE96583" in source and "2026-12-02" in source and "Terms" in source
+    import csv
+    rows = list(csv.DictReader((KANG / "contrast_table.csv").open()))
+    types = [c for c in rows[0] if c not in G.CONTRAST_FIXED]
+    assert len(rows) == 16 and len({r["patient"] for r in rows}) == 8 and len(types) == 8
+    assert {r["group"] for r in rows} == {"ctrl", "stim"}
+    assert all(sum(r["patient"] == p for r in rows) == 2 for p in {r["patient"] for r in rows})
+    assert sum(int(r[t]) for r in rows for t in types) == 24673          # singlets with a cell-type label
+    assert [s["sample_id"] for s in intake["samples"]] == [r["sample"] for r in rows]
+    broken = list(csv.DictReader((KANG / "broken/contrast_table.csv").open()))
+    assert len(broken) == 15 and all(r["site"] == {"ctrl": "site_A", "stim": "site_B"}[r["group"]] for r in broken)
+
+
+def test_kang_fixture_valid_set_passes_question_design_and_contrast(tmp_path):
+    root = kang_project(tmp_path)
+    F = G.check_intake(root)
+    assert not F.hard and all(x.startswith("I4") for x in F.warn)       # the raw download is not in the repository
+    assert not G.check_question(root).hard
+    assert G.main(["approve", "--root", str(root), "--stage", "question", "--by", "Author",
+                   "--quote", QUESTION_QUOTE]) == 0
+    assert not G.check_design(root).hard, G.check_design(root).hard
+    assert G.main(["approve", "--root", str(root), "--by", "Author", "--quote", QUOTE]) == 0
+    assert G.main(["status", "--root", str(root)]) == 0
+    (root / "Reports/contrast_table.csv").write_text((KANG / "contrast_table.csv").read_text())
+    assert G.main(["contrast", "--root", str(root), "Reports/contrast_table.csv"]) == 0
+    rec = json.loads((root / "bra/contrast.json").read_text())
+    assert not rec["hard"] and not G.check_contrast(root).hard
+    # the real study ran one 10x lane per condition: recorded as an accepted exception, shown as a warning
+    assert any(x.startswith("C3") and "batch" in x for x in rec["warn"])
+    assert all(v["ctrl"]["patients"] == 8 and v["stim"]["patients"] == 8 and v["complete_pairs"] == 8
+               for v in rec["targets"].values())
+    assert rec["targets"]["cd4_t_cells"]["ctrl"]["cells"] == 5161
+
+
+def test_kang_fixture_broken_copy_fails_with_pair_lost_and_confounding(tmp_path):
+    root = kang_project(tmp_path)
+    assert G.main(["approve", "--root", str(root), "--stage", "question", "--by", "Author",
+                   "--quote", QUESTION_QUOTE]) == 0
+    assert G.main(["approve", "--root", str(root), "--by", "Author", "--quote", QUOTE]) == 0
+    (root / "Reports/contrast_table.csv").write_text((KANG / "broken/contrast_table.csv").read_text())
+    assert G.main(["contrast", "--root", str(root), "Reports/contrast_table.csv"]) == 1
+    hard = json.loads((root / "bra/contrast.json").read_text())["hard"]
+    assert {x.split(":")[0] for x in hard} == {"C2", "C3"}, hard
+    assert any("pair '1039' lost its stim member" in x for x in hard)
+    assert any(x.startswith("C3") and "site perfectly separates the groups" in x for x in hard)
+    assert not any(x.startswith("C3") and x.split(": ", 1)[1].startswith("batch") for x in hard)
+    assert any(x.startswith("C0") or x.startswith("C2") for x in G.check_contrast(root).hard)
+    # without the recorded exception, the true lane = condition overlap stops the valid table too
+    d = json.loads((root / "bra/design.json").read_text())
+    d["contrast_exceptions"] = []
+    (root / "bra/design.json").write_text(json.dumps(d))
+    (root / "Reports/contrast_table.csv").write_text((KANG / "contrast_table.csv").read_text())
+    assert G.main(["contrast", "--root", str(root), "Reports/contrast_table.csv"]) == 1
+    hard = json.loads((root / "bra/contrast.json").read_text())["hard"]
+    assert {x.split(":")[0] for x in hard} == {"C3"} and "batch perfectly separates" in hard[0]
