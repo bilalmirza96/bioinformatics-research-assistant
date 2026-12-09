@@ -510,6 +510,30 @@
    "action": "Before splitting a run into stages: (1) time at least 3 library sizes to completion on a machine with no other jobs; an unfinished or shared-core run is not evidence. (2) Write the cost of one run against the split, with the repeated work, in the decision entry. (3) When a later stage is planned, keep the checkpoints it can resume from, or record why not and what that repeat costs.",
    "deprecated": false,
    "origin": "BRA"
+  },
+  {
+   "id": "BRA-L005-engine-goals-not-role-rituals",
+   "date_added": "2026-12-09",
+   "originating_session": "Harness audit against the 'Unhobbling agent harnesses' post, 2026-12-09; author: 'ready and apply'.",
+   "category": "Process: harness design",
+   "severity": "MEDIUM",
+   "status": "active",
+   "trigger_patterns": [
+    "PromptEngineer",
+    "SkillScorer",
+    "CodeReviewer",
+    "re-run the stage fresh",
+    "MANDATORY"
+   ],
+   "lesson": "'Unhobbling agent harnesses' (claude.dev, 2026-12-08) measured, on current Claude models, that verification rituals (+23% cost), a reviewer on every step (+89%), mandatory delegation (+55%) and emphasis boosters (+11%) add cost with no accuracy gain. The author asked to apply the post on 2026-12-09. The BioMedAgent engine ran the paper's single-role passes (prompt engineer, drift check, two skill scorers, per-function reviewer and tester) and fixed ML caps from an old timeout benchmark; analyze rule 7 re-ran every stage although run receipts already tie results to completed runs.",
+   "rule": "The engine states what each phase delivers and its done criteria. Kept: task classification, data inspection, skill-index search, staged workflow with Skill lines, author confirmation before code, run receipts, error recovery. Performance tips apply when run time is a real concern, not as caps.",
+   "action": "biomedagent-engine.md Steps 1-2 and 4-8d merged into 'Restate the request' and 'Choose skills and design the workflow'; Steps 10-11 replaced by done criteria; performance rules made conditional (max_iter conflict fixed); analyze SKILL.md rule 7 now reads claims from outputs and re-runs only when inputs or code changed after the receipt.",
+   "applies_to": [
+    "skills/internal/analyze/biomedagent-engine.md",
+    "skills/internal/analyze/SKILL.md"
+   ],
+   "enforced_by": "tools/tests/test_skill_text.py",
+   "regression_check": "tools/tests/test_skill_text.py"
   }
  ]
 }
