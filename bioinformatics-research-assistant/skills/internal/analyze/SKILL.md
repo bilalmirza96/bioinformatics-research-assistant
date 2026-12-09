@@ -47,8 +47,9 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
    `script`, `source_file`, `source_key`, `date`, `reason`. The registry refuses a result whose script has no
    successful run receipt (rule 12). A tested result also gets a sibling key
    `<id>.q` holding its BH-FDR q (the CRA registry schema has no q field; the report gate checks the pair).
-7. **Verify before claiming.** Re-run the stage fresh, read the numbers from the output file, and compare with
-   the registry (science-superpowers `verifying-results-before-claiming`).
+7. **Claims come from outputs.** Report numbers read from the stage's output file, never from memory or a
+   draft. The run receipt (rule 12) already ties each registered result to a completed run, so a fresh re-run
+   per stage is not needed; re-run once before the report only when inputs or code changed after the receipt.
 8. **Figures for publication** go to CRA `visualize` (House Figure Style) with the registered values;
    exploratory plots may use the skill's defaults in `figures/exploratory/`.
 9. **Pack skill first, then a BRA module; gaps are always reported.** When no bioSkills or K-Dense skill
