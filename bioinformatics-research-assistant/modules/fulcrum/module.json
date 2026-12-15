@@ -1,0 +1,61 @@
+{
+ "id": "fulcrum",
+ "name": "FULCRUM",
+ "kind": "full",
+ "experimental": true,
+ "stage_id": "S07",
+ "stage_name": "Differential Expression & Compositional/Differential Abundance",
+ "question_types": [
+  "composition_change"
+ ],
+ "answers": "Estimate continuous abundance differences between independent samples.",
+ "extends": [],
+ "input_contract": [
+  "donor_metadata",
+  "latent_coordinates",
+  "sample_design"
+ ],
+ "output_contract": [
+  "abundance_estimates",
+  "adjusted_scores"
+ ],
+ "contraindications": [
+  "Do not treat cells as replicates. Reject confounded or nonestimable contrasts."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "fulcrum-sc",
+  "url": "https://github.com/openevidence/fulcrum",
+  "install": "pip install fulcrum-sc==0.3.0",
+  "version_tested": "0.3.0"
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "software_only",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/openevidence/fulcrum/blob/4eeb06220eb7d28985ddc7734ce7ebdfe1572b37/README.md",
+  "licence": "MIT",
+  "retrieved": "2026-12-15"
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "Codex",
+  "date": "2026-12-15",
+  "how": "Checked upstream source, package metadata, MIT license and documented entry point. No peer review inferred. Executed the example on synthetic input with Python 3.12 on Apple Silicon. This checks API compatibility only."
+ },
+ "notes": "Experimental only. Do not treat cells as replicates. Reject confounded or nonestimable contrasts.",
+ "comparison": {
+  "baseline": "donor-level composition analysis or Milo",
+  "measure": "Compare null contrasts and direction across held-out donors. Respect study strata and pairing."
+ }
+}
