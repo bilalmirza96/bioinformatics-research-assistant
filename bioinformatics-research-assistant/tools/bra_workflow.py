@@ -51,6 +51,7 @@ def plan(root, recipe_id, save_plan=False):
 
 
 def status(root):
+    from bra_incremental import plan as incremental_plan
     root = project(root)
     workflow = load(root / 'bra/workflow.json')
     if not workflow:
@@ -74,5 +75,6 @@ def status(root):
         if node.get('environment_lock') and not local_path(root, node['environment_lock']).is_file():
             gaps.append({'node': node['id'], 'field': 'environment_lock', 'action': 'Record the existing locked environment before execution'})
     return {'status': 'needs_bindings' if gaps else 'bound_not_validated', 'gaps': gaps,
+            'incremental': incremental_plan(root, workflow),
             'workflow_sha256': digest(workflow), 'workflow': workflow,
             'next_action': 'Reuse the existing design approval with an automation envelope when execution is authorized. Bound scripts are not proof of scientific validity.'}
