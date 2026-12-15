@@ -1,10 +1,13 @@
 """Read Bilal's taxonomy as metadata. Never import a scoring module or infer a cell label."""
-import json
 import os
+from copy import deepcopy
 from pathlib import Path
 
-GUIDE = Path(__file__).resolve().parents[1] / 'skills/internal/taxonomy/references'
-DEFAULT = GUIDE / 'functional_taxonomy.json'
+from bra_taxonomy_index import DEFAULT, GUIDE, index, section
+from bra_taxonomy_review import advise, attach_reviews, context_tissue, stopping
+
+FILES = dict(zip('FIB MUR END MYL DEN MST TCL NKC BPL HOS'.split(),
+                 'fibroblast mural endothelial myeloid dendritic mast t_cell nk_cell b_and_plasma host_parenchyma'.split()))
 EDITION = '0.5.4-bra.1'
 
 
@@ -16,16 +19,17 @@ def catalog_path(source=None):
 def evidence_card(key, version, query=''):
     if version not in ('0.5.3', EDITION):
         return {'gap': f'Evidence notes cover 0.5.3 and {EDITION}. Review changes before reuse.'}
-    heading = f'\n## {key}\n'
-    for path in sorted(GUIDE.glob('*-states.md')):
-        body = path.read_text(encoding='utf8').partition(heading)[2]
+    stem = FILES.get(key.split('.')[0])
+    if stem:
+        path = GUIDE / f'{stem}-states.md'
+        body = section(path, key)
         if body:
             result = {'file': str(path.relative_to(GUIDE.parents[2])),
                       'note': body.split('\n## ', 1)[0].split('**Catalog evidence**')[0].strip(),
                       'status': 'curated_guidance_only'}
             review = path.with_name(path.name.replace('-states.md', '-review.md'))
-            section = review.read_text(encoding='utf8').partition(heading)[2].split('\n## ', 1)[0]
-            summary, _, records = section.partition('**Names and evidence**')
+            review_text = section(review, key)
+            summary, _, records = review_text.partition('**Names and evidence**')
             if not records:
                 return dict(result, gap='State review missing. Check the source population.')
             matched = [line for line in records.splitlines()
@@ -35,7 +39,7 @@ def evidence_card(key, version, query=''):
                           comparator_only=bool(matched) and all(' · distinct comparator · ' in line for line in matched))
             supplement = GUIDE / 'supplements.md'
             try:
-                checks = supplement.read_text(encoding='utf8').partition(heading)[2].split('\n## ', 1)[0].strip()
+                checks = section(supplement, key).strip()
             except (OSError, UnicodeError):
                 checks = ''
             if not checks:
@@ -56,7 +60,7 @@ def evidence_card(key, version, query=''):
     return {'gap': 'No evidence note for this state ID.'}
 
 
-def lookup(term, source=None):
+def _lookup(term, source, tissue):
     path = catalog_path(source)
     result = {'query': term, 'matches': [], 'assignment': None, 'version': None,
               'skill': 'skills/internal/taxonomy/SKILL.md',
@@ -65,28 +69,13 @@ def lookup(term, source=None):
     if not query:
         return dict(result, status='gap', gap='Supply a state ID or source label.')
     try:
-        catalog = json.loads(path.read_text(encoding='utf8'))
+        indexed = index(path)
+        catalog, names, states, _, _ = indexed
         version = catalog['version']
-        if not isinstance(version, str) or not version.strip() or not catalog['lineages']:
-            raise ValueError('Missing version or lineages')
         result.update(version=version, scope=catalog.get('scope'), catalog_path=str(path),
-                      evidence_policy=catalog.get('evidence_policy'))
-        hits = []
-        for lineage, group in catalog['lineages'].items():
-            for key, state in group['states'].items():
-                names = {'id': key, **{f: state.get(f) for f in
-                         ('label', 'display_name', 'stanford_label', 'tam_class', 'cl_parent')}}
-                names['type_specimen'] = (state.get('type_specimen') or {}).get('state')
-                fields = [k for k, v in names.items() if isinstance(v, str) and v.strip().casefold() == query]
-                if any(s.get('state', '').strip().casefold() == query for s in state.get('synonyms', [])):
-                    fields.append('synonym')
-                if any(v.strip().casefold() == query for v in state.get('search_aliases', [])):
-                    fields.append('search_alias')
-                for group_name in ('candidate_names', 'comparators'):
-                    if any(s['state'].strip().casefold() == query for s in state.get(group_name, [])):
-                        fields.append(group_name)
-                if fields:
-                    hits.append({'id': key, 'lineage': lineage, 'matched_fields': fields, 'record': state})
+                      evidence_policy=deepcopy(catalog.get('evidence_policy')), tissue=tissue or None)
+        hits = [{'id': key, 'lineage': states[key][0], 'matched_fields': list(fields),
+                 'record': deepcopy(states[key][1])} for key, fields in names.get(query, {}).items()]
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
         return dict(result, status='unavailable', gap=f'{type(exc).__name__}. Check BRA_TAXONOMY_JSON and the catalog format.')
     result['matches'] = []
@@ -104,11 +93,17 @@ def lookup(term, source=None):
                                    conflicting_markers=ranks.get('X', []),
                                    countermarker_conflicts=record.get('countermarker_conflicts', []),
                                    assignment_confidence='unassessed')
+        try:
+            advise(hit, indexed, tissue)
+        except (KeyError, TypeError, AttributeError, ValueError):
+            return dict(result, matches=[], comparators=[], status='unavailable',
+                        gap='Catalog relationship metadata is incomplete or malformed.')
         if hit['matched_fields'] == ['comparators'] or (
                 hit['matched_fields'] == ['synonym'] and hit['evidence'].get('comparator_only')):
             result['comparators'].append(hit)
         else:
             result['matches'].append(hit)
+    result['matches'].sort(key=lambda h: h['hierarchy']['site_fit'] == 'other_site')
     hits = result['matches']
     if not hits and result['comparators']:
         return dict(result, status='gap', gap='The source population is a comparator only. Preserve its original name.')
@@ -118,3 +113,12 @@ def lookup(term, source=None):
         return dict(result, status='record_found', gap=hits[0]['evidence'].get('gap'))
     return dict(result, status='ambiguous' if len(hits) > 1 else 'candidate_only',
                 gap='Text overlap cannot establish equivalence. Compare definitions, tissue and competing states.')
+
+
+def lookup(term, source=None, *, tissue=None, root=None):
+    if not tissue:
+        tissue = context_tissue(root or Path.cwd())
+    result = _lookup(term, source, tissue)
+    attach_reviews(result, root or Path.cwd())
+    result['stopping_rule'] = stopping(result)
+    return result
