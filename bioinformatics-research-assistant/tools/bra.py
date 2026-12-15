@@ -46,13 +46,15 @@ def resolve(row):
 
 
 
-def search(rows, term):
+def search(rows, term, deep=False, limit=20):
     """Report index coverage separately from file access and scientific suitability."""
     query = term.strip()
     if not query:
         raise ValueError('Search term must not be empty')
-    matches = [resolve(r) for r in rows if query.casefold() in
-               (r['name'] + ' ' + r['description']).casefold()]
+    from bra_retrieval import ranked_candidates
+    if limit < 1:
+        raise ValueError('Search limit must be positive')
+    matches, retrieval = ranked_candidates(rows, query, resolve, deep=deep)
     blocked = [r for r in matches if not r['available']]
     readable = len(matches) - len(blocked)
     if not matches:
@@ -74,10 +76,11 @@ def search(rows, term):
         next_action = 'Read candidate instructions and verify task fit; review any source marked review before adoption.'
     return {'schema': 2, 'query': query, 'status': status, 'message': message,
             'gap': 'unresolved_coverage' if not matches else 'access' if blocked else None,
-            'scope': 'Literal substring search of indexed skill names and descriptions only.',
+            'scope': 'Ranked search of indexed names, descriptions and readable SKILL.md text; optional references.',
             'packs_searched': list(PACKS),
             'indexed_by_pack': {pack: sum(r['pack'] == pack for r in rows) for pack in PACKS},
-            'matches': matches, 'blocked_paths': [r['path'] for r in blocked],
+            'matches': matches[:limit], 'total_matches': len(matches), 'returned_matches': min(limit, len(matches)),
+            'retrieval': retrieval, 'blocked_paths': [r['path'] for r in blocked],
             'next_action': next_action, 'confidence': 'unknown'}
 
 
@@ -93,10 +96,42 @@ def main(args):
     sub.add_parser('curate').add_argument('term', nargs='?', default='')
     sub.add_parser('next').add_argument('--root', type=Path, required=True)
     sub.add_parser('stage').add_argument('name', choices=STAGES)
-    sub.add_parser('method').add_argument('id')
-    sub.add_parser('search').add_argument('term')
+    method = sub.add_parser('method')
+    method.add_argument('id')
+    method.add_argument('--root', type=Path, help='Include advisory eligibility from existing project records')
+    method.add_argument('--input', help='Recorded inspection input path')
+    search_parser = sub.add_parser('search')
+    search_parser.add_argument('term')
+    search_parser.add_argument('--deep', action='store_true', help='Also search bounded references/*.md content')
+    search_parser.add_argument('--limit', type=int, default=20)
+    ctx = sub.add_parser('context', help='Read or refresh persistent experiment context without running analysis')
+    ctx.add_argument('--root', type=Path, required=True)
+    ctx.add_argument('--sync', action='store_true', help='Save a snapshot of existing records')
+    ctx.add_argument('--from', dest='update', type=Path, help='Merge sourced observations and save')
+    eligible = sub.add_parser('eligibility', help='Explain method requirements, gaps and BRA additions; advisory only')
+    eligible.add_argument('id')
+    eligible.add_argument('--root', type=Path, required=True)
+    eligible.add_argument('--input', help='Recorded inspection input path')
     a = p.parse_args(args)
-    if a.command == 'next':
+    if a.command == 'context':
+        from bra_context import context, read_object
+        try:
+            if a.update and not a.update.is_file():
+                p.error('Context update file does not exist')
+            data = context(a.root, read_object(a.update) if a.update else None, save=a.sync or bool(a.update))
+        except (ValueError, OSError) as exc:
+            p.error(str(exc))
+    elif a.command == 'eligibility':
+        from bra_gate import load_catalog
+        from bra_eligibility import eligibility
+        module = load_catalog().get(a.id)
+        if not module:
+            p.error('Unknown method id; search the skill packs first')
+        try:
+            data = eligibility(a.root, module, a.input)
+        except (ValueError, OSError) as exc:
+            p.error(str(exc))
+    elif a.command == 'next':
         import bra_gate as g
         root = a.root.resolve()
         data = {'confidence': 'unknown', 'action': 'project-init', 'reason': 'Missing project record'}
@@ -114,7 +149,8 @@ def main(args):
                     break
     elif a.command == 'describe':
         data = {'schema': 1, 'root': str(ROOT), 'router': ROUTER, 'stages': STAGES,
-                'commands': TOOLS, 'approvals': ['question', 'design'], 'host_guard': 'verify separately'}
+                'commands': TOOLS, 'planning_commands': ['context', 'search', 'eligibility', 'method'],
+                'approvals': ['question', 'design'], 'host_guard': 'verify separately'}
     elif a.command == 'stage':
         data = {'router': (ROOT / ROUTER).read_text(encoding='utf8'),
                 'decision_guide': (REF / 'decision-guide.md').read_text(encoding='utf8'),
@@ -139,7 +175,7 @@ def main(args):
                     'registry_backend': registry, 'host_guard': 'unverified', 'indexed': len(rows)}
         elif a.command == 'search':
             try:
-                data = search(rows, a.term)
+                data = search(rows, a.term, deep=a.deep, limit=a.limit)
             except ValueError as exc:
                 p.error(str(exc))
         else:
@@ -150,6 +186,14 @@ def main(args):
             data = {'module': module, 'sources': [resolve(r) for r in rows if r['name'] == module.get('pack_skill')],
                     'guidance': (ROOT / 'modules' / a.id / 'MODULE.md').read_text(encoding='utf8'),
                     'validation': 'Check evidence for this task and version before selection.'}
+            if a.root:
+                from bra_eligibility import eligibility
+                try:
+                    data['eligibility'] = eligibility(a.root, module, a.input)
+                except (ValueError, OSError) as exc:
+                    p.error(str(exc))
+            elif a.input:
+                p.error('--input requires --root')
     print(json.dumps(data, ensure_ascii=True))
     return 0
 
