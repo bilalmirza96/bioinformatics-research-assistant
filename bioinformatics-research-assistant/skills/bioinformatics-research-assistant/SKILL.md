@@ -37,6 +37,8 @@ stage never starts while an earlier one fails `python3 <plugin>/tools/bra_gate.p
    with its source (`pack skill` or `BRA module`) and its evidence level (`peer_reviewed`, `preprint`,
    `software_only`). A preprint is allowed and labelled; `unverified` is never a first choice. No methods from
    memory, no other plugin's analysis skills. A step neither covers is `Skill: none (gap)` and is reported.
+   For every task follow `skills/references/skill-routing.md`: search both full packs, read matching skills,
+   name the selected skills, and tell the author immediately when no skill fits, even if a module does.
    Author decisions win over any skill or module.
 2. **Rigor rules override any skill default**: `skills/references/rigor-standards.md`. The guard and the
    gates enforce most of them mechanically.
