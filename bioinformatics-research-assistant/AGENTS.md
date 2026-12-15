@@ -28,6 +28,17 @@ For planning and resuming, read `skills/references/planning-context.md`. Reuse c
 to fill another form. Separate published requirements, recommendations and BRA-specific rules. Never present
 an unreviewed rule as consensus or make optional checks mandatory without a concrete reason.
 
+For workflow automation, biological evidence, claim provenance, targeted robustness or maintenance, read
+`skills/references/research-operations.md`. Start with `bra.py brief --root PROJECT`. The assistant maintains
+the records from existing sources; these are not new author forms. Research-operations commands default to
+metadata/planning. Only `workflow run --execute` can launch scripts, and it requires the existing approved
+design and operating envelope. Never use that flag during a no-analysis/no-compute task. Do not run
+`provenance --verify`, evaluation scoring or tests during a no-compute task either.
+
+The 0.6.0 research-operations code and its tests are unexecuted and unvalidated. Do not describe the recipes
+or local executor as reliable unattended workflows. Source/claim records and software scores cannot
+certify biological truth. Local execution/locking currently supports POSIX hosts; this is not a sandbox.
+
 Set BRA_BIOSKILLS_ROOT and BRA_KDENSE_ROOT to directories containing skill subdirectories. Resolve pack names via search or method, which use those paths before historical index paths. Never publish a local index with private absolute paths. Set CRA_PLUGIN_ROOT to the checkout folder containing skills/internal/analyze/scripts/analysis_registry.py when using the CRA registry. A separate host plugin is unnecessary. Registry writes and writing handoff still need the backend. Without it, stop at the dependency and provide a dated handoff. Doctor reports local presence only. It does not establish trust, software versions or scientific validity.
 
 The gate, inspect, suggest and registry subcommands forward arguments to the corresponding bra_*.py tools. Follow the original stage commands for exact syntax. Run status on the authorized host before analysis. A failure stops dependent work. Only the author approves the question and design. Never self-approve. Use the original bra_gate.py approve command with the exact author quote under a trusted approval process. No host hook is assumed. On hosts without a trusted approval channel, have the author record approval in their trusted session. Route analysis through lint and bra_registry.py run and retain receipts. The wrapper is not a sandbox.
