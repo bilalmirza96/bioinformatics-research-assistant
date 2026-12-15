@@ -29,6 +29,25 @@ def evidence_card(key, version, query=''):
             result.update(review_file=str(review.relative_to(GUIDE.parents[2])),
                           review=summary.strip(), matching_sources=matched,
                           comparator_only=bool(matched) and all(' · distinct comparator · ' in line for line in matched))
+            supplement = GUIDE / 'supplements.md'
+            try:
+                checks = supplement.read_text(encoding='utf8').partition(heading)[2].split('\n## ', 1)[0].strip()
+            except (OSError, UnicodeError):
+                checks = ''
+            if not checks:
+                return dict(result, gap='Original table and atlas review unavailable for this state.')
+            result.update(supplement_file=str(supplement.relative_to(GUIDE.parents[2])),
+                          supplement_review=checks, countermarker_policy='context_only')
+            updates = checks.partition('**Positive marker follow-up**')[2].partition('**Countermarkers')[0].strip()
+            if updates:
+                result['marker_follow_up'] = updates
+                result['marker_disposition'] = updates.partition('.')[0]
+                result['review'] = 'First pass. See marker_follow_up for current evidence.\n' + summary.strip()
+            result['source_gaps'] = [line for line in checks.splitlines() if 'Gap —' in line]
+            result['countermarker_observations'] = [
+                line for line in checks.splitlines() if line.startswith('- ') and
+                ('countermarker overlap ' in line or ' — ' in line and 'Gap —' not in line)
+            ]
             return result
     return {'gap': 'No evidence note for this state ID.'}
 
