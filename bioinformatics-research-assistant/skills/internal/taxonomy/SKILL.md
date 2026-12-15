@@ -6,6 +6,11 @@ user-invocable: false
 
 # Bilal's cell taxonomy
 
+For new discovery, [freeze independent findings](../../references/discovery.md) before consulting
+fine-state references, marker panels or previous project labels. Preserve every local ID. Use the
+taxonomy for comparison and naming. No candidate is an automatic assignment. Reference-only lookups
+and explicit mapping tasks need no new discovery run.
+
 Use the existing taxonomy command once per question. From outside the project supply --root PROJECT.
 Reuse the returned hierarchy, differential, confidence and stopping_rule. Read the linked source section
 only for an unresolved decision. Do not ask for tissue solely to rank candidates. Show the most relevant
@@ -55,7 +60,7 @@ local state and transient programmes in separate fields. A request to discuss a 
    stays labelled. See [the myeloid example](references/myeloid.md). A real citation alone cannot verify a mapping.
 6. Review the actual assignment separately. Compare positive and conflicting evidence with the closest
    alternative, assay coverage and plausible technical artifacts. Unmeasured genes are unknown.
-   For authorized state calls use the existing cell_taxonomy.py under S6. Before scoring call
+   For authorized reference scores use the existing cell_taxonomy.py under S6. Before scoring call
    `CT.load(result["catalog_path"])` with the same successful lookup and record CT.VERSION.
    The module's implicit default may be an older shared copy. The TAM table serves
    as a crosswalk. The three-gene minimum and E grades are local policy. Passing them cannot establish
