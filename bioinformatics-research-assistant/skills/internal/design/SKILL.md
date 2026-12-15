@@ -5,6 +5,10 @@ description: BRA design - fix the question, comparison, unit of analysis, test l
 
 # design
 
+For new fine-state or programme discovery follow [independent discovery](../../references/discovery.md).
+Keep reference features out of discovery. Declare cohort reuse, donor IDs, scope and any held-out
+evidence in the existing design. Preserve explicit reference-transfer-only requests.
+
 Use `<plugin>/skills/references/planning-context.md`: reuse existing experiment facts and refresh
 `bra/experiment.json` after metadata changes. Do not ask for a second form or introduce another approval.
 For method choices, distinguish published requirements from BRA policy and optional checks.
