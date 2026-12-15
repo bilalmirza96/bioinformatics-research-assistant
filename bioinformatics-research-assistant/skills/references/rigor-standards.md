@@ -20,7 +20,7 @@ These override any bioSkills or K-Dense default. Codes match `tools/bra_gate.py`
 | S3 | P-values are adjusted (BH-FDR) | lint, guard | L032 |
 | S4 | Bootstrap (BCa) 95% CI on every AUROC | lint, guard | L031 |
 | S5 | Paired tests for paired designs | lint (with the project design) | L029 |
-| S6 | Cell states of every lineage (myeloid/TAM included) only via `~/Library/Mobile Documents/com~apple~CloudDocs/Claude/Claude_Research/templates/cell-taxonomy/cell_taxonomy.py` (TAM module = crosswalk, 2026-12-08); at least 3 genes per state; no M1/M2 | lint (M1/M2 hard, missing module warn) | L059, L107 |
+| S6 | [Independent discovery](discovery.md) before reference comparison. Use `templates/cell-taxonomy/cell_taxonomy.py` for reference scoring across lineages. Keep TAM as a crosswalk. No single-gene or binary M1/M2 calls. Require at least three genes for a reference state. | lint (M1/M2 hard, potential mixing warns) | L059, L107 |
 | S7 | GENIE: an off-panel gene is NaN (not tested), never wild-type | lint | L061 |
 | S8 | scVI-family models get raw counts (`layer='counts'`), never normalized values | lint | scvi-tools skill |
 | S9 | No cell-level DE on the design comparison when the design says pseudobulk or mixed model | lint | L029 |
