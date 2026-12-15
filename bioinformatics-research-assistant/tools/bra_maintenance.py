@@ -6,6 +6,7 @@ from bra_records import archive_then_save, digest, load, project, utc
 
 
 def plan(root):
+    from bra_literature import status
     root = project(root)
     history = load(root / 'bra/maintenance.json', {'updates': []})
     last = history.get('reviewed_on')
@@ -13,7 +14,7 @@ def plan(root):
     due = True
     if last:
         due = (today - dt.date.fromisoformat(last)).days >= 30
-    return {'schema': 1, 'review_due': due, 'last_reviewed_on': last,
+    return {'schema': 1, 'review_due': due, 'last_reviewed_on': last, 'literature': status(root),
             'review_window': {'after': last, 'through': today.isoformat()},
             'sources': ['Selected method documentation and releases', 'Skill pack revisions and pinned documents',
                         'Corrections/retractions and independent comparisons relevant to the active question'],
