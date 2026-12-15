@@ -9,6 +9,12 @@ Precondition: `python3 <plugin>/tools/bra_gate.py status --root <project>` exits
 or design; the guard blocks `scripts/` runs until it does.
 
 ## Engine
+For an approved multi-step workflow, read `<plugin>/skills/references/research-operations.md`. The workflow
+controller defaults to preview; explicit execution must remain within the existing approved design and
+budget. Never launch it during a no-analysis/no-compute task. It is unvalidated code, not a certified
+unattended service. On failure, preserve the result and explain the cause; do not change scientific
+parameters to obtain a favorable result. Updated inputs invalidate dependent conclusions via provenance.
+
 Follow `biomedagent-engine.md` (this folder) Phases 1-3: classify, refine, check memory
 (`references/memory-log.json`), shortlist skills from `<plugin>/skills/references/skill-index.tsv`, read their
 SKILL.md files, design the staged workflow (each stage names its `Skill:`), code, test, execute, summarize.
