@@ -34,7 +34,7 @@ Why each check exists (lessons ported from CRA, ids kept):
   S3     L032 BH-FDR on every batch of p-values
   S4     L031 bootstrap CI on every AUROC
   S5     L029 / rules/clinical-data.md: paired designs need paired tests
-  S6     L059 / L107 myeloid states only through the TAM taxonomy module, never single genes or M1/M2
+  S6     L059 / L107 cell states (myeloid included) only through the cell taxonomy module, never single genes or M1/M2
   S7     L061 GENIE: an off-panel gene is not-tested, not wild-type
   S8-S11 external review 2026-11-29 (Gemini audit kit), kept where the packs agree: S8 scVI-family models need
          raw counts (scvi-tools skill); S9 cell-level DE on the design comparison when the design says pseudobulk
@@ -1436,7 +1436,7 @@ AUC_CI = re.compile(r"bootstrap|ci\.auc|BCa|n_boot|resample", re.I)
 UNPAIRED = re.compile(r"\b(ttest_ind|mannwhitneyu|ranksums)\b|wilcox\.test\s*\((?![^)]*paired\s*=\s*TRUE)")
 M1M2 = re.compile(r"['\"](M1|M2)(?:[-_ ]?(?:like|macrophage|TAM))?['\"]")
 MYELOID = re.compile(r"\b(macrophage|TAM|myeloid|monocyte)", re.I)
-TAX = re.compile(r"tam_taxonomy|score_states|score_ontogeny")
+TAX = re.compile(r"cell_taxonomy|tam_taxonomy|score_states|score_ontogeny")
 GENIE = re.compile(r"data_mutations", re.I)
 PANEL = re.compile(r"data_gene_panel|SEQ_ASSAY_ID|gene_panel", re.I)
 SCVI_SETUP = re.compile(r"\b(SCVI|SCANVI|MRVI|TOTALVI)\.setup_anndata\s*\(([^)]*)\)", re.S)
@@ -1547,9 +1547,9 @@ def lint_file(path: Path, design: dict | None) -> Findings:
 
     # S6 myeloid states
     if M1M2.search(code):
-        hit("S6", "M1/M2 labels; myeloid states come from templates/tam-taxonomy (L059)")
+        hit("S6", "M1/M2 labels; cell states come from templates/cell-taxonomy (L059, 2026-12-08)")
     if MYELOID.search(code) and re.search(r"(state|subtype|polariz|annotat)", code, re.I) and not TAX.search(code):
-        hit("S6", "myeloid state work without the TAM taxonomy module (L059, L107)", warn=True)
+        hit("S6", "myeloid state work without the cell taxonomy module (L059, L107)", warn=True)
 
     # S7 GENIE panel coverage
     if GENIE.search(code) and not PANEL.search(code):
