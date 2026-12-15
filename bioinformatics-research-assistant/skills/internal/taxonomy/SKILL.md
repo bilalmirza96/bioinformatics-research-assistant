@@ -74,6 +74,8 @@ supporting and conflicting sources, and reversal instructions. Keep old IDs reso
 catalog changes. Never rewrite frozen labels or the shared dictionary during review.
 
 Before promoting a release, compare blinded expert judgments on held-out studies by lineage and tissue.
+Use the [independent evaluation protocol](../../references/independent-validation.md) when authorized.
+Keep numerical calibration distinct from literature tiers. Never tune the dictionary against the final holdout.
 Include ambiguous labels, unfamiliar tissues and absent reference types. Track wrong fine labels,
 parent-level agreement and unresolved coverage separately. Keep reused cohorts together. Review errors
 before changing rules. These are development recommendations, not per-project requirements.
