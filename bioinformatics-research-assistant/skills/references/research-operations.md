@@ -58,6 +58,10 @@ never replace hashes, approved limits or immutable environment checks.
 
 ## Versioned workflow plans
 
+New single_cell_core plans follow the [independent discovery workflow](discovery.md). The discovery
+node precedes fine annotation. Reuse existing frozen findings and compare against a different reference
+in a new review without repeating discovery. Existing approved project plans remain pinned.
+
 `bra.py workflow list` lists five initial recipes: single-cell core, pseudobulk DE, bulk DE, differential
 abundance and cross-study mapping. Each has an explicit stopping point and optional extensions. Recipes
 are starting plans, not claims that their methods are universally appropriate or that a pipeline has run.
