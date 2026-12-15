@@ -202,6 +202,11 @@ used during a no-compute session. External historical paths are not read implici
 
 ## Reliability evaluation and source maintenance
 
+For an independent comparison use the [phase 9 protocol](independent-validation.md). It keeps
+the curator's keys separate, seals paired decisions, fits calibration only on designated families
+and reports the final holdout once. The setup introduces no routine project requirement.
+Leave freeze, seal, calibrate and evaluate dormant without separate evaluation authorization.
+
 `bra.py validation plan --root PROJECT` prepares evaluation dimensions and independent-curator guidance.
 It launches no benchmark. `validation summarize --from judgments.json --root PROJECT` summarizes supplied
 judgments by host/model/version and independent case family, retaining failures, critical errors and
