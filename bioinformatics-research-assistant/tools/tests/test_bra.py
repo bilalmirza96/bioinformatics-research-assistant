@@ -535,11 +535,11 @@ def test_router_is_small_and_routes_every_stage():
 def test_no_analysis_skills_of_our_own():
     # Author directive A4 (2026-12-02) replaces "methods come only from bioSkills and K-Dense" (2026-11-28): pack
     # skills first, then BRA modules built from published code, each labelled. Modules live in modules/, never in
-    # skills/: BRA's skills are still the router and the eight process stages (survival added 2026-12-02, A1), so
+    # skills/: BRA has eight stages and a shared taxonomy review skill, so
     # 112 modules add no skill descriptions to a session.
     found = sorted(p.parent.name for p in (PLUGIN / "skills").rglob("SKILL.md"))
     assert found == sorted(["bioinformatics-research-assistant", "project-init", "intake", "question", "design", "analyze",
-                            "survival", "report", "resume-project"]), found
+                            "survival", "report", "resume-project", "taxonomy"]), found
     router = (PLUGIN / "skills/bioinformatics-research-assistant/SKILL.md").read_text()
     for needle in ("Pack skills first, then BRA modules", "BRA writes no new algorithm", "`BRA module`",
                    "`peer_reviewed`, `preprint`,", "A preprint is allowed and labelled", "modules/SCHEMA.md",
@@ -548,6 +548,44 @@ def test_no_analysis_skills_of_our_own():
     assert "come only from" not in router
     analyze = (PLUGIN / "skills/internal/analyze/SKILL.md").read_text()
     assert "Skill: BRA module <id>" in analyze and "Skill: none (gap)" in analyze
+
+
+def test_taxonomy_preserves_ambiguous_and_missing_labels(tmp_path):
+    from bra_taxonomy import lookup
+    path = tmp_path / 'catalog.json'
+    assert lookup('A', path)['status'] == 'unavailable'
+    states = {'A': {'synonyms': [{'state': 'Broad'}, {'state': 'Alias'}]},
+              'B': {'synonyms': [{'state': 'Broad'}]}}
+    path.write_text(json.dumps({'version': 'fixture', 'lineages': {'L': {'states': states}}}))
+    assert lookup('A', path)['status'] == 'record_found'
+    assert lookup('Alias', path)['status'] == 'candidate_only'
+    shared = lookup(' broad ', path)
+    assert shared['status'] == 'ambiguous' and shared['assignment'] is None
+    assert {m['id'] for m in shared['matches']} == {'A', 'B'}
+    assert lookup('missing', path)['status'] == 'gap'
+    assert lookup('missing', path)['gap']
+
+
+def test_taxonomy_evidence_is_version_specific_and_preserves_uncertainty():
+    from bra_taxonomy import evidence_card
+    key = 'MYL.RTM.perivascular_interstitial'
+    card = evidence_card(key, '0.5.3')
+    assert 'Kupffer' in card['note'] and '38972873' in card['note']
+    assert (PLUGIN / card['file']).is_file()
+    assert 'gap' in evidence_card(key, 'future')
+    assert 'gap' in evidence_card('MYL.unknown', '0.5.3')
+
+
+def test_taxonomy_gc_independent_memory_is_not_a_gc_match(tmp_path):
+    from bra_taxonomy import lookup
+    path = tmp_path / 'catalog.json'
+    term = 'C4 GC-independent memory B'
+    state = {'synonyms': [{'source': 'Qian 2020', 'state': term}]}
+    path.write_text(json.dumps({'version': '0.5.3', 'lineages': {
+        'B_and_Plasma': {'states': {'BPL.BGC.germinal_centre': state}}}}))
+    answer = lookup(term, path)
+    assert answer['status'] == 'gap' and not answer['matches']
+    assert '32561858' in answer['comparators'][0]['evidence']['review']
 
 
 def test_engine_uses_only_the_two_packs():
