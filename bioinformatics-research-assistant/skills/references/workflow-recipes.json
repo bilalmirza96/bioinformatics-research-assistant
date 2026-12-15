@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "version": "1",
+  "version": "2",
   "validation": "unvalidated",
   "scope": "Planning recipes for agent-written scripts following the named established skills. No bundled scientific implementation or evidence of successful execution.",
   "recipes": [
@@ -12,7 +12,8 @@
         {"id": "qc", "skills": ["bio-single-cell-preprocessing", "scanpy"], "purpose": "Inspect per-sample quality and retain raw-count provenance", "depends_on": []},
         {"id": "doublets", "skills": ["bio-single-cell-doublet-detection"], "purpose": "Apply a suitable published doublet workflow", "depends_on": ["qc"]},
         {"id": "representations", "skills": ["scanpy"], "purpose": "Normalize an appropriate layer, select features and build exploratory representations", "depends_on": ["doublets"]},
-        {"id": "annotation", "skills": ["bio-single-cell-cell-annotation", "bio-single-cell-markers-annotation"], "purpose": "Assign supported labels, preserve unknowns and separate types from states", "depends_on": ["representations"]}
+        {"id": "discovery", "skills": ["bio-single-cell-clustering", "scanpy", "bio-single-cell-markers-annotation"], "purpose": "Discover neutral populations and descriptive markers without fine reference inputs. Include overlapping programmes via scikit-learn when relevant. Freeze with bra_discovery.freeze before naming.", "depends_on": ["representations"]},
+        {"id": "annotation", "skills": ["bio-single-cell-cell-annotation", "bio-single-cell-markers-annotation"], "purpose": "Compare frozen findings to the pinned taxonomy with bra_discovery.reconcile. Retain local IDs, competing references, discordance and unknowns.", "depends_on": ["discovery"]}
       ],
       "optional": ["Ambient-RNA correction when supported by inputs and the approved design", "Integration only when the question and batch structure justify it"],
       "stop_when": "Supported labels, QC accounting and exploratory descriptions answer the approved question. Do not add group inference automatically."
