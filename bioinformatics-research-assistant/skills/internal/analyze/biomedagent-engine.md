@@ -49,8 +49,9 @@ BioMedAgent selects its methods, tools and code patterns **only** from two insta
 - If a pack folder is missing on this machine, stop and say so; do not fall back to the old catalog.
   `python3 <plugin>/tools/build_skill_index.py --check` reports whether the index matches what is installed.
 - Standing rules still override any skill's defaults: `random_state=42`, QC before normalization, BH-FDR,
-  bootstrap CIs on AUROCs, Wilcoxon signed-rank for paired data, the pseudoreplication guard, cell states of
-  every lineage (myeloid/TAM included) only through `templates/cell-taxonomy/cell_taxonomy.py`, and the gotchas at the end of this file.
+  bootstrap CIs on AUROCs, Wilcoxon signed-rank for paired data, the pseudoreplication guard,
+  [independent discovery](../../references/discovery.md) before fine-state mapping and reference
+  scoring through `templates/cell-taxonomy/cell_taxonomy.py`. Keep the gotchas at the end of this file.
 
 **Hand-offs to CRA** (`<plugin>/skills/references/handoff-to-cra.md`). CRA is used only for work that is not computation:
 publication figures go through CRA `visualize` (House Figure Style, `fig_style.py`); prose goes through
