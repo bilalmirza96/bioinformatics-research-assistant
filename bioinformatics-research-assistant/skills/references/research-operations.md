@@ -11,6 +11,10 @@ scientific validity.
 
 ## One project brief
 
+A cell_state_discovery question or discovery workflow defaults to a blind brief. Use `--blind`
+for other independent discovery work. Use `--full` after freezing or for a reference-only handoff.
+The blind view returns record availability only and cannot undo earlier exposure.
+
 `bra.py brief --root PROJECT` reads experiment drift/conflicts, workflow state, claims and maintenance
 status. It runs no analysis and makes no writes. Use it to resume without repeating questions already
 answered by the records. Read only relevant detail, then state the next decision-changing uncertainty.
@@ -197,6 +201,10 @@ qualified. Additional checks need a concrete benefit and cost, not a general app
 
 ## Provenance and targeted invalidation
 
+Bind each output to one writer and produce it before downstream use. A successful process must
+document every declared results or Reports file in its receipt. Auxiliary outputs need a fresh file stamp.
+Use previously frozen records as inputs when reusing them.
+
 `bra.py provenance --root PROJECT` builds recorded links between scripts, inputs, run receipts, outputs,
 registry results, evidence sources, claims and reports without reading scientific data bytes.
 `--changed data/raw/file` (repeatable) reports downstream impact. It does not delete files or automatically
@@ -205,6 +213,10 @@ reads project-contained artifact bytes to compare recorded hashes; it may be exp
 used during a no-compute session. External historical paths are not read implicitly.
 
 ## Reliability evaluation and source maintenance
+
+BRA checks declared evaluation origins against frozen project discovery studies and cohort IDs at each stage.
+Curators still need to declare external development groups and harmonize aliases. Resume existing sealed
+suites with their pinned implementation.
 
 For an independent comparison use the [phase 9 protocol](independent-validation.md). It keeps
 the curator's keys separate, seals paired decisions, fits calibration only on designated families
@@ -227,6 +239,10 @@ checked. Corrections and retractions may require impact review, not automatic de
 Version updates remain proposals; old study environments and archived records remain reproducible inputs.
 
 ## PubMed candidate inbox
+
+The full brief and maintenance plan list open alerts. After reviewing a specific alert, record the same source,
+the rationale and its alert_id in `resolves` on an unchanged or metadata_only disposition.
+A routine scan leaves the alert open.
 
 The offline brief and maintenance plan show the scan date, pending pages and priority items.
 When literature maintenance is authorized, `bra.py maintenance scan --root PROJECT` checks fixed
