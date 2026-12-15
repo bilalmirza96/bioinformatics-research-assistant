@@ -1,6 +1,9 @@
 # BRA cell-state knowledge base
 
-Edition 2 · 15 December 2026 · functional_taxonomy.json 0.5.3
+Edition 3 · 15 December 2026 · [BRA scoring dictionary](functional_taxonomy.json) 0.5.4-bra.1
+
+Use the [trust ladder and release notes](scoring.md) for current scoring decisions and the
+[original supplement checks](supplements.md) for source rows. Earlier cards describe base 0.5.3.
 
 Start with the [marker and synonym review](review.md) for paper findings, linked marker lists,
 countermarker cautions and unresolved genes. It supersedes the original text-locator notes below.
