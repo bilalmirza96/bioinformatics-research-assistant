@@ -34,6 +34,11 @@ Check the design against the matching bioSkills skill (for example `bio-experime
 `bio-single-cell-*`, `bio-differential-expression-*`) and cite it in the design notes.
 
 ## 2. Choose each tool and its settings (D9, BRA-L002)
+For a recurring multi-step workflow, use `skills/references/research-operations.md`: select a suitable
+versioned recipe, have the assistant bind scripts and files, and include its operating envelope in this
+same design approval. Recipes are unvalidated plans, not method endorsements. No extra approval form is
+introduced. Record optional robustness checks only for uncertainties that could change a decision.
+
 Do this for every tool before it runs on real data. A default is a setting too.
 First follow `<plugin>/skills/references/skill-routing.md`: search both full packs and read matching skills.
 Name each selected skill and its task fit in the design notes. Report missing skill coverage now, even if a
