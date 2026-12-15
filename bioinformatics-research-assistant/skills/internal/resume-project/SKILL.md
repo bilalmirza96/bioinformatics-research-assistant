@@ -5,6 +5,10 @@ description: Resume a BRA omics project from its state files.
 
 # resume-project
 
+Use `<plugin>/skills/references/planning-context.md`: reuse existing experiment facts and refresh
+`bra/experiment.json` after metadata changes. Do not ask for a second form or introduce another approval.
+For method choices, distinguish published requirements from BRA policy and optional checks.
+
 1. Find the project: the current folder or the one the user names (`bra/project.json`).
 2. Read the project `CLAUDE.md`, `bra/project.json`, `bra/intake.json`, `bra/question.json`, `bra/design.json`, the latest
    `Reports/analysis_report_*.md` and the registry index (`Reports/OMICS_RESULTS_REGISTRY.md`, rendered with
