@@ -82,7 +82,7 @@ def datacite(doi: str) -> tuple:
     except (ValueError, KeyError, TypeError):
         return None, f"DataCite answer for doi:{doi} was not readable"
     general = (attrs.get("types") or {}).get("resourceTypeGeneral") or ""
-    rec = {"type": DATACITE_TO_TYPE.get(general, "datacite-" + (general or "unknown")),
+    rec = {"DOI": attrs.get("doi"), "type": DATACITE_TO_TYPE.get(general, "datacite-" + (general or "unknown")),
            "title": [t.get("title", "") for t in attrs.get("titles") or []][:1],
            "container-title": [attrs.get("publisher") or ""],
            "issued": {"date-parts": [[attrs.get("publicationYear")]]},
