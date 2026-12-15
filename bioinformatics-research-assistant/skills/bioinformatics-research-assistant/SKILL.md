@@ -5,14 +5,14 @@ description: Use first for bioinformatics and omics analysis - scRNA-seq, single
 
 # Bioinformatics Research Assistant (BRA)
 
-Any agent can read this router and the selected stage by path, or use
-`python3 <plugin>/tools/bra.py stage <stage>`. The plugin root is two levels above this folder.
+Read stages by path or use `python3 <plugin>/tools/bra.py stage <stage>`.
 Read `<plugin>/AGENTS.md` for portable paths and execution limits. Only this router is directly invocable.
 
 ## Step 1: route
 
 | Request | Read |
 |---|---|
+| Cell naming, annotation, taxonomy or label crosswalks | `skills/internal/taxonomy/SKILL.md` alongside the relevant stage |
 | New omics project, or a dataset to start on | `skills/internal/project-init/SKILL.md` |
 | Resume ("pick up where we left off") | `skills/internal/resume-project/SKILL.md` |
 | Download, copy or describe data; sample identity; GEO metadata | `skills/internal/intake/SKILL.md` |
