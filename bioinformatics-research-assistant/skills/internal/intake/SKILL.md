@@ -5,6 +5,10 @@ description: BRA intake - get the data, copy it with provenance, and establish s
 
 # intake
 
+Use `<plugin>/skills/references/planning-context.md`: reuse existing experiment facts and refresh
+`bra/experiment.json` after metadata changes. Do not ask for a second form or introduce another approval.
+For method choices, distinguish published requirements from BRA policy and optional checks.
+
 Goal: `bra/intake.json` that passes `python3 <plugin>/tools/bra_gate.py intake --root <project>`.
 
 ## 1. Find and fetch
