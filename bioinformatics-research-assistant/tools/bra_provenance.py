@@ -72,6 +72,13 @@ def graph(root, verify=False):
         if claim.get('taxonomy_id') and claim.get('taxonomy_version'):
             ref = f"taxonomy:{claim['taxonomy_version']}:{claim['taxonomy_id']}"
             edges.add((add(ref, 'taxonomy_state'), cid))
+        if claim.get('discovery_run') and claim.get('local_id'):
+            base = f"results/discovery/{claim['discovery_run']}"
+            finding = add(f"discovery:{claim['discovery_run']}:{claim['local_id']}", 'local_finding')
+            edges.add((artifact(base + '/frozen.json'), finding))
+            edges.add((finding, cid))
+            if claim.get('discovery_review'):
+                edges.add((artifact(base + '/review-' + claim['discovery_review'] + '.json'), cid))
         for key in claim.get('result_ids', []):
             rid = 'result:' + key
             if rid not in nodes:
@@ -102,7 +109,7 @@ def graph(root, verify=False):
 def impact(root, changed):
     data = graph(root)
     seeds = {x if x.startswith(('file:', 'result:', 'evidence:', 'run:', 'claim:', 'workflow:',
-                                'pmid:', 'taxonomy:')) else 'file:' + x for x in changed}
+                                'pmid:', 'taxonomy:', 'discovery:')) else 'file:' + x for x in changed}
     children = {}
     for edge in data['edges']:
         children.setdefault(edge['from'], set()).add(edge['to'])
