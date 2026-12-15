@@ -576,6 +576,20 @@ def test_taxonomy_evidence_is_version_specific_and_preserves_uncertainty():
     assert 'gap' in evidence_card('MYL.unknown', '0.5.3')
 
 
+def test_taxonomy_original_tables_preserve_direction_and_marker_scope():
+    from bra_taxonomy import evidence_card
+    interferon = evidence_card('MYL.MDM.ifn1_antiviral', '0.5.3')
+    assert 'CMPK2' in interferon['marker_follow_up']
+    assert '17_IFNMac3' in interferon['supplement_review']
+    assert (PLUGIN / interferon['supplement_file']).is_file()
+    nk_like = evidence_card('TCL.INN.nk_like_cytotoxic', '0.5.3')
+    assert 'Direction conflict' in nk_like['marker_follow_up']
+    assert 'PRF1' in nk_like['marker_follow_up']
+    basal = evidence_card('HOS.BAS.airway_stem_basal@lng', '0.5.3')
+    assert 'countermarker overlap KRT17' in basal['supplement_review']
+    assert basal['countermarker_policy'] == 'context_only'
+
+
 def test_taxonomy_gc_independent_memory_is_not_a_gc_match(tmp_path):
     from bra_taxonomy import lookup
     path = tmp_path / 'catalog.json'
