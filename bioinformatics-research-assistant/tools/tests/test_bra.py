@@ -2750,6 +2750,98 @@ def test_operations_provenance_tracks_claim_impact_without_reading_data(tmp_path
     assert not result['automatic_deletion']
 
 
+# Synthetic protocol fixtures only. Never run a scientific workflow from these tests.
+def _independent_documents(tmp_path):
+    from bra_benchmark import PROTOCOL
+    root = _operations_project(tmp_path)
+    systems = {k: {'operator': 'runner', 'host': 'fixture', 'model': 'fixture',
+                   'version': k, 'config_sha256': hashlib.sha256(k.encode()).hexdigest()}
+               for k in ('reference', 'candidate')}
+    spec = {'protocol': PROTOCOL, 'scope': 'synthetic', 'rubric': 'fixture codes', 'baseline': 'reference',
+            'systems': systems, 'curator': 'curator', 'development_groups': ['development'],
+            'thresholds': [0, 0.8, 1], 'cases': [], 'key_sha256': {}}
+    predictions = []
+    for split in ('calibration', 'holdout'):
+        gold = {'split': split, 'reviewer': 'reviewer', 'nonce': '0' * 32, 'answers': []}
+        for index, expected in enumerate(('A', 'ABSTAIN', 'B')):
+            key = f'{split}-{index}'
+            spec['cases'].append({'id': key, 'family': key, 'study': 'study-' + key,
+                                  'source_sha256': hashlib.sha256(key.encode()).hexdigest(),
+                                  'cohorts': ['origin-' + key], 'dimension': 'state', 'split': split})
+            gold['answers'].append({'case_id': key, 'accepted': [expected], 'critical': ['X']})
+            for system in systems:
+                predictions.append({'case_id': key, 'system': system, 'answer': 'X' if not index else expected,
+                                    'confidence': (0.2, 0.7, 0.9)[index]})
+        path = root / (split + '.json')
+        path.write_text(json.dumps(gold))
+        spec['key_sha256'][split] = hashlib.sha256(path.read_bytes()).hexdigest()
+    return root, spec, predictions
+
+
+def test_independent_evaluation_separates_studies_and_operators(tmp_path):
+    from bra_benchmark import manifest, seal
+    _, spec, predictions = _independent_documents(tmp_path)
+    assert manifest(spec) == spec
+    with pytest.raises(ValueError):
+        manifest(dict(spec, curator='RUNNER'))
+    with pytest.raises(ValueError):
+        manifest(dict(spec, development_groups=['origin-calibration-0']))
+    for field in ('family', 'study', 'cohorts', 'source_sha256'):
+        changed = dict(spec['cases'][-1], **{field: spec['cases'][0][field]})
+        with pytest.raises(ValueError):
+            manifest(dict(spec, cases=spec['cases'][:-1] + [changed]))
+    for rows in (predictions[:-1], predictions + predictions[:1],
+                 [dict(predictions[0], confidence=True)] + predictions[1:]):
+        with pytest.raises(ValueError):
+            seal({'predictions': rows}, spec)
+
+
+def test_independent_stage_order_hashes_and_no_promotion(tmp_path):
+    from bra_benchmark import run_stage
+    root, spec, rows = _independent_documents(tmp_path)
+    def stage(action, source=None):
+        return run_stage(root, 'suite', action, source)
+    assert stage('status')['next'] == 'freeze'
+    assert not (root / 'bra/validation').exists()
+    path = root / 'spec.json'
+    path.write_text(json.dumps(spec))
+    record = stage('freeze', path)
+    with pytest.raises(ValueError):
+        stage('evaluate', root / 'holdout.json')
+    path.write_text(json.dumps({'freeze_sha256': record['commitments']['freeze'], 'predictions': rows}))
+    stage('seal', path)
+    with pytest.raises(ValueError):
+        stage('calibrate', root / 'holdout.json')
+    stage('calibrate', root / 'calibration.json')
+    result = stage('evaluate', root / 'holdout.json')
+    assert result['next'] is None and result['automatic_adoption'] is False
+    summary = result['report']['summaries'][0]
+    assert summary['critical_error_families'] == 1 and summary['appropriate_abstention'] == 1
+    assert summary['paired_vs_baseline']['tied'] == 3
+    with pytest.raises(ValueError):
+        stage('evaluate', root / 'holdout.json')
+    path.write_text(json.dumps(spec))
+    with pytest.raises(ValueError):
+        run_stage(root, 'second', 'freeze', path)
+    frozen = root / 'bra/validation/suite/freeze.json'
+    frozen.write_text(frozen.read_text().replace('synthetic', 'changed'))
+    with pytest.raises(ValueError):
+        stage('status')
+
+
+def test_calibration_ties_family_weights_and_sparse_fallback():
+    from bra_calibration import fit, predict, reliability
+    def row(family, score, outcome):
+        return {'family': family, 'confidence': score, 'correct': outcome}
+    rows = [row('a', 0.1, True)] * 4 + [row('b', 0.8, False)]
+    curve = fit(rows)
+    assert len(curve['blocks']) == 1
+    assert predict(curve, 1) == pytest.approx(0.5)
+    assert reliability(rows, 'confidence')['brier'] == pytest.approx((0.81 + 0.64) / 2)
+    assert predict(fit(rows[:1]), 0.3) == 0.3
+    assert predict(fit([row('a', 0.6, True), row('b', 0.6, False)]), 0.8) == 0.8
+
+
 def test_operations_validation_does_not_count_repeats_as_independent_families():
     from bra_validation import summarize
     def row(case, passed):
