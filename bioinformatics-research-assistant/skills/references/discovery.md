@@ -35,7 +35,12 @@ import bra_discovery
 comparison = bra_discovery.reconcile(root, run_id, catalog=pinned_path)
 ```
 
-The catalog follows the same pin precedence as lookup. Use the exact catalog lineage key, or omit lineage to compare all lineages. Gene aliases are resolved after freezing. Inspect raw and canonical names, withheld markers and countermarker overlap. Up to two shared genes or incompatible sites supply context only. Three shared genes permit a candidate under BRA's existing local minimum. A candidate remains a hypothesis. Specific overlap, total overlap and reference panel fraction order the alternatives. Missing markers are unknown. This is a descriptive crosswalk. Use cell_taxonomy.py under S6 for actual reference scores. Preserve locally derived labels and broad or mixed explanations when appropriate.
+Use `brief --blind` before freezing and `brief --full` afterwards. Prior exposure to expected labels still needs disclosure.
+The catalog follows lookup pin precedence. Use the exact catalog lineage key or omit lineage to compare all lineages.
+Inspect raw names, aliases, withheld evidence and countermarkers. BRA requires three shared genes outside tiers C, D and X
+for a descriptive candidate, including a specific gene where the panel defines one. Incompatible sites and broader overlaps
+remain context only and cannot by themselves justify an extension. This is a local heuristic. Missing markers are unknown.
+Use cell_taxonomy.py under S6 for actual reference scores. Preserve local IDs and competing interpretations.
 
 ## Project evidence and reversibility
 
