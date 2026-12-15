@@ -49,7 +49,8 @@ def main(args):
     provenance.add_argument('--changed', action='append', default=[])
     provenance.add_argument('--verify', action='store_true', help='Read artifact bytes to verify recorded hashes; potentially expensive')
     validation = subs.add_parser('validation')
-    validation.add_argument('action', choices=('plan', 'summarize'))
+    validation.add_argument('action', choices=('plan', 'summarize', 'status', 'freeze', 'seal', 'calibrate', 'evaluate'))
+    validation.add_argument('--suite', default='phase9', help='Independent evaluation record name')
     validation.add_argument('--root', type=Path, required=True)
     validation.add_argument('--from', dest='source', type=Path)
     validation.add_argument('--save', action='store_true')
@@ -121,7 +122,10 @@ def main(args):
             output = impact(a.root, a.changed) if a.changed else graph(a.root, a.verify)
         elif a.command == 'validation':
             from bra_validation import plan, summarize
-            if a.action == 'plan':
+            if a.action not in ('plan', 'summarize'):
+                from bra_benchmark import run_stage
+                output = run_stage(a.root, a.suite, a.action, a.source)
+            elif a.action == 'plan':
                 if a.save:
                     with locked(project(a.root), 'validation'):
                         output = plan(a.root, True)
