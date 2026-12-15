@@ -3,15 +3,19 @@ import json
 import os
 from pathlib import Path
 
-DEFAULT = '~/Library/Mobile Documents/com~apple~CloudDocs/Claude/Claude_Research/templates/cell-taxonomy/functional_taxonomy.json'
-
-
 GUIDE = Path(__file__).resolve().parents[1] / 'skills/internal/taxonomy/references'
+DEFAULT = GUIDE / 'functional_taxonomy.json'
+EDITION = '0.5.4-bra.1'
+
+
+def catalog_path(source=None):
+    """One resolution order for lookup and later authorized scoring."""
+    return Path(source or os.getenv('BRA_TAXONOMY_JSON') or DEFAULT).expanduser().resolve()
 
 
 def evidence_card(key, version, query=''):
-    if version != '0.5.3':
-        return {'gap': 'Evidence notes cover catalog 0.5.3. Review changes before reuse.'}
+    if version not in ('0.5.3', EDITION):
+        return {'gap': f'Evidence notes cover 0.5.3 and {EDITION}. Review changes before reuse.'}
     heading = f'\n## {key}\n'
     for path in sorted(GUIDE.glob('*-states.md')):
         body = path.read_text(encoding='utf8').partition(heading)[2]
@@ -53,7 +57,7 @@ def evidence_card(key, version, query=''):
 
 
 def lookup(term, source=None):
-    path = Path(source or os.getenv('BRA_TAXONOMY_JSON') or DEFAULT).expanduser()
+    path = catalog_path(source)
     result = {'query': term, 'matches': [], 'assignment': None, 'version': None,
               'skill': 'skills/internal/taxonomy/SKILL.md',
               'literature_review': 'not_checked_by_lookup'}
@@ -65,7 +69,8 @@ def lookup(term, source=None):
         version = catalog['version']
         if not isinstance(version, str) or not version.strip() or not catalog['lineages']:
             raise ValueError('Missing version or lineages')
-        result.update(version=version, scope=catalog.get('scope'))
+        result.update(version=version, scope=catalog.get('scope'), catalog_path=str(path),
+                      evidence_policy=catalog.get('evidence_policy'))
         hits = []
         for lineage, group in catalog['lineages'].items():
             for key, state in group['states'].items():
@@ -75,6 +80,11 @@ def lookup(term, source=None):
                 fields = [k for k, v in names.items() if isinstance(v, str) and v.strip().casefold() == query]
                 if any(s.get('state', '').strip().casefold() == query for s in state.get('synonyms', [])):
                     fields.append('synonym')
+                if any(v.strip().casefold() == query for v in state.get('search_aliases', [])):
+                    fields.append('search_alias')
+                for group_name in ('candidate_names', 'comparators'):
+                    if any(s['state'].strip().casefold() == query for s in state.get(group_name, [])):
+                        fields.append(group_name)
                 if fields:
                     hits.append({'id': key, 'lineage': lineage, 'matched_fields': fields, 'record': state})
     except (OSError, ValueError, KeyError, TypeError, AttributeError) as exc:
@@ -86,7 +96,16 @@ def lookup(term, source=None):
             hit['evidence'] = evidence_card(hit['id'], version, query)
         except (OSError, UnicodeError):
             hit['evidence'] = {'gap': 'Local literature notes unreadable.'}
-        if hit['matched_fields'] == ['synonym'] and hit['evidence'].get('comparator_only'):
+        record = hit['record']
+        if version == EDITION:
+            ranks = record.get('marker_evidence', {})
+            hit['evidence'].update(marker_evidence=ranks,
+                                   unresolved_markers=ranks.get('D', []),
+                                   conflicting_markers=ranks.get('X', []),
+                                   countermarker_conflicts=record.get('countermarker_conflicts', []),
+                                   assignment_confidence='unassessed')
+        if hit['matched_fields'] == ['comparators'] or (
+                hit['matched_fields'] == ['synonym'] and hit['evidence'].get('comparator_only')):
             result['comparators'].append(hit)
         else:
             result['matches'].append(hit)
