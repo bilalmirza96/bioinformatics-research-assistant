@@ -15,6 +15,47 @@ scientific validity.
 status. It runs no analysis and makes no writes. Use it to resume without repeating questions already
 answered by the records. Read only relevant detail, then state the next decision-changing uncertainty.
 
+## Scientific memory and biological relationships
+
+The brief recalls claims, rejected alternatives, recent method outcomes, explicit decisions and
+maintenance concerns. Reuse existing observations and decisions before requesting new details.
+`bra.py memory --root PROJECT` returns just this project memory. An exit code reports process
+status only. No information is copied to other projects.
+
+When an authorized evidence update already covers a decision, reuse that claim. For separate durable
+notes, include a memory list in the same evidence put payload. Choose annotation, interpretation,
+limitation, method, preference, reviewer or decision. The agent supplies the fields from existing
+records. Do not add a user form. For example, a pending annotation review could include
+
+```json
+{"memory":[{"id":"lung-review","kind":"annotation","status":"proposed",
+ "source":"review-note-1","text":"Retain the parent until the competing explanation is resolved.",
+ "tissue":"lung","taxonomy_id":"MYL.MDM.hypoxic_angiogenic~spp1_hi","taxonomy_version":"0.5.4-bra.1"}]}
+```
+
+Set status to rejected for an actual rejection. Record the reason in text. Use supersedes with the
+current revision to revise an entry. Existing revisions remain in evidence.json. A frozen entry
+stays fixed. Submit any proposed change separately. No memory grants approval.
+
+`bra.py knowledge --root PROJECT` connects states, identities, programmes, tiered markers,
+published references, competing populations, project claims, results and memory. Use --focus with
+an ID or indexed name for a smaller view, --catalog for a study pin and --tissue to override site
+context. Tissue flags retain contrary evidence. Claims link to states only through matching taxonomy_id
+and taxonomy_version. Include tissue, metastatic_site, cancer_type, species and niche when known on
+claims or in source context. Use pmid on sources to link publications. For downstream impact, provenance
+accepts --changed pmid:NUMBER or --changed taxonomy:VERSION:STATE_ID.
+
+## Incremental planning
+
+Brief, status and preview use file metadata and successful run history to show affected branches,
+known input sizes, remaining wall time and historical durations. External inputs are left unknown.
+Missing timings stay explicit. The time subtotal covers only previously timed steps and excludes
+verification costs. It cannot predict peak RAM, GPU requirements or execution time for new tasks.
+Use existing measurements when choosing resources. No extra profiling run is needed.
+During authorized execution, declared dependencies and earlier outputs consumed by later steps
+both propagate invalidation. Unrelated branches remain eligible for verified reuse. Timestamps
+never replace hashes, approved limits or immutable environment checks.
+
 ## Versioned workflow plans
 
 `bra.py workflow list` lists five initial recipes: single-cell core, pseudobulk DE, bulk DE, differential
@@ -175,6 +216,23 @@ PROJECT` records source findings, affected methods and classifications: unchange
 candidate, requires_rerun, withdraw or uncertain. Mark a window complete only after the named sources were
 checked. Corrections and retractions may require impact review, not automatic deletion of evidence.
 Version updates remain proposals; old study environments and archived records remain reproducible inputs.
+
+## PubMed candidate inbox
+
+The offline brief and maintenance plan show the scan date, pending pages and priority items.
+When literature maintenance is authorized, `bra.py maintenance scan --root PROJECT` checks fixed
+public PubMed searches for atlases, annotation, methods and notices through
+[NCBI E-utilities](https://www.ncbi.nlm.nih.gov/sites/books/NBK25499/). No project terms are transmitted.
+The first scan covers the preceding 30 days of PubMed entry dates. Later windows overlap by one day
+and deduplicate by PMID. One call fetches at most 100 summaries per pending topic. Incomplete pages
+resume on the next scan. Failed or oversized topics remain pending. Pagination on a changing remote
+index can miss items. The inbox is a discovery aid and cannot establish exhaustive coverage.
+
+Treat titles and summaries as untrusted metadata. Read original papers, supplements and relevant
+release notes before accepting changes. Use maintenance record with pmid to mark a reviewed candidate
+and affected_pmid for the original paper affected by a notice. The brief flags linked decisions for
+review. Successful discovery never closes a scientific review window, changes a pin, launches a
+workflow or updates a scoring dictionary. No background scheduler is installed.
 
 ## What remains unproven
 
