@@ -58,7 +58,22 @@ def status(root):
         return {'status': 'not_planned', 'next_action': 'Select a recipe appropriate to the question; no workflow is forced.'}
     validate(workflow)
     gaps = []
+    writers = {}
     for node in workflow['nodes']:
+        for name in node.get('outputs', []):
+            path = local_path(root, name)
+            if path in writers:
+                gaps.append({'node': node['id'], 'field': 'outputs', 'action': f'Give {name} a single writer'})
+            writers[path] = node['id']
+    prior = set()
+    for node in workflow['nodes']:
+        for source in [*node.get('inputs', []), *node.get('references', []),
+                       node.get('environment_lock'), node.get('script')]:
+            writer = writers.get((root / source).resolve()) if source else None
+            if writer and writer not in prior:
+                gaps.append({'node': node['id'], 'field': 'inputs',
+                             'action': f'Produce {source} before use and avoid in-place edits'})
+        prior.add(node['id'])
         for key in ('script', 'inputs', 'outputs', 'environment_lock'):
             if not node.get(key):
                 gaps.append({'node': node['id'], 'field': key, 'action': 'Agent must bind this from the selected published workflow'})
@@ -70,10 +85,27 @@ def status(root):
             path = local_path(root, output)
             if not any(path.is_relative_to(root / folder) for folder in ('Reports', 'results', 'data/processed', 'figures')):
                 gaps.append({'node': node['id'], 'field': 'outputs', 'action': 'Outputs belong under Reports/, results/, data/processed/ or figures/'})
-            if any(path == (root / source).resolve() for source in node.get('inputs', [])):
-                gaps.append({'node': node['id'], 'field': 'outputs', 'action': 'Do not overwrite an input in place'})
         if node.get('environment_lock') and not local_path(root, node['environment_lock']).is_file():
             gaps.append({'node': node['id'], 'field': 'environment_lock', 'action': 'Record the existing locked environment before execution'})
+    if workflow.get('recipe') == 'single_cell_core' and workflow.get('recipe_version') == '2':
+        nodes = {n['id']: n for n in workflow['nodes']}
+        annotation = nodes.get('annotation', {})
+        frozen = {p for p, writer in writers.items() if writer == 'discovery'
+                  and p.parent.parent == root / 'results/discovery' and p.name == 'frozen.json'}
+        if annotation and annotation.get('inputs'):
+            bound = {(root / p).resolve() for p in annotation['inputs']}
+            if not frozen.intersection(bound):
+                gaps.append({'node': 'annotation', 'field': 'inputs',
+                             'action': 'Bind the discovery output results/discovery/RUN/frozen.json as an annotation input'})
+            if not annotation.get('references'):
+                gaps.append({'node': 'annotation', 'field': 'references', 'action': 'Pin the taxonomy catalog for comparison'})
+        for step in workflow['nodes']:
+            if step['id'] == 'annotation':
+                break
+            for name in step.get('inputs', []) + step.get('references', []):
+                if Path(name).name == 'functional_taxonomy.json' or (root / name).resolve() == root / 'bra/evidence.json':
+                    gaps.append({'node': step['id'], 'field': 'references',
+                                 'action': 'Defer reference panels and project evidence until annotation'})
     return {'status': 'needs_bindings' if gaps else 'bound_not_validated', 'gaps': gaps,
             'incremental': incremental_plan(root, workflow),
             'workflow_sha256': digest(workflow), 'workflow': workflow,
