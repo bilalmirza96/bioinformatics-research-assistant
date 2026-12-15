@@ -1,0 +1,59 @@
+{
+ "id": "meridian",
+ "name": "MERIDIAN",
+ "kind": "full",
+ "experimental": true,
+ "stage_id": "S04",
+ "stage_name": "Dimensionality Reduction, Manifold Learning & Clustering",
+ "question_types": [
+  "atlas_mapping",
+  "cell_state_discovery"
+ ],
+ "answers": "Project an existing latent representation into a display space.",
+ "extends": [],
+ "input_contract": [
+  "latent_coordinates"
+ ],
+ "output_contract": [
+  "display_coordinates"
+ ],
+ "contraindications": [
+  "Never derive cell types or tests from display coordinates. This step does not integrate batches."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "meridian-embed",
+  "url": "https://github.com/openevidence/meridian",
+  "install": "pip install meridian-embed==0.5.0",
+  "version_tested": "0.5.0"
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "software_only",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/openevidence/meridian/blob/cc9d1b6b5be55232271be97200dbc09689cf240e/README.md",
+  "licence": "MIT",
+  "retrieved": "2026-12-15"
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "Codex",
+  "date": "2026-12-15",
+  "how": "Checked upstream source, package metadata, MIT license and documented entry point. No peer review inferred. Executed the example on synthetic input with Python 3.12 on Apple Silicon. This checks API compatibility only."
+ },
+ "notes": "Experimental only. Never derive cell types or tests from display coordinates. This step does not integrate batches.",
+ "comparison": {
+  "baseline": "UMAP on the same cells and latent coordinates",
+  "measure": "Compare neighbor recall, global distance ranks, rare states and warmed fit time. Check the large-reference projection separately."
+ }
+}
