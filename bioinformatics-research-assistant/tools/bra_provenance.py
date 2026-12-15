@@ -36,7 +36,7 @@ def graph(root, verify=False):
     from bra_incremental import dependencies
     workflow = load(root / 'bra/workflow.json')
     if workflow and digest(workflow) == state.get('workflow_sha256'):
-        for child, parents in dependencies(workflow).items():
+        for child, parents in dependencies(workflow, root).items():
             for parent in parents:
                 if child in state.get('completed', {}) and parent in state['completed']:
                     edges.add(('workflow:' + parent, 'workflow:' + child))
