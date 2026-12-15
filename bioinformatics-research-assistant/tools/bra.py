@@ -33,11 +33,52 @@ def resolve(row):
         folder = Path('skills') / name if row['pack'] == 'K-Dense' else (
             Path(cat) / name.removeprefix('bio-' + cat + '-'))
         p = Path(directory).expanduser() / folder / 'SKILL.md'
-    digest = hashlib.sha256(p.read_bytes()).hexdigest() if p.is_file() else None
+    try:
+        digest = hashlib.sha256(p.read_bytes()).hexdigest()
+        access_error = None
+    except OSError as exc:
+        digest = None
+        access_error = type(exc).__name__
     state = 'missing' if not digest else 'match' if digest == pins().get(name) else 'review'
     return {'pack': row['pack'], 'name': name, 'path': str(p.resolve()), 'available': bool(digest),
-            'source': state, 'sha256': digest, 'confidence': 'unknown',
+            'source': state, 'sha256': digest, 'confidence': 'unknown', 'access_error': access_error,
             'limit': 'Only SKILL.md bytes checked. Verify dependencies, examples and scientific fit separately.'}
+
+
+
+def search(rows, term):
+    """Report index coverage separately from file access and scientific suitability."""
+    query = term.strip()
+    if not query:
+        raise ValueError('Search term must not be empty')
+    matches = [resolve(r) for r in rows if query.casefold() in
+               (r['name'] + ' ' + r['description']).casefold()]
+    blocked = [r for r in matches if not r['available']]
+    readable = len(matches) - len(blocked)
+    if not matches:
+        status = 'no_matches'
+        message = f'No matching established skill found in the index for "{query}".'
+        next_action = ('Search synonyms and installed pack contents before concluding coverage is absent; '
+                       'report the unresolved gap before proposing a BRA module or published-code fallback.')
+    elif not readable:
+        status = 'access_blocked'
+        message = 'Skill access is blocked: indexed candidates exist, but none of their files can be read.'
+        next_action = 'Restore access to the listed paths or configure the pack roots; do not claim no skill exists.'
+    elif blocked:
+        status = 'partial_access'
+        message = 'Candidates found, but skill access is blocked for some matches.'
+        next_action = 'Read available candidates, disclose blocked paths, and verify task fit before selection.'
+    else:
+        status = 'matches_found'
+        message = 'Readable skill candidates found; task coverage has not yet been established.'
+        next_action = 'Read candidate instructions and verify task fit; review any source marked review before adoption.'
+    return {'schema': 2, 'query': query, 'status': status, 'message': message,
+            'gap': 'unresolved_coverage' if not matches else 'access' if blocked else None,
+            'scope': 'Literal substring search of indexed skill names and descriptions only.',
+            'packs_searched': list(PACKS),
+            'indexed_by_pack': {pack: sum(r['pack'] == pack for r in rows) for pack in PACKS},
+            'matches': matches, 'blocked_paths': [r['path'] for r in blocked],
+            'next_action': next_action, 'confidence': 'unknown'}
 
 
 def main(args):
@@ -97,8 +138,10 @@ def main(args):
                     'matching_documents': sum(resolve(r)['source'] == 'match' for r in rows),
                     'registry_backend': registry, 'host_guard': 'unverified', 'indexed': len(rows)}
         elif a.command == 'search':
-            data = [resolve(r) for r in rows if a.term.casefold() in
-                    (r['name'] + ' ' + r['description']).casefold()]
+            try:
+                data = search(rows, a.term)
+            except ValueError as exc:
+                p.error(str(exc))
         else:
             from bra_gate import load_catalog
             module = load_catalog().get(a.id)
