@@ -703,6 +703,17 @@ def contrast_findings(rows: list[dict], targets: list[str], design: dict) -> tup
         rows = [dict(r, patient=json.dumps([r.get("study"), r["patient"]]),
                      pair_id=json.dumps([r.get("study"), r["pair_id"]]) if r.get("pair_id") else "")
                 for r in rows]
+    seen_samples = set()
+    for row in rows:
+        sample = row.get("sample")
+        if not sample:  # _contrast_rows reports missing IDs
+            continue
+        key = (row.get("study") or "", sample)
+        if key in seen_samples:
+            F.h("C0", f"duplicate sample '{sample}' in study '{key[0] or 'unspecified'}'. "
+                      "Use one row per sample and distinct IDs for distinct captures.")
+            return F, {}
+        seen_samples.add(key)
     # C5 patients per arm, whatever the cell type
     for g in groups:
         n = len({r["patient"] for r in rows if r["group"] == g and r.get("patient")})
@@ -822,7 +833,7 @@ def cmd_contrast(a) -> int:
         rel = str(table.resolve().relative_to(root))
     except ValueError:
         rel = str(table.resolve())
-    rec = {"contrast_schema": 2, "table": rel, "table_sha256": sha256(table), "design_sha256": sha256(root / "bra/design.json"),
+    rec = {"contrast_schema": 3, "table": rel, "table_sha256": sha256(table), "design_sha256": sha256(root / "bra/design.json"),
            "date": today(), **summary, "hard": F.hard, "warn": F.warn}
     (root / CONTRAST_FILE).write_text(json.dumps(rec, indent=1) + "\n")
     return F.emit("contrast", a.json)
@@ -836,8 +847,8 @@ def check_contrast(root: Path) -> Findings:
         F.h("C0", f"{CONTRAST_FILE} is missing: after QC run `bra_gate.py contrast --root <project> <table.csv>` "
                   "before any inferential script")
         return F
-    if rec.get("contrast_schema") != 2:
-        F.h("C0", "recheck the contrast with study and patient identity checks")
+    if rec.get("contrast_schema") != 3:
+        F.h("C0", "recheck the contrast with study, patient and sample identity checks")
     F.hard += [str(x) for x in rec.get("hard") or []]
     F.warn += [str(x) for x in rec.get("warn") or []]
     dp = root / "bra/design.json"
