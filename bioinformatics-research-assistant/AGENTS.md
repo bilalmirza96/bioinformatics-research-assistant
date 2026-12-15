@@ -29,11 +29,13 @@ to fill another form. Separate published requirements, recommendations and BRA-s
 an unreviewed rule as consensus or make optional checks mandatory without a concrete reason.
 
 For workflow automation, biological evidence, claim provenance, targeted robustness or maintenance, read
-`skills/references/research-operations.md`. Start with `bra.py brief --root PROJECT`. The assistant maintains
+`skills/references/research-operations.md`. For new discovery use `bra.py brief --blind --root PROJECT`
+and follow `skills/references/discovery.md`. After freezing use `brief --full` for comparison.
+Otherwise start with `bra.py brief --root PROJECT`. The assistant maintains
 the records from existing sources; these are not new author forms. Research-operations commands default to
 metadata/planning. Only `workflow run --execute` can launch scripts, and it requires the existing approved
 design and operating envelope. Never use that flag during a no-analysis/no-compute task. Do not run
-`provenance --verify`, evaluation scoring or tests during a no-compute task either.
+`provenance --verify`, literature scans, evaluation scoring or tests during a no-compute task either.
 
 The 0.6.0 research-operations code and its tests are unexecuted and unvalidated. Do not describe the recipes
 or local executor as reliable unattended workflows. Source/claim records and software scores cannot
