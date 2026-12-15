@@ -5,6 +5,10 @@ description: BRA design - fix the question, comparison, unit of analysis, test l
 
 # design
 
+Use `<plugin>/skills/references/planning-context.md`: reuse existing experiment facts and refresh
+`bra/experiment.json` after metadata changes. Do not ask for a second form or introduce another approval.
+For method choices, distinguish published requirements from BRA policy and optional checks.
+
 Goal: `bra/design.json` that passes `bra_gate.py design`, then the author's recorded approval.
 
 Precondition: the author approved `bra/question.json` (question stage). The gate fails with D11 until then.
@@ -33,7 +37,11 @@ Check the design against the matching bioSkills skill (for example `bio-experime
 Do this for every tool before it runs on real data. A default is a setting too.
 First follow `<plugin>/skills/references/skill-routing.md`: search both full packs and read matching skills.
 Name each selected skill and its task fit in the design notes. Report missing skill coverage now, even if a
-published-code BRA module can fill it.
+published-code BRA module can fill it. For catalog methods, use
+`python3 <plugin>/tools/bra.py eligibility <id> --root <project>` (with `--input` when multiple inputs exist).
+Explain `criteria[].standard`, its source scope, and `bra_addition`; an unreviewed contract is not a published
+requirement. This advisor adds no gate. Stop adding checks once the applicable published workflow answers
+the question; justify any extra by the decision it could change, not by a general desire for more rigor.
 1. Read the tool authors' docs or vignette. Then read the tool's original paper.
 2. Write what the authors say about input data, settings and limits.
 3. Compare this with the data: platform, author filtering, sample size, merged captures.
