@@ -13,3 +13,5 @@ description: Resume a BRA omics project from its state files.
    (intake, question, design, awaiting approval, analyze, report) and what failed, from that output only.
 4. List `scripts/` in order and the last registered analysis id. State the next concrete step and stop for
    the author's go-ahead.
+
+For an existing project, run `python3 <plugin>/tools/bra.py audit --root <project>` alongside status. Report any unresolved checks and identify the next permitted action. For interrupted jobs add `--script scripts/name.py`. For a final report add `--report Reports/analysis_report_slug_YYYY-MM-DD.md`. Distinguish a pending post-QC check from a blocker on preparatory QC. Preserve historical receipts and do not automatically repeat a job.
