@@ -312,6 +312,16 @@ def test_lint_m1m2_and_genie(tmp_path):
     assert "S7" in lint_codes(tmp_path, "import pandas as pd\nm = pd.read_csv('data_mutations_extended.txt', sep='\\t')\n")[0]
 
 
+
+def test_lint_s6_accepts_cell_taxonomy(tmp_path):
+    """2026-12-08: myeloid states may come from the cell taxonomy module (TAM module is a crosswalk)."""
+    with_ct = "import cell_taxonomy as CT\nCT.score_states(adata, 'Myeloid', lineage_mask=m)  # macrophage state annotation\n"
+    without = "adata.obs['state'] = 'macrophage SPP1'  # macrophage state annotation\n"
+    hard_ct, warn_ct = lint_codes(tmp_path, with_ct)
+    hard_no, warn_no = lint_codes(tmp_path, without)
+    assert "S6" not in hard_ct | warn_ct
+    assert "S6" in warn_no
+
 def test_lint_comment_does_not_count_as_code(tmp_path):
     code = "import scanpy as sc\n# sc.tl.leiden(adata)\n"
     assert "S1" not in lint_codes(tmp_path, code)[0]
