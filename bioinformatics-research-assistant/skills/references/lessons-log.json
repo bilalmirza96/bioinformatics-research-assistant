@@ -204,6 +204,7 @@
   },
   {
    "id": "L059-standardized-tam-taxonomy-module-for-scrna-myeloid",
+   "scope_update_2026_12_08": "2026-12-08 scope change (author: 'All projects'): cell-state assignment for every lineage, myeloid/TAM included, now routes through templates/cell-taxonomy/cell_taxonomy.py; templates/tam-taxonomy/ is a crosswalk kept for pre-2026-12-08 analyses. See working-rules.md 'Standardized Cell-State Taxonomy' and Metastatic-TME-Atlas D-2026-12-08-13.",
    "date_added": "2026-07-13",
    "originating_session": "HCC-CRLM-TAM \u2014 standardize scRNA myeloid/TAM cell-state assignment",
    "category": "Reproducibility: standardized cell-state taxonomy for scRNA myeloid analysis",
