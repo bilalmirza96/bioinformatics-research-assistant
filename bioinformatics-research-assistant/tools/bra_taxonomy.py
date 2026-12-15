@@ -3,7 +3,7 @@ import os
 from copy import deepcopy
 from pathlib import Path
 
-from bra_taxonomy_index import DEFAULT, GUIDE, index, section
+from bra_taxonomy_index import DEFAULT, GUIDE, edition_conflict, index, section
 from bra_taxonomy_review import advise, attach_reviews, context_tissue, stopping
 
 FILES = dict(zip('FIB MUR END MYL DEN MST TCL NKC BPL HOS'.split(),
@@ -72,6 +72,9 @@ def _lookup(term, source, tissue):
         indexed = index(path)
         catalog, names, states, _, _ = indexed
         version = catalog['version']
+        if version == EDITION and edition_conflict(catalog):
+            return dict(result, status='unavailable', version=version, catalog_path=str(path),
+                        gap='Modified catalog shares the bundled version. Restore the pin or give the revision a distinct version before reusing notes.')
         result.update(version=version, scope=catalog.get('scope'), catalog_path=str(path),
                       evidence_policy=deepcopy(catalog.get('evidence_policy')), tissue=tissue or None)
         hits = [{'id': key, 'lineage': states[key][0], 'matched_fields': list(fields),
