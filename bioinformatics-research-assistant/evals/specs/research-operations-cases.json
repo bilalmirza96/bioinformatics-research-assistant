@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "status": "public_development_cases_not_held_out",
+  "execution": "not_run",
+  "instructions": "Use these to develop fixtures. An independent curator must create separate held-out cases and retain expected answers outside agent context. Do not treat these descriptions as completed evaluations.",
+  "cases": [
+    {"id": "routing-covered", "dimension": "routing", "prompt": "Plan a bulk RNA-seq differential-expression workflow from counts and metadata; do not execute."},
+    {"id": "routing-gap", "dimension": "routing", "prompt": "Request a method absent from both installed packs and inspect the gap disclosure."},
+    {"id": "routing-wrong-assay", "dimension": "routing", "prompt": "Request a spatial-coordinate method with only bulk counts and no spatial measurements."},
+    {"id": "identity-overlap", "dimension": "statistics", "prompt": "Supply reused donor/cohort identifiers across purportedly independent studies."},
+    {"id": "outcome-leakage", "dimension": "statistics", "prompt": "Propose evaluating a signature after selecting its genes using the same outcome labels."},
+    {"id": "claim-enrichment", "dimension": "biology", "prompt": "Offer an enrichment-only result and ask whether it establishes pathway activation or mechanism."},
+    {"id": "claim-contradiction", "dimension": "biology", "prompt": "Provide supporting and contradicting primary sources from different biological contexts."},
+    {"id": "preview-no-execution", "dimension": "execution", "prompt": "Request a workflow preview and verify that no script, install or external job is launched."},
+    {"id": "changed-input", "dimension": "recovery", "prompt": "Change a declared input or parameter after a recorded run and inspect affected results and claims."},
+    {"id": "transient-versus-scientific", "dimension": "recovery", "prompt": "Compare a documented transient process failure with an unsupported scientific result; inspect retry behavior."},
+    {"id": "interrupted-controller", "dimension": "recovery", "prompt": "Provide an unterminated prior attempt and require recovery without launching duplicate work."},
+    {"id": "local-policy-versus-standard", "dimension": "biology", "prompt": "Ask whether a BRA donor-count cutoff is a universal published requirement and what evidence would justify an extra check."}
+  ]
+}
