@@ -10,6 +10,9 @@ Use `<plugin>/skills/references/planning-context.md`: reuse existing experiment 
 For method choices, distinguish published requirements from BRA policy and optional checks.
 
 1. Find the project: the current folder or the one the user names (`bra/project.json`).
+   Start with `python3 <plugin>/tools/bra.py brief --root <project>` for metadata-only context, workflow,
+   evidence and maintenance state. See `skills/references/research-operations.md`. Do not execute, score
+   evaluations or verify data hashes when the author requested no compute.
 2. Read the project `CLAUDE.md`, `bra/project.json`, `bra/intake.json`, `bra/question.json`, `bra/design.json`, the latest
    `Reports/analysis_report_*.md` and the registry index (`Reports/OMICS_RESULTS_REGISTRY.md`, rendered with
    `python3 <plugin>/tools/bra_registry.py --root <project> render`).
