@@ -3079,3 +3079,39 @@ def test_operations_maintenance_records_candidates_without_adoption(tmp_path):
     result = record(root, {'updates': [update, update]})
     assert result['recorded_updates'] == 1 and result['adopted_updates'] == 0
     assert plan(root)['last_reviewed_on'] is None
+
+
+def test_experimental_methods_are_separate_and_never_first_choice():
+    shipped = G.load_catalog()
+    expected = {'fissure', 'fulcrum', 'meniscus', 'meridian', 'nomos', 'orrery', 'rheon', 'solstice'}
+    seen = set()
+    for task in G.QUESTION_TYPES:
+        results = BS.suggest({'question_type': task}, list(shipped.values()))
+        assert not any(shipped[e['id']].get('experimental') for e in results['answers'] + results['extensions'])
+        for row in results['experimental']:
+            seen.add(row['id'])
+            assert not row['first_choice'] and row['role'] == 'benchmark'
+            assert row['comparison']['baseline'] and row['comparison']['measure']
+            assert row['experimental'] and task in shipped[row['id']]['question_types']
+    assert expected <= seen
+    for key in expected:
+        module = shipped[key]
+        assert module['status'] == 'full' and module['code_source']['licence'] == 'MIT'
+        assert re.search(r'/blob/[0-9a-f]{40}/README.md$', module['code_source']['url'])
+        assert not G.lint_file(PLUGIN / 'modules' / key / 'example.py', {}).hard
+        assert not BS.entry(dict(module, evidence_level='peer_reviewed'), 'answer', 'check', '')['first_choice']
+
+
+def test_experimental_cli_and_plan_validation(tmp_path):
+    import build_catalog
+    import shutil
+    listing = json.loads(subprocess.check_output([sys.executable, str(TOOLS / 'bra.py'), 'experimental']))
+    assert listing['mode'] == 'benchmark_only'
+    assert all(m['experimental'] for m in listing['methods'])
+    card = tmp_path / 'meridian'
+    shutil.copytree(PLUGIN / 'modules' / 'meridian', card)
+    path = card / 'module.json'
+    entry = json.loads(path.read_text())
+    for bad in ({'comparison': {}}, {'experimental': False}, {'experimental': 'yes'}):
+        path.write_text(json.dumps(dict(entry, **bad)))
+        assert build_catalog.validate_module(card, set())[1]
