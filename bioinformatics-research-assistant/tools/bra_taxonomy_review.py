@@ -142,7 +142,9 @@ def attach_reviews(result, root):
     if not file.is_file():
         return
     try:
-        claims = json.loads(file.read_text(encoding='utf8')).get('claims', [])
+        data = json.loads(file.read_text(encoding='utf8'))
+        claims = data.get('claims', [])
+        decisions = {m['id']: m for m in data.get('memory', [])}
         by_id = {}
         for claim in claims:
             if not claim.get('taxonomy_id') or claim.get('taxonomy_version') != result['version']:
@@ -161,6 +163,17 @@ def attach_reviews(result, root):
         for hit in result['matches']:
             if hit['id'] in by_id:
                 hit['confidence']['project_reviews'] = by_id[hit['id']]
+            matched = []
+            for record in decisions.values():
+                if record.get('taxonomy_id') != hit['id'] or record.get('taxonomy_version') != result['version']:
+                    continue
+                a, b = canonical(record.get('tissue')), canonical(result.get('tissue'))
+                if a and b and ORGANS.get(a, a) != ORGANS.get(b, b):
+                    continue
+                matched.append({k: record[k] for k in ('id', 'text', 'source', 'status', 'frozen', 'tissue', 'kind')
+                                if k in record})
+            if matched:
+                hit['project_memory'] = matched
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
         result['project_review_gap'] = 'Project evidence could not be read. Showing reference guidance only.'
 
@@ -174,6 +187,8 @@ def stopping(result):
         action, reason = 'preserve_source', result.get('gap')
     elif not eligible:
         action, reason = 'preserve_source', 'The named reference is restricted to another site.'
+    elif any(m.get('status') == 'rejected' for h in eligible for m in h.get('project_memory', [])):
+        action, reason = 'preserve_source', 'A prior rejection is recorded. Check its tissue and rationale before reuse.'
     elif any(review['contradictions'] for h in eligible
              for review in h['confidence'].get('project_reviews', [])):
         action, reason = 'qualify_claim', 'A linked project claim has counterevidence. Keep the disagreement visible.'
