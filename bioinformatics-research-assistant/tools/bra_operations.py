@@ -5,10 +5,11 @@ from pathlib import Path
 
 from bra_records import archive_then_save, load, locked, project
 
-COMMANDS = ('workflow', 'evidence', 'robustness', 'provenance', 'validation', 'maintenance', 'brief', 'memory', 'knowledge')
+COMMANDS = ('workflow', 'evidence', 'robustness', 'provenance', 'validation', 'maintenance', 'brief', 'memory', 'knowledge', 'discovery')
 
 
 def brief(root):
+    from bra_discovery import status as discovery_status
     from bra_memory import recall
     from bra_context import context
     from bra_workflow import status
@@ -22,7 +23,7 @@ def brief(root):
                                       'changed_sources': experiment['changed_sources'],
                                       'missing_records': experiment['missing_records']},
             'workflow': workflow, 'claims': claims['claims'], 'maintenance': plan(root),
-            'memory': recall(root),
+            'memory': recall(root), 'discovery': discovery_status(root),
             'next_action': 'Resolve only uncertainty relevant to the approved question. No command in this brief executes analysis.',
             'readiness': 'Scientific reliability is not inferred from completed paperwork or successful processes.'}
 
@@ -61,6 +62,8 @@ def main(args):
     maintenance.add_argument('--before', type=Path)
     maintenance.add_argument('--after', type=Path)
     summary = subs.add_parser('brief')
+    discovery = subs.add_parser('discovery', help='Read discovery and reconciliation status only')
+    discovery.add_argument('--root', type=Path, required=True)
     summary.add_argument('--root', type=Path, required=True)
     memory = subs.add_parser('memory')
     memory.add_argument('--root', type=Path, required=True)
@@ -138,6 +141,9 @@ def main(args):
                 if a.save:
                     with locked(project(a.root), 'validation'):
                         archive_then_save(project(a.root), 'bra/validation-summary.json', output)
+        elif a.command == 'discovery':
+            from bra_discovery import status
+            output = status(a.root)
         elif a.command == 'memory':
             from bra_memory import recall
             output = recall(a.root)
