@@ -1129,6 +1129,51 @@ def check_receipt(root: Path, script: str) -> tuple[dict | None, str]:
     return r, ""
 
 
+def receipt_for_output(root: Path, script: str, source: str | None) -> tuple[dict | None, str]:
+    """The successful run of `script` that wrote `source` as it is now, or None and the plain reason why not.
+
+    Rule (author directive 2026-12-15, "do it"; BRA-L005): a registered number must come from a file that a
+    successful run of the current script wrote, and the file must be unchanged since that run. The run need not
+    be the script's latest one: a script run once per lineage or per check keeps one receipt per run, and each
+    receipt still proves its own files. Unchanged means the same size and mtime as recorded, or the same SHA-256.
+    Other files of that run may change later; only the source file is checked. With no source file under
+    results/ or Reports/, this falls back to check_receipt (the latest run)."""
+    rel = script_rel(root, script)
+    src = script_rel(root, source) if source else ""
+    if not src or src.split("/")[0] not in OUTPUT_DIRS:
+        return check_receipt(root, script)
+    hint = f"run: bra_registry.py --root {root} run {rel}"
+    sp = root / rel
+    mine = [r for r in load_receipts(root) if r.get("script") == rel]
+    if not mine or not sp.is_file():
+        return None, f"{rel} has no run receipt: this script has not run successfully since it last changed; {hint}"
+    ok = [r for r in mine if r.get("exit_status") == 0]
+    if not ok:
+        r = mine[-1]
+        return None, f"the last run of {rel} failed (exit {r.get('exit_status')}, receipt {r['id']}); fix it, then {hint}"
+    cur = sha256(sp)
+    same = [r for r in ok if r.get("script_sha256") == cur]
+    if not same:
+        return None, (f"{rel} changed after receipt {ok[-1]['id']}: this script has not run successfully since it "
+                      f"last changed; {hint}")
+    op = root / src
+    wrote = [(r, o) for r in reversed(same) for o in (r.get("outputs") or []) if o.get("path") == src]
+    if not wrote:
+        return None, (f"{src} was not written by any successful run of the current {rel}; a result's source file "
+                      f"must come from a registered run; {hint}")
+    if not op.is_file():
+        return None, f"output {src} of receipt {wrote[0][0]['id']} is gone; {hint}"
+    st = op.stat()
+    digest = None
+    for r, o in wrote:
+        if (st.st_size, st.st_mtime_ns) == (o.get("size"), o.get("mtime_ns")):
+            return r, ""
+        digest = digest or sha256(op)
+        if digest == o.get("sha256"):
+            return r, ""
+    return None, f"output {src} changed after the run (receipt {wrote[0][0]['id']}); {hint}"
+
+
 # ----------------------------------------------------------------------------------------------- feature freeze
 # Survival stage (author directive A1 of 2026-12-02; Astra review C). Before any script reads an outcome column,
 # the omics feature is frozen in bra/feature_freeze.json. `bra_gate.py freeze` stamps the SHA-256 of the feature
@@ -1818,10 +1863,11 @@ def check_report(root: Path, report: Path) -> Findings:
             lf = lint_file(sp, design)
             for x in lf.hard:
                 F.h("R5", f"registry key {key} comes from a script that fails lint: {x}")
-            if script not in receipt_problem:
-                receipt_problem[script] = check_receipt(root, script)[1]
-            if receipt_problem[script]:
-                F.h("R8", f"registry key {key}: {receipt_problem[script]}")
+            rkey = (script, cur.get("source_file") or "")
+            if rkey not in receipt_problem:
+                receipt_problem[rkey] = receipt_for_output(root, script, cur.get("source_file"))[1]
+            if receipt_problem[rkey]:
+                F.h("R8", f"registry key {key}: {receipt_problem[rkey]}")
             if cur.get("p") not in (None, "") and not key.endswith(".q") and f"{key}.q" not in results \
                     and not (design or {}).get("multiple_testing") == "none_single_test":
                 F.h("R6", f"registry key {key}: has a p-value but no sibling key {key}.q holding its BH-FDR q (L032)")
