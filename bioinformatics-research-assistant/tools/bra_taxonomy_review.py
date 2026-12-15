@@ -143,20 +143,23 @@ def attach_reviews(result, root):
         return
     try:
         data = json.loads(file.read_text(encoding='utf8'))
+        from bra_maintenance import affected_sources
+        alerts = affected_sources(Path(root), data)
         claims = data.get('claims', [])
         decisions = {m['id']: m for m in data.get('memory', [])}
         by_id = {}
         for claim in claims:
             if not claim.get('taxonomy_id') or claim.get('taxonomy_version') != result['version']:
                 continue
-            if claim.get('tissue') and result.get('tissue'):
-                a, b = canonical(claim['tissue']), canonical(result['tissue'])
+            if claim.get('tissue'):
+                a, b = canonical(claim['tissue']), canonical(result.get('tissue'))
                 if ORGANS.get(a, a) != ORGANS.get(b, b):
                     continue
             dimensions = claim.get('confidence', {})
             recorded = {k: dimensions[k] for k in ('assignment', 'reproducibility', 'biology')
                         if k in dimensions and claim.get('result_ids')}
             by_id.setdefault(claim['taxonomy_id'], []).append({
+                'source_alerts': sorted(alerts.intersection(claim.get('support', []) + claim.get('contradictions', []))),
                 'claim': claim['id'], 'recorded_only': recorded, 'results': claim.get('result_ids', []),
                 'contradictions': claim.get('contradictions', []), 'ceiling': claim.get('ceiling'),
                 'tissue': claim.get('tissue')})
@@ -168,10 +171,12 @@ def attach_reviews(result, root):
                 if record.get('taxonomy_id') != hit['id'] or record.get('taxonomy_version') != result['version']:
                     continue
                 a, b = canonical(record.get('tissue')), canonical(result.get('tissue'))
-                if a and b and ORGANS.get(a, a) != ORGANS.get(b, b):
+                if a and ORGANS.get(a, a) != ORGANS.get(b, b):
                     continue
                 matched.append({k: record[k] for k in ('id', 'text', 'source', 'status', 'frozen', 'tissue', 'kind')
                                 if k in record})
+                matched[-1]['source_alerts'] = sorted(alerts.intersection(
+                    [record['source']] + record.get('support', []) + record.get('contradictions', [])))
             if matched:
                 hit['project_memory'] = matched
     except (OSError, ValueError, KeyError, TypeError, AttributeError):
@@ -192,6 +197,9 @@ def stopping(result):
     elif any(review['contradictions'] for h in eligible
              for review in h['confidence'].get('project_reviews', [])):
         action, reason = 'qualify_claim', 'A linked project claim has counterevidence. Keep the disagreement visible.'
+    elif any(row.get('source_alerts') for h in eligible
+             for row in h.get('project_memory', []) + h['confidence'].get('project_reviews', [])):
+        action, reason = 'qualify_claim', 'A linked project source has an open alert. Review it before reuse.'
     elif result['status'] == 'record_found':
         action, reason = 'stop_at_record', 'The ID resolves the reference question only.'
     elif len(eligible) > 1:
