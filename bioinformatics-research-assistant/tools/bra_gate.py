@@ -656,7 +656,15 @@ def _contrast_rows(table: Path, F: Findings) -> tuple[list[dict], list[str]]:
         with open(table, newline="", encoding="utf-8-sig") as f:
             reader = csv.DictReader(f)
             cols = [c.strip() for c in (reader.fieldnames or [])]
-            rows = [{(k or "").strip(): (v or "").strip() for k, v in r.items()} for r in reader]
+            if len(set(cols)) != len(cols) or not all(cols):
+                F.h("C0", "empty or duplicate column name in the contrast table")
+                return [], []
+            rows = []
+            for r in reader:
+                if None in r or None in r.values():
+                    F.h("C0", f"line {reader.line_num}: row width differs from header")
+                    return [], []
+                rows.append({k.strip(): v.strip() for k, v in r.items()})
     except (OSError, csv.Error, UnicodeDecodeError) as exc:
         F.h("C0", f"cannot read {table.name}: {exc}")
         return [], []
@@ -672,17 +680,57 @@ def _contrast_rows(table: Path, F: Findings) -> tuple[list[dict], list[str]]:
     for i, r in enumerate(rows, 2):
         for t in targets:
             try:
-                n = float(r.get(t) or 0)
-                if n < 0 or n != int(n):
+                if not re.fullmatch(r"[0-9]+(?:[.]0+)?", r[t]):
                     raise ValueError
-                r[t] = int(n)
+                count = int(r[t].split(".")[0])
+                if count > 2**63 - 1:
+                    raise ValueError
+                r[t] = count
             except ValueError:
-                F.h("C0", f"line {i}: {t} = '{r.get(t)}' is not a whole number of cells")
+                F.h("C0", f"line {i}: {t} = '{r.get(t)}' must be a nonnegative whole cell count within signed 64-bit range")
                 r[t] = 0
         for need in ("sample", "patient", "group"):
             if need in cols and not r.get(need):
                 F.h("C0", f"line {i}: {need} is empty")
     return rows, targets
+
+
+def _study_support(rows, target, groups, eligible_pairs, minimum, F):
+    """Screen connectivity for group + study after target filtering, not arbitrary model rank."""
+    counts = {}
+    for row in rows:
+        if not row.get(target) or (eligible_pairs is not None and row.get("pair_id") not in eligible_pairs):
+            continue
+        counts.setdefault(row["study"], {}).setdefault(row["group"], set()).add(row["patient"])
+    patients = {s: {g: len(arms.get(g, ())) for g in groups} for s, arms in sorted(counts.items())}
+    # Groups observed in the same study are connected. A path permits indirect comparison
+    # under an additive study model. No path means at least one group contrast is aliased.
+    components = [{g} for g in groups]
+    supported = {g: 0 for g in groups}
+    mixed = []
+    for study, arms in counts.items():
+        if len(arms) < 2:
+            continue
+        mixed.append(study)
+        for group, ids in arms.items():
+            supported[group] += len(ids)
+        overlap = [c for c in components if not c.isdisjoint(arms)]
+        components = [c for c in components if c.isdisjoint(arms)] + [set().union(*overlap)]
+    if len(components) > 1:
+        F.h("C3", f"{target}: disconnected groups after filtering. Study-adjusted comparison "
+            "across components is not estimable. Restrict the contrast to supported groups.")
+    elif len(groups) > 1:
+        if len(mixed) == 1:
+            F.w("C3", f"{target}: only one study supports within-study comparisons. "
+                "Do not claim independent replication.")
+        if len(mixed) < len(counts) or any(len(arms) < len(groups) for arms in counts.values()):
+            F.w("C3", f"{target}: partial study overlap. Check direct support for each comparison "
+                "and sensitivity to removing each study.")
+        if min(supported.values()) < minimum:
+            F.w("C3", f"{target}: fewer than {minimum} patients in at least one arm in studies "
+                "with within-study comparisons. Review the effective sample size.")
+    return {"patients": patients, "components": sorted(sorted(c) for c in components),
+            "mixed_studies": sorted(mixed), "patients_in_mixed_studies": supported}
 
 
 def contrast_findings(rows: list[dict], targets: list[str], design: dict) -> tuple[Findings, dict]:
@@ -694,15 +742,15 @@ def contrast_findings(rows: list[dict], targets: list[str], design: dict) -> tup
     declared = [str(g) for g in comp.get("groups") or [] if g != ""]
     in_table = sorted({r["group"] for r in rows if r.get("group")})
     groups = declared or in_table
-    rows = [r for r in rows if r.get("group") in groups]
-    unit = design.get("unit_of_analysis") or "patient"
-
-    if any(r.get("study") for r in rows):
-        if not all(r.get("study") for r in rows):
-            F.h("C0", "study must be present on every row when supplied")
-        rows = [dict(r, patient=json.dumps([r.get("study"), r["patient"]]),
-                     pair_id=json.dumps([r.get("study"), r["pair_id"]]) if r.get("pair_id") else "")
-                for r in rows]
+    if len(set(groups)) != len(groups) or len(groups) < 2:
+        F.h("C0", "contrast requires at least two distinct groups without duplicate labels")
+        return F, {}
+    if "complete_pairs" in groups:
+        F.h("C0", "group label 'complete_pairs' is reserved for the paired summary")
+        return F, {}
+    if any("study" in r for r in rows) and not all(r.get("study") for r in rows):
+        F.h("C0", "study must be present on every row when supplied")
+        return F, {}
     seen_samples = set()
     for row in rows:
         sample = row.get("sample")
@@ -714,6 +762,23 @@ def contrast_findings(rows: list[dict], targets: list[str], design: dict) -> tup
                       "Use one row per sample and distinct IDs for distinct captures.")
             return F, {}
         seen_samples.add(key)
+    if declared and set(in_table) - set(declared):
+        F.w("C0", f"excluding undeclared groups: {sorted(set(in_table) - set(declared))}")
+    rows = [r for r in rows if r.get("group") in groups]
+    unit = design.get("unit_of_analysis") or "patient"
+
+    studies = {r.get("study") for r in rows if r.get("study")}
+    if studies:
+        if len(studies) > 1:
+            local_ids = {}
+            for r in rows:
+                local_ids.setdefault(r["patient"], set()).add(r["study"])
+            reused = sum(len(ids) > 1 for ids in local_ids.values())
+            F.w("C2", f"{reused} patient IDs recur across studies. Verify cohort independence "
+                "against a source crosswalk even if no IDs match.")
+        rows = [dict(r, patient=json.dumps([r.get("study"), r["patient"]]),
+                     pair_id=json.dumps([r.get("study"), r["pair_id"]]) if r.get("pair_id") else "")
+                for r in rows]
     # C5 patients per arm, whatever the cell type
     for g in groups:
         n = len({r["patient"] for r in rows if r["group"] == g and r.get("patient")})
@@ -724,6 +789,14 @@ def contrast_findings(rows: list[dict], targets: list[str], design: dict) -> tup
 
     # C2 a declared pair lost one member (the sample itself is gone)
     paired = bool(design.get("paired"))
+    if not paired:
+        patient_arms = {}
+        for row in rows:
+            patient_arms.setdefault(row["patient"], set()).add(row["group"])
+        shared = sum(len(arms) > 1 for arms in patient_arms.values())
+        if shared:
+            F.h("C2", f"{shared} patients contribute to multiple arms in an unpaired comparison. "
+                "Review patient identity and use an approved paired or repeated-measures design.")
     pairs: dict[str, list[dict]] = {}
     for r in rows:
         if r.get("pair_id"):
@@ -762,7 +835,7 @@ def contrast_findings(rows: list[dict], targets: list[str], design: dict) -> tup
             if r.get(fac):
                 levels.setdefault(r[fac], set()).add(r["group"])
         # one level per patient or per sample is the replicate itself, not a shared factor
-        if len(groups) < 2 or len(levels) < 2 or (fac != "study" and len(levels) >= n_pat) or fac == comp.get("variable"):
+        if len(groups) < 2 or len(levels) < 2 or (fac != "study" and len(levels) >= n_pat) or (fac != "study" and fac == comp.get("variable")):
             continue
         if all(len(gs) == 1 for gs in levels.values()):
             msg = (f"{fac} perfectly separates the groups ({', '.join(f'{k}: {sorted(v)[0]}' for k, v in sorted(levels.items()))}); "
@@ -774,6 +847,7 @@ def contrast_findings(rows: list[dict], targets: list[str], design: dict) -> tup
 
     # C1, C4 per target cell type
     summary: dict[str, dict] = {}
+    support = {}
     for t in targets:
         summary[t] = {}
         for g in groups:
@@ -795,6 +869,7 @@ def contrast_findings(rows: list[dict], targets: list[str], design: dict) -> tup
             if len(with_cells) >= 2 and share > 0.5:
                 F.w("C4", f"{t}: patient {top[0]} gives {top[1]} of {total} cells ({share:.0%}) in group '{g}'; "
                           "show the result without this patient (L030)")
+        complete_ids = set()
         if pairs:
             complete = 0
             for pid, members in sorted(pairs.items()):
@@ -807,10 +882,14 @@ def contrast_findings(rows: list[dict], targets: list[str], design: dict) -> tup
                               "test for this cell type")
                 else:
                     complete += 1
+                    complete_ids.add(pid)
             summary[t]["complete_pairs"] = complete
             if paired and complete < mp:
                 F.h("C2", f"{t}: {complete} complete pair(s) after QC, fewer than the design's minimum of {mp}")
-    return F, {"groups": groups, "min_patients_per_group": mp, "targets": summary}
+        if len(studies) > 1:
+            support[t] = _study_support(rows, t, groups, complete_ids if paired else None, mp, F)
+    return F, {"groups": groups, "min_patients_per_group": mp, "targets": summary,
+               "study_support": support}
 
 
 def cmd_contrast(a) -> int:
@@ -833,7 +912,7 @@ def cmd_contrast(a) -> int:
         rel = str(table.resolve().relative_to(root))
     except ValueError:
         rel = str(table.resolve())
-    rec = {"contrast_schema": 3, "table": rel, "table_sha256": sha256(table), "design_sha256": sha256(root / "bra/design.json"),
+    rec = {"contrast_schema": 4, "table": rel, "table_sha256": sha256(table), "design_sha256": sha256(root / "bra/design.json"),
            "date": today(), **summary, "hard": F.hard, "warn": F.warn}
     (root / CONTRAST_FILE).write_text(json.dumps(rec, indent=1) + "\n")
     return F.emit("contrast", a.json)
@@ -847,7 +926,7 @@ def check_contrast(root: Path) -> Findings:
         F.h("C0", f"{CONTRAST_FILE} is missing: after QC run `bra_gate.py contrast --root <project> <table.csv>` "
                   "before any inferential script")
         return F
-    if rec.get("contrast_schema") != 3:
+    if rec.get("contrast_schema") != 4:
         F.h("C0", "recheck the contrast with study, patient and sample identity checks")
     F.hard += [str(x) for x in rec.get("hard") or []]
     F.warn += [str(x) for x in rec.get("warn") or []]
@@ -1051,6 +1130,22 @@ def load_catalog(catalog: Path | None = None) -> dict:
     return {str(m.get("id")): m for m in doc.get("modules") or [] if isinstance(m, dict)}
 
 
+def unavailable_inputs(root: Path, modules: list[dict]) -> list[str]:
+    """An absent file provides no negative evidence. A broken declaration is an error."""
+    path = root / "bra/unavailable_inputs.json"
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return []
+    if not path.is_file():
+        raise ValueError(f"{path} must be a readable file")
+    unavailable = json.loads(path.read_text(encoding="utf-8"))
+    tokens = {t for m in modules for t in m.get("input_contract") or []}
+    if not isinstance(unavailable, list) or any(not isinstance(t, str) or t not in tokens for t in unavailable):
+        raise ValueError(f"{path} must list exact input contract names from this catalog")
+    return unavailable
+
+
 def check_methods(root: Path, ids: list[str], catalog: Path | None = None) -> tuple[Findings, list[dict]]:
     """M1: a method whose input contract needs a fact the inspection lacks is blocked. Only that method: each id
     gets its own verdict, and a method that needs nothing the inspection covers passes."""
@@ -1058,6 +1153,11 @@ def check_methods(root: Path, ids: list[str], catalog: Path | None = None) -> tu
     mods = load_catalog(catalog)
     if not mods:
         F.h("M0", f"the methods catalog could not be read ({catalog or CATALOG})")
+        return F, []
+    try:
+        unavailable = set(unavailable_inputs(root, list(mods.values())))
+    except (ValueError, OSError) as exc:
+        F.h("M1", f"cannot validate bra/unavailable_inputs.json: {exc}")
         return F, []
     doc = load(root, INSPECTION_FILE) or {}
     inputs = [e for e in doc.get("inputs") or [] if isinstance(e, dict)]
@@ -1069,6 +1169,14 @@ def check_methods(root: Path, ids: list[str], catalog: Path | None = None) -> tu
             out.append({"id": mid, "status": "unknown_method"})
             continue
         r = method_input_check(mods[mid], inputs, intake)
+        denied = unavailable.intersection(mods[mid].get("input_contract") or [])
+        if denied:
+            r["status"] = "blocked"
+            r["missing"] = [x for x in r["missing"] if x["contract"] not in denied]
+            for name in sorted(denied):
+                r["missing"].append({"contract": name, "state": "absent",
+                                     "reason": "listed in bra/unavailable_inputs.json",
+                                     "alternative": "choose a method supported by available inputs"})
         out.append(r)
         if r["not_checked"]:
             F.w("M2", f"method '{mid}': verify unchecked inputs before selection: {', '.join(r['not_checked'])}")
@@ -1137,7 +1245,14 @@ def load_receipts(root: Path) -> list[dict]:
             continue
         if isinstance(r, dict) and r.get("id") and r.get("script"):
             out.append(r)
-    return sorted(out, key=lambda r: (str(r.get("end_utc") or ""), str(r["id"])))
+    def run_order(r):
+        # Same-second reruns get numeric suffixes. Lexical sorting puts -10 before -9.
+        rid = str(r["id"])
+        base, _, suffix = rid.rpartition("-")
+        if base.endswith("Z") and suffix.isascii() and suffix.isdigit():
+            return str(r.get("end_utc") or ""), base, len(suffix), suffix
+        return str(r.get("end_utc") or ""), rid, 0, ""
+    return sorted(out, key=run_order)
 
 
 def check_receipt(root: Path, script: str) -> tuple[dict | None, str]:
@@ -1161,8 +1276,7 @@ def check_receipt(root: Path, script: str) -> tuple[dict | None, str]:
         op = root / str(o.get("path") or "")
         if not op.is_file():
             return None, f"output {o.get('path')} of receipt {r['id']} is gone; {hint}"
-        st = op.stat()
-        if (st.st_size, st.st_mtime_ns) != (o.get("size"), o.get("mtime_ns")) and sha256(op) != o.get("sha256"):
+        if sha256(op) != o.get("sha256"):
             return None, f"output {o.get('path')} changed after the run (receipt {r['id']}); {hint}"
     return r, ""
 
