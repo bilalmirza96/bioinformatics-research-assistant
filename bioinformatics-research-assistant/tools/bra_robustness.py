@@ -1,5 +1,6 @@
 """Targeted robustness suggestions, selected by recorded uncertainty rather than a universal checklist."""
 from bra_records import archive_then_save, load, project
+from bra_taxonomy_review import check_priority
 
 
 OPTIONS = {
@@ -40,14 +41,17 @@ def plan(root, claim_id=None, save_plan=False):
                                 'action': 'Name the decision this uncertainty could change before adding a check'})
                 continue
             question, action = OPTIONS[item['kind']]
+            priority, selected = check_priority(item)
             choices.append({'kind': item['kind'], 'question': question, 'proposed_check': action,
                             'reason': item.get('reason', ''), 'decision_changed': item.get('decision_changed'),
-                            'selected': bool(item.get('decision_changed')),
+                            'priority': priority, 'basis_source': item.get('basis_source'),
+                            'selected': selected,
                             'basis': 'BRA_optional_sensitivity_suggestion',
-                            'status': 'planned_not_run',
+                            'status': 'planned_not_run' if selected else 'deferred' if priority == 'beyond_standard' else 'skip',
                             'stop_when': 'The stated uncertainty no longer changes the intended conclusion or the finding is appropriately qualified.'})
         result.append({'claim': claim['id'], 'checks': choices,
-                       'action': 'No additional checks are automatically required.' if not choices else 'Select the smallest informative check before execution; retain unfavorable results.'})
+                       'action': 'Select the smallest informative check and retain unfavorable results.'
+                       if any(c.get('selected') for c in choices) else 'Stop with the qualified claim. No additional check selected.'})
     output = {'schema': 1, 'claims': result, 'execution': False,
               'policy': 'These suggestions are not universal published requirements. Existing approved design obligations remain separate.'}
     if save_plan:
