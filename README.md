@@ -21,6 +21,23 @@ python3 bioinformatics-research-assistant/tools/bra.py next --root /path/to/proj
 
 The core uses files and Python. Claude and Codex manifests are optional adapters. Host guards, external packs, analysis packages and the CRA registry have separate requirements. Check availability before running. [Review and validation plan](docs/reviews/2026-12-14-portable.md).
 
+## Planning tools in 0.5.0
+
+BRA reuses existing project records as persistent experiment context, retrieves skills from full text with
+synonyms, and explains method eligibility without adding an approval stage. The assistant maintains the
+context so the author does not fill another form.
+
+```sh
+python3 bioinformatics-research-assistant/tools/bra.py context --root /path/to/project --sync
+python3 bioinformatics-research-assistant/tools/bra.py search "differential gene expression"
+python3 bioinformatics-research-assistant/tools/bra.py eligibility pseudobulk_deseq2_edger --root /path/to/project
+```
+
+Eligibility separates published requirements from BRA-specific thresholds and unreviewed assumptions.
+Initial evidence curation covers three pseudobulk-DE criteria; other methods remain explicitly unreviewed.
+These are planning tools, not execution approval or scientific validation. See
+[planning context and proportional standards](bioinformatics-research-assistant/skills/references/planning-context.md).
+
 ## Curated sources in 0.4.0
 
 Point BRA_BIOSKILLS_ROOT at [GPTomics/bioSkills](https://github.com/GPTomics/bioSkills) and BRA_KDENSE_ROOT at [K-Dense](https://github.com/K-Dense-AI/scientific-agent-skills). Both repository roots and flat installed skill folders work. Doctor compares SKILL.md hashes against 738 pins. The [decision guide](bioinformatics-research-assistant/skills/references/decision-guide.md) explains confidence and the [16 profiles](bioinformatics-research-assistant/skills/references/curation.json) give methods, required inputs, comparators and failure conditions. A profile is a research aid. It does not install software or certify an entire skill.
