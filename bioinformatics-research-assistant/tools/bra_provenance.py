@@ -33,6 +33,13 @@ def graph(root, verify=False):
         for item in receipt.get('outputs', []):
             edges.add((run, artifact(item['path'], item.get('sha256'))))
     state = load(root / 'bra/automation-state.json')
+    from bra_incremental import dependencies
+    workflow = load(root / 'bra/workflow.json')
+    if workflow and digest(workflow) == state.get('workflow_sha256'):
+        for child, parents in dependencies(workflow).items():
+            for parent in parents:
+                if child in state.get('completed', {}) and parent in state['completed']:
+                    edges.add(('workflow:' + parent, 'workflow:' + child))
     for node_id, record in state.get('completed', {}).items():
         run = add('workflow:' + node_id, 'workflow_node', fingerprint=record.get('fingerprint'))
         for name, sha in record.get('input_hashes', {}).items():
@@ -57,9 +64,14 @@ def graph(root, verify=False):
                   study=source.get('study'), evidence_type=source.get('evidence_type'))
         if source.get('local_path'):
             edges.add((artifact(source['local_path'], source.get('sha256')), sid))
+        if source.get('pmid'):
+            edges.add((add('pmid:' + str(source['pmid']), 'publication'), sid))
     for claim in evidence.get('claims', []):
         cid = add('claim:' + claim['id'], 'claim', observation=claim.get('observation'),
                   interpretation=claim.get('interpretation'), ceiling=claim.get('ceiling'))
+        if claim.get('taxonomy_id') and claim.get('taxonomy_version'):
+            ref = f"taxonomy:{claim['taxonomy_version']}:{claim['taxonomy_id']}"
+            edges.add((add(ref, 'taxonomy_state'), cid))
         for key in claim.get('result_ids', []):
             rid = 'result:' + key
             if rid not in nodes:
@@ -89,13 +101,17 @@ def graph(root, verify=False):
 
 def impact(root, changed):
     data = graph(root)
-    seeds = {x if x.startswith(('file:', 'result:', 'evidence:', 'run:', 'claim:', 'workflow:')) else 'file:' + x for x in changed}
-    affected = set(seeds)
-    while True:
-        extra = {e['to'] for e in data['edges'] if e['from'] in affected} - affected
-        if not extra:
-            break
-        affected.update(extra)
+    seeds = {x if x.startswith(('file:', 'result:', 'evidence:', 'run:', 'claim:', 'workflow:',
+                                'pmid:', 'taxonomy:')) else 'file:' + x for x in changed}
+    children = {}
+    for edge in data['edges']:
+        children.setdefault(edge['from'], set()).add(edge['to'])
+    affected, pending = set(seeds), list(seeds)
+    while pending:
+        for child in children.get(pending.pop(), ()):
+            if child not in affected:
+                affected.add(child)
+                pending.append(child)
     known = {n['id'] for n in data['nodes']}
     return {'changed': sorted(seeds), 'affected': sorted(affected & known), 'untracked': sorted(seeds - known),
             'claims_to_reconsider': sorted(x for x in affected if x.startswith('claim:')),
