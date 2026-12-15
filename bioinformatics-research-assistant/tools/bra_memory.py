@@ -59,8 +59,8 @@ def recall(root, evidence=None):
             'affected_memory': [r['id'] for r in current.values() if r['source'] in changed | flagged
                                 or changed.intersection(r.get('support', []))],
             'decisions': [{k: c[k] for k in ('id', 'status', 'decision', 'alternatives', 'taxonomy_id',
-                                             'taxonomy_version', 'tissue', 'ceiling') if k in c}
-                          for c in claims if c.get('decision') or c.get('taxonomy_id')],
+                                             'taxonomy_version', 'tissue', 'ceiling', 'discovery_run', 'local_id') if k in c}
+                          for c in claims if c.get('decision') or c.get('taxonomy_id') or c.get('discovery_run')],
             'reconsider': [c['id'] for c in claims if c.get('contradictions') or changed.intersection(c.get('support', []))],
             'limits': 'Local history only. A process exit records execution, never scientific validity or authorization.'}
 
@@ -128,6 +128,11 @@ def graph(root, source=None, focus=None, tissue=None):
         if kind == 'memory':
             link(cid, 'recorded_from', node('evidence' if row['source'] in sources else 'record', row['source']))
         context(cid, row)
+        if row.get('discovery_run') and row.get('local_id'):
+            local = node('discovery', f"{row['discovery_run']}:{row['local_id']}")
+            link(cid, 'observed_in', local)
+            if key in selected and row.get('taxonomy_version') == version:
+                link(local, 'compared_with', node('state', key))
         if key:
             if key in selected and row.get('taxonomy_version') == version:
                 link(cid, 'references', node('state', key))
