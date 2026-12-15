@@ -50,8 +50,8 @@ Short names can match unrelated passages. Missing matches can reflect partial te
 Consult the original figure or supplement for consequential distinctions. Alias citations, individual genes,
 ontology currency, regulatory activity and independent replication remain incompletely reviewed.
 
-Use `bra.py taxonomy "RTM_Int"` for a read-only lookup. The external catalog supplies matches.
-The cards remain readable offline without it. A version mismatch requires reconciliation before automatic reuse.
+Use `bra.py taxonomy "RTM_Int"` for a local lookup. An explicit catalog takes precedence over
+`BRA_TAXONOMY_JSON`, followed by the bundled catalog. Give edited editions distinct versions.
 When a catalog changes, compare IDs, definitions, source labels and panels. Carry forward notes only after
 checking affected mappings. Keep paper notes in the register and record corrections separately.
 
