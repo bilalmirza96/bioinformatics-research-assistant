@@ -46,12 +46,15 @@ def plan(root, claim_id=None, save_plan=False):
                             'reason': item.get('reason', ''), 'decision_changed': item.get('decision_changed'),
                             'priority': priority, 'basis_source': item.get('basis_source'),
                             'selected': selected,
-                            'basis': 'BRA_optional_sensitivity_suggestion',
+                            'basis': 'cited_basis' if priority in ('essential', 'standard') else 'BRA_optional_sensitivity_suggestion',
                             'status': 'planned_not_run' if selected else 'deferred' if priority == 'beyond_standard' else 'skip',
                             'stop_when': 'The stated uncertainty no longer changes the intended conclusion or the finding is appropriately qualified.'})
         result.append({'claim': claim['id'], 'checks': choices,
                        'action': 'Select the smallest informative check and retain unfavorable results.'
-                       if any(c.get('selected') for c in choices) else 'Stop with the qualified claim. No additional check selected.'})
+                       if any(c.get('selected') for c in choices) else
+                       'Clarify only uncertainties that could change the decision.'
+                       if any(c['status'] == 'needs_specific_question' for c in choices) else
+                       'Stop with the qualified claim. No additional check selected.'})
     output = {'schema': 1, 'claims': result, 'execution': False,
               'policy': 'These suggestions are not universal published requirements. Existing approved design obligations remain separate.'}
     if save_plan:
