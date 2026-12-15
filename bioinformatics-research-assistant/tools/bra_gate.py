@@ -34,7 +34,7 @@ Why each check exists (lessons ported from CRA, ids kept):
   S3     L032 BH-FDR on every batch of p-values
   S4     L031 bootstrap CI on every AUROC
   S5     L029 / rules/clinical-data.md: paired designs need paired tests
-  S6     L059 / L107 cell states (myeloid included) only through the cell taxonomy module, never single genes or M1/M2
+  S6     L059 / L107 independent discovery first, taxonomy for reference scoring, never single genes or M1/M2
   S7     L061 GENIE: an off-panel gene is not-tested, not wild-type
   S8-S11 external review 2026-11-29 (Gemini audit kit), kept where the packs agree: S8 scVI-family models need
          raw counts (scvi-tools skill); S9 cell-level DE on the design comparison when the design says pseudobulk
@@ -1547,9 +1547,13 @@ def lint_file(path: Path, design: dict | None) -> Findings:
 
     # S6 myeloid states
     if M1M2.search(code):
-        hit("S6", "M1/M2 labels; cell states come from templates/cell-taxonomy (L059, 2026-12-08)")
+        hit("S6", "Avoid binary M1/M2 assignments. Preserve the observed programme (L059).")
+    discovery = re.search(r"\bbra_independent\b|\bbra_discovery\.freeze\s*\(", code)
+    if discovery and TAX.search(code):
+        hit("S6", "Separate discovery from taxonomy scoring to preserve independence", warn=True)
     if MYELOID.search(code) and re.search(r"(state|subtype|polariz|annotat)", code, re.I) and not TAX.search(code):
-        hit("S6", "myeloid state work without the cell taxonomy module (L059, L107)", warn=True)
+        if not discovery and not re.search(r"\bbra_discovery\.reconcile\s*\(", code):
+            hit("S6", "Keep discovery IDs neutral. Use the taxonomy scorer for reference scores only.", warn=True)
 
     # S7 GENIE panel coverage
     if GENIE.search(code) and not PANEL.search(code):
