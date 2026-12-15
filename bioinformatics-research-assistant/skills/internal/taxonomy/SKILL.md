@@ -28,7 +28,7 @@ local state and transient programmes in separate fields. A request to discuss a 
 2. Reuse species, tissue, assay, disease and sample provenance from existing records. Look up the ID or
    original name with `python3 <plugin>/tools/bra.py taxonomy "MYL.RTM.perivascular_interstitial"`.
    Use the project's pinned JSON via --catalog or BRA_TAXONOMY_JSON when available. Otherwise the command
-   reads the author's shared functional_taxonomy.json. Report the returned version. This catalog covers
+   reads the [BRA scoring dictionary](references/functional_taxonomy.json). Report the returned version. This catalog covers
    non-malignant TME states. Preserve out-of-scope labels and report gaps. Never import the scorer for lookup.
 3. Read the matched fields. Only record_found identifies one catalog ID. A single alias remains a candidate.
    For ambiguous names show the competing definitions. For unavailable or gap explain what is missing.
@@ -46,11 +46,15 @@ local state and transient programmes in separate fields. A request to discuss a 
    stays labelled. See [the myeloid example](references/myeloid.md). A real citation alone cannot verify a mapping.
 6. Review the actual assignment separately. Compare positive and conflicting evidence with the closest
    alternative, assay coverage and plausible technical artifacts. Unmeasured genes are unknown.
-   For state calls use the existing cell_taxonomy.py and matching catalog under S6. The TAM table serves
+   For authorized state calls use the existing cell_taxonomy.py under S6. Before scoring call
+   `CT.load(result["catalog_path"])` with the same successful lookup and record CT.VERSION.
+   The module's implicit default may be an older shared copy. The TAM table serves
    as a crosswalk. The three-gene minimum and E grades are local policy. Passing them cannot establish
    identity. Keep M1/M2 only as source wording. Expression alone cannot prove origin, location or function.
    Preserve group_only, mixed or unresolved results. Do not force a subtype or turn shared activity into lineage.
 
+Use the [trust ladder](references/scoring.md) separately for identity, state and any functional claim.
+Show material conflicts, unresolved genes and candidate-only aliases. No evidence tier assigns a cell.
 Return a short decision with original label, supported identity and CL mapping, proposed state and version,
 relation, strongest alternative, evidence location, confidence and reason. Distinguish confidence in the
 name from confidence in the sample assignment. Stop at a supported parent when finer detail cannot
