@@ -108,6 +108,9 @@ def entry(m: dict, role: str, why: str, dtype: str) -> dict:
          "role": role, "why": why, "first_choice": role == "answer" and st != "stub" and level != "unverified"}
     e["confidence"] = "unknown"
     e["reason"] = "Candidate only. Check the data, version, benchmark and controls before selecting."
+    if m.get("experimental"):
+        e.update(experimental=True, first_choice=False, comparison=m["comparison"],
+                 reason="Experimental method. Benchmark separately and preserve reference outputs.")
     e["benchmark"] = m.get("benchmark") or {}
     need = sorted({NEEDS_DATA[q][0] for q in m.get("question_types") or [] if q in NEEDS_DATA
                    and not any(k in dtype.lower() for k in NEEDS_DATA[q][1])})
@@ -125,6 +128,9 @@ def rank_key(m: dict) -> tuple:
 
 def suggest(question: dict, modules: list[dict], dtype: str = "", project_question: str = "") -> dict:
     qt = question.get("question_type")
+    experimental = [entry(m, "benchmark", "experimental comparison", dtype)
+                    for m in modules if m.get("experimental") and qt in (m.get("question_types") or [])]
+    modules = [m for m in modules if not m.get("experimental")]
     by_id = {m.get("id"): m for m in modules}
     answering = sorted((m for m in modules if qt in (m.get("question_types") or [])), key=rank_key)
     answers = [entry(m, "answer", f"answers {qt}", dtype) for m in answering]
@@ -143,7 +149,7 @@ def suggest(question: dict, modules: list[dict], dtype: str = "", project_questi
                 taken.add(m.get("id"))
                 extensions.append(entry(m, "extension", f"neighbouring question: {nb}", dtype))
     fired = G.question_narrowing(question, project_question)
-    out = {"question_type": qt, "data_type": dtype, "answers": answers, "extensions": extensions,
+    out = {"question_type": qt, "data_type": dtype, "answers": answers, "extensions": extensions, "experimental": experimental,
            "narrowed_question": None}
     if fired:
         out["narrowed_question"] = {"rules": sorted(fired), "why": [f"{k}: {v}" for k, v in sorted(fired.items())],
@@ -184,6 +190,9 @@ def render(s: dict, top: int) -> str:
         out += [_line(e) for e in rows[:top]] or ["  none"]
         if len(rows) > top:
             out.append(f"  ... {len(rows) - top} more in {OUT}")
+    if s.get("experimental"):
+        out.append("Experimental comparisons only")
+        out.extend(_line(e) for e in s["experimental"])
     if s.get("note"):
         out.append("Note: " + s["note"])
     return "\n".join(out)
