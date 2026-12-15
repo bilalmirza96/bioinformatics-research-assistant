@@ -597,6 +597,64 @@ def test_bra_scoring_edition_withholds_unresolved_and_conflicting_genes():
     assert {'MARCKSL1', 'HMGN1'}.isdisjoint(private)
 
 
+def test_taxonomy_index_refresh_and_isolation(tmp_path, monkeypatch):
+    from bra_taxonomy import lookup
+    from bra_taxonomy_index import GUIDE, section
+    monkeypatch.setenv('BRA_TAXONOMY_CACHE', str(tmp_path / 'cache'))
+    path = tmp_path / 'pin.json'
+    def write(label):
+        path.write_text(json.dumps({'version': 'custom', 'lineages': {
+            'L': {'states': {'custom': {'label': label}}}}}))
+    write('Old')
+    lookup('Old', path)['matches'][0]['record']['label'] = 'mutated'
+    assert lookup('Old', path)['matches'][0]['record']['label'] == 'Old'
+    write('Replacement')
+    assert lookup('Old', path)['status'] == 'gap'
+    assert lookup('Replacement', path)['status'] == 'candidate_only'
+    assert not (tmp_path / 'cache').exists()
+    key = 'MYL.MDM.ifn1_antiviral'
+    original = section(GUIDE / 'supplements.md', key)
+    assert 'CMPK2' in original and (tmp_path / 'cache' / 'taxonomy-v1.sqlite').exists()
+    monkeypatch.setenv('BRA_TAXONOMY_CACHE', 'off')
+    assert section(GUIDE / 'supplements.md', key) == original
+
+
+def test_taxonomy_site_ambiguity_and_project_counterevidence(tmp_path, monkeypatch):
+    from bra_taxonomy import lookup, DEFAULT, EDITION
+    from bra_taxonomy_review import SPP1
+    monkeypatch.setenv('BRA_TAXONOMY_CACHE', 'off')
+    folder = tmp_path / 'bra'
+    folder.mkdir()
+    intake = folder / 'intake.json'
+    intake.write_text('{"samples":[{"tissue":"lung"}]}')
+    result = lookup(SPP1, DEFAULT, root=tmp_path)
+    hit = result['matches'][0]
+    assert hit['hierarchy']['identity'] == 'MYL.MDM'
+    assert hit['confidence']['assignment'] == 'unassessed'
+    assert hit['differential']['alternatives']
+    assert all('@bon' not in a['id'] for a in hit['differential']['alternatives'])
+    assert result['stopping_rule']['action'] == 'stop_at_record'
+    intake.write_text('{"samples":[{"tissue":"lung"},{"tissue":"bone"}]}')
+    assert lookup(SPP1, DEFAULT, root=tmp_path)['tissue'] is None
+    claim = {'id': 'test', 'taxonomy_id': SPP1, 'taxonomy_version': EDITION,
+             'contradictions': ['source'], 'confidence': {'assignment': 'high'}}
+    (folder / 'evidence.json').write_text(json.dumps({'claims': [claim]}))
+    result = lookup(SPP1, DEFAULT, root=tmp_path, tissue='bone')
+    assert result['stopping_rule']['action'] == 'qualify_claim'
+    assert result['matches'][0]['confidence']['project_reviews'][0]['recorded_only'] == {}
+    assert lookup('pre-TB secretory', DEFAULT, root=tmp_path)['stopping_rule']['action'] == 'preserve_source'
+    assert lookup('MYL.MDM', DEFAULT, root=tmp_path)['stopping_rule']['action'] == 'stop_at_parent'
+
+
+def test_scientific_stopping_priorities():
+    from bra_taxonomy_review import check_priority
+    assert check_priority({'priority': 'standard'}) == ('unnecessary', False)
+    assert check_priority({'priority': 'standard', 'basis_source': 'method, section 2'}) == ('standard', True)
+    assert check_priority({'decision_changed': 'narrow claim'}) == ('recommended', True)
+    assert check_priority({'decision_changed': True, 'resolved': True}) == ('unnecessary', False)
+    assert check_priority({'decision_changed': True, 'priority': 'beyond_standard'}) == ('beyond_standard', False)
+
+
 def test_taxonomy_evidence_is_version_specific_and_preserves_uncertainty():
     from bra_taxonomy import evidence_card
     key = 'MYL.RTM.perivascular_interstitial'
