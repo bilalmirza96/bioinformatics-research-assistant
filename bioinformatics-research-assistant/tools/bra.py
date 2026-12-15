@@ -100,6 +100,9 @@ def main(args):
     sub.add_parser('curate').add_argument('term', nargs='?', default='')
     sub.add_parser('next').add_argument('--root', type=Path, required=True)
     sub.add_parser('stage').add_argument('name', choices=STAGES)
+    taxonomy = sub.add_parser('taxonomy', help='Look up a cell-state record without scoring cells')
+    taxonomy.add_argument('term')
+    taxonomy.add_argument('--catalog', type=Path)
     method = sub.add_parser('method')
     method.add_argument('id')
     method.add_argument('--root', type=Path, help='Include advisory eligibility from existing project records')
@@ -154,8 +157,11 @@ def main(args):
     elif a.command == 'describe':
         data = {'schema': 1, 'root': str(ROOT), 'router': ROUTER, 'stages': STAGES,
                 'commands': TOOLS, 'planning_commands': ['context', 'search', 'eligibility', 'method'],
-                'research_operations': list(COMMANDS),
+                'research_operations': list(COMMANDS), 'taxonomy': 'skills/internal/taxonomy/SKILL.md',
                 'approvals': ['question', 'design'], 'host_guard': 'verify separately'}
+    elif a.command == 'taxonomy':
+        from bra_taxonomy import lookup
+        data = lookup(a.term, a.catalog)
     elif a.command == 'stage':
         data = {'router': (ROOT / ROUTER).read_text(encoding='utf8'),
                 'decision_guide': (REF / 'decision-guide.md').read_text(encoding='utf8'),
