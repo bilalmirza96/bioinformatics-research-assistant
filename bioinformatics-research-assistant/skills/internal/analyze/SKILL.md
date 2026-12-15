@@ -5,7 +5,9 @@ description: BRA analysis stage - BioMedAgent's plan, code, execute loop with me
 
 # analyze
 
-For cell annotation or state naming, also read `<plugin>/skills/internal/taxonomy/SKILL.md`.
+For population or programme discovery, read [independent discovery](../../references/discovery.md) first.
+Defer fine-state taxonomy lookup and previous fine labels until findings are frozen. For subsequent
+comparison, annotation or a reference-only request, use `<plugin>/skills/internal/taxonomy/SKILL.md`.
 
 Precondition: `python3 <plugin>/tools/bra_gate.py status --root <project>` exits 0. If not, go back to intake
 or design; the guard blocks `scripts/` runs until it does.
@@ -31,8 +33,8 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
    `<plugin>/skills/references/rigor-standards.md`. Use `# bra-lint: allow Sx <reason>` only when the rule
    truly does not apply, and repeat the reason in the report. Then run it with a receipt (rule 12).
 3. **Seeds 42, QC before normalization, pseudobulk or mixed models for group tests, BH-FDR on every family of
-   p-values, bootstrap CIs on every AUROC, paired tests for paired designs, cell states of every lineage
-   (myeloid/TAM included) only through `templates/cell-taxonomy/cell_taxonomy.py` (at least 3 genes per state), GENIE panel coverage. No cutoff
+   p-values, bootstrap CIs on every AUROC, paired tests for paired designs, independent discovery before annotation,
+   reference scoring through `templates/cell-taxonomy/cell_taxonomy.py` (at least 3 genes per state), GENIE panel coverage. No cutoff
    searched against an outcome unless the script says `# bra: exploratory cutoff` (S17); a Cox model comes with
    a proportional-hazards check (S18).**
 4. **Contrast check after QC, before any inferential script.** When QC is done, a script writes one
