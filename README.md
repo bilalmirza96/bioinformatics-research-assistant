@@ -21,12 +21,32 @@ python3 bioinformatics-research-assistant/tools/bra.py next --root /path/to/proj
 
 The core uses files and Python. Claude and Codex manifests are optional adapters. Host guards, external packs, analysis packages and the CRA registry have separate requirements. Check availability before running. [Review and validation plan](docs/reviews/2026-12-14-portable.md).
 
+## Experimental methods in 0.6.1
+
+Run `python3 bioinformatics-research-assistant/tools/bra.py experimental` to list eight comparison plans.
+Use `method meridian` or another identifier to inspect the pinned source and inputs.
+BRA separates these candidates from ordinary answers and extensions. Discovery never installs or runs a package.
+
+| Task | Candidate | Reference |
+|---|---|---|
+| Display | MERIDIAN | UMAP |
+| Viewer build | Orrery | Existing viewer or layout export |
+| Spatial domains | SOLSTICE | Annotated regions or established partitions |
+| Preprocessing and integration | Meniscus | Current QC and Harmony or scVI |
+| Clustering | FISSURE | Leiden |
+| Abundance | FULCRUM | Donor-level composition or Milo |
+| Order | Rheon | Diffusion pseudotime and Palantir |
+| Regulatory links | NOMOS | CollecTRI |
+
+Use the same input cells and independent units. Store comparison outputs separately.
+Preserve original labels and record versions, resource use, failures and negative controls.
+Require independent validation and explicit review before promotion. A software release alone cannot establish biological validity.
+
 ## Research operations in 0.6.0 — implementation pending validation
 
 This release adds five versioned workflow recipes, a local bounded execution controller, biological
 evidence/claim records, targeted robustness planning, provenance/change-impact tracking, evaluation
-specifications and maintenance review tooling. **The new code and tests have not been executed. No
-scientific analysis or benchmark establishes their reliability.** Recipes require agent-prepared bindings
+specifications and maintenance review tooling. **The workflow recipes still need independent end-to-end validation.** Recipes require agent-prepared bindings
 to actual established-skill implementations; they are not bundled validated scientific pipelines.
 
 ```sh
@@ -79,7 +99,7 @@ project-init -> intake -> question -> [author approves] -> design -> [author app
 | Layer | What | Where |
 |---|---|---|
 | Question | Records the decision, population, specimen, time point, comparison and endpoint. Rules Q1-Q5 check them against the data: post-treatment specimens cannot predict, treated-only data cannot show benefit. When the data cannot answer the question, BRA offers the narrower one. The suggester lists methods that answer the question and methods that extend it | `skills/internal/question/`, `tools/bra_suggest.py` |
-| Methods | Pack skills first: **bioSkills** (561 `bio-*` skills: which method, pitfalls, thresholds) and **K-Dense Scientific Agent Skills** (177: library APIs). Then **BRA modules**: 112, of which 65 point to a pack skill and 46 hold published code for a method no pack covers. No new algorithm is written here | `skills/references/skill-index.tsv`, `modules/`, `skills/references/methods-landscape.md` |
+| Methods | Pack skills first: **bioSkills** (561 `bio-*` skills: which method, pitfalls, thresholds) and **K-Dense Scientific Agent Skills** (177: library APIs). Then **BRA modules**: 120, of which 65 point to a pack skill and 54 hold published code for a method no pack covers. No new algorithm is written here | `skills/references/skill-index.tsv`, `modules/`, `skills/references/methods-landscape.md` |
 | Engine | BioMedAgent's plan, code, execute loop: shortlist skills, read them, design staged workflow, code, test, run | `skills/internal/analyze/` |
 | Gates | Intake (metadata before code), question, design (unit of analysis, pseudobulk, pairing, multiplicity), author approvals, input inspection, post-QC contrast check, feature freeze before outcomes, script lint S1-S18, report | `tools/bra_gate.py`, `tools/bra_inspect.py` |
 | Guard | Blocks `scripts/` runs and pipelines before approval or when the script fails lint; only the author's typed words approve a question or a design | `hooks/bra_guard.py` |
