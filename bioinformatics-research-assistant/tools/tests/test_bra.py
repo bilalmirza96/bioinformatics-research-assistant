@@ -2253,3 +2253,203 @@ def test_search_cli_gap_and_empty_query(tmp_path):
     assert payload['status'] == 'no_matches' and payload['matches'] == []
     empty = cli('   ')
     assert empty.returncode == 2 and 'must not be empty' in empty.stderr
+
+
+# Phase-one planning only: JSON/text fixtures, no scientific jobs or benchmark runner.
+def test_context_roundtrip_drift_and_conflict(tmp_path):
+    from bra_context import context
+    (tmp_path / 'bra').mkdir()
+    q = tmp_path / 'bra/question.json'
+    q.write_text(json.dumps({'comparison': 'A vs B'}))
+    first = context(tmp_path, save=True)
+    assert first['facts']['question.comparison']['value'] == 'A vs B'
+    assert first['missing_records'] and not first['conflicts']
+    patch = {'observations': {'question.comparison': {'value': 'A vs C', 'status': 'declared', 'source': 'author note'}}}
+    second = context(tmp_path, patch, save=True)
+    assert len(second['conflicts']) == 1
+    assert json.loads(q.read_text()) == {'comparison': 'A vs B'}
+    assert context(tmp_path)['observations'] == patch['observations']
+    q.write_text(json.dumps({'comparison': 'A vs C'}))
+    changed = context(tmp_path)
+    assert changed['changed_sources'] == ['bra/question.json']
+    assert not changed['conflicts']
+    assert json.loads((tmp_path / 'bra/experiment.json').read_text())['facts']['question.comparison']['value'] == 'A vs B'
+    patch['observations']['question.comparison']['value'] = 'A vs D'
+    saved = context(tmp_path, patch, save=True)
+    assert saved['observation_history'][0]['previous']['value'] == 'A vs C'
+
+
+def test_context_preserves_identity_and_rejects_bad_update(tmp_path):
+    from bra_context import context
+    (tmp_path / 'bra').mkdir()
+    samples = [{'study': 'one', 'patient_id': '1', 'sample_id': 'x'},
+               {'study': 'two', 'patient_id': '1', 'sample_id': 'y'}]
+    (tmp_path / 'bra/intake.json').write_text(json.dumps({'samples': samples}))
+    assert context(tmp_path)['sample_hierarchy'] == samples
+    assert not (tmp_path / 'bra/experiment.json').exists()
+    with pytest.raises(ValueError):
+        context(tmp_path, {'observations': {'tissue': {'value': 'lung'}}}, save=True)
+    assert not (tmp_path / 'bra/experiment.json').exists()
+    (tmp_path / 'bra/question.json').write_text('invalid json')
+    with pytest.raises(ValueError):
+        context(tmp_path, save=True)
+
+
+def test_ranked_search_full_text_synonyms_and_boundaries(tmp_path, monkeypatch):
+    import bra
+    monkeypatch.delenv('BRA_KDENSE_ROOT', raising=False)
+    def row(name, description, text):
+        folder = tmp_path / name
+        folder.mkdir()
+        md = folder / 'SKILL.md'
+        md.write_text(text)
+        return dict(pack='K-Dense', name=name, description=description, category='-', path=str(md))
+    rows = [row('pydeseq2', 'Count-model toolkit', 'Fit biological contrasts.'),
+            row('hidden-workflow', 'An unrelated title', 'Calculate mitochondrial quality metrics.'),
+            row('scprinter', 'ATAC footprints', 'scprinter')]
+    result = bra.search(rows, 'differential gene expression')
+    assert result['matches'][0]['name'] == 'pydeseq2'
+    assert result['retrieval']['expanded_terms']
+    full = bra.search(rows, 'mitochondrial quality')
+    assert full['matches'][0]['name'] == 'hidden-workflow'
+    assert any(r['field'] == 'SKILL.md' for r in full['matches'][0]['match_reasons'])
+    assert bra.search(rows, 'scprint')['status'] == 'no_matches'
+    assert bra.search(rows, 'scprinter')['matches'][0]['name'] == 'scprinter'
+
+
+def test_ranked_search_deep_and_result_limit(tmp_path, monkeypatch):
+    import bra
+    monkeypatch.delenv('BRA_KDENSE_ROOT', raising=False)
+    folder = tmp_path / 'references'
+    folder.mkdir()
+    (tmp_path / 'SKILL.md').write_text('A general method')
+    (folder / 'advanced.md').write_text('zebrafish xenograft deconvolution')
+    row = dict(pack='K-Dense', name='fixture', description='General method', category='-', path=str(tmp_path / 'SKILL.md'))
+    assert bra.search([row], 'xenograft')['status'] == 'no_matches'
+    assert bra.search([row], 'xenograft', deep=True)['total_matches'] == 1
+    result = bra.search([row, dict(row, name='fixture2')], 'general', limit=1)
+    assert result['total_matches'] == 2 and len(result['matches']) == 1
+    with pytest.raises(ValueError):
+        bra.search([row], 'general', limit=0)
+
+
+def _planning_input(tmp_path, counts='integer', donors=2):
+    (tmp_path / 'bra').mkdir(exist_ok=True)
+    facts = {'count_provenance': {'value': counts, 'status': 'observed', 'how': 'fixture header'},
+             'donor_key': {'value': 'patient', 'status': 'declared', 'how': 'fixture metadata'},
+             'cells_per_donor': {'value': {'n_donors': donors}, 'status': 'observed', 'how': 'fixture metadata'}}
+    inp = {'path': 'data/example.h5ad', 'format': 'h5ad', 'facts': facts}
+    (tmp_path / 'bra/inspection.json').write_text(json.dumps({'inputs': [inp]}))
+    (tmp_path / 'bra/question.json').write_text(json.dumps({'question_type': 'differential_expression'}))
+    return inp
+
+
+def test_eligibility_separates_bra_cutoff_from_published_requirements(tmp_path):
+    from bra_eligibility import eligibility
+    from bra_context import context
+    _planning_input(tmp_path)
+    module = G.load_catalog()['pseudobulk_deseq2_edger']
+    context(tmp_path, {'observations': {'input.data/example.h5ad.cell_type_labels': {
+        'value': 'cell_type', 'status': 'declared', 'source': 'metadata column'}}}, save=True)
+    result = eligibility(tmp_path, module)
+    cutoff = next(c for c in result['criteria'] if '>=3' in c['contract'])
+    assert cutoff['basis'] == 'bra_policy' and cutoff['action'] == 'review'
+    assert 'universal' in cutoff['standard'] and cutoff['sources']
+    assert result['status'] == 'review_needed' and result['advisory_only']
+    assert result['existing_execution_check']['status'] == 'blocked'
+    assert not (tmp_path / 'bra/approvals').exists()
+
+
+def test_eligibility_unknown_and_multiple_inputs_are_not_passes(tmp_path):
+    from bra_eligibility import eligibility
+    inp = _planning_input(tmp_path)
+    path = tmp_path / 'bra/inspection.json'
+    path.write_text(json.dumps({'inputs': [inp, dict(inp, path='other.h5ad')]}))
+    module = G.load_catalog()['pseudobulk_deseq2_edger']
+    result = eligibility(tmp_path, module)
+    assert result['status'] == 'needs_information' and result['input'] is None
+    assert 'Which recorded input' in result['questions'][0]
+    selected = eligibility(tmp_path, module, 'other.h5ad')
+    assert selected['input'] == 'other.h5ad'
+    with pytest.raises(ValueError):
+        eligibility(tmp_path, module, 'missing.h5ad')
+    unknown = eligibility(tmp_path, dict(module, id='unreviewed', input_contract=['novel_assay']), 'other.h5ad')
+    assert unknown['status'] == 'review_needed'
+    assert unknown['criteria'][0]['basis'] == 'unreviewed_module_contract'
+    assert unknown['criteria'][0]['sources'] == []
+
+
+def test_eligibility_fractional_counts_require_provenance_not_blanket_rejection(tmp_path):
+    from bra_eligibility import eligibility
+    _planning_input(tmp_path, counts='non_integer')
+    result = eligibility(tmp_path, G.load_catalog()['pseudobulk_deseq2_edger'])
+    counts = next(c for c in result['criteria'] if c['contract'] == 'raw_counts')
+    assert counts['action'] == 'clarify'
+    assert 'import options' in counts['reason']
+    assert result['status'] == 'needs_information'
+
+
+def test_context_and_eligibility_cli_only_write_when_requested(tmp_path):
+    def cli(*args):
+        return subprocess.run([sys.executable, str(TOOLS / 'bra.py'), *args], capture_output=True, text=True)
+    read = cli('context', '--root', str(tmp_path))
+    assert read.returncode == 0 and not json.loads(read.stdout)['saved']
+    assert not (tmp_path / 'bra').exists()
+    write = cli('context', '--root', str(tmp_path), '--sync')
+    assert write.returncode == 0 and (tmp_path / 'bra/experiment.json').is_file()
+    check = cli('eligibility', 'pseudobulk_deseq2_edger', '--root', str(tmp_path))
+    assert check.returncode == 0 and json.loads(check.stdout)['status'] == 'needs_information'
+    assert cli('eligibility', '../unknown', '--root', str(tmp_path)).returncode == 2
+
+
+def test_context_failed_refresh_preserves_saved_snapshot(tmp_path):
+    from bra_context import context
+    context(tmp_path, save=True)
+    snapshot = tmp_path / 'bra/experiment.json'
+    before = snapshot.read_bytes()
+    (tmp_path / 'bra/intake.json').write_text('{broken')
+    with pytest.raises(ValueError):
+        context(tmp_path, save=True)
+    assert snapshot.read_bytes() == before
+
+
+def test_eligibility_method_cli_and_sourced_labels(tmp_path):
+    from bra_context import context
+    _planning_input(tmp_path, donors=4)
+    context(tmp_path, {'observations': {'input.data/example.h5ad.cell_type_labels': {
+        'value': 'cell_type', 'status': 'declared', 'source': 'sample metadata annotation column'}}}, save=True)
+    r = subprocess.run([sys.executable, str(TOOLS / 'bra.py'), 'method', 'pseudobulk_deseq2_edger',
+                        '--root', str(tmp_path)], capture_output=True, text=True)
+    assert r.returncode == 0
+    result = json.loads(r.stdout)['eligibility']
+    assert result['status'] == 'eligible_for_review' and result['advisory_only']
+    labels = next(c for c in result['criteria'] if c['contract'] == 'cell_type_labels')
+    assert labels['state'] == 'declared' and 'not independently verified' in labels['reason']
+    assert result['existing_execution_check']['not_checked'] == ['cell_type_labels']
+
+
+def test_ranked_search_reports_deep_truncation(tmp_path, monkeypatch):
+    import bra
+    monkeypatch.delenv('BRA_KDENSE_ROOT', raising=False)
+    (tmp_path / 'SKILL.md').write_text('General method')
+    refs = tmp_path / 'references'
+    refs.mkdir()
+    (refs / 'large.md').write_text('x' * 200_001)
+    row = dict(pack='K-Dense', name='fixture', description='General method', category='-', path=str(tmp_path / 'SKILL.md'))
+    result = bra.search([row], 'general', deep=True)
+    assert result['retrieval']['truncated_paths'] == [str(refs / 'large.md')]
+
+
+def test_planning_standards_and_manifests_are_consistent():
+    standards = json.loads((PLUGIN / 'skills/references/eligibility-standards.json').read_text())
+    allowed = {'published_method_requirement', 'workflow_requirement', 'published_recommendation', 'bra_policy'}
+    for key, criterion in standards['criteria'].items():
+        mid, contract = key.split(':', 1)
+        assert contract in G.load_catalog()[mid]['input_contract']
+        assert criterion['basis'] in allowed
+        assert criterion['sources'] and criterion['source_scope'] and criterion['bra_addition']
+        assert criterion['stop_adding_checks_when']
+    version = json.loads((PLUGIN / '.claude-plugin/plugin.json').read_text())['version']
+    assert json.loads((PLUGIN / '.codex-plugin/plugin.json').read_text())['version'] == version
+    marketplace = json.loads((PLUGIN.parent / '.claude-plugin/marketplace.json').read_text())
+    assert marketplace['plugins'][0]['version'] == marketplace['metadata']['version'] == version
