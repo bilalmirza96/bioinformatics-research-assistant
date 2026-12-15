@@ -57,6 +57,8 @@ All fields are required unless marked optional. Text fields that have no value h
 | `code_source` | object | `url` (official vignette, tutorial, README or repository), `licence` (as the package states it), `retrieved` (`YYYY-MM-DD`) |
 | `author_decisions` | list | author decisions that bind this module, with their dates |
 | `verified` | object | `by` (tool or person), `date` (`YYYY-MM-DD`), `how` (what was looked up) |
+| `experimental` | boolean, optional | When true, present only in benchmark suggestions and never as a first choice. |
+| `comparison` | object | Experimental modules require nonempty `baseline` and `measure` strings. Keep comparative results in the project. |
 | `notes` | string, optional | anything a reader must know (for example a registry pack skill name that did not resolve) |
 | `registry` | object, optional | provenance from the seed registry (`sub_role`, `evidence_tier`, `evidence_status`, `source_url`); not evidence |
 
