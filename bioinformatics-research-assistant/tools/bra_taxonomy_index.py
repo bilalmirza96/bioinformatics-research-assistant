@@ -59,6 +59,11 @@ def index(path):
     return _catalog(path, revision(path))
 
 
+def edition_conflict(catalog):
+    bundled = index(DEFAULT)[0]
+    return catalog['version'] == bundled['version'] and catalog != bundled
+
+
 def sections(path):
     result = {}
     for chunk in path.read_text(encoding='utf8').split('\n## ')[1:]:
