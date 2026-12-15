@@ -2152,3 +2152,32 @@ def test_stale_contrast_receipt(tmp_path):
     obj.pop("contrast_schema")
     record.write_text(json.dumps(obj))
     assert G.check_contrast(root).hard
+
+
+def test_kang_duplicate_samples_cannot_change_the_denominator(tmp_path):
+    root = kang_project(tmp_path)
+    table = root / "Reports/contrast_table.csv"
+    original = (KANG / "contrast_table.csv").read_text().splitlines()
+    for line in original[1:]:
+        table.write_text("\n".join([*original, line]) + "\n")
+        assert G.main(["contrast", "--root", str(root), "Reports/contrast_table.csv"]) == 1
+        rec = json.loads((root / G.CONTRAST_FILE).read_text())
+        assert any("duplicate sample" in msg for msg in rec["hard"])
+        assert "targets" not in rec
+        assert G.check_contrast(root).hard
+
+
+def test_kang_sample_namespace_and_conflicting_ids():
+    rows, targets = G._contrast_rows(KANG / "contrast_table.csv", G.Findings())
+    design = json.loads((KANG / "design.json").read_text())
+    # Artificial second study tests namespacing only. These are not independent observations.
+    pooled = [dict(r, study=study) for study in ("A", "B") for r in rows]
+    f, summary = G.contrast_findings(pooled, targets, design)
+    assert not f.hard
+    assert summary["targets"]["cd4_t_cells"]["ctrl"]["cells"] == 2 * 5161
+    for index in range(1, len(rows)):
+        changed = list(rows)
+        changed[index] = dict(rows[index], sample=rows[0]["sample"])
+        f, summary = G.contrast_findings(changed, targets, design)
+        assert any("duplicate sample" in msg for msg in f.hard)
+        assert not summary
