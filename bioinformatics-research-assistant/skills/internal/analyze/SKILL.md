@@ -23,8 +23,8 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
    `<plugin>/skills/references/rigor-standards.md`. Use `# bra-lint: allow Sx <reason>` only when the rule
    truly does not apply, and repeat the reason in the report. Then run it with a receipt (rule 12).
 3. **Seeds 42, QC before normalization, pseudobulk or mixed models for group tests, BH-FDR on every family of
-   p-values, bootstrap CIs on every AUROC, paired tests for paired designs, myeloid states only through
-   `templates/tam-taxonomy/tam_taxonomy.py` (at least 3 genes per state), GENIE panel coverage. No cutoff
+   p-values, bootstrap CIs on every AUROC, paired tests for paired designs, cell states of every lineage
+   (myeloid/TAM included) only through `templates/cell-taxonomy/cell_taxonomy.py` (at least 3 genes per state), GENIE panel coverage. No cutoff
    searched against an outcome unless the script says `# bra: exploratory cutoff` (S17); a Cox model comes with
    a proportional-hazards check (S18).**
 4. **Contrast check after QC, before any inferential script.** When QC is done, a script writes one
@@ -52,8 +52,10 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
    per stage is not needed; re-run once before the report only when inputs or code changed after the receipt.
 8. **Figures for publication** go to CRA `visualize` (House Figure Style) with the registered values;
    exploratory plots may use the skill's defaults in `figures/exploratory/`.
-9. **Pack skill first, then a BRA module; gaps are always reported.** When no bioSkills or K-Dense skill
-   covers a step, look in `<plugin>/skills/references/methods-landscape.md` for a full module. If one fits, read
+9. **Pack skill first, then a BRA module; gaps are always reported.** Follow
+   `<plugin>/skills/references/skill-routing.md`. When no bioSkills or K-Dense skill covers a step, tell the
+   author immediately what was searched and why the closest candidates do not fit, even if a module fits.
+   Then look in `<plugin>/skills/references/methods-landscape.md` for a full module. If one fits, read
    `<plugin>/modules/<id>/MODULE.md` and its example, and mark the stage `Skill: BRA module <id>` with its
    evidence level. If none fits, tell the author at once, in the workflow you present for approval before
    coding: the step, what you searched for in the index and the catalog, and the closest skill or module and
