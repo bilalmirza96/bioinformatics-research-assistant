@@ -26,7 +26,10 @@ checks. It shows the script's output and keeps it in bra/runs/<id>.log, and writ
 bra/runs/<script-stem>-<UTC time>.json: command, argv, cwd, start and end (UTC), wall seconds, exit status,
 interpreter path and version, versions of the packages the script imports, SHA-256 of the input files named in
 bra/intake.json (reused from bra/runs/input_hashes.json while size and mtime are unchanged), and SHA-256 of every
-file the run created or changed under results/ or Reports/. `run` exits with the script's exit status.
+file the run created or changed under results/ or Reports/. The file list reflects directory
+changes, not proven authorship. Use an isolated project directory. Local advisory locks serialize BRA
+runs and registry calls. Context hashes bind new writes to approvals and project records. Historical
+receipts remain readable but require review and a fresh run before new registration. `run` exits with the script's exit status.
 
 Planned methods (design.methods) are checked against the input inspection before a run and before a write:
 both refuse when bra/inspection.json is missing, or when a planned module's input contract needs a fact the
@@ -43,7 +46,9 @@ Reports/ must be one of them. A lint-clean script that never ran yields no resul
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
 import datetime as dt
+import tempfile
 import json
 import os
 import re
@@ -57,7 +62,8 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-import bra_gate as G  # noqa: E402
+import bra_gate as G
+import bra_claims  # noqa: E402
 
 REL = "Reports/OMICS_RESULTS_REGISTRY.json"
 WRITE_CMDS = {"upsert", "upsert-batch"}
@@ -102,26 +108,35 @@ def cra_registry_tool() -> Path:
 
 
 def _arg(args: list[str], flag: str) -> str:
+    if sum(a == flag or a.startswith(flag + "=") for a in args) > 1:
+        sys.exit(f"bra_registry: refused, duplicate {flag}")
+    if any(a.startswith(flag + "=") for a in args):
+        return next(a.split("=", 1)[1] for a in args if a.startswith(flag + "="))
     return args[args.index(flag) + 1] if flag in args and args.index(flag) + 1 < len(args) else ""
 
 
-def _results_in(cmd: str, args: list[str], root: Path) -> list[tuple[str, str]]:
-    """(script, source file) of every result the command would write."""
+def _results_in(cmd: str, args: list[str], root: Path) -> list[tuple]:
+    """(script, source file, key, value) of every result the command would write."""
     if cmd == "upsert":
-        return [(_arg(args, "--script"), _arg(args, "--source-file"))]
+        return [(_arg(args, "--script"), _arg(args, "--source-file"), _arg(args, "--source-key"), _arg(args, "--value"))]
     src = _arg(args, "--from")
     p = Path(src) if Path(src).is_absolute() else root / src
     try:
-        payloads = json.loads(p.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        payloads = json.loads(p.read_text(encoding="utf-8"), object_pairs_hook=bra_claims.unique_object,
+                              parse_constant=bra_claims.reject_constant)
+        if isinstance(payloads, dict) and set(payloads) == {"entries"}:
+            payloads = payloads["entries"]
+    except (OSError, ValueError) as exc:
         sys.exit(f"bra_registry: cannot read {src}: {exc}")
-    return [(str(x.get("script") or ""), str(x.get("source_file") or "")) for x in payloads
+    if not isinstance(payloads, list) or not payloads or not all(isinstance(x, dict) for x in payloads):
+        sys.exit("bra_registry: refused, expected a nonempty JSON list of result records")
+    return [(str(x.get("script") or ""), str(x.get("source_file") or ""), x.get("source_key"), x.get("value")) for x in payloads
             if (x.get("op") or "upsert") == "upsert"]
 
 
 def check_planned_methods(root: Path, design: dict | None) -> None:
     """Refuse when design.methods is set and the inspection is missing, or a planned module's input check is a
-    hard finding (M1). An id the catalog does not hold is reported and not checked (design gives D14)."""
+    hard finding (M1). Unknown IDs are allowed at planning time but cannot pass execution."""
     methods = [m for m in (design or {}).get("methods") or [] if isinstance(m, str) and m.strip()]
     if not methods:
         return
@@ -130,10 +145,16 @@ def check_planned_methods(root: Path, design: dict | None) -> None:
                  f"{G.INSPECTION_FILE} is missing:\n  run bra_inspect.py <data path> --root {root} on each input, "
                  f"then bra_gate.py inspect --root {root}")
     MF, _ = G.check_methods(root, methods)
-    blocked = [x for x in MF.hard if x.startswith("M1")]
-    for x in MF.hard:
-        if not x.startswith("M1"):
-            print("bra_registry: planned method not checked: " + x, file=sys.stderr)
+    for warning in MF.warn:
+        print("bra_registry: " + warning, file=sys.stderr)
+    inspection = G.check_inspection(root)
+    blocked = MF.hard + inspection.hard + [w for w in inspection.warn if w.startswith("N2")]
+    if any(not i.get("files_read") for i in G.load(root, G.INSPECTION_FILE).get("inputs", []) if isinstance(i, dict)):
+        blocked.append("Missing source stamps. Refresh the inspection before execution.")
+    catalog = G.load_catalog()
+    for mid in methods:
+        if catalog.get(mid, {}).get("evidence_level") == "unverified":
+            blocked.append(f"{mid}: unverified module")
     if blocked:
         sys.exit("bra_registry: refused, a planned method (design.methods) fails its input check:\n  "
                  + "\n  ".join(blocked) + "\n  Settle the fact and inspect again, or replace the method in "
@@ -176,24 +197,85 @@ def check_scripts(root: Path, scripts: list[str], what: str, strict_freeze: bool
     return design
 
 
+def _context(root: Path) -> dict:
+    files = (*G.APPROVED_FILES, *G.QUESTION_APPROVED_FILES, G.APPROVAL, G.QUESTION_APPROVAL,
+             G.CONTRAST_FILE, G.INSPECTION_FILE, G.FREEZE_FILE, "bra/unavailable_inputs.json", "bra/validation.json")
+    return {name: G.sha256(root / name) for name in files if (root / name).is_file()}
+
+
+def _atomic_json(path: Path, data: dict) -> None:
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False, mode="w", encoding="utf8") as f:
+        tmp = Path(f.name)
+        try:
+            json.dump(data, f, indent=1)
+            f.write("\n")
+            f.flush()
+            os.fsync(f.fileno())
+            f.close()
+            tmp.replace(path)
+        finally:
+            tmp.unlink(missing_ok=True)
+
+
+@contextmanager
+def _project_lock(root: Path):
+    # Keep the inode stable across cooperating writers and release on process exit.
+    with (root / "bra/.registry.lock").open("a+b") as lock:
+        try:
+            if os.name == "nt":
+                import msvcrt
+                lock.seek(0)
+                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as exc:
+            sys.exit(f"bra_registry: cannot lock project for exclusive access ({exc}). Check active jobs.")
+        yield
+
+
 def preflight(cmd: str, args: list[str], root: Path) -> None:
     results = _results_in(cmd, args, root)
-    design = check_scripts(root, [s for s, _ in results], "results must come from")
+    design = check_scripts(root, list(dict.fromkeys(item[0] for item in results)), "results must come from")
     if G.needs_contrast(design):
         ct = G.check_contrast(root)
         if ct.hard:
             sys.exit("bra_registry: refused, the post-QC contrast check has not passed "
                      f"(test_level {design.get('test_level')}):\n  " + "\n  ".join(ct.hard))
     bad = []
-    for s, source in dict.fromkeys(results):
-        receipt, problem = G.check_receipt(root, s)
+    context = _context(root)
+    # check_scripts already recomputes hashes of existing intake files. Also check missing
+    # files (intake ordinarily warns), receipt coverage and the archived execution log.
+    expected = {rf["path"]: rf["sha256"] for d in G.load(root, "bra/intake.json")["datasets"]
+                for rf in d.get("raw_files") or []}
+    if any(not (root / p).is_file() for p in expected):
+        bad.append("missing raw input. Reconnect storage and verify the intake before registration.")
+    verified = {}
+    for s, source, key, value in results:
+        if s not in verified:
+            verified[s] = G.check_receipt(root, s)
+        receipt, problem = verified[s]
         if receipt is None:
             bad.append(problem)
             continue
+        if receipt.get("context_sha256") != context:
+            bad.append(f"{s}: missing or changed run context. Review approvals and rerun before registration.")
+        logged = {item.get("path"): item.get("sha256") for item in receipt.get("inputs") or []}
+        if logged != expected:
+            bad.append(f"{s}: receipt does not match intake files")
+        log = root / str(receipt.get("log") or "")
+        if not log.is_file() or G.sha256(log) != receipt.get("log_sha256"):
+            bad.append(f"{s}: run log missing or changed")
         src = G.script_rel(root, source) if source else ""
-        if src.split("/")[0] in G.OUTPUT_DIRS and src not in {o.get("path") for o in receipt.get("outputs") or []}:
+        if src.split("/")[0] not in G.OUTPUT_DIRS or src not in {o.get("path") for o in receipt.get("outputs") or []}:
             bad.append(f"{src} was not written by the last successful run of {receipt['script']} (receipt "
                        f"{receipt['id']}); a result's source file must come from the run that is registered")
+        else:
+            state = bra_claims.match(root / src, key, value)
+            if state == "manual":
+                print(f"bra_registry: {src} requires manual value verification", file=sys.stderr)
+            elif state != "matched":
+                bad.append(f"{src} key {key}: source value {state}")
     if bad:
         sys.exit("bra_registry: refused, a result needs a successful run receipt:\n  " + "\n  ".join(dict.fromkeys(bad)))
 
@@ -256,12 +338,16 @@ def _input_hashes(root: Path) -> list[dict]:
                 continue
             st = p.stat()
             c = cache.get(rel) or {}
-            reused = (c.get("size"), c.get("mtime_ns")) == (st.st_size, st.st_mtime_ns) and bool(c.get("sha256"))
+            # The live file was checked against intake in check_scripts. Never trust a
+            # cached value that disagrees with the approved digest or file identity.
+            identity = {"size": st.st_size, "mtime_ns": st.st_mtime_ns, "ctime_ns": st.st_ctime_ns,
+                        "device": st.st_dev, "inode": st.st_ino}
+            reused = c == {"sha256": rf.get("sha256"), **identity}
             digest = c["sha256"] if reused else G.sha256(p)
-            cache[rel] = {"sha256": digest, "size": st.st_size, "mtime_ns": st.st_mtime_ns}
+            cache[rel] = {"sha256": digest, **identity}
             out.append({"path": rel, "sha256": digest, "size": st.st_size, "hash_reused": reused,
                         "matches_intake": digest == rf.get("sha256")})
-    (root / HASH_CACHE).write_text(json.dumps(cache, indent=1) + "\n")
+    _atomic_json(root / HASH_CACHE, cache)
     return out
 
 
@@ -279,12 +365,15 @@ def cmd_run(root: Path, rest: list[str]) -> int:
     script, extra = rest[0], rest[1:]
     extra = extra[1:] if extra[:1] == ["--"] else extra
     rel = G.script_rel(root, script)
+    context = _context(root)
     check_scripts(root, [rel], "a run takes only", strict_freeze=False)
     sp = root / rel
     exe, lang = _interpreter(sp)
     (root / G.RUNS_DIR).mkdir(parents=True, exist_ok=True)
     version, packages = _versions(exe, lang, sp)
     inputs = _input_hashes(root)
+    if any(not item.get("matches_intake") for item in inputs):
+        sys.exit("bra_registry: refused, missing or changed raw input. Check mounted files and intake hashes.")
     script_hash = G.sha256(sp)
     before = _snapshot(root)
     start = time.time()
@@ -295,6 +384,12 @@ def cmd_run(root: Path, rest: list[str]) -> int:
         rid = f"{base}-{n}"
     argv = [exe, str(sp), *extra]
     log_rel = f"{G.RUNS_DIR}/{rid}.log"
+    if _context(root) != context:
+        sys.exit("bra_registry: refused, project records changed during preflight")
+    target = root / G.RUNS_DIR / f"{rid}.json"
+    _atomic_json(target, {"id": rid, "script": rel, "script_sha256": script_hash,
+                          "start_utc": _utc(start), "end_utc": _utc(start), "status": "running",
+                          "exit_status": None, "context_sha256": context, "log": log_rel})
     status: int | None = None
     try:
         with open(root / log_rel, "wb") as log:
@@ -308,10 +403,17 @@ def cmd_run(root: Path, rest: list[str]) -> int:
                 status = proc.wait()
             except KeyboardInterrupt:
                 proc.kill()
+                proc.wait()
                 status = 130
             for t in pumps:
                 t.join()
+    except OSError as exc:
+        print(f"bra_registry: could not launch or record script: {exc}", file=sys.stderr)
+        status = 126
     finally:
+        if status == 0 and (_context(root) != context or not sp.is_file() or G.sha256(sp) != script_hash):
+            print("bra_registry: script or project records changed during execution", file=sys.stderr)
+            status = 125
         end = time.time()
         after = _snapshot(root)
         outputs = [{"path": p, "sha256": G.sha256(root / p), "size": sz, "mtime_ns": mt}
@@ -321,8 +423,10 @@ def cmd_run(root: Path, rest: list[str]) -> int:
                    "wall_seconds": round(end - start, 3), "exit_status": status,
                    "status": "success" if status == 0 else "failed",
                    "interpreter": {"path": exe, "version": version}, "packages": packages,
+                   "context_sha256": context,
+                   "log_sha256": G.sha256(root / log_rel) if (root / log_rel).is_file() else None,
                    "inputs": inputs, "outputs": outputs, "log": log_rel}
-        (root / G.RUNS_DIR / f"{rid}.json").write_text(json.dumps(receipt, indent=1) + "\n")
+        _atomic_json(target, receipt)
     print(f"bra_registry: run {'succeeded' if status == 0 else f'FAILED (exit {status})'}; receipt "
           f"{G.RUNS_DIR}/{rid}.json; {len(outputs)} output file(s) under {' or '.join(G.OUTPUT_DIRS)}", file=sys.stderr)
     return status if status is not None else 1
@@ -341,10 +445,39 @@ def main(argv: list[str]) -> int:
     if not (root / "bra" / "project.json").is_file():
         sys.exit(f"bra_registry: {root} is not a BRA project (no bra/project.json)")
     cmd, rest = argv[2], argv[3:]
-    if "--registry" in rest:
-        sys.exit("bra_registry: do not pass --registry; BRA always writes " + REL)
+    with _project_lock(root):
+        return _dispatch(root, cmd, rest)
+
+
+def _dispatch(root: Path, cmd: str, rest: list[str]) -> int:
     if cmd == "run":
         return cmd_run(root, rest)
+    options = ("--registry", "--script", "--value", "--source-file", "--source-key", "--from")
+    for arg in rest:
+        name = arg.split("=", 1)[0]
+        if name.startswith("--") and "--registry".startswith(name):
+            sys.exit("bra_registry: do not pass --registry; BRA always writes " + REL)
+        if name.startswith("--") and name not in options and any(opt.startswith(name) for opt in options):
+            sys.exit("bra_registry: spell out option " + name)
+    if cmd == "upsert-batch":
+        src = _arg(rest, "--from")
+        if not src or not (root / src).is_file():
+            sys.exit("bra_registry: --from needs a batch file")
+        with tempfile.TemporaryDirectory(dir=root / "bra") as temp:
+            batch = Path(temp) / "entries.json"
+            shutil.copyfile(root / src, batch)
+            args = list(rest)
+            if "--from" in args:
+                args[args.index("--from") + 1] = str(batch)
+            else:
+                args[args.index("--from=" + src)] = "--from=" + str(batch)
+            if "--atomic" not in args:
+                args.append("--atomic")
+            return _forward(root, cmd, args)
+    return _forward(root, cmd, rest)
+
+
+def _forward(root: Path, cmd: str, rest: list[str]) -> int:
     if cmd in WRITE_CMDS:
         preflight(cmd, rest, root)
     if cmd == "init":
