@@ -4,6 +4,13 @@ description: BRA report stage - dated analysis report, headline review that caps
 ---
 
 # report
+Read `<plugin>/skills/references/research-operations.md` when preparing headline findings. The assistant
+populates biological evidence records from actual sources and registered outputs, keeping observations,
+interpretations, alternatives and contradictions distinct. `evidence review` and metadata-only provenance
+help identify unsupported or affected claims; neither certifies truth. Incorporate useful findings in the
+existing headline review rather than adding another author checklist. Propose an extra robustness check
+only when it could change a decision, and label BRA preferences separately from published requirements.
+
 
 1. **Write** `Reports/analysis_report_<slug>_YYYY-MM-DD.md` from
    `<plugin>/skills/references/report-template.md`. Every number comes from
