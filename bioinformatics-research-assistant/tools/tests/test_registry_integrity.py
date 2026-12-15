@@ -67,3 +67,12 @@ def test_missing_input_and_changed_log_block_registration(tmp_path):
     (root / "data/raw/counts.h5").unlink()
     error = upsert(root, SCRIPT).stderr
     assert "missing raw input" in error and "run log missing or changed" in error
+
+
+def test_corrupt_receipt_never_falls_back_to_previous_success(tmp_path):
+    root = project(tmp_path)
+    assert run_script(root, SCRIPT).returncode == 0
+    damaged = root / G.RUNS_DIR / "newer.json"
+    for text in ("{", "{}", '{"id":"newer","script":"scripts/03_de.py","exit_status":0,"end_utc":"?"}'):
+        damaged.write_text(text)
+        assert "damaged receipt" in upsert(root, SCRIPT).stderr
