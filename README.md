@@ -21,6 +21,31 @@ python3 bioinformatics-research-assistant/tools/bra.py next --root /path/to/proj
 
 The core uses files and Python. Claude and Codex manifests are optional adapters. Host guards, external packs, analysis packages and the CRA registry have separate requirements. Check availability before running. [Review and validation plan](docs/reviews/2026-12-14-portable.md).
 
+## Research operations in 0.6.0 — implementation pending validation
+
+This release adds five versioned workflow recipes, a local bounded execution controller, biological
+evidence/claim records, targeted robustness planning, provenance/change-impact tracking, evaluation
+specifications and maintenance review tooling. **The new code and tests have not been executed. No
+scientific analysis or benchmark establishes their reliability.** Recipes require agent-prepared bindings
+to actual established-skill implementations; they are not bundled validated scientific pipelines.
+
+```sh
+python3 bioinformatics-research-assistant/tools/bra.py brief --root /path/to/project
+python3 bioinformatics-research-assistant/tools/bra.py workflow list
+python3 bioinformatics-research-assistant/tools/bra.py workflow preview --root /path/to/project
+python3 bioinformatics-research-assistant/tools/bra.py evidence review --root /path/to/project
+python3 bioinformatics-research-assistant/tools/bra.py provenance --root /path/to/project --changed data/raw/example
+```
+
+These commands are metadata-only. Execution is separate and opt-in; no scheduler, installation or analysis
+is launched by planning. The assistant maintains records so the author does not fill extra forms. Existing
+design approval is reused, optional checks remain optional, and scientific requirements are separated from
+BRA policy. The local executor enforces time/attempt limits while alive, not network, memory, GPU or money
+isolation. It needs operational validation and a production supervisor before dependable unattended use.
+
+See the [operating guide](bioinformatics-research-assistant/skills/references/research-operations.md) and
+[implementation map](docs/plans/2026-12-15-complete-architecture.md) for capabilities and remaining evidence.
+
 ## Planning tools in 0.5.0
 
 BRA reuses existing project records as persistent experiment context, retrieves skills from full text with
