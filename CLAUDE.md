@@ -7,7 +7,10 @@ BRA modules built on published code. BRA also fits survival and response models 
 features. CRA does writing, figures, and registry and clinical-cohort statistics. Author: Bilal Mirza.
 
 ## 2. Status
-v0.3.0 (2026-12-02, expert upgrade, branch `expert-upgrade`; merge into `main` only on the author's word).
+v0.5.0 (2026-12-15): persistent experiment context, ranked skill retrieval, and advisory method eligibility.
+Published requirements and BRA additions are separated; no new execution gate or approval stage.
+See `skills/references/planning-context.md` inside the plugin. Scientific validation remains pending.
+The historical expert-upgrade inventory below is not a current test count.
 Router, eight stage skills (project-init, intake, question, design, analyze, survival, report, resume-project),
 `bra_gate.py` (lint S1-S18; gates I, Q, D, C, N/M, F, R1-R11), guard hook, registry wrapper with run receipts,
 112 modules (65 pointer, 46 full, 1 stub) with a generated catalog, 131 unit tests, 4 behaviour evals, one
