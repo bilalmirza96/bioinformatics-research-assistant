@@ -14,7 +14,7 @@ Prints three lists and writes them to bra/suggestions.json:
 Ranking of answers (author directive A3, plan section 2):
   1. evidence level: peer_reviewed, preprint, software_only, unverified
   2. pointer modules (a pack skill owns the code) before BRA's own full modules
-  3. a module with an independent benchmark on record before one without
+  3. a recorded benchmark finding before an identifier alone, then entries without a DOI
   4. stubs last, marked "no published code yet"
 An unverified module or a stub is never a first choice (modules/SCHEMA.md): it is listed with
 first_choice false so the author sees it exists. Supporting steps (question_types []: storage, alignment, QC,
@@ -29,11 +29,13 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import bra_methods as M
 import bra_gate as G  # noqa: E402
 
 CATALOG = HERE.parent / "skills" / "references" / "methods-catalog.json"
@@ -67,13 +69,15 @@ NEEDS_DATA = {
 }
 
 
-def data_type(root: Path) -> str:
+def data_type(root: Path, intake_only=False) -> str:
     """The project's data type: intake data_type, else the datasets' assays, else the project modality."""
     intake = G.load(root, "bra/intake.json") or {}
     project = G.load(root, "bra/project.json") or {}
     parts = [str(intake.get("data_type") or "")]
     parts += [str(d.get("assay") or "") for d in intake.get("datasets") or [] if isinstance(d, dict)]
-    parts.append(str(project.get("modality") or ""))
+    # A project goal cannot supply an assay absent from the actual intake.
+    if not intake_only or not any(p.strip() for p in parts):
+        parts.append(str(project.get("modality") or ""))
     seen = []
     for p in parts:
         p = p.strip()
@@ -94,7 +98,19 @@ def status_of(m: dict) -> str:
     return "full"
 
 
-def entry(m: dict, role: str, why: str, dtype: str) -> dict:
+def has_assay(dtype, terms):
+    # A negated assay is not evidence. Split independent assay declarations.
+    for label in re.split(r"[;,]", dtype.lower().replace("_", " ")):
+        if re.search(r"\b(?:absent|unavailable|negative|missing|not available|not measured)\b", label):
+            continue
+        label = re.split(r"\b(?:no|not|without|lacks?|non)\b", label)[0]
+        if any(re.search(r"\b(?:sc|sn)?" + re.escape(t) + r"(?:seq|omics|ome|omic|[- ]?seq|x)?\b", label)
+               for t in terms):
+            return True
+    return False
+
+
+def entry(m: dict, role: str, why: str, dtype: str, ctx=None) -> dict:
     st = status_of(m)
     if st == "pointer":
         source = f"pack skill {m.get('pack_skill')}"
@@ -105,29 +121,37 @@ def entry(m: dict, role: str, why: str, dtype: str) -> dict:
     level = m.get("evidence_level") or "unverified"
     e = {"id": m.get("id"), "name": m.get("name"), "evidence_level": level, "source": source,
          "pack_skill": m.get("pack_skill"), "status": st, "answers": m.get("answers") or "",
-         "role": role, "why": why, "first_choice": role == "answer" and st != "stub" and level != "unverified"}
+         "role": role, "why": why, "first_choice": role == "answer" and st != "stub" and level in EVIDENCE_RANK and level != "unverified"}
     e["confidence"] = "unknown"
     e["reason"] = "Candidate only. Check the data, version, benchmark and controls before selecting."
     e["benchmark"] = m.get("benchmark") or {}
     need = sorted({NEEDS_DATA[q][0] for q in m.get("question_types") or [] if q in NEEDS_DATA
-                   and not any(k in dtype.lower() for k in NEEDS_DATA[q][1])})
-    if need and dtype:
+                   and not has_assay(dtype, NEEDS_DATA[q][1])})
+    audit = M.assess(m, ctx or {})
+    e["audit"] = audit
+    e["selection_authorized"] = False
+    if audit["blocks"] and ctx is not None:
         e["first_choice"] = False
-        e["needs"] = f"{' and '.join(need)} data; the project has {dtype}"
+        e["reason"] = ". ".join(audit["blocks"])
+    if need:
+        e["first_choice"] = False
+        e["needs"] = f"{' and '.join(need)} data; the project has {dtype or 'no recorded modality'}"
+        e["reason"] = e["needs"]
     return e
 
 
 def rank_key(m: dict) -> tuple:
     st = status_of(m)
     return (st == "stub", EVIDENCE_RANK.get(m.get("evidence_level"), 3), 0 if st == "pointer" else 1,
-            0 if (m.get("benchmark") or {}).get("doi") else 1, str(m.get("id")))
+            0 if M.benchmark_status(m) == "recorded_independence_unchecked" else
+            1 if M.benchmark_status(m) == "incomplete" else 2, str(m.get("id")))
 
 
-def suggest(question: dict, modules: list[dict], dtype: str = "", project_question: str = "") -> dict:
+def suggest(question: dict, modules: list[dict], dtype: str = "", project_question: str = "", ctx=None) -> dict:
     qt = question.get("question_type")
     by_id = {m.get("id"): m for m in modules}
     answering = sorted((m for m in modules if qt in (m.get("question_types") or [])), key=rank_key)
-    answers = [entry(m, "answer", f"answers {qt}", dtype) for m in answering]
+    answers = [entry(m, "answer", f"answers {qt}", dtype, ctx) for m in answering]
     answers.sort(key=lambda a: not a["first_choice"])
     taken = {m.get("id") for m in answering}
     extensions = []
@@ -136,12 +160,12 @@ def suggest(question: dict, modules: list[dict], dtype: str = "", project_questi
             x = by_id.get(xid)
             if x is not None and xid not in taken:
                 taken.add(xid)
-                extensions.append(entry(x, "extension", f"extends {m.get('id')}", dtype))
+                extensions.append(entry(x, "extension", f"extends {m.get('id')}", dtype, ctx))
     for nb in NEIGHBOURS.get(qt, []):                       # 2. neighbouring question types, in table order
         for m in sorted((m for m in modules if nb in (m.get("question_types") or [])), key=rank_key):
             if m.get("id") not in taken:
                 taken.add(m.get("id"))
-                extensions.append(entry(m, "extension", f"neighbouring question: {nb}", dtype))
+                extensions.append(entry(m, "extension", f"neighbouring question: {nb}", dtype, ctx))
     fired = G.question_narrowing(question, project_question)
     out = {"question_type": qt, "data_type": dtype, "answers": answers, "extensions": extensions,
            "narrowed_question": None}
@@ -153,6 +177,8 @@ def suggest(question: dict, modules: list[dict], dtype: str = "", project_questi
                        "report a pack gap if nothing fits")
     elif all(a.get("needs") for a in answers):
         out["note"] = "No answer fits the recorded modality. Check the required inputs before selection."
+    elif not any(a["first_choice"] for a in answers) and any(a["audit"]["blocks"] for a in answers):
+        out["note"] = "No eligible answer. Review input gaps, assay requirements and evidence."
     elif not any(a["first_choice"] for a in answers):
         out["note"] = ("no answering module has verified evidence yet; run tools/verify_evidence.py and check the "
                        "source before any of these is chosen")
@@ -167,6 +193,11 @@ def _line(e: dict) -> str:
         flags.append("evidence not verified")
     if e.get("needs"):
         flags.append("needs " + e["needs"])
+    audit = e["audit"]
+    flags.extend(audit["blocks"])
+    if audit["unchecked"]:
+        flags.append("manual input checks: " + ", ".join(audit["unchecked"]))
+    flags.append("benchmark " + audit["benchmark_status"])
     tail = f" [{'; '.join(flags)}]" if flags else ""
     return f"  {e['id']} | {e['name']} | {e['evidence_level']} | {e['source']} | {e['answers']} ({e['why']}){tail}"
 
@@ -205,15 +236,16 @@ def main(argv=None) -> int:
         print(f"bra_suggest: question_type must be one of {list(G.QUESTION_TYPES)}", file=sys.stderr)
         return 1
     try:
-        catalog = json.loads(Path(a.catalog).expanduser().read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
-        print(f"bra_suggest: cannot read the catalog {a.catalog}: {exc}", file=sys.stderr)
+        path = Path(a.catalog).expanduser()
+        modules, version = M.read_catalog(path)
+        ctx = M.context(root, modules)
+        project = G.load(root, "bra/project.json") or {}
+        s = suggest(question, modules, data_type(root, intake_only=True), str(project.get("question") or ""), ctx)
+        s.update(data_type=data_type(root), assay_used=s["data_type"], date=G.today(), catalog_version=version, catalog_sha256=G.sha256(path),
+                 inspection_issues=ctx["issues"], first_choice_scope="review_only")
+    except (OSError, ValueError, AttributeError, TypeError, KeyError) as exc:
+        print(f"bra_suggest: cannot evaluate inputs or catalog: {exc}", file=sys.stderr)
         return 2
-    modules = catalog.get("modules") if isinstance(catalog, dict) else catalog
-    modules = [m for m in modules or [] if isinstance(m, dict)]
-    project = G.load(root, "bra/project.json") or {}
-    s = suggest(question, modules, data_type(root), str(project.get("question") or ""))
-    s = {"date": G.today(), "catalog_version": catalog.get("catalog_version") if isinstance(catalog, dict) else None, **s}
     (root / OUT).write_text(json.dumps(s, indent=1) + "\n")
     print(json.dumps(s, indent=1) if a.json else render(s, max(a.top, 1)))
     return 0
