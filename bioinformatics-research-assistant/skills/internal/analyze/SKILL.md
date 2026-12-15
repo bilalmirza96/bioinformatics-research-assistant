@@ -5,6 +5,8 @@ description: BRA analysis stage - BioMedAgent's plan, code, execute loop with me
 
 # analyze
 
+For cell annotation or state naming, also read `<plugin>/skills/internal/taxonomy/SKILL.md`.
+
 Precondition: `python3 <plugin>/tools/bra_gate.py status --root <project>` exits 0. If not, go back to intake
 or design; the guard blocks `scripts/` runs until it does.
 
