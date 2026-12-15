@@ -59,6 +59,7 @@ def merge(root, patch):
 
 
 def review(root):
+    from bra_maintenance import affected_sources
     root = project(root)
     data = load(root / 'bra/evidence.json', {'schema': 1, 'sources': [], 'claims': []})
     sources = {s['id']: s for s in data['sources']}
@@ -68,8 +69,13 @@ def review(root):
         'species': sorted({str(d['organism']) for d in intake.get('datasets', []) if d.get('organism')}),
         'tissue': sorted({str(s['tissue']) for s in intake.get('samples', []) if s.get('tissue')})}
     findings = []
+    alerts = affected_sources(root, data)
     for claim in data['claims']:
         gaps = []
+        changed = alerts.intersection(claim.get('support', []) + claim.get('contradictions', []))
+        if changed:
+            gaps.append({'field': 'source_alert', 'sources': sorted(changed),
+                         'importance': 'Review the affected evidence before reusing this interpretation.'})
         for field in ('interpretation', 'alternatives', 'discriminating_check', 'decision'):
             if not claim.get(field):
                 gaps.append({'field': field, 'importance': 'clarify only if it changes the intended claim'})
