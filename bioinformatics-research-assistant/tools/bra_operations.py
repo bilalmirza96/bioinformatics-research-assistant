@@ -8,14 +8,25 @@ from bra_records import archive_then_save, load, locked, project
 COMMANDS = ('workflow', 'evidence', 'robustness', 'provenance', 'validation', 'maintenance', 'brief', 'memory', 'knowledge', 'discovery')
 
 
-def brief(root):
+def brief(root, blind=None):
+    root = project(root)
+    if blind is None:
+        recipe = load(root / 'bra/workflow.json')
+        blind = (load(root / 'bra/question.json').get('question_type') == 'cell_state_discovery'
+                 or any(n.get('id') == 'discovery' for n in recipe.get('nodes', [])))
+    if blind:
+        folder = root / 'bra'
+        return {'schema': 1, 'mode': 'blind',
+                'available': {name: (folder / (name + '.json')).is_file()
+                              for name in ('intake', 'question', 'design', 'workflow')},
+                'next_action': 'Use label-free inputs under existing approval. Freeze local findings before reference comparison.',
+                'limits': 'Record presence only. Prior exposure, authorization and independence are unverified.'}
     from bra_discovery import status as discovery_status
     from bra_memory import recall
     from bra_context import context
     from bra_workflow import status
     from bra_evidence import review
     from bra_maintenance import plan
-    root = project(root)
     experiment = context(root)
     workflow = status(root)
     claims = review(root)
@@ -62,6 +73,9 @@ def main(args):
     maintenance.add_argument('--before', type=Path)
     maintenance.add_argument('--after', type=Path)
     summary = subs.add_parser('brief')
+    mode = summary.add_mutually_exclusive_group()
+    mode.add_argument('--blind', action='store_true', default=None, help='Omit prior labels and decisions before discovery')
+    mode.add_argument('--full', action='store_false', dest='blind', default=None, help='Include prior decisions after freezing')
     discovery = subs.add_parser('discovery', help='Read discovery and reconciliation status only')
     discovery.add_argument('--root', type=Path, required=True)
     summary.add_argument('--root', type=Path, required=True)
@@ -167,7 +181,7 @@ def main(args):
                     parser.error('pins-diff requires --before and --after')
                 output = pins_diff(a.before, a.after)
         else:
-            output = brief(a.root)
+            output = brief(a.root, blind=a.blind)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         parser.error(str(exc))
     print(json.dumps(output, ensure_ascii=True, allow_nan=False))
