@@ -5,18 +5,20 @@ from pathlib import Path
 from bra_records import digest, load, local_path
 
 
-def dependencies(workflow):
+def dependencies(workflow, root=None):
+    def normalized(name):
+        return (root / name).resolve() if root else Path(name)
     parents, writers = {}, {}
     for node in workflow['nodes']:
         key = node['id']
         direct = set(node.get('depends_on', []))
         for name in [*node.get('inputs', []), *node.get('references', []),
                      node.get('script'), node.get('environment_lock')]:
-            if name and str(Path(name)) in writers:
-                direct.add(writers[str(Path(name))])
+            if name and normalized(name) in writers:
+                direct.add(writers[normalized(name)])
         parents[key] = direct
         for name in node.get('outputs', []):
-            writers[str(Path(name))] = key
+            writers[normalized(name)] = key
     return parents
 
 
@@ -48,7 +50,7 @@ def plan(root, workflow):
     state = load(root / 'bra/automation-state.json')
     design = load(root / 'bra/design.json')
     settings = design.get('automation', {})
-    parents = dependencies(workflow)
+    parents = dependencies(workflow, root)
     previous = state.get('completed', {})
     changed_workflow = state.get('workflow_sha256') not in (None, digest(workflow))
     dirty, stats, history = set(), {}, defaultdict(list)
@@ -70,7 +72,8 @@ def plan(root, workflow):
             action = 'review_workflow_change'
         elif not old:
             action = 'pending'
-        elif changes or any(stats.get(n) is None for n in outputs):
+        elif (changes or set(old.get('output_hashes', {})) != set(outputs)
+              or any(stats.get(n) is None for n in outputs)):
             action = 'verify_changes'
         elif parents[key] & dirty:
             action = 'review_upstream'
