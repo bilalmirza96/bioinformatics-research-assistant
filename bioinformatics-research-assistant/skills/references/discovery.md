@@ -1,0 +1,50 @@
+# Independent discovery before reference comparison
+
+Phase 10 · implementation pending validation. Use the existing question, design, registered scripts and execution authorization. Never run discovery, scoring or reconciliation in a no-compute session. The assistant binds the stages and records provenance. No separate user form or approval is needed.
+
+## Scope and order
+
+1. For new scRNA-seq fine-state discovery use single_cell_core version 2. Reuse approved QC, doublet handling, broad lineage and sample provenance. Keep transfer-only questions and previously approved workflows in their original scope. Do not relabel a previously reference-guided analysis as blind. When a valid independent discovery already exists, reuse it.
+2. Select the relevant published workflows from the established skill packs first. Use bio-single-cell-clustering and scanpy for the discovery stage, bio-single-cell-markers-annotation for marker interpretation and scikit-learn when factor programmes are relevant. Document coverage gaps. Do not select features, resolution, factor count or study subsets to reproduce a literature label or outcome.
+3. Discover within the approved cohort. Preserve unlabeled populations even when the reference has fewer states. Keep continuous or overlapping programmes separate from population IDs. Record competing technical explanations, especially donor dominance, tissue mixture, batch, ambient RNA and doublets, only where relevant.
+4. Freeze the observations before opening fine-state panels, label transfer results, prior fine labels or project memory that names the expected states. Withhold entire related studies or cohorts for independent assessment when the claim calls for it. A held-out set must also be excluded from fitted preprocessing and parameter selection.
+5. Compare in a separate script. Retain local IDs alongside the original deposited names, candidate references, marker disagreements and unknowns. Do not force one-to-one correspondence. Unmatched observations may reflect assay coverage, continuous variation, rare populations or artifacts. Seek additional evidence only if it changes the intended conclusion.
+
+## Agent binding for authorized work
+
+The optional adapter in tools/bra_independent.py uses Scanpy PCA, nearest neighbors and Leiden. It receives a matrix and metadata vectors rather than an annotated object. It builds a fresh representation from nonnegative log-normalized expression with unique gene symbols and no reference labels. Select settings for the approved data and pin dependencies. The adapter is intended for in-memory scRNA-seq. For other modalities, scales or designs, reuse an appropriate established discovery method and pass its neutral findings to bra_discovery.freeze.
+
+Use these calls inside separate registered project scripts with BRA tools on the import path. Bind both scripts, their inputs, outputs, BRA helper files and environment locks in the workflow. Keep the taxonomy JSON out of the discovery node. Make the frozen JSON an input to annotation and the exact catalog a reference dependency of annotation only. Use unique run IDs per change in inputs or settings. Reuse the same ID for unchanged records.
+
+```python
+# Discovery script after QC and log normalization
+import bra_independent
+labels, weights, frozen_sha256 = bra_independent.discover_and_freeze(
+    root, run_id, log_expression, gene_symbols, study_ids, donor_ids,
+    source_ids=origin_ids, lineage=broad_lineage, tissue=specimen_site,
+    blinded=independence_documented, **approved_settings)
+```
+
+The settings are n_features, n_pcs, neighbors, resolution, top_genes and optional factors. Use factors only for an approved programme question. NMF weights are continuous and can overlap. F0 is the first weight column. Save labels and weights with the exact ordered cell IDs locally using the normal script output contract. The frozen record retains digests of the row-aligned outputs. Discovery stores no patient identifiers in those arrays of summary statistics. Use opaque study and origin identifiers. Include all study-qualified donor and cohort groups needed to recognize reused cohorts and atlas derivatives.
+
+The adapter's descriptive marker contrast is each donor's mean log expression inside a population minus outside it, within the same study and input scope. Only paired donors contribute. Average donors within study and studies equally. Keep the top positive genes and their per-study contrasts. A missing paired comparison yields an empty panel. No significance test, population prevalence estimate or independently validated marker follows from clustering. Programme loadings have no direction-of-replication call. This contrast and the comparison ordering below are BRA heuristics.
+
+```python
+# Later annotation script
+import bra_discovery
+comparison = bra_discovery.reconcile(root, run_id, catalog=pinned_path)
+```
+
+The catalog follows the same pin precedence as lookup. Use the exact catalog lineage key, or omit lineage to compare all lineages. Gene aliases are resolved after freezing. Inspect raw and canonical names, withheld markers and countermarker overlap. Up to two shared genes or incompatible sites supply context only. Three shared genes permit a candidate under BRA's existing local minimum. A candidate remains a hypothesis. Specific overlap, total overlap and reference panel fraction order the alternatives. Missing markers are unknown. This is a descriptive crosswalk. Use cell_taxonomy.py under S6 for actual reference scores. Preserve locally derived labels and broad or mixed explanations when appropriate.
+
+## Project evidence and reversibility
+
+The registry lives under results/discovery/RUN. frozen.json retains the independent findings. Each review-NAME.json records the frozen digest, reference digest and version, all candidate comparisons, source limitations and extension proposals. A repeated write with the same contents is safe. Any changed findings or interpretation need a new run or review ID respectively. Existing stored results remain untouched. The project brief and bra.py discovery --root PROJECT show status without starting scientific work. A missing or damaged record should be inspected before relying on it.
+
+For automated proposals only, BRA applies its local three-gene convention to the intersection of the tested and discovered markers. Limited marker or orthogonal support can still inform expert review through the evidence record. This is a local heuristic, not a published validation standard.
+
+If an existing evaluation is relevant, pass validation as a list of records with review set to a new name. Each record names local_id, frozen_sha256, result_id, studies, origins, assignment_features, test_features, reference_assigned, artifact_review and outcome. Use the same origin namespace for discovery and evaluation. Evidence that uses the same features for held-out assignment and testing is circular. Shared discovery features are disclosed because testing a frozen marker in a genuinely separate study is different from testing a marker that determined the test labels. Same-study contrasts remain descriptive. Keep contradictory outcomes visible.
+
+A candidate extension needs a declared blind discovery, an unmatched multi-marker observation, no observed cross-study reversal and support from a separate registered assessment with disjoint origins and assignment/test features, reference_assigned false and artifact_review clear. Outcomes are supports, contradicts or inconclusive. The records describe supplied evidence. They cannot certify hidden overlap, analyst blinding, artifact clearance, ontology coverage or novelty. Recheck original evidence and independent replication before any versioned adoption. Never edit the reference dictionary here.
+
+Add discovery_run, local_id and discovery_review to the existing evidence claim when relevant. Include taxonomy_id and taxonomy_version only for an actual reference comparison. Use provenance impact with discovery:RUN:LOCAL_ID to trace dependent claims. Keep the separate outcome-blinding requirements for survival work.
