@@ -160,13 +160,17 @@ def contrast(item, catalog, lineage, tissue, aliases):
         if not shared and not withheld and not counter:
             continue
         context = set(ranks.get('C', []))
+        informative = set(shared) - context
+        specific = informative.intersection(ref.get('specific_genes', []))
+        candidate = (fit != 'other_site' and len(informative) >= 3
+                     and (not ref.get('specific_genes') or bool(specific)))
         matches.append({'id': key, 'site': fit, 'shared': shared, 'countermarker_overlap': counter,
                         'withheld_overlap': withheld,
                         'reference_tiers': {g: next((t for t, panel in ranks.items() if g in panel),
                                                    'unreviewed') for g in shared + withheld},
-                        'specific_overlap': sorted((set(shared) & set(ref.get('specific_genes', []))) - context),
+                        'specific_overlap': sorted(specific),
                         'panel_fraction': len(shared) / len(set(genes)) if genes else None,
-                        'status': 'context_only' if fit == 'other_site' or len(shared) < 3 else 'candidate_only'})
+                        'status': 'candidate_only' if candidate else 'context_only'})
     matches.sort(key=lambda x: (x['status'] != 'candidate_only', -len(x['specific_overlap']),
                                 -len(x['shared']), -(x['panel_fraction'] or 0), x['id']))
     return matches, {raw: marker_index.get(symbol, []) for raw, symbol in symbols.items()}, None
@@ -177,8 +181,10 @@ def reconcile(root, run, *, catalog=None, validation=(), review='initial'):
     root = project(root)
     entry = frozen(root, run)
     from bra_taxonomy import catalog_path
-    from bra_taxonomy_index import index
+    from bra_taxonomy_index import edition_conflict, index
     reference = index(catalog_path(catalog))[0]
+    if edition_conflict(reference):
+        raise ValueError('Catalog content differs from its bundled version. Review the pin before comparison.')
     aliases = symbol_map(reference)
     data = entry['payload']
     validation = list(validation)
@@ -205,6 +211,8 @@ def reconcile(root, run, *, catalog=None, validation=(), review='initial'):
             status = 'multiple_candidates'
         elif candidates:
             status = 'reference_candidate'
+        elif any(len(m['shared']) >= 3 for m in matches):
+            status = 'context_only'
         elif supported and len(item['markers']) >= 3 and not any(
                 marker_profile(v) == 'discordant' for v in item['markers'].values()):
             status = 'candidate_extension_for_review'
