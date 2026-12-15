@@ -20,7 +20,8 @@ Before starting any analysis, read the appropriate reference files:
   if a matching pattern exists for the current task before scoring tools from scratch. This
   is the equivalent of BioMedAgent's Redis memory retrieval and is the single biggest
   accelerator for repeat analysis types.
-- **Always search** `<plugin>/skills/references/skill-index.tsv`. It lists every skill BioMedAgent may use,
+- **Always search both full packs**, following `<plugin>/skills/references/skill-routing.md`, before
+  reusing a remembered workflow. Start with `<plugin>/skills/references/skill-index.tsv`. It lists indexed skills,
   one per line (pack, category, name, path, one-line description). Grep it by keyword; never
   read it whole (738 lines). See "Skill sources" below.
 - **Read when designing workflows** `references/workflow-examples.md` — contains example
@@ -42,12 +43,14 @@ BioMedAgent selects its methods, tools and code patterns **only** from two insta
   and single-cell-rna-qc plugins included), or CRA's `analyze` pipeline as a method source.
 - When both packs cover a step, take the method choice from bioSkills and the library API from K-Dense.
 - Every workflow stage names the skill it follows (Step 4 `Skill:` line). A stage with no matching skill
-  is written as custom code, labelled `Skill: none (gap)`, and listed in the report.
+  is reported to the author immediately, even if a BRA module covers it. Follow
+  `<plugin>/skills/references/skill-routing.md` and analyze rule 9 for published-code fallbacks; never
+  silently substitute custom code. Mark an uncovered step `Skill: none (gap)` and list it in the report.
 - If a pack folder is missing on this machine, stop and say so; do not fall back to the old catalog.
   `python3 <plugin>/tools/build_skill_index.py --check` reports whether the index matches what is installed.
 - Standing rules still override any skill's defaults: `random_state=42`, QC before normalization, BH-FDR,
-  bootstrap CIs on AUROCs, Wilcoxon signed-rank for paired data, the pseudoreplication guard, myeloid/TAM
-  states only through `templates/tam-taxonomy/tam_taxonomy.py`, and the gotchas at the end of this file.
+  bootstrap CIs on AUROCs, Wilcoxon signed-rank for paired data, the pseudoreplication guard, cell states of
+  every lineage (myeloid/TAM included) only through `templates/cell-taxonomy/cell_taxonomy.py`, and the gotchas at the end of this file.
 
 **Hand-offs to CRA** (`<plugin>/skills/references/handoff-to-cra.md`). CRA is used only for work that is not computation:
 publication figures go through CRA `visualize` (House Figure Style, `fig_style.py`); prose goes through
