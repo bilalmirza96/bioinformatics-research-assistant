@@ -10,6 +10,10 @@ Use the existing taxonomy command once per question. From outside the project su
 Reuse the returned hierarchy, differential, confidence and stopping_rule. Read the linked source section
 only for an unresolved decision. Do not ask for tissue solely to rank candidates. Show the most relevant
 alternative and why it matters. Keep other matches available. See [lookup behaviour](references/lookup.md).
+Reuse project_memory when its tissue and version apply. For a material disagreement, use
+`bra.py knowledge --root PROJECT --focus STATE_ID` with the same catalog pin to trace supporting
+and conflicting sources. Capture accepted and rejected interpretations with their reasons in the
+existing evidence update when project writes are in scope. Keep proposals separate from decisions.
 
 Start with the [lineage index](references/README.md) and [evidence key](references/review.md).
 Read the matching [original table and atlas checks](references/supplements.md), lineage review and state card.
