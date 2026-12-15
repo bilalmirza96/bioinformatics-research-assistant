@@ -1,0 +1,66 @@
+{
+  "schema": 1,
+  "version": "1",
+  "validation": "unvalidated",
+  "scope": "Planning recipes for agent-written scripts following the named established skills. No bundled scientific implementation or evidence of successful execution.",
+  "recipes": [
+    {
+      "id": "single_cell_core",
+      "question": "Describe cell populations and exploratory cell states in scRNA-seq data",
+      "modalities": ["scrna"],
+      "steps": [
+        {"id": "qc", "skills": ["bio-single-cell-preprocessing", "scanpy"], "purpose": "Inspect per-sample quality and retain raw-count provenance", "depends_on": []},
+        {"id": "doublets", "skills": ["bio-single-cell-doublet-detection"], "purpose": "Apply a suitable published doublet workflow", "depends_on": ["qc"]},
+        {"id": "representations", "skills": ["scanpy"], "purpose": "Normalize an appropriate layer, select features and build exploratory representations", "depends_on": ["doublets"]},
+        {"id": "annotation", "skills": ["bio-single-cell-cell-annotation", "bio-single-cell-markers-annotation"], "purpose": "Assign supported labels, preserve unknowns and separate types from states", "depends_on": ["representations"]}
+      ],
+      "optional": ["Ambient-RNA correction when supported by inputs and the approved design", "Integration only when the question and batch structure justify it"],
+      "stop_when": "Supported labels, QC accounting and exploratory descriptions answer the approved question. Do not add group inference automatically."
+    },
+    {
+      "id": "pseudobulk_de",
+      "question": "Compare expression between conditions using biological replicates",
+      "modalities": ["scrna"],
+      "steps": [
+        {"id": "aggregate", "skills": ["scanpy"], "purpose": "Construct donor/condition/cell-type count profiles with explicit sample alignment", "depends_on": []},
+        {"id": "contrast", "skills": ["pydeseq2", "bio-differential-expression-deseq2-basics"], "purpose": "Fit the approved identifiable design and explicit comparison", "depends_on": ["aggregate"]}
+      ],
+      "optional": ["Influence or alternative-design checks when they could change the conclusion"],
+      "stop_when": "The approved contrast, uncertainty and multiplicity-adjusted results are reported at the supported claim level."
+    },
+    {
+      "id": "bulk_de",
+      "question": "Compare bulk RNA-seq counts with an explicit replicate-level design",
+      "modalities": ["bulk-rna"],
+      "steps": [
+        {"id": "counts_design", "skills": ["pydeseq2"], "purpose": "Align counts and metadata; establish count provenance and design identifiability", "depends_on": []},
+        {"id": "contrast", "skills": ["pydeseq2", "bio-differential-expression-deseq2-basics"], "purpose": "Fit the chosen published implementation and summarize the approved contrast", "depends_on": ["counts_design"]}
+      ],
+      "optional": ["Gene-set interpretation if requested; it does not establish pathway activation"],
+      "stop_when": "The approved expression comparison is answered; enrichment and prediction are separate questions."
+    },
+    {
+      "id": "differential_abundance",
+      "question": "Compare cell composition or abundance across biological replicates",
+      "modalities": ["scrna"],
+      "steps": [
+        {"id": "sample_composition", "skills": ["bio-single-cell-differential-abundance"], "purpose": "Define denominators, sample-level abundance and the estimand", "depends_on": []},
+        {"id": "abundance_model", "skills": ["bio-single-cell-differential-abundance"], "purpose": "Run the selected compositional or neighborhood method for the approved estimand", "depends_on": ["sample_composition"]}
+      ],
+      "optional": ["Denominator sensitivity when biological interpretation depends on it"],
+      "stop_when": "The requested abundance estimand and its uncertainty are reported without conflating relative and absolute abundance."
+    },
+    {
+      "id": "cross_study_mapping",
+      "question": "Map cells across studies while assessing retained biological structure",
+      "modalities": ["scrna"],
+      "steps": [
+        {"id": "baseline", "skills": ["scanpy"], "purpose": "Retain an unintegrated reference and study-qualified sample identity", "depends_on": []},
+        {"id": "mapping", "skills": ["bio-single-cell-batch-integration", "scvi-tools"], "purpose": "Apply the selected method to the intended mapping task", "depends_on": ["baseline"]},
+        {"id": "assessment", "skills": ["bio-single-cell-batch-integration"], "purpose": "Assess both batch removal and biological conservation for this task", "depends_on": ["mapping"]}
+      ],
+      "optional": ["Held-out study transfer when the intended claim is transfer to new studies"],
+      "stop_when": "The requested mapping is assessed against its baseline; no universal best method is inferred."
+    }
+  ]
+}
