@@ -1,0 +1,60 @@
+{
+ "id": "rheon",
+ "name": "Rheon",
+ "kind": "full",
+ "experimental": true,
+ "stage_id": "S09",
+ "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+ "question_types": [
+  "trajectory_fate"
+ ],
+ "answers": "Estimate a transcriptional order from latent coordinates and a specified root.",
+ "extends": [],
+ "input_contract": [
+  "latent_coordinates",
+  "root_index"
+ ],
+ "output_contract": [
+  "pseudotime",
+  "static_mask"
+ ],
+ "contraindications": [
+  "A cross-sectional order cannot establish lineage direction or cell fate."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "rheon-sc",
+  "url": "https://github.com/openevidence/rheon",
+  "install": "pip install rheon-sc==0.1.0",
+  "version_tested": "0.1.0"
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "software_only",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/openevidence/rheon/blob/d005c470e6d8d8d26aa93cba8867ae23fe28af53/README.md",
+  "licence": "MIT",
+  "retrieved": "2026-12-15"
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "Codex",
+  "date": "2026-12-15",
+  "how": "Checked upstream source, package metadata, MIT license and documented entry point. No peer review inferred. Executed the example on synthetic input with Python 3.12 on Apple Silicon. This checks API compatibility only."
+ },
+ "notes": "Experimental only. A cross-sectional order cannot establish lineage direction or cell fate.",
+ "comparison": {
+  "baseline": "diffusion pseudotime and Palantir",
+  "measure": "Use identical cells and roots. Report finite coverage, rank concordance, alternative roots and abstentions."
+ }
+}
