@@ -2453,3 +2453,181 @@ def test_planning_standards_and_manifests_are_consistent():
     assert json.loads((PLUGIN / '.codex-plugin/plugin.json').read_text())['version'] == version
     marketplace = json.loads((PLUGIN.parent / '.claude-plugin/marketplace.json').read_text())
     assert marketplace['plugins'][0]['version'] == marketplace['metadata']['version'] == version
+
+
+# Research operations tests are authored for a later authorized software-test run.
+# They use text fixtures/mocks, never a scientific pipeline or real study data.
+def _operations_project(tmp_path):
+    (tmp_path / 'bra').mkdir()
+    (tmp_path / 'bra/project.json').write_text(json.dumps({'name': 'fixture'}))
+    (tmp_path / 'bra/design.json').write_text('{}')
+    (tmp_path / 'bra/question.json').write_text('{}')
+    return tmp_path
+
+
+def _bound_operations_workflow(root):
+    from bra_workflow import plan
+    from bra_records import save, digest
+    workflow = plan(root, 'bulk_de')
+    workflow['nodes'] = workflow['nodes'][:1]
+    (root / 'scripts').mkdir()
+    (root / 'scripts/fixture.py').write_text('# placeholder; never execute in these tests\n')
+    (root / 'data').mkdir()
+    (root / 'data/input.txt').write_text('fixture data')
+    (root / 'environment.lock').write_text('fixture-only environment')
+    workflow['nodes'][0].update(script='scripts/fixture.py', inputs=['data/input.txt'],
+                                outputs=['Reports/result.json'], environment_lock='environment.lock')
+    save(root / 'bra/workflow.json', workflow)
+    save(root / 'bra/design.json', {'automation': {'workflow_sha256': digest(workflow), 'max_wall_seconds': 30}})
+    return workflow
+
+
+def test_operations_workflow_plan_is_read_only_and_never_replaces_bindings(tmp_path):
+    from bra_workflow import plan, status
+    root = _operations_project(tmp_path)
+    draft = plan(root, 'bulk_de')
+    assert draft['maturity'] == 'unvalidated' and not (root / 'bra/workflow.json').exists()
+    plan(root, 'bulk_de', True)
+    assert status(root)['status'] == 'needs_bindings'
+    with pytest.raises(ValueError):
+        plan(root, 'bulk_de', True)
+
+
+def test_operations_preview_cannot_execute_or_claim_resource_isolation(tmp_path, monkeypatch):
+    from bra_automation import run, preview
+    from bra_records import load, save
+    root = _operations_project(tmp_path)
+    _bound_operations_workflow(root)
+    def forbidden(*args, **kwargs):
+        raise AssertionError('Preview must never launch a process')
+    monkeypatch.setattr(subprocess, 'Popen', forbidden)
+    result = run(root)
+    assert not result['execution'] and result['status'] == 'prepared_not_authorized'
+    doc = load(root / 'bra/design.json')
+    doc['automation']['max_cost'] = 1
+    save(root / 'bra/design.json', doc)
+    assert preview(root)['status'] == 'needs_preparation'
+
+
+def test_operations_workflow_rejects_cycles_and_input_overwrite(tmp_path):
+    from bra_workflow import validate, status
+    from bra_records import save
+    root = _operations_project(tmp_path)
+    with pytest.raises(ValueError):
+        validate({'schema': 1, 'nodes': [{'id': 'a', 'depends_on': ['a']}]})
+    workflow = _bound_operations_workflow(root)
+    workflow['nodes'][0]['outputs'] = ['data/input.txt']
+    save(root / 'bra/workflow.json', workflow)
+    assert any(g['field'] == 'outputs' for g in status(root)['gaps'])
+
+
+def test_operations_fingerprint_changes_with_inputs_parameters_and_design(tmp_path):
+    from bra_provenance import node_fingerprint
+    from bra_records import save
+    root = _operations_project(tmp_path)
+    workflow = _bound_operations_workflow(root)
+    first = node_fingerprint(root, workflow['nodes'][0], workflow)[0]
+    (root / 'data/input.txt').write_text('different bytes')
+    second = node_fingerprint(root, workflow['nodes'][0], workflow)[0]
+    assert first != second
+    workflow['nodes'][0]['argv'] = ['--comparison', 'B']
+    third = node_fingerprint(root, workflow['nodes'][0], workflow)[0]
+    assert third != second
+    save(root / 'bra/question.json', {'question': 'different question'})
+    assert node_fingerprint(root, workflow['nodes'][0], workflow)[0] != third
+
+
+def test_operations_execution_requires_existing_approval(tmp_path, monkeypatch):
+    from bra_automation import run
+    root = _operations_project(tmp_path)
+    _bound_operations_workflow(root)
+    monkeypatch.setattr(G, 'check_status', lambda root: type('Findings', (), {'hard': ['unapproved design']})())
+    def forbidden(*args, **kwargs):
+        raise AssertionError('Unapproved workflow must not execute')
+    monkeypatch.setattr(subprocess, 'Popen', forbidden)
+    with pytest.raises(ValueError, match='Existing project gates'):
+        run(root, execute=True)
+
+
+def test_operations_recovery_refuses_unknown_running_attempt(tmp_path, monkeypatch):
+    from bra_automation import run
+    from bra_records import save
+    root = _operations_project(tmp_path)
+    _bound_operations_workflow(root)
+    monkeypatch.setattr(G, 'check_status', lambda root: type('Findings', (), {'hard': []})())
+    save(root / 'bra/automation-state.json', {'completed': {}, 'attempts': [{'status': 'running'}]})
+    with pytest.raises(ValueError, match='no terminal record'):
+        run(root, execute=True)
+
+
+def test_operations_evidence_retains_contradictions_and_shared_cohorts(tmp_path):
+    from bra_evidence import merge
+    root = _operations_project(tmp_path)
+    result = merge(root, {'sources': [
+        {'id': 'a', 'citation': 'fixture study A', 'evidence_type': 'observational', 'cohort_ids': ['study:1']},
+        {'id': 'b', 'citation': 'fixture study B', 'evidence_type': 'computational', 'cohort_ids': ['study:1']}],
+        'claims': [{'id': 'c', 'observation': 'fixture observation', 'support': ['a', 'b'],
+                    'contradictions': ['b'], 'ceiling': 'association'}]})
+    claim = result['claims'][0]
+    assert claim['contradictions'][0]['id'] == 'b'
+    assert any(p['field'] == 'independence' for p in claim['review_points'])
+    assert not result['automatic_claim_promotion'] and claim['confidence'] == 'unknown'
+    with pytest.raises(ValueError):
+        merge(root, {'claims': [{'id': 'c2', 'observation': 'unlinked', 'support': ['missing']}]})
+    original = (root / 'bra/evidence.json').read_text()
+    with pytest.raises(ValueError, match='Source context'):
+        merge(root, {'sources': [{'id': 'a', 'context': 'human'}]})
+    with pytest.raises(ValueError, match='uncertainties'):
+        merge(root, {'claims': [{'id': 'c', 'uncertainties': 'unknown'}]})
+    assert (root / 'bra/evidence.json').read_text() == original
+
+
+def test_operations_robustness_is_targeted_and_optional(tmp_path):
+    from bra_evidence import merge
+    from bra_robustness import plan
+    root = _operations_project(tmp_path)
+    merge(root, {'claims': [{'id': 'c', 'observation': 'fixture', 'uncertainties': [
+        {'kind': 'patient_influence', 'reason': 'possible outlier'},
+        {'kind': 'annotation_uncertainty', 'reason': 'ambiguous labels', 'decision_changed': 'retain association or qualify it'}]}]})
+    result = plan(root)
+    checks = result['claims'][0]['checks']
+    assert checks[0]['selected'] is False and checks[1]['selected'] is True
+    assert all(c['basis'] == 'BRA_optional_sensitivity_suggestion' for c in checks)
+    assert not result['execution'] and not (root / 'bra/robustness-plan.json').exists()
+
+
+def test_operations_provenance_tracks_claim_impact_without_reading_data(tmp_path):
+    from bra_records import save
+    from bra_provenance import impact
+    root = _operations_project(tmp_path)
+    save(root / 'bra/runs/fixture.json', {'id': 'fixture', 'script': 'scripts/a.py', 'exit_status': 0,
+        'inputs': [{'path': 'data/raw.txt', 'sha256': 'old'}], 'outputs': [{'path': 'Reports/a.json', 'sha256': 'result'}]})
+    save(root / 'Reports/OMICS_RESULTS_REGISTRY.json', {'results': {'effect': {'current': {'source_file': 'Reports/a.json', 'script': 'scripts/a.py'}}}})
+    save(root / 'bra/evidence.json', {'sources': [], 'claims': [{'id': 'headline', 'result_ids': ['effect']}]})
+    result = impact(root, ['data/raw.txt'])
+    assert result['claims_to_reconsider'] == ['claim:headline']
+    assert not result['automatic_deletion']
+
+
+def test_operations_validation_does_not_count_repeats_as_independent_families():
+    from bra_validation import summarize
+    def row(case, passed):
+        return {'case_id': case, 'family': 'one', 'dimension': 'routing', 'reviewer': 'fixture-reviewer',
+                'host': 'fixture-host', 'model': 'fixture-model', 'version': 'fixture', 'pass': passed,
+                'critical_error': False, 'answerable': True, 'appropriate_abstention': False}
+    result = summarize({'judgments': [row('a', True), row('b', False)]})
+    assert result['summaries'][0]['families'] == 1
+    assert result['summaries'][0]['successful_families'] == 0
+    assert result['unattended_readiness'] == 'not_established' and not result['execution']
+    with pytest.raises(ValueError):
+        summarize({'judgments': [row('a', True), row('a', True)]})
+
+
+def test_operations_maintenance_records_candidates_without_adoption(tmp_path):
+    from bra_maintenance import record, plan
+    root = _operations_project(tmp_path)
+    update = {'source': 'fixture source', 'observed_on': '2026-12-15', 'finding': 'candidate change',
+              'classification': 'candidate', 'affected_methods': ['fixture']}
+    result = record(root, {'updates': [update, update]})
+    assert result['recorded_updates'] == 1 and result['adopted_updates'] == 0
+    assert plan(root)['last_reviewed_on'] is None
