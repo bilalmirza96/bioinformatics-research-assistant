@@ -5,6 +5,10 @@ description: BRA question stage - record the author's question, check whether th
 
 # question
 
+Use `<plugin>/skills/references/planning-context.md`: reuse existing experiment facts and refresh
+`bra/experiment.json` after metadata changes. Do not ask for a second form or introduce another approval.
+For method choices, distinguish published requirements from BRA policy and optional checks.
+
 Goal: `bra/question.json` that passes `python3 <plugin>/tools/bra_gate.py question --root <project>`, then the
 author's recorded approval. Process only: this stage chooses no method and runs no analysis.
 
