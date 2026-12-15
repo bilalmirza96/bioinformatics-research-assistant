@@ -2764,6 +2764,80 @@ def test_operations_validation_does_not_count_repeats_as_independent_families():
         summarize({'judgments': [row('a', True), row('a', True)]})
 
 
+def test_scientific_memory_and_versioned_graph(tmp_path, monkeypatch):
+    from bra_evidence import merge
+    from bra_memory import recall, graph
+    from bra_provenance import impact
+    from bra_taxonomy import DEFAULT, EDITION, lookup
+    from bra_taxonomy_review import SPP1
+    root = _operations_project(tmp_path)
+    monkeypatch.setenv('BRA_TAXONOMY_CACHE', 'off')
+    entry = {'id': 'note', 'kind': 'annotation', 'source': 'paper', 'text': 'Keep broader name',
+             'taxonomy_id': SPP1, 'taxonomy_version': EDITION, 'tissue': 'lung', 'status': 'rejected'}
+    merge(root, {'sources': [{'id': 'paper', 'citation': 'Fixture', 'pmid': '42'}],
+                 'claims': [{'id': 'c', 'observation': 'fixture', 'support': ['paper'],
+                             'taxonomy_id': SPP1, 'taxonomy_version': EDITION}], 'memory': [entry]})
+    revision = recall(root)['current'][0]['revision']
+    merge(root, {'memory': [entry]})
+    assert recall(root)['current'][0]['revision'] == revision
+    assert lookup(SPP1, DEFAULT, root=root, tissue='lung')['stopping_rule']['action'] == 'preserve_source'
+    assert 'project_memory' not in lookup(SPP1, DEFAULT, root=root, tissue='liver')['matches'][0]
+    frozen = dict(entry, frozen=True, supersedes=revision)
+    merge(root, {'memory': [frozen]})
+    with pytest.raises(ValueError):
+        merge(root, {'memory': [dict(entry, supersedes=recall(root)['current'][0]['revision'])]})
+    result = graph(root, DEFAULT, SPP1, 'lung')
+    assert any(e['from'] == 'memory:note' and e['to'] == 'state:' + SPP1 for e in result['edges'])
+    assert impact(root, ['pmid:42'])['claims_to_reconsider'] == ['claim:c']
+    assert impact(root, ['taxonomy:' + EDITION + ':' + SPP1])['claims_to_reconsider'] == ['claim:c']
+
+
+def test_incremental_plan_tracks_file_edges_and_separate_branches(tmp_path):
+    from bra_incremental import affected, dependencies, plan
+    from bra_records import save
+    root = _operations_project(tmp_path)
+    workflow = {'nodes': [{'id': 'one', 'outputs': ['results/a']},
+                          {'id': 'two', 'inputs': ['results/a'], 'outputs': ['results/b']},
+                          {'id': 'other', 'outputs': ['results/c']},
+                          {'id': 'three', 'depends_on': ['two']}]}
+    assert affected(dependencies(workflow), ['one']) == {'one', 'two', 'three'}
+    save(root / 'bra/automation-state.json', {'completed': {'two': {}, 'other': {}},
+         'attempts': [{'node': 'one', 'status': 'success', 'seconds': 7}]})
+    preview = plan(root, workflow)
+    assert not preview['execution'] and not preview['byte_verification']
+    assert preview['prior_seconds_for_flagged_steps'] == 7
+    assert preview['nodes'][1]['unknown_inputs'] == ['results/a']
+
+
+def test_literature_queue_retries_only_failed_topics_and_never_adopts(tmp_path):
+    import datetime as dt
+    from bra_literature import scan, TOPICS
+    from bra_maintenance import plan
+    root = _operations_project(tmp_path)
+    today = dt.date(2026, 12, 15)
+    calls = []
+
+    def fake(endpoint, **options):
+        calls.append(endpoint)
+        if endpoint == 'esearch':
+            assert options['term'] in TOPICS.values()
+            if len(calls) == 1:
+                raise TimeoutError()
+            return {'esearchresult': {'count': '1', 'idlist': ['101']}}
+        return {'result': {'101': {'uid': '101', 'title': 'Fixture'}}}
+
+    first = scan(root, fake, today)
+    assert first['scan_due'] and first['last_complete_scan'] is None
+    assert first['awaiting_review'] == 1 and first['failures']
+    before = len(calls)
+    second = scan(root, fake, today)
+    assert len(calls) == before + 2 and not second['scan_due']
+    assert second['awaiting_review'] == 1 and not second['automatic_adoption']
+    assert plan(root)['last_reviewed_on'] is None
+    scan(root, fake, today)
+    assert len(calls) == before + 2 and not (root / 'bra/evidence.json').exists()
+
+
 def test_operations_maintenance_records_candidates_without_adoption(tmp_path):
     from bra_maintenance import record, plan
     root = _operations_project(tmp_path)
