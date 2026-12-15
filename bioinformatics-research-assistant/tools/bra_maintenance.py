@@ -5,6 +5,21 @@ from pathlib import Path
 from bra_records import archive_then_save, digest, load, project, utc
 
 
+def open_alerts(updates):
+    # A routine unchanged scan cannot clear a prior withdrawal or correction.
+    resolved = {u['resolves'] for u in updates if u.get('resolves')}
+    return [dict(u, alert_id=digest(u)) for u in updates
+            if u['classification'] in ('withdraw', 'requires_rerun', 'uncertain') and digest(u) not in resolved]
+
+
+def affected_sources(root, evidence):
+    alerts = open_alerts(load(root / 'bra/maintenance.json').get('updates', []))
+    flagged = {u['source'] for u in alerts}
+    pmids = {str(u['affected_pmid']) for u in alerts if u.get('affected_pmid')}
+    return flagged | {s['id'] for s in evidence.get('sources', [])
+                      if s.get('citation') in flagged or str(s.get('pmid')) in pmids}
+
+
 def plan(root):
     from bra_literature import status
     root = project(root)
@@ -15,6 +30,7 @@ def plan(root):
     if last:
         due = (today - dt.date.fromisoformat(last)).days >= 30
     return {'schema': 1, 'review_due': due, 'last_reviewed_on': last, 'literature': status(root),
+            'open_alerts': open_alerts(history['updates']),
             'review_window': {'after': last, 'through': today.isoformat()},
             'sources': ['Selected method documentation and releases', 'Skill pack revisions and pinned documents',
                         'Corrections/retractions and independent comparisons relevant to the active question'],
@@ -59,6 +75,12 @@ def record(root, update):
     known = {digest(row) for row in data['updates']}
     for row in update['updates']:
         identity = digest(row)
+        if 'resolves' in row:
+            prior = next((u for u in data['updates'] if digest(u) == row['resolves']), None)
+            if (not prior or prior['source'] != row['source'] or prior['observed_on'] > row['observed_on']
+                    or prior['classification'] not in ('withdraw', 'requires_rerun', 'uncertain')
+                    or row['classification'] not in ('unchanged', 'metadata_only')):
+                raise ValueError('Resolve an earlier alert explicitly with a reviewed disposition for the same source')
         if identity not in known:
             data['updates'].append(row)
             known.add(identity)
