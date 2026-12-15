@@ -85,11 +85,15 @@ def search(rows, term, deep=False, limit=20):
 
 
 def main(args):
+    from bra_operations import COMMANDS
+    if args and args[0] in COMMANDS:
+        from bra_operations import main as operations_main
+        return operations_main(args)
     if args and args[0] in TOOLS:
         if args[:2] == ['gate', 'approve']:
             sys.exit('Approval requires the original bra_gate.py approve command and the author’s exact words.')
         return subprocess.call([sys.executable, str(ROOT / 'tools' / TOOLS[args[0]]), *args[1:]])
-    p = argparse.ArgumentParser(description=__doc__, epilog='Pass through: gate, inspect, suggest, registry')
+    p = argparse.ArgumentParser(description=__doc__, epilog='Pass through: gate, inspect, suggest, registry. Research operations (each has --help): ' + ', '.join(COMMANDS))
     sub = p.add_subparsers(dest='command', required=True)
     sub.add_parser('describe')
     sub.add_parser('doctor')
@@ -150,6 +154,7 @@ def main(args):
     elif a.command == 'describe':
         data = {'schema': 1, 'root': str(ROOT), 'router': ROUTER, 'stages': STAGES,
                 'commands': TOOLS, 'planning_commands': ['context', 'search', 'eligibility', 'method'],
+                'research_operations': list(COMMANDS),
                 'approvals': ['question', 'design'], 'host_guard': 'verify separately'}
     elif a.command == 'stage':
         data = {'router': (ROOT / ROUTER).read_text(encoding='utf8'),
