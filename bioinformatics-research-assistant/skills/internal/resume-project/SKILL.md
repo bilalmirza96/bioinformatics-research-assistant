@@ -5,6 +5,12 @@ description: Resume a BRA omics project from its state files.
 
 # resume-project
 
+For independent discovery, use `brief --blind --root PROJECT` and follow
+[discovery](../../references/discovery.md) until local findings are frozen. Skip the full
+handoff below while blind. Use only label-free planning records and existing authorization.
+After freezing, use `brief --full --root PROJECT` for comparison and reporting.
+On a no-compute request, read existing records only. Skip rendering, scanning and running gates.
+
 Use `<plugin>/skills/references/planning-context.md`: reuse existing experiment facts and refresh
 `bra/experiment.json` after metadata changes. Do not ask for a second form or introduce another approval.
 For method choices, distinguish published requirements from BRA policy and optional checks.
