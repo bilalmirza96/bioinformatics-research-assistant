@@ -4,6 +4,9 @@ description: BRA report stage - dated analysis report, headline review that caps
 ---
 
 # report
+For discovery results, show neutral local IDs and observations separately from reference candidates.
+Include unresolved and discordant findings, study coverage and evidence reuse in the existing review.
+Label extension proposals exploratory. Neither an unmatched cluster nor an overlapping programme proves novelty.
 Read `<plugin>/skills/references/research-operations.md` when preparing headline findings. The assistant
 populates biological evidence records from actual sources and registered outputs, keeping observations,
 interpretations, alternatives and contradictions distinct. `evidence review` and metadata-only provenance
