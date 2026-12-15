@@ -81,7 +81,7 @@ def run(root, execute=False):
         if any(a.get('status') == 'running' for a in state.get('attempts', [])):
             raise ValueError('A previous attempt has no terminal record. Verify its process stopped and account for its budget before recovery; do not start a duplicate job')
         state['workflow_sha256'] = digest(workflow)
-        parents = dependencies(workflow)
+        parents = dependencies(workflow, root)
         state['status'] = 'running'
         start = time.monotonic()
         initial_wall = state.get('wall_seconds', 0)
@@ -100,8 +100,10 @@ def run(root, execute=False):
                 expected, hashes = node_fingerprint(root, node, workflow, deadline)
                 old = state['completed'].get(node['id'])
                 if old and old.get('fingerprint') == expected:
-                    valid = all(local_path(root, name).is_file() and file_hash(local_path(root, name), deadline) == sha
-                                for name, sha in old.get('output_hashes', {}).items())
+                    recorded = old.get('output_hashes', {})
+                    valid = set(recorded) == set(node['outputs']) and all(
+                        local_path(root, name).is_file() and file_hash(local_path(root, name), deadline) == sha
+                        for name, sha in recorded.items())
                     # Reuse requires an explicit declaration of an unchanged immutable environment.
                     if valid and old.get('output_hashes') and envelope.get('immutable_environment') is True:
                         continue
@@ -122,6 +124,7 @@ def run(root, execute=False):
                     argv = [sys.executable, str(Path(__file__).with_name('bra_registry.py')), '--root', str(root),
                             'run', node['script'], '--', *node.get('argv', [])]
                     before = {p.stem for p in (root / 'bra/runs').glob('*.json')}
+                    prior_files = stamps(root, node['outputs'])
                     attempt = {'node': node['id'], 'fingerprint': expected, 'start': utc(), 'status': 'running'}
                     state['attempts'].append(attempt)
                     attempt_start = time.monotonic()
@@ -146,7 +149,7 @@ def run(root, execute=False):
                         checkpoint()
                         raise ValueError('Execution interrupted or time budget exhausted; no success recorded')
                     used += 1
-                    attempt.update(exit_status=code, status='success' if code == 0 else 'failed', end=utc(),
+                    attempt.update(exit_status=code, status='unverified' if code == 0 else 'failed', end=utc(),
                                    seconds=time.monotonic() - attempt_start)
                     checkpoint()
                     if code == 0:
@@ -156,9 +159,21 @@ def run(root, execute=False):
                         outputs = {name: file_hash(local_path(root, name), deadline) for name in node['outputs']}
                         receipts = [load(p) for p in (root / 'bra/runs').glob('*.json') if p.stem not in before]
                         script_rel = local_path(root, node['script']).relative_to(root).as_posix()
-                        receipts = [r for r in receipts if r.get('script') == script_rel and r.get('exit_status') == 0]
+                        # Registry snapshots cover results and Reports. Check auxiliary outputs separately.
+                        current_files = stamps(root, node['outputs'])
+                        tracked = {}
+                        for name, sha in outputs.items():
+                            relative = local_path(root, name).relative_to(root)
+                            if relative.parts[0] in gate.OUTPUT_DIRS:
+                                tracked[relative.as_posix()] = sha
+                            elif prior_files[name] == current_files[name]:
+                                raise ValueError(f'No new output recorded for {name}')
+                        receipts = [r for r in receipts if r.get('script') == script_rel and r.get('exit_status') == 0
+                                    and r.get('script_sha256') == hashes[node['script']]
+                                    and tracked.items() <= {(o['path'], o['sha256']) for o in r.get('outputs', [])}]
                         if not receipts or not outputs:
                             raise ValueError('Completed process lacks a successful BRA receipt or declared outputs')
+                        attempt['status'] = 'success'
                         state['completed'][node['id']] = {'fingerprint': expected, 'input_hashes': hashes,
                             'file_metadata': stamps(root, [*hashes, *outputs, 'bra/intake.json',
                                                            'bra/design.json', 'bra/question.json']),
