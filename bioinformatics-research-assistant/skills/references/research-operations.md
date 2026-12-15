@@ -138,9 +138,13 @@ Record only relevant `uncertainties` on a claim, each with `kind`, `reason` and 
 Supported kinds include patient influence, study transfer, annotation uncertainty, integration loss,
 denominator choice, outcome leakage, segmentation uncertainty and technical artifact.
 
-`bra.py robustness --root PROJECT` proposes the smallest informative check. `--claim ID` selects a claim;
-`--save` stores the proposed plan. Suggestions are explicitly BRA optional sensitivity suggestions, not
-universal field requirements. A suggestion is selected only when a decision it could change is recorded.
+`bra.py robustness --root PROJECT` proposes targeted checks. `--claim ID` selects a claim.
+`--save` stores the proposed plan. BRA skips resolved or redundant items and recommends a check
+when decision_changed states a material consequence. An optional priority of essential or standard
+requires a recorded basis_source to receive that priority. Cite the approved design or a relevant
+published method and explain its scope. These are declared sources and lookup cannot verify them.
+Leave priority unset when uncertain. Use beyond_standard to defer optional extensions even when
+potentially informative. Without a decision impact or documented need the planner skips the check.
 No suggestion is executed. Existing approved design obligations are displayed/handled separately.
 Prespecify relevant alternatives and retain unfavorable outcomes; do not search until a result is positive.
 Stop when the approved question is answered at the intended claim level or the finding is appropriately
