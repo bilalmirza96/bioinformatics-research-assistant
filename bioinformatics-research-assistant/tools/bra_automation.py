@@ -13,6 +13,7 @@ import time
 from bra_records import digest, file_hash, load, local_path, locked, project, save, utc
 from bra_provenance import node_fingerprint
 from bra_workflow import status
+from bra_incremental import affected as downstream_nodes, dependencies, stamps
 
 
 def preview(root):
@@ -47,6 +48,7 @@ def preview(root):
     return {'status': 'needs_preparation' if reasons else 'prepared_not_authorized',
             'reasons': reasons, 'workflow_sha256': view['workflow_sha256'], 'envelope': envelope,
             'nodes': view['workflow']['nodes'], 'execution': False,
+            'incremental': view['incremental'],
             'enforced_limits': ['wall time', 'attempt count', 'approved workflow identity', 'existing BRA execution gates'],
             'not_enforced': ['network isolation', 'memory', 'GPU quota', 'financial cost'],
             'next_action': 'Include the envelope in the existing design approval. Preview never executes scripts.'}
@@ -79,6 +81,7 @@ def run(root, execute=False):
         if any(a.get('status') == 'running' for a in state.get('attempts', [])):
             raise ValueError('A previous attempt has no terminal record. Verify its process stopped and account for its budget before recovery; do not start a duplicate job')
         state['workflow_sha256'] = digest(workflow)
+        parents = dependencies(workflow)
         state['status'] = 'running'
         start = time.monotonic()
         initial_wall = state.get('wall_seconds', 0)
@@ -105,11 +108,9 @@ def run(root, execute=False):
                     if valid and old.get('output_hashes') and envelope.get('immutable_environment') is not True:
                         raise ValueError('Outputs are unchanged but environment immutability is not established; review environment provenance instead of automatically repeating the analysis')
                 state['completed'].pop(node['id'], None)
-                affected = {node['id']}
-                for downstream in workflow['nodes']:
-                    if any(parent in affected for parent in downstream.get('depends_on', [])):
-                        affected.add(downstream['id'])
-                        state['completed'].pop(downstream['id'], None)
+                affected = downstream_nodes(parents, [node['id']])
+                for child in affected:
+                    state['completed'].pop(child, None)
                 state.setdefault('invalidated', []).append({'nodes': sorted(affected), 'reason': 'No reusable execution matches current dependencies', 'at': utc()})
                 used = sum(a['node'] == node['id'] and a.get('fingerprint') == expected for a in state['attempts'])
                 success = False
@@ -123,6 +124,7 @@ def run(root, execute=False):
                     before = {p.stem for p in (root / 'bra/runs').glob('*.json')}
                     attempt = {'node': node['id'], 'fingerprint': expected, 'start': utc(), 'status': 'running'}
                     state['attempts'].append(attempt)
+                    attempt_start = time.monotonic()
                     checkpoint()
                     try:
                         proc = subprocess.Popen(argv, cwd=root, start_new_session=True, stdout=sys.stderr, stderr=sys.stderr)
@@ -144,7 +146,8 @@ def run(root, execute=False):
                         checkpoint()
                         raise ValueError('Execution interrupted or time budget exhausted; no success recorded')
                     used += 1
-                    attempt.update(exit_status=code, status='success' if code == 0 else 'failed', end=utc())
+                    attempt.update(exit_status=code, status='success' if code == 0 else 'failed', end=utc(),
+                                   seconds=time.monotonic() - attempt_start)
                     checkpoint()
                     if code == 0:
                         after, _ = node_fingerprint(root, node, workflow, deadline)
@@ -157,6 +160,8 @@ def run(root, execute=False):
                         if not receipts or not outputs:
                             raise ValueError('Completed process lacks a successful BRA receipt or declared outputs')
                         state['completed'][node['id']] = {'fingerprint': expected, 'input_hashes': hashes,
+                            'file_metadata': stamps(root, [*hashes, *outputs, 'bra/intake.json',
+                                                           'bra/design.json', 'bra/question.json']),
                             'output_hashes': outputs, 'receipts': [r['id'] for r in receipts], 'completed_at': utc()}
                         checkpoint()
                         success = True
