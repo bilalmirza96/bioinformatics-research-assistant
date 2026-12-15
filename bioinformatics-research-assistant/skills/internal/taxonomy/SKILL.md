@@ -7,7 +7,13 @@ user-invocable: false
 # Bilal's cell taxonomy
 
 Start with the [lineage index](references/README.md) and [evidence key](references/review.md).
-Read the relevant state card and matching lineage review. Prefer the review over earlier locator flags.
+Read the matching [original table and atlas checks](references/supplements.md), lineage review and state card.
+Use the supplement follow-up for the latest disposition of first-pass gaps. Report contrary direction,
+weak support and unresolved names explicitly. A listed countermarker can overlap the target population.
+Prefer the relevant Human Cell Atlas organ reference and its published annotation hierarchy for parent
+names. For state claims prioritize tissue- and disease-matched human evidence, independent cohorts and
+orthogonal validation. Check source repositories for the exact release and original label. Avoid counting
+an integrated atlas and its component study as independent replication. Keep the broader label when needed.
 Show unresolved markers and conflicting mappings when material. Keep comparators separate from candidate matches.
 Do not promote an archived gene list or a verified label spelling into evidence of exact equivalence.
 Use the versioned cards directly when the shared JSON is unavailable and disclose that limitation.
