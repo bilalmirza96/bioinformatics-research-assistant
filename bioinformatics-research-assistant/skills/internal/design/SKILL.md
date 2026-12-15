@@ -31,12 +31,15 @@ Check the design against the matching bioSkills skill (for example `bio-experime
 
 ## 2. Choose each tool and its settings (D9, BRA-L002)
 Do this for every tool before it runs on real data. A default is a setting too.
+First follow `<plugin>/skills/references/skill-routing.md`: search both full packs and read matching skills.
+Name each selected skill and its task fit in the design notes. Report missing skill coverage now, even if a
+published-code BRA module can fill it.
 1. Read the tool authors' docs or vignette. Then read the tool's original paper.
 2. Write what the authors say about input data, settings and limits.
 3. Compare this with the data: platform, author filtering, sample size, merged captures.
 4. Find the independent benchmarks for the task. Also find the authors' own benchmark, and mark it.
    Candidates come from `bra/suggestions.json` (`answers`; `extensions` only if the author asked for them).
-   Start from `<plugin>/skills/references/methods-landscape.md` (author directive 2026-12-01): its section for
+   After pack discovery, consult `<plugin>/skills/references/methods-landscape.md`: its section for
    the step lists what large atlases did, the benchmarks with their rankings, and newer ML and AI methods with
    their evidence level. Check each entry you use against its source; the file is a map, not proof.
 5. Fill `tools[]`: name, version, task, `author_docs`, `paper`, `benchmarks`, and `settings`.
