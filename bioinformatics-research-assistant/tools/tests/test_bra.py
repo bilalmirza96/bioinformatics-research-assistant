@@ -1562,7 +1562,7 @@ def test_receipt_success_is_recorded_and_accepted(tmp_path):
     r = upsert(root, "scripts/03_de.py")
     assert "bra_registry: refused" not in r.stderr                            # past every BRA check
     r = upsert(root, "scripts/03_de.py", source="Reports/contrast_table.csv")
-    assert r.returncode != 0 and "was not written by the last successful run" in r.stderr
+    assert r.returncode != 0 and "was not written by any successful run" in r.stderr
     assert run_script(root, "scripts/03_de.py", with_root=False).returncode == 0   # project found from the script
     recs = G.load_receipts(root)
     assert len(recs) == 2 and len({x["id"] for x in recs}) == 2               # a second run gets its own receipt
@@ -1595,6 +1595,40 @@ def test_receipt_output_changed_or_gone_after_the_run_is_refused(tmp_path):
     assert r.returncode != 0 and "Reports/de.json changed after the run" in r.stderr
     (root / "Reports/de.json").unlink()
     assert "is gone" in G.check_receipt(root, "scripts/03_de.py")[1]
+
+
+PER_UNIT_SCRIPT = ("import json, sys\nfrom pathlib import Path\nu = sys.argv[1]\n"
+                   "Path(f'Reports/{u}.json').write_text(json.dumps({'unit': u, 'v': 1.0}))\n"
+                   "Path('Reports/README.md').write_text(u)\nprint('wrote', u)\n")
+
+
+def test_receipt_earlier_clean_run_of_same_script_is_accepted(tmp_path):
+    """BRA-L005: a script run once per unit keeps one receipt per run; each still proves its own file."""
+    root = receipt_project(tmp_path)
+    (root / "scripts/05_unit.py").write_text(PER_UNIT_SCRIPT)
+    assert run_script(root, "scripts/05_unit.py", "--", "a").returncode == 0
+    assert run_script(root, "scripts/05_unit.py", "--", "b").returncode == 0   # the latest run wrote b only
+    got, problem = G.receipt_for_output(root, "scripts/05_unit.py", "Reports/a.json")
+    assert got and not problem and got["argv"][-1] == "a"                     # proven by the earlier run
+    r = upsert(root, "scripts/05_unit.py", source="Reports/a.json")
+    assert "bra_registry: refused" not in r.stderr
+    assert (root / "Reports/README.md").read_text() == "b"                    # shared file rewritten later
+    assert G.receipt_for_output(root, "scripts/05_unit.py", "Reports/b.json")[0]["argv"][-1] == "b"
+
+
+def test_receipt_earlier_run_still_refused_when_file_or_script_changed(tmp_path):
+    root = receipt_project(tmp_path)
+    (root / "scripts/05_unit.py").write_text(PER_UNIT_SCRIPT)
+    assert run_script(root, "scripts/05_unit.py", "--", "a").returncode == 0
+    assert run_script(root, "scripts/05_unit.py", "--", "b").returncode == 0
+    (root / "Reports/a.json").write_text(json.dumps({"unit": "a", "v": 9.9}))   # hand edit after the run
+    r = upsert(root, "scripts/05_unit.py", source="Reports/a.json")
+    assert r.returncode != 0 and "Reports/a.json changed after the run" in r.stderr
+    assert "not written by any successful run" in G.receipt_for_output(root, "scripts/05_unit.py",
+                                                                       "Reports/zz.json")[1]
+    (root / "scripts/05_unit.py").write_text(PER_UNIT_SCRIPT + "# new threshold\n")
+    assert "has not run successfully since it last changed" in G.receipt_for_output(
+        root, "scripts/05_unit.py", "Reports/b.json")[1]
 
 
 def test_receipt_run_needs_approval_lint_and_a_script(tmp_path):
