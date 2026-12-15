@@ -1,0 +1,60 @@
+---
+name: taxonomy
+description: Review cell identities, functional states and atlas crosswalks using Bilal's taxonomy, expert nomenclature and primary evidence. Use alongside BRA stages for cell naming, annotation review and taxonomy curation.
+user-invocable: false
+---
+
+# Bilal's cell taxonomy
+
+Start with the [lineage index](references/README.md) and [evidence key](references/review.md).
+Read the relevant state card and matching lineage review. Prefer the review over earlier locator flags.
+Show unresolved markers and conflicting mappings when material. Keep comparators separate from candidate matches.
+Do not promote an archived gene list or a verified label spelling into evidence of exact equivalence.
+Use the versioned cards directly when the shared JSON is unavailable and disclose that limitation.
+Surface any mapping concern in the response. Keep all competing matches visible.
+
+Use the narrowest defensible name. Keep the deposited name, project reference label, ontology type,
+local state and transient programmes in separate fields. A request to discuss a name needs no data run.
+
+1. Follow ../../references/skill-routing.md first. Search bioSkills and K-Dense for the task. Read applicable
+   skills such as bio-single-cell-cell-annotation for reference transfer or scanpy for marker exploration.
+   Report missing coverage even when this skill has a naming record. Keep scientific execution within BRA stages.
+2. Reuse species, tissue, assay, disease and sample provenance from existing records. Look up the ID or
+   original name with `python3 <plugin>/tools/bra.py taxonomy "MYL.RTM.perivascular_interstitial"`.
+   Use the project's pinned JSON via --catalog or BRA_TAXONOMY_JSON when available. Otherwise the command
+   reads the author's shared functional_taxonomy.json. Report the returned version. This catalog covers
+   non-malignant TME states. Preserve out-of-scope labels and report gaps. Never import the scorer for lookup.
+3. Read the matched fields. Only record_found identifies one catalog ID. A single alias remains a candidate.
+   For ambiguous names show the competing definitions. For unavailable or gap explain what is missing.
+   Compare the original paper's population definition against the proposed target. Record the relation
+   **from source to target** as exact, broader, narrower, related or unresolved. Preserve raw crosswalk
+   direction separately. Never merge by string similarity, shared parent or transitive synonym chains.
+4. Check the current [Cell Ontology](https://obofoundry.org/ontology/cl.html) definition, accession,
+   release and obsolete status for the identity. Use a supported parent when the state lacks a term.
+   Check lineage-specific expert nomenclature for the relevant species and tissue. Record disagreements.
+   Distinguish ontology terms, expert recommendations, individual atlas labels and Bilal's preferred names.
+   Only call a name consensus when a relevant expert source explicitly supports that scope.
+5. Reuse a reviewed evidence note if its source, definition and context still apply. Otherwise check the
+   original paper and supplement for the specific population, including its figure or table. Record DOI
+   or PMID, evidence level, location, date, cohort reuse, counterevidence and limits. Abstract-only support
+   stays labelled. See [the myeloid example](references/myeloid.md). A real citation alone cannot verify a mapping.
+6. Review the actual assignment separately. Compare positive and conflicting evidence with the closest
+   alternative, assay coverage and plausible technical artifacts. Unmeasured genes are unknown.
+   For state calls use the existing cell_taxonomy.py and matching catalog under S6. The TAM table serves
+   as a crosswalk. The three-gene minimum and E grades are local policy. Passing them cannot establish
+   identity. Keep M1/M2 only as source wording. Expression alone cannot prove origin, location or function.
+   Preserve group_only, mixed or unresolved results. Do not force a subtype or turn shared activity into lineage.
+
+Return a short decision with original label, supported identity and CL mapping, proposed state and version,
+relation, strongest alternative, evidence location, confidence and reason. Distinguish confidence in the
+name from confidence in the sample assignment. Stop at a supported parent when finer detail cannot
+change the decision. Otherwise name the smallest missing evidence that would distinguish the alternatives.
+
+For new names, splits or merges, prepare a dated proposal with old and proposed IDs, affected mappings,
+supporting and conflicting sources, and reversal instructions. Keep old IDs resolvable. Bilal approves
+catalog changes. Never rewrite frozen labels or the shared dictionary during review.
+
+Before promoting a release, compare blinded expert judgments on held-out studies by lineage and tissue.
+Include ambiguous labels, unfamiliar tissues and absent reference types. Track wrong fine labels,
+parent-level agreement and unresolved coverage separately. Keep reused cohorts together. Review errors
+before changing rules. These are development recommendations, not per-project requirements.
