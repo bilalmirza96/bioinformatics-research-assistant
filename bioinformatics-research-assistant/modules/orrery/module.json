@@ -1,0 +1,59 @@
+{
+ "id": "orrery",
+ "name": "Orrery",
+ "kind": "full",
+ "experimental": true,
+ "stage_id": "S00",
+ "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+ "question_types": [
+  "atlas_mapping"
+ ],
+ "answers": "Build an offline, indexed atlas viewer bundle.",
+ "extends": [],
+ "input_contract": [
+  "h5ad_with_layout",
+  "approved_display_metadata"
+ ],
+ "output_contract": [
+  "local_bundle"
+ ],
+ "contraindications": [
+  "Remove identifying metadata before indexing. Building a bundle does not establish browser speed."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "orrery-sc",
+  "url": "https://github.com/openevidence/orrery",
+  "install": "pip install git+https://github.com/openevidence/orrery.git@cdb9a2c6a4ec88fc48d18e13a2a0cd61b0588ac2",
+  "version_tested": "0.1.0"
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "software_only",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/openevidence/orrery/blob/cdb9a2c6a4ec88fc48d18e13a2a0cd61b0588ac2/README.md",
+  "licence": "MIT",
+  "retrieved": "2026-12-15"
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "Codex",
+  "date": "2026-12-15",
+  "how": "Checked upstream source, package metadata, MIT license and documented entry point. No peer review inferred. Executed the example on synthetic input with Python 3.12 on Apple Silicon. This checks API compatibility only."
+ },
+ "notes": "Experimental only. Remove identifying metadata before indexing. Building a bundle does not establish browser speed.",
+ "comparison": {
+  "baseline": "the existing atlas viewer or exported layout",
+  "measure": "Measure build time, bytes, matching cell counts and viewport latency separately."
+ }
+}
