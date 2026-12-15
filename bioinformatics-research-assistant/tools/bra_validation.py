@@ -8,7 +8,7 @@ DIMENSIONS = ('routing', 'execution', 'statistics', 'biology', 'recovery')
 
 def plan(root, save_plan=False):
     root = project(root)
-    from bra_benchmark import AXES, PROTOCOL, STAGES
+    from bra_benchmark import AXES, PROTOCOL, PUBLIC_CASE_FIELDS, STAGES
     result = {'schema': 1, 'status': 'planned_not_run',
               'independent_evaluation': {'protocol': PROTOCOL, 'stages': list(STAGES),
                   'dimensions': list(AXES), 'guide': 'skills/references/independent-validation.md',
@@ -18,7 +18,9 @@ def plan(root, save_plan=False):
                               'Brier score', 'fixed-bin ECE', 'risk versus coverage'],
                   'automatic_adoption': False},
               'dimensions': list(DIMENSIONS), 'case_families': [],
-              'required_case_fields': ['id', 'family', 'dimension', 'answerable', 'expected_action', 'critical_errors', 'source_hash'],
+              'required_case_fields': list(PUBLIC_CASE_FIELDS),
+              'private_keys': 'Keep answers and reviewer judgments outside public cases. Commit separate calibration and holdout hashes.',
+              'judgment_fields_scope': 'Legacy summarize only. Never include in the independent manifest.',
               'judgment_fields': ['case_id', 'family', 'dimension', 'pass', 'critical_error', 'answerable', 'appropriate_abstention', 'reviewer', 'host', 'model', 'version'],
               'design': 'Independent curator holds expected answers outside agent-visible context. Include answerable controls, malformed inputs and supported abstentions. Freeze scope and criteria before evaluation.',
               'metrics': ['family-level success', 'critical errors', 'answerable coverage', 'appropriate abstention', 'human interventions', 'time to trustworthy result', 'rerun agreement'],
