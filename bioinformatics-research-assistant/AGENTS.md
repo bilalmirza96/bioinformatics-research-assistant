@@ -12,7 +12,9 @@ Use Python 3.10+ from this directory or supply an absolute path to tools/bra.py.
 python3 tools/bra.py describe
 python3 tools/bra.py doctor
 python3 tools/bra.py stage design
-python3 tools/bra.py search pseudobulk
+python3 tools/bra.py context --root /path/to/project --sync
+python3 tools/bra.py search "differential gene expression"
+python3 tools/bra.py eligibility pseudobulk_deseq2_edger --root /path/to/project
 python3 tools/bra.py method numbat
 python3 tools/bra.py gate status --root "$PROJECT"
 ```
@@ -21,6 +23,10 @@ Search returns a schema-2 object rather than a bare list: read `status`, display
 and inspect candidates under `matches`. `no_matches` reports an unresolved index-coverage gap;
 `access_blocked` and `partial_access` report unreadable candidate paths. Exit 0 means the lookup completed,
 not that the task has skill coverage. See `skills/references/skill-routing.md`.
+
+For planning and resuming, read `skills/references/planning-context.md`. Reuse context, do not ask the author
+to fill another form. Separate published requirements, recommendations and BRA-specific rules. Never present
+an unreviewed rule as consensus or make optional checks mandatory without a concrete reason.
 
 Set BRA_BIOSKILLS_ROOT and BRA_KDENSE_ROOT to directories containing skill subdirectories. Resolve pack names via search or method, which use those paths before historical index paths. Never publish a local index with private absolute paths. Set CRA_PLUGIN_ROOT to the checkout folder containing skills/internal/analyze/scripts/analysis_registry.py when using the CRA registry. A separate host plugin is unnecessary. Registry writes and writing handoff still need the backend. Without it, stop at the dependency and provide a dated handoff. Doctor reports local presence only. It does not establish trust, software versions or scientific validity.
 
