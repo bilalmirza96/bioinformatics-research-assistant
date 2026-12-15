@@ -510,6 +510,24 @@
    "action": "Before splitting a run into stages: (1) time at least 3 library sizes to completion on a machine with no other jobs; an unfinished or shared-core run is not evidence. (2) Write the cost of one run against the split, with the repeated work, in the decision entry. (3) When a later stage is planned, keep the checkpoints it can resume from, or record why not and what that repeat costs.",
    "deprecated": false,
    "origin": "BRA"
+  },
+  {
+   "id": "BRA-L005-receipt-per-file-not-last-run",
+   "date_added": "2026-12-15",
+   "originating_session": "Translational/Metastatic-TME-Atlas, step 5 registry backlog (930 payload entries, 2026-12-15)",
+   "category": "Registry and run receipts",
+   "trigger_patterns": [
+    "upsert-batch",
+    "not written by the last successful run",
+    "run receipt",
+    "registry backlog",
+    "per lineage",
+    "per unit"
+   ],
+   "lesson": "The registry accepted a number only from the latest run of its script. Scripts run once per lineage, unit or check kept one receipt per run, so every earlier run's clean file was refused (807 of 930 entries). A later edit to any other file of that run, such as a README, also blocked all of its numbers. Registering file by file then took about 100 s per file.",
+   "action": "A result is accepted when a successful run of the current script wrote its source file and that file is unchanged (size and mtime, or SHA-256) since that run (bra_gate.receipt_for_output, used by bra_registry preflight and the R8 status check). Only the source file is checked. A script edited since the run that wrote the file still needs a rerun. Register a backlog as one upsert-batch call, not one call per file. Lead author: \"do it\" (2026-12-15). Tests: test_receipt_earlier_clean_run_of_same_script_is_accepted, test_receipt_earlier_run_still_refused_when_file_or_script_changed.",
+   "deprecated": false,
+   "origin": "BRA"
   }
  ]
 }
