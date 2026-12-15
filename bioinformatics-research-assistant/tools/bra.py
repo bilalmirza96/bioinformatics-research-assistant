@@ -97,6 +97,7 @@ def main(args):
     sub = p.add_subparsers(dest='command', required=True)
     sub.add_parser('describe')
     sub.add_parser('doctor')
+    sub.add_parser('experimental', help='List benchmark-only methods and comparators without executing')
     sub.add_parser('curate').add_argument('term', nargs='?', default='')
     sub.add_parser('next').add_argument('--root', type=Path, required=True)
     sub.add_parser('stage').add_argument('name', choices=STAGES)
@@ -158,9 +159,15 @@ def main(args):
                     break
     elif a.command == 'describe':
         data = {'schema': 1, 'root': str(ROOT), 'router': ROUTER, 'stages': STAGES,
-                'commands': TOOLS, 'planning_commands': ['context', 'search', 'eligibility', 'method'],
+                'commands': TOOLS, 'planning_commands': ['context', 'search', 'eligibility', 'method', 'experimental'],
                 'research_operations': list(COMMANDS), 'taxonomy': 'skills/internal/taxonomy/SKILL.md',
                 'approvals': ['question', 'design'], 'host_guard': 'verify separately'}
+    elif a.command == 'experimental':
+        from bra_gate import load_catalog
+        catalog = load_catalog()
+        if not catalog:
+            p.error('Cannot read method catalog')
+        data = {'mode': 'benchmark_only', 'methods': [m for m in catalog.values() if m.get('experimental')]}
     elif a.command == 'taxonomy':
         from bra_taxonomy import lookup
         data = lookup(a.term, a.catalog, root=a.root, tissue=a.tissue)
@@ -199,6 +206,8 @@ def main(args):
             data = {'module': module, 'sources': [resolve(r) for r in rows if r['name'] == module.get('pack_skill')],
                     'guidance': (ROOT / 'modules' / a.id / 'MODULE.md').read_text(encoding='utf8'),
                     'validation': 'Check evidence for this task and version before selection.'}
+            if module.get('experimental'):
+                data['validation'] = 'Experimental comparison only. Preserve reference outputs and test independent data.'
             if a.root:
                 from bra_eligibility import eligibility
                 try:
