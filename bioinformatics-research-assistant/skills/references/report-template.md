@@ -27,6 +27,8 @@ the author's approval dates and words (from bra/approvals/question.json and bra/
 | 1 QC | scripts/01_qc.py | bio-single-cell-preprocessing | scanpy 1.12 | none |
 
 ## 6. Pack gaps
+A published-code module fallback still leaves a pack gap. In Skills used, record
+`Pack skill: none (gap); fallback: BRA module <id>` and disclose the search here, per `skill-routing.md`.
 Every stage marked `none (gap)` above: the step neither bioSkills nor K-Dense covers. Always present; write
 "No pack gaps" when every stage has a skill.
 | Stage | What was needed | Searched | Closest skill and why it does not fit |
