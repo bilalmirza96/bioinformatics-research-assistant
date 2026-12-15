@@ -12,7 +12,8 @@ Read `<plugin>/AGENTS.md` for portable paths and execution limits. Only this rou
 
 | Request | Read |
 |---|---|
-| Cell naming, annotation, taxonomy or label crosswalks | `skills/internal/taxonomy/SKILL.md` alongside the relevant stage |
+| New cell-state discovery | `skills/references/discovery.md` first |
+| Naming, mapping or post-freeze annotation | `skills/internal/taxonomy/SKILL.md` |
 | New omics project, or a dataset to start on | `skills/internal/project-init/SKILL.md` |
 | Resume ("pick up where we left off") | `skills/internal/resume-project/SKILL.md` |
 | Download, copy or describe data; sample identity; GEO metadata | `skills/internal/intake/SKILL.md` |
