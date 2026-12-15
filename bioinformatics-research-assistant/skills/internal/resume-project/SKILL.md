@@ -13,6 +13,10 @@ For method choices, distinguish published requirements from BRA policy and optio
    Start with `python3 <plugin>/tools/bra.py brief --root <project>` for metadata-only context, workflow,
    evidence and maintenance state. See `skills/references/research-operations.md`. Do not execute, score
    evaluations or verify data hashes when the author requested no compute.
+   Reuse the brief's memory, prior rejections and incremental plan. Surface only changes that could
+   alter the decision. Respect frozen records. When literature maintenance is in scope and network
+   access is authorized, run maintenance scan once if literature.scan_due is true. Skip scans during
+   a no-compute or offline request. Keep candidate discoveries separate from adopted evidence.
 2. Read the project `CLAUDE.md`, `bra/project.json`, `bra/intake.json`, `bra/question.json`, `bra/design.json`, the latest
    `Reports/analysis_report_*.md` and the registry index (`Reports/OMICS_RESULTS_REGISTRY.md`, rendered with
    `python3 <plugin>/tools/bra_registry.py --root <project> render`).
