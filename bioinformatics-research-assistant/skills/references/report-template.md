@@ -69,6 +69,7 @@ The red team attacks these tables; its changes are made in them.
 | Strongest alternative explanation | Dissociation recovers macrophages better from treated, fibrotic tissue |
 | Positive control | Known treatment-induced interferon genes rise in the same pseudobulk contrast |
 | Negative control | Not run: the same contrast on housekeeping-gene scores should be null |
+| Confidence | low - negative control pending and no external replication |
 | Claim ceiling | putative state |
 | Method evidence | sccoda_sccomp: peer_reviewed; tam_taxonomy scoring: not in catalog |
 | Next decision | advance to multiplex immunofluorescence for SPP1 and CD68 on the paired blocks |

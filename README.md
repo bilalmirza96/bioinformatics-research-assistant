@@ -7,6 +7,26 @@ code, and caps every claim at what the evidence supports. It covers single-cell,
 epigenomics, variants and proteomics, and survival or response models on omics-derived patient features. CRA
 stays the home of registry and clinical-cohort statistics and of all writing and figures.
 
+## Start with any agent
+
+Read [AGENTS.md](bioinformatics-research-assistant/AGENTS.md) directly or run these from the repository root.
+
+```sh
+python3 bioinformatics-research-assistant/tools/bra.py describe
+python3 bioinformatics-research-assistant/tools/bra.py doctor
+python3 bioinformatics-research-assistant/tools/bra.py stage question
+python3 bioinformatics-research-assistant/tools/bra.py curate imaging
+python3 bioinformatics-research-assistant/tools/bra.py next --root /path/to/project
+```
+
+The core uses files and Python. Claude and Codex manifests are optional adapters. Host guards, external packs, analysis packages and the CRA registry have separate requirements. Check availability before running. [Review and validation plan](docs/reviews/2026-12-14-portable.md).
+
+## Curated sources in 0.4.0
+
+Point BRA_BIOSKILLS_ROOT at [GPTomics/bioSkills](https://github.com/GPTomics/bioSkills) and BRA_KDENSE_ROOT at [K-Dense](https://github.com/K-Dense-AI/scientific-agent-skills). Both repository roots and flat installed skill folders work. Doctor compares SKILL.md hashes against 738 pins. The [decision guide](bioinformatics-research-assistant/skills/references/decision-guide.md) explains confidence and the [16 profiles](bioinformatics-research-assistant/skills/references/curation.json) give methods, required inputs, comparators and failure conditions. A profile is a research aid. It does not install software or certify an entire skill.
+
+For contrast CSVs use a study column for pooled studies. Recheck old contrast receipts with the new identity rules. Each headline now needs a Confidence row with a level and reason. See the review for validation limits and migration.
+
 ## How it works
 
 ```
@@ -59,7 +79,7 @@ a decision: stop, report as exploratory, or advance to a named validation.
 - An assistant never signs for the author (CRA HALT review, 2026-10-18).
 - Lessons are mistakes. New methods are modules, not lessons.
 
-## Install
+## Optional Claude install
 
 ```bash
 claude plugin marketplace add ~/Claude/dev/bioinformatics-research-assistant

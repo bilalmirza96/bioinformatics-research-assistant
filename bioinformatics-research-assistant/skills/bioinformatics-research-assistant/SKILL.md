@@ -5,10 +5,9 @@ description: Use first for bioinformatics and omics analysis - scRNA-seq, single
 
 # Bioinformatics Research Assistant (BRA)
 
-The omics sibling of the Clinical Research Assistant (CRA). This router is the only invocable BRA skill:
-`Skill(skill="bioinformatics-research-assistant:bioinformatics-research-assistant", args="<stage> <task>")`.
-Stage skills sit in `skills/internal/<stage>/SKILL.md`; read them by path (this file's folder is
-`<plugin>/skills/bioinformatics-research-assistant/`; `<plugin>` is two levels up).
+Any agent can read this router and the selected stage by path, or use
+`python3 <plugin>/tools/bra.py stage <stage>`. The plugin root is two levels above this folder.
+Read `<plugin>/AGENTS.md` for portable paths and execution limits. Only this router is directly invocable.
 
 ## Step 1: route
 
@@ -58,3 +57,5 @@ stage never starts while an earlier one fails `python3 <plugin>/tools/bra_gate.p
 
 Call each tool as one plain command with absolute paths. A gate's non-zero exit means stop and fix, not
 work around.
+
+Every recommendation, finding and handoff states confidence (unknown, low, moderate or high), reason and next check. Say “I don't know” when evidence is missing. Read `skills/references/decision-guide.md` for validation, modality limits and published imaging methods. Never count a planned check as completed.

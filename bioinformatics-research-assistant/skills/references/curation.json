@@ -1,0 +1,208 @@
+[
+  {
+    "method": "Proseg",
+    "task": "spatial transcript assignment",
+    "skills": [
+      "bio-spatial-transcriptomics-image-analysis"
+    ],
+    "reference": "10.1038/s41592-025-02697-0",
+    "implementation": "https://github.com/dcjones/proseg",
+    "inputs": "Molecule coordinates and platform-specific cell or nuclear priors",
+    "check": "Compare with vendor masks and Baysor on independent fields. Count split cells, merged cells and lineage spillover.",
+    "limit": "Spot totals cannot recover molecule locations."
+  },
+  {
+    "method": "Mesmer",
+    "task": "multiplex imaging segmentation",
+    "skills": [
+      "bio-spatial-transcriptomics-image-analysis",
+      "pathml"
+    ],
+    "reference": "PMID:34795433",
+    "implementation": "https://github.com/vanvalenlab/deepcell-tf",
+    "inputs": "Calibrated nuclear and membrane or cytoplasmic channels",
+    "check": "Compare with expert masks and Cellpose by tissue. Score instance F1, boundary error and phenotype stability.",
+    "limit": "No reliable whole-cell boundary from nuclear agreement alone."
+  },
+  {
+    "method": "VALIS",
+    "task": "serial section imaging registration",
+    "skills": [
+      "pathml",
+      "histolab"
+    ],
+    "reference": "10.1038/s41467-023-40218-9",
+    "implementation": "https://github.com/MathOnco/VALIS",
+    "inputs": "Ordered whole slides with physical scale and tissue overlap",
+    "check": "Compare rigid and deformable transforms on unused landmarks. Measure target registration error in micrometres.",
+    "limit": "Serial sections cannot guarantee same-cell identity."
+  },
+  {
+    "method": "CyLinter",
+    "task": "multiplex imaging quality control",
+    "skills": [
+      "bio-imaging-mass-cytometry-quality-metrics",
+      "pathml"
+    ],
+    "reference": "10.1038/s41592-024-02328-0",
+    "implementation": "https://github.com/labsyspharm/cylinter",
+    "inputs": "Linked multiplex images, segmentation masks and feature tables",
+    "check": "Review blinded artifact annotations. Compare retention by slide, condition and rare phenotype before and after exclusion.",
+    "limit": "Do not tune exclusions using outcomes."
+  },
+  {
+    "method": "BANKSY",
+    "task": "spatial domains",
+    "skills": [
+      "bio-spatial-transcriptomics-spatial-domains"
+    ],
+    "reference": "10.1038/s41588-024-01664-3",
+    "implementation": null,
+    "inputs": "Expression and aligned coordinates per section",
+    "check": "Compare expression-only clustering on held-out sections. Score agreement with independent anatomy over neighborhood settings.",
+    "limit": "Smoothing can manufacture continuity."
+  },
+  {
+    "method": "QUICHE",
+    "task": "spatial niche enrichment",
+    "skills": [
+      "bio-imaging-mass-cytometry-spatial-analysis",
+      "bio-spatial-transcriptomics-spatial-neighbors"
+    ],
+    "reference": "10.1038/s43018-026-01122-5",
+    "implementation": "https://github.com/jranek/quiche",
+    "inputs": "Cell phenotypes, coordinates, patient and condition",
+    "check": "Compare simple patient-level niche frequencies. Vary radius, masks and phenotype labels. Permute at the patient level within valid blocks.",
+    "limit": "A niche association is not a treatment effect."
+  },
+  {
+    "method": "spicyR",
+    "task": "imaging differential colocalization",
+    "skills": [
+      "bio-imaging-mass-cytometry-differential-analysis"
+    ],
+    "reference": "10.1093/bioinformatics/btac268",
+    "implementation": "https://bioconductor.org/packages/spicyR",
+    "inputs": "Window, scale, cell types and patient-linked image IDs",
+    "check": "Check edge correction, cell density and repeated images. Compare with compartment-restricted random labeling.",
+    "limit": "No independent inference from fields of one patient."
+  },
+  {
+    "method": "scVI and scANVI",
+    "task": "single cell integration",
+    "skills": [
+      "bio-single-cell-batch-integration",
+      "scvi-tools",
+      "scanpy"
+    ],
+    "reference": "10.1038/s41592-021-01336-8",
+    "implementation": null,
+    "inputs": "Original counts, batch and valid labels where needed",
+    "check": "Compare no integration, Harmony and reference mapping. Score biological conservation, rare states and batch mixing separately.",
+    "limit": "No correction identifies a perfectly confounded organ contrast."
+  },
+  {
+    "method": "Reference annotation",
+    "task": "single cell immune atlas",
+    "skills": [
+      "bio-single-cell-cell-annotation",
+      "scanpy"
+    ],
+    "reference": "10.1186/s13059-026-04055-5",
+    "implementation": null,
+    "inputs": "Reference labels with provenance and disjoint query patients",
+    "check": "Compare reference transfer with a simple classifier. Mask one lineage. Report macro F1, rejection and calibration by site.",
+    "limit": "Do not validate labels with their defining markers."
+  },
+  {
+    "method": "Numbat and CopyKAT",
+    "task": "single cell tumor calling",
+    "skills": [
+      "bio-single-cell-cnv-inference"
+    ],
+    "reference": "10.1038/s41467-025-62359-9",
+    "implementation": null,
+    "inputs": "For Numbat verify allele data and expression. Verify normal references and donor identity.",
+    "check": "Test against independent DNA or pathology. Report misclassification by ploidy and patient. Retain discordant calls.",
+    "limit": "Expression-only inputs cannot establish allelic evidence."
+  },
+  {
+    "method": "Pseudobulk and mixed models",
+    "task": "single cell differential expression",
+    "skills": [
+      "bio-differential-expression-edger-basics",
+      "bio-differential-expression-deseq2-basics",
+      "pydeseq2"
+    ],
+    "reference": "10.1093/bib/bbaf397",
+    "implementation": null,
+    "inputs": "Count provenance, cell labels, independent donors and estimable design",
+    "check": "Compare donor aggregation and a nested model with matched null permutations and study holdouts.",
+    "limit": "No cell-level replication. Verify supported contrasts for each implementation."
+  },
+  {
+    "method": "Bulk RNA differential expression",
+    "task": "bulk RNA",
+    "skills": [
+      "bulk-rnaseq",
+      "bio-differential-expression-edger-basics"
+    ],
+    "reference": "PMID:42647661",
+    "implementation": null,
+    "inputs": "Raw counts and full-rank sample design",
+    "check": "Compare edgeR and DESeq2 on nulls, outliers and known effects. Report effect bias and error control.",
+    "limit": "A sample size heuristic cannot replace a power assessment."
+  },
+  {
+    "method": "Single cell ATAC",
+    "task": "chromatin",
+    "skills": [
+      "bio-atac-seq-single-cell-atac",
+      "bio-atac-seq-atac-qc"
+    ],
+    "reference": "10.1186/s13059-024-03356-x",
+    "implementation": null,
+    "inputs": "Fragments, reference build and donor IDs",
+    "check": "Compare LSI and alternative representations on held-out donor annotations. Test peak-set sensitivity.",
+    "limit": "Peak accessibility is not direct proof of binding."
+  },
+  {
+    "method": "Multimodal integration",
+    "task": "multi-omics",
+    "skills": [
+      "bio-multi-omics-integration-integration-design",
+      "scvi-tools"
+    ],
+    "reference": "10.1038/s41467-026-72570-x",
+    "implementation": null,
+    "inputs": "Modality pairing map and assay masks",
+    "check": "Compare unimodal baselines and held-out modality recovery. Score marker preservation separately.",
+    "limit": "No leakage of paired test cells."
+  },
+  {
+    "method": "DIA quantification",
+    "task": "proteomics",
+    "skills": [
+      "bio-proteomics-dia-analysis",
+      "bio-proteomics-differential-abundance"
+    ],
+    "reference": "10.1021/acs.jproteome.6c00476",
+    "implementation": null,
+    "inputs": "Peptide-to-protein map, replicates and missingness",
+    "check": "Use known ratios and stable background to check fold change bias, empirical false discoveries and power.",
+    "limit": "Do not substitute zero for an undetected peptide."
+  },
+  {
+    "method": "Germline small variants",
+    "task": "variant benchmarking",
+    "skills": [
+      "pysam",
+      "bio-variant-calling-filtering-best-practices"
+    ],
+    "reference": "https://www.nist.gov/publications/best-practices-benchmarking-germline-small-variant-calls-human-genomes",
+    "implementation": null,
+    "inputs": "Matched reference and GIAB truth regions",
+    "check": "Compare haplotype-aware calls by variant class and genomic context. Report recall and precision.",
+    "limit": "Unsupported regions and somatic variants require separate truth."
+  }
+]

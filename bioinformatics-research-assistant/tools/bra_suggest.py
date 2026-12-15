@@ -106,9 +106,13 @@ def entry(m: dict, role: str, why: str, dtype: str) -> dict:
     e = {"id": m.get("id"), "name": m.get("name"), "evidence_level": level, "source": source,
          "pack_skill": m.get("pack_skill"), "status": st, "answers": m.get("answers") or "",
          "role": role, "why": why, "first_choice": role == "answer" and st != "stub" and level != "unverified"}
+    e["confidence"] = "unknown"
+    e["reason"] = "Candidate only. Check the data, version, benchmark and controls before selecting."
+    e["benchmark"] = m.get("benchmark") or {}
     need = sorted({NEEDS_DATA[q][0] for q in m.get("question_types") or [] if q in NEEDS_DATA
                    and not any(k in dtype.lower() for k in NEEDS_DATA[q][1])})
     if need and dtype:
+        e["first_choice"] = False
         e["needs"] = f"{' and '.join(need)} data; the project has {dtype}"
     return e
 
@@ -124,6 +128,7 @@ def suggest(question: dict, modules: list[dict], dtype: str = "", project_questi
     by_id = {m.get("id"): m for m in modules}
     answering = sorted((m for m in modules if qt in (m.get("question_types") or [])), key=rank_key)
     answers = [entry(m, "answer", f"answers {qt}", dtype) for m in answering]
+    answers.sort(key=lambda a: not a["first_choice"])
     taken = {m.get("id") for m in answering}
     extensions = []
     for m in answering:                                     # 1. what the answering modules name as extensions
@@ -146,6 +151,8 @@ def suggest(question: dict, modules: list[dict], dtype: str = "", project_questi
     if not answers:
         out["note"] = (f"no module in the catalog answers {qt} yet; search skills/references/skill-index.tsv and "
                        "report a pack gap if nothing fits")
+    elif all(a.get("needs") for a in answers):
+        out["note"] = "No answer fits the recorded modality. Check the required inputs before selection."
     elif not any(a["first_choice"] for a in answers):
         out["note"] = ("no answering module has verified evidence yet; run tools/verify_evidence.py and check the "
                        "source before any of these is chosen")
@@ -153,7 +160,7 @@ def suggest(question: dict, modules: list[dict], dtype: str = "", project_questi
 
 
 def _line(e: dict) -> str:
-    flags = []
+    flags = ["confidence unknown until data and benchmark review"]
     if e["status"] == "stub":
         flags.append("no published code yet")
     elif e["evidence_level"] == "unverified":

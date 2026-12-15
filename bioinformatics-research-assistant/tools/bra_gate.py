@@ -179,7 +179,7 @@ def cmd_init(a) -> int:
         print(f"bra_gate: {pj} already exists; left unchanged")
         return 0
     pj.write_text(json.dumps({"name": a.name, "question": a.question, "modality": a.modality,
-                              "created": today(), "bra_version": "0.3.0"}, indent=1) + "\n")
+                              "created": today(), "bra_version": "0.4.0"}, indent=1) + "\n")
     for rel, doc in (("bra/intake.json", INTAKE_TEMPLATE), ("bra/question.json", QUESTION_TEMPLATE),
                      ("bra/design.json", DESIGN_TEMPLATE)):
         if not (root / rel).exists():
@@ -554,7 +554,11 @@ def check_tools(doc: dict, F: Findings) -> None:
         bench = [b for b in t.get("benchmarks") or [] if isinstance(b, dict) and str(b.get("source") or "").strip()]
         if not bench:
             F.h("D9", f"tool '{name}': no benchmark; find one and show it to the author before selection")
-        elif not any(b.get("independent") for b in bench):
+        elif any(b.get("independent") is True and
+                 (len(str(b["source"]).strip()) < 4 or not isinstance(b.get("finding"), str)
+                  or not b["finding"].strip()) for b in bench):
+            F.h("D9", f"tool '{name}': give an identifiable independent benchmark source and finding")
+        elif not any(b.get("independent") is True for b in bench):
             F.w("D9", f"tool '{name}': only the authors' own benchmark; tell the author")
         settings = t.get("settings") or {}
         if not settings:
@@ -642,8 +646,8 @@ def cmd_status(a) -> int:
 
 # ----------------------------------------------------------------------------------------------- contrast
 CONTRAST_FILE = "bra/contrast.json"
-CONTRAST_FIXED = ("sample", "patient", "group", "pair_id", "site", "batch", "regimen")
-CONTRAST_FACTORS = ("site", "batch", "regimen")
+CONTRAST_FIXED = ("sample", "patient", "group", "pair_id", "site", "batch", "regimen", "study")
+CONTRAST_FACTORS = ("site", "batch", "regimen", "study")
 
 
 def _contrast_rows(table: Path, F: Findings) -> tuple[list[dict], list[str]]:
@@ -693,6 +697,12 @@ def contrast_findings(rows: list[dict], targets: list[str], design: dict) -> tup
     rows = [r for r in rows if r.get("group") in groups]
     unit = design.get("unit_of_analysis") or "patient"
 
+    if any(r.get("study") for r in rows):
+        if not all(r.get("study") for r in rows):
+            F.h("C0", "study must be present on every row when supplied")
+        rows = [dict(r, patient=json.dumps([r.get("study"), r["patient"]]),
+                     pair_id=json.dumps([r.get("study"), r["pair_id"]]) if r.get("pair_id") else "")
+                for r in rows]
     # C5 patients per arm, whatever the cell type
     for g in groups:
         n = len({r["patient"] for r in rows if r["group"] == g and r.get("patient")})
@@ -709,8 +719,21 @@ def contrast_findings(rows: list[dict], targets: list[str], design: dict) -> tup
             pairs.setdefault(r["pair_id"], []).append(r)
     if paired and not pairs:
         F.h("C2", "the design is paired but the table has no pair_id; give each pair one id on both members")
+    if paired and pairs and any(not r.get("pair_id") for r in rows):
+        F.h("C2", "paired contrast contains rows without a pair_id")
     broken = set()
+    owners = {}
     for pid, members in sorted(pairs.items()):
+        if paired:
+            patients = {r["patient"] for r in members}
+            if len(patients) != 1:
+                broken.add(pid)
+                F.h("C2", f"pair '{pid}' spans multiple patients")
+            else:
+                owner = next(iter(patients))
+                if owners.setdefault(owner, pid) != pid:
+                    broken.add(pid)
+                    F.h("C2", f"patient '{owner}' contributes multiple pair IDs to a paired contrast")
         have = {m["group"] for m in members}
         lost = [g for g in groups if g not in have]
         if lost or len(members) < 2:
@@ -728,12 +751,12 @@ def contrast_findings(rows: list[dict], targets: list[str], design: dict) -> tup
             if r.get(fac):
                 levels.setdefault(r[fac], set()).add(r["group"])
         # one level per patient or per sample is the replicate itself, not a shared factor
-        if len(groups) < 2 or len(levels) < 2 or len(levels) >= n_pat or fac == comp.get("variable"):
+        if len(groups) < 2 or len(levels) < 2 or (fac != "study" and len(levels) >= n_pat) or fac == comp.get("variable"):
             continue
         if all(len(gs) == 1 for gs in levels.values()):
             msg = (f"{fac} perfectly separates the groups ({', '.join(f'{k}: {sorted(v)[0]}' for k, v in sorted(levels.items()))}); "
                    f"the group effect cannot be told apart from {fac}, and batch correction does not fix it")
-            if len(excused.get(fac, "")) >= 8:
+            if fac != "study" and len(excused.get(fac, "")) >= 8:
                 F.w("C3", msg + f" [design.contrast_exceptions: {excused[fac]}]")
             else:
                 F.h("C3", msg)
@@ -799,7 +822,7 @@ def cmd_contrast(a) -> int:
         rel = str(table.resolve().relative_to(root))
     except ValueError:
         rel = str(table.resolve())
-    rec = {"table": rel, "table_sha256": sha256(table), "design_sha256": sha256(root / "bra/design.json"),
+    rec = {"contrast_schema": 2, "table": rel, "table_sha256": sha256(table), "design_sha256": sha256(root / "bra/design.json"),
            "date": today(), **summary, "hard": F.hard, "warn": F.warn}
     (root / CONTRAST_FILE).write_text(json.dumps(rec, indent=1) + "\n")
     return F.emit("contrast", a.json)
@@ -813,6 +836,8 @@ def check_contrast(root: Path) -> Findings:
         F.h("C0", f"{CONTRAST_FILE} is missing: after QC run `bra_gate.py contrast --root <project> <table.csv>` "
                   "before any inferential script")
         return F
+    if rec.get("contrast_schema") != 2:
+        F.h("C0", "recheck the contrast with study and patient identity checks")
     F.hard += [str(x) for x in rec.get("hard") or []]
     F.warn += [str(x) for x in rec.get("warn") or []]
     dp = root / "bra/design.json"
@@ -1034,6 +1059,8 @@ def check_methods(root: Path, ids: list[str], catalog: Path | None = None) -> tu
             continue
         r = method_input_check(mods[mid], inputs, intake)
         out.append(r)
+        if r["not_checked"]:
+            F.w("M2", f"method '{mid}': verify unchecked inputs before selection: {', '.join(r['not_checked'])}")
         where = f" on {r['input']}" if r["input"] else ""
         for x in r["missing"]:
             verb = "could not be established" if x["state"] == "unknown" else "is not met"
@@ -1678,7 +1705,7 @@ def check_run_status(F: Findings, root: Path, text: str, results: dict) -> None:
 # R10: the headline review. One table per headline finding, one row per item (first cell names the item).
 CLAIM_CEILINGS = ("putative state", "association", "mechanism needs experiment", "validated in independent cohort")
 HEADLINE_ITEMS = ("finding", "effect", "denominator", "strongest alternative", "positive control", "negative control",
-                  "claim ceiling", "method evidence", "next decision")
+                  "claim ceiling", "method evidence", "confidence", "next decision")
 NEXT_DECISION = re.compile(r"^(stop\b|report as exploratory\b|advance to\s+\S.{2,})", re.I)
 EVIDENCE_LEVELS = ("peer_reviewed", "preprint", "software_only", "unverified")
 METHOD_LEVEL = re.compile(r"([\w.\-]+)\s*[:=(]\s*(" + "|".join(EVIDENCE_LEVELS) + r")\b")
@@ -1717,7 +1744,7 @@ def check_headline(F: Findings, root: Path, text: str) -> None:
     if not tables:
         F.h("R10", "Headline review must hold one table per headline finding, with the rows: "
                    "Finding, Effect (95% CI), Denominator, Strongest alternative explanation, Positive control, "
-                   "Negative control, Claim ceiling, Method evidence, Next decision")
+                   "Negative control, Claim ceiling, Method evidence, Confidence, Next decision")
         return
     design = load(root, "bra/design.json") or {}
     val = design.get("validation") or {}
@@ -1736,6 +1763,13 @@ def check_headline(F: Findings, root: Path, text: str) -> None:
             elif not v or is_placeholder(v) or v.lower() in ("none", "none.", "todo"):
                 F.h("R10", f"{name}: '{key}' is empty; a control that was not run still names what it would be")
         ceiling = (row.get("claim ceiling") or "").lower().rstrip(".")
+        confidence = row.get("confidence", "").lower()
+        if not re.fullmatch(r"(unknown|low|moderate|high) [-] .{8,}", confidence):
+            F.h("R10", f"{name}: confidence needs unknown, low, moderate or high followed by ' - ' and a reason")
+        if confidence.startswith("high ") and (ceiling != "validated in independent cohort" or
+                any(re.search(r"not run|not tested|pending|unknown", row.get(k, ""), re.I)
+                    for k in ("positive control", "negative control"))):
+            F.h("R10", f"{name}: high confidence needs external validation and completed controls")
         if row.get("claim ceiling") and ceiling not in CLAIM_CEILINGS:
             F.h("R10", f"{name}: claim ceiling '{row['claim ceiling']}' must be one of: {'; '.join(CLAIM_CEILINGS)}")
         if ceiling == "validated in independent cohort" and not (val.get("type") == "external" and val.get("datasets")):

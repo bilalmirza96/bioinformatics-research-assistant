@@ -187,7 +187,12 @@ def no_spatial(why: str) -> dict:
 
 # ----------------------------------------------------------------------------------------- h5 (h5ad, 10x h5)
 def _strs(ds) -> list[str]:
-    return [x.decode("utf-8", "replace") if isinstance(x, bytes) else str(x) for x in ds[()].tolist()]
+    if hasattr(ds, "keys"):
+        from anndata.io import read_elem
+        values = read_elem(ds)
+    else:
+        values = ds[()].tolist()
+    return [x.decode("utf-8", "replace") if isinstance(x, bytes) else str(x) for x in values]
 
 
 def _matrix_shape(node, h5py):
