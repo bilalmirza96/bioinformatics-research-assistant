@@ -396,6 +396,7 @@ HEADLINE_ROWS = {"Finding": "The x score is higher after treatment (association)
                  "Strongest alternative explanation": "Fewer cells were recovered from treated tissue",
                  "Positive control": "Known treatment-induced genes rise in the same contrast",
                  "Negative control": "Not run: housekeeping-gene scores should not differ",
+                 "Confidence": "low - negative control pending",
                  "Claim ceiling": "association",
                  "Method evidence": "pseudobulk_deseq2_edger: peer_reviewed; project scoring script: not in catalog",
                  "Next decision": "report as exploratory"}
@@ -1074,7 +1075,8 @@ def test_suggester_cli_narrows_and_works_on_the_shipped_catalog(tmp_path, capsys
         assert BS.main(["--root", str(root), "--json"]) == 0
         s = json.loads(capsys.readouterr().out)
         assert all(qt in shipped[a["id"]]["question_types"] for a in s["answers"])
-        levels = [BS.EVIDENCE_RANK[a["evidence_level"]] for a in s["answers"] if a["status"] != "stub"]
+        levels = [(not a["first_choice"], BS.EVIDENCE_RANK[a["evidence_level"]])
+                  for a in s["answers"] if a["status"] != "stub"]
         assert levels == sorted(levels)
     write_question(root, approve=False, question_type="nonsense")
     assert BS.main(["--root", str(root)]) == 1
@@ -2062,3 +2064,91 @@ def test_kang_fixture_broken_copy_fails_with_pair_lost_and_confounding(tmp_path)
     assert G.main(["contrast", "--root", str(root), "Reports/contrast_table.csv"]) == 1
     hard = json.loads((root / "bra/contrast.json").read_text())["hard"]
     assert {x.split(":")[0] for x in hard} == {"C3"} and "batch perfectly separates" in hard[0]
+
+
+def test_portable_contrast_identity():
+    rows = [dict(patient=str(i), sample=f"{i}_{j}", pair_id=str(i), study="a", group=str(j), T=20)
+            for i in range(4) for j in range(2)]
+    d = {"paired": True, "min_patients_per_group": 3}
+    f, out = G.contrast_findings(rows + [dict(r, study="b") for r in rows], ["T"], d)
+    assert not f.hard and out["targets"]["T"]["complete_pairs"] == 8
+    for change in [dict(patient="other"), dict(pair_id=""), dict(study="")]:
+        assert G.contrast_findings([dict(rows[0], **change)] + rows[1:], ["T"], d)[0].hard
+    conf = [dict(r, study=r["group"], pair_id="") for r in rows]
+    assert any("C3" in x for x in G.contrast_findings(conf, ["T"], {"paired": False})[0].hard)
+    assert G.contrast_findings(rows + [dict(r, pair_id="extra") for r in rows[:2]], ["T"], d)[0].hard
+
+
+def test_ineligible_modality_and_incomplete_evidence():
+    result = BS.suggest({"question_type": "spatial_niche"}, list(G.load_catalog().values()), "bulk RNA-seq")
+    assert result["answers"] and all(not x["first_choice"] and x["confidence"] == "unknown"
+                                     for x in result["answers"])
+    f = G.Findings()
+    G.check_tools({"tools": [dict(GOOD_TOOL, benchmarks=[{"source": "x", "independent": True}])]}, f)
+    assert f.hard
+
+
+def test_confidence_requires_reason_and_controls(tmp_path):
+    for v in (None, "high - this is convincing", "certain - reviewed manually", "unknown"):
+        f = G.Findings()
+        G.check_headline(f, tmp_path, "## Headline review\n" + headline(Confidence=v))
+        assert any("confidence" in x for x in f.hard)
+    f = G.Findings()
+    G.check_headline(f, tmp_path, "## Headline review\n" + headline(Confidence="unknown - raw counts missing"))
+    assert not f.hard
+
+
+def test_portable_cli(tmp_path):
+    def cli(*args):
+        return subprocess.run([sys.executable, str(TOOLS / "bra.py"), *args], cwd=tmp_path,
+                              capture_output=True, text=True)
+    info = json.loads(cli("describe").stdout)
+    assert len(info["stages"]) == 8
+    for stage in info["stages"]:
+        assert json.loads(cli("stage", stage).stdout)["instructions"]
+    assert cli("method", "../other").returncode
+    assert cli("gate", "status", "--root", str(tmp_path)).returncode
+    assert cli("gate", "approve").returncode
+    assert json.loads(cli("method", "numbat").stdout)["module"]["id"] == "numbat"
+    assert json.loads(cli("doctor").stdout)["host_guard"] == "unverified"
+
+
+def test_curated_sources_and_drift(tmp_path, monkeypatch):
+    import bra
+    import csv
+    with (bra.REF / "skill-index.tsv").open(encoding="utf8") as f:
+        names = [r["name"] for r in csv.DictReader(f, delimiter="\t")]
+    assert sorted(names) == sorted(bra.pins())
+    assert all(re.fullmatch("[a-f0-9]{64}", v) for v in bra.pins().values())
+    monkeypatch.setenv("BRA_KDENSE_ROOT", str(tmp_path))
+    row = {"name": "scanpy", "pack": "K-Dense", "category": "-"}
+    assert bra.resolve(row)["source"] == "missing"
+    file = tmp_path / "skills/scanpy/SKILL.md"
+    file.parent.mkdir(parents=True)
+    file.write_text("modified")
+    assert bra.resolve(row)["source"] == "review"
+    assert bra.resolve(row)["confidence"] == "unknown"
+    cards = json.loads(subprocess.check_output([sys.executable, str(TOOLS / "bra.py"), "curate"]))
+    assert {"QUICHE", "VALIS", "Proseg"} <= {r["method"] for r in cards}
+    assert all(r["skills"] and r["reference"] and r["check"] and r["inputs"] and r["limit"]
+               and r["confidence"] == "unknown" for r in cards)
+
+
+def test_next_respects_approvals(tmp_path):
+    root = make_project(tmp_path)
+    def action():
+        return json.loads(subprocess.check_output([sys.executable, str(TOOLS / "bra.py"), "next",
+                                                   "--root", str(root)]))["action"]
+    assert action() == "author-design"
+    (root / "bra/approvals/question.json").unlink()
+    assert action() == "author-question"
+
+
+def test_stale_contrast_receipt(tmp_path):
+    root = make_project(tmp_path, approve=True)
+    assert contrast(root, paired_rows())[0] == 0
+    record = root / G.CONTRAST_FILE
+    obj = json.loads(record.read_text())
+    obj.pop("contrast_schema")
+    record.write_text(json.dumps(obj))
+    assert G.check_contrast(root).hard
