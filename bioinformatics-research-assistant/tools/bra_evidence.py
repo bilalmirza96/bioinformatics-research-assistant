@@ -7,10 +7,12 @@ EVIDENCE_TYPES = ('experimental', 'observational', 'computational', 'review', 'm
 
 def merge(root, patch):
     root = project(root)
-    if not isinstance(patch, dict) or set(patch) - {'sources', 'claims'}:
-        raise ValueError('Evidence update contains sources and/or claims only')
+    from bra_memory import remember
+    if not isinstance(patch, dict) or set(patch) - {'sources', 'claims', 'memory'}:
+        raise ValueError('Evidence updates contain sources, claims or scientific memory')
     with locked(root, 'evidence'):
         data = load(root / 'bra/evidence.json', {'schema': 1, 'sources': [], 'claims': []})
+        remember(data, patch.get('memory', []))
         for section in ('sources', 'claims'):
             updates = patch.get(section, [])
             if not isinstance(updates, list):
