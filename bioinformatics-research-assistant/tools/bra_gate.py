@@ -1235,13 +1235,22 @@ def script_rel(root: Path, script: str) -> str:
         return str(script)
 
 
-def load_receipts(root: Path) -> list[dict]:
+def load_receipts(root: Path, *, strict=False) -> list[dict]:
     out = []
     d = root / RUNS_DIR
     for p in sorted(d.glob("*.json")) if d.is_dir() else []:
+        if p.name == "input_hashes.json":
+            continue
         try:
             r = json.loads(p.read_text(encoding="utf-8"))
-        except (OSError, json.JSONDecodeError):
+            if strict:
+                if (not isinstance(r, dict) or r.get("id") != p.stem or not r.get("script")
+                        or not isinstance(r["script"], str) or "exit_status" not in r):
+                    raise ValueError("invalid receipt fields")
+                dt.datetime.strptime(str(r.get("end_utc")), "%Y-%m-%dT%H:%M:%SZ")
+        except (OSError, ValueError) as exc:
+            if strict:
+                raise ValueError(f"cannot establish latest run. Inspect damaged receipt {p.name}") from exc
             continue
         if isinstance(r, dict) and r.get("id") and r.get("script"):
             out.append(r)
@@ -1259,12 +1268,15 @@ def check_receipt(root: Path, script: str) -> tuple[dict | None, str]:
     """The receipt that lets `script` feed the registry, or None and the plain reason why not."""
     rel = script_rel(root, script)
     hint = f"run: bra_registry.py --root {root} run {rel}"
-    mine = [r for r in load_receipts(root) if r.get("script") == rel]
+    try:
+        mine = [r for r in load_receipts(root, strict=True) if r.get("script") == rel]
+    except ValueError as exc:
+        return None, str(exc)
     sp = root / rel
     if not mine or not sp.is_file():
         return None, f"{rel} has no run receipt: this script has not run successfully since it last changed; {hint}"
     r = mine[-1]
-    if r.get("exit_status") != 0:
+    if type(r.get("exit_status")) is not int or r["exit_status"] != 0 or r.get("status", "success") != "success":
         return None, f"the last run of {rel} failed (exit {r.get('exit_status')}, receipt {r['id']}); fix it, then {hint}"
     if sha256(sp) != r.get("script_sha256"):
         return None, f"{rel} changed after receipt {r['id']}: this script has not run successfully since it last changed; {hint}"
