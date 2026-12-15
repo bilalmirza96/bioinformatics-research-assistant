@@ -3,10 +3,10 @@
  "built_by": "tools/build_catalog.py",
  "author_note": "Author decisions win over any module, pack skill or registry text. Example: doublet detection runs before SoupX or DecontX (author decision 2026-11-29, BRA lint S16); CellBender may still run first on the raw droplet matrix. A module lists the decisions that bind it in `author_decisions`.",
  "counts": {
-  "full": 46,
+  "full": 54,
   "pointer": 65,
   "stub": 1,
-  "total": 112
+  "total": 120
  },
  "modules": [
   {
@@ -198,6 +198,66 @@
     "source_url": "https://www.sc-best-practices.org/"
    },
    "status": "pointer"
+  },
+  {
+   "id": "orrery",
+   "name": "Orrery",
+   "kind": "full",
+   "stage_id": "S00",
+   "stage_name": "Data Infrastructure, Storage & Out-of-Core Scaling",
+   "question_types": [
+    "atlas_mapping"
+   ],
+   "answers": "Build an offline, indexed atlas viewer bundle.",
+   "extends": [],
+   "input_contract": [
+    "h5ad_with_layout",
+    "approved_display_metadata"
+   ],
+   "output_contract": [
+    "local_bundle"
+   ],
+   "contraindications": [
+    "Remove identifying metadata before indexing. Building a bundle does not establish browser speed."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "orrery-sc",
+    "url": "https://github.com/openevidence/orrery",
+    "install": "pip install git+https://github.com/openevidence/orrery.git@cdb9a2c6a4ec88fc48d18e13a2a0cd61b0588ac2",
+    "version_tested": "0.1.0"
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "software_only",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://github.com/openevidence/orrery/blob/cdb9a2c6a4ec88fc48d18e13a2a0cd61b0588ac2/README.md",
+    "licence": "MIT",
+    "retrieved": "2026-12-15"
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "Codex",
+    "date": "2026-12-15",
+    "how": "Checked upstream source, package metadata, MIT license and documented entry point. No peer review inferred. Executed the example on synthetic input with Python 3.12 on Apple Silicon. This checks API compatibility only."
+   },
+   "notes": "Experimental only. Remove identifying metadata before indexing. Building a bundle does not establish browser speed.",
+   "experimental": true,
+   "comparison": {
+    "baseline": "the existing atlas viewer or exported layout",
+    "measure": "Measure build time, bytes, matching cell counts and viewport latency separately."
+   },
+   "status": "full"
   },
   {
    "id": "rapids_singlecell",
@@ -1667,6 +1727,65 @@
    "status": "full"
   },
   {
+   "id": "fissure",
+   "name": "FISSURE",
+   "kind": "full",
+   "stage_id": "S04",
+   "stage_name": "Dimensionality Reduction, Manifold Learning & Clustering",
+   "question_types": [
+    "cell_state_discovery"
+   ],
+   "answers": "Find partitions of an existing high-dimensional cell representation.",
+   "extends": [],
+   "input_contract": [
+    "latent_coordinates"
+   ],
+   "output_contract": [
+    "cluster_assignments"
+   ],
+   "contraindications": [
+    "Agreement with a reference partition does not establish cell identity. Do not tune on held-out annotations."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "fissure-cluster",
+    "url": "https://github.com/openevidence/fissure",
+    "install": "pip install fissure-cluster==0.3.0",
+    "version_tested": "0.3.0"
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "software_only",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://github.com/openevidence/fissure/blob/2704edca3f6388b297dd300549ebd6684b32a5a6/README.md",
+    "licence": "MIT",
+    "retrieved": "2026-12-15"
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "Codex",
+    "date": "2026-12-15",
+    "how": "Checked upstream source, package metadata, MIT license and documented entry point. No peer review inferred. Executed the example on synthetic input with Python 3.12 on Apple Silicon. This checks API compatibility only."
+   },
+   "notes": "Experimental only. Agreement with a reference partition does not establish cell identity. Do not tune on held-out annotations.",
+   "experimental": true,
+   "comparison": {
+    "baseline": "Leiden on the same latent space",
+    "measure": "Report the default cluster count, adjusted Rand index, rare-state recall and a separate matched-count comparison."
+   },
+   "status": "full"
+  },
+  {
    "id": "leiden",
    "name": "Leiden Community Detection",
    "kind": "pointer",
@@ -1734,6 +1853,66 @@
     "source_url": "https://www.sc-best-practices.org/"
    },
    "status": "pointer"
+  },
+  {
+   "id": "meridian",
+   "name": "MERIDIAN",
+   "kind": "full",
+   "stage_id": "S04",
+   "stage_name": "Dimensionality Reduction, Manifold Learning & Clustering",
+   "question_types": [
+    "atlas_mapping",
+    "cell_state_discovery"
+   ],
+   "answers": "Project an existing latent representation into a display space.",
+   "extends": [],
+   "input_contract": [
+    "latent_coordinates"
+   ],
+   "output_contract": [
+    "display_coordinates"
+   ],
+   "contraindications": [
+    "Never derive cell types or tests from display coordinates. This step does not integrate batches."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "meridian-embed",
+    "url": "https://github.com/openevidence/meridian",
+    "install": "pip install meridian-embed==0.5.0",
+    "version_tested": "0.5.0"
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "software_only",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://github.com/openevidence/meridian/blob/cc9d1b6b5be55232271be97200dbc09689cf240e/README.md",
+    "licence": "MIT",
+    "retrieved": "2026-12-15"
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "Codex",
+    "date": "2026-12-15",
+    "how": "Checked upstream source, package metadata, MIT license and documented entry point. No peer review inferred. Executed the example on synthetic input with Python 3.12 on Apple Silicon. This checks API compatibility only."
+   },
+   "notes": "Experimental only. Never derive cell types or tests from display coordinates. This step does not integrate batches.",
+   "experimental": true,
+   "comparison": {
+    "baseline": "UMAP on the same cells and latent coordinates",
+    "measure": "Compare neighbor recall, global distance ranks, rare states and warmed fit time. Check the large-reference projection separately."
+   },
+   "status": "full"
   },
   {
    "id": "pca",
@@ -2079,6 +2258,68 @@
     "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
     "evidence_status": "verified",
     "source_url": "https://doi.org/10.64898/2026.02.10.705093"
+   },
+   "status": "full"
+  },
+  {
+   "id": "meniscus",
+   "name": "Meniscus",
+   "kind": "full",
+   "stage_id": "S05",
+   "stage_name": "Batch Correction, Atlas Integration & Query-to-Reference Mapping",
+   "question_types": [
+    "atlas_mapping",
+    "cell_state_discovery"
+   ],
+   "answers": "Assess count preprocessing and batch alignment jointly.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "batch_labels"
+   ],
+   "output_contract": [
+    "latent_coordinates",
+    "doublet_scores"
+   ],
+   "contraindications": [
+    "Do not change QC order or remove cells from the reference. Filtered data cannot validate ambient removal."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "meniscus-sc",
+    "url": "https://github.com/openevidence/meniscus",
+    "install": "pip install meniscus-sc==0.3.0",
+    "version_tested": "0.3.0"
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "software_only",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://github.com/openevidence/meniscus/blob/215b587938b4ee003d09259b867755980ca37649/README.md",
+    "licence": "MIT",
+    "retrieved": "2026-12-15"
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "Codex",
+    "date": "2026-12-15",
+    "how": "Checked upstream source, package metadata, MIT license and documented entry point. No peer review inferred. Executed the example on synthetic input with Python 3.12 on Apple Silicon. This checks API compatibility only."
+   },
+   "notes": "Experimental only. Do not change QC order or remove cells from the reference. Filtered data cannot validate ambient removal.",
+   "experimental": true,
+   "comparison": {
+    "baseline": "the existing QC pipeline and Harmony or scVI",
+    "measure": "Compare within-state mixing, rare-state retention and reference doublet calls by capture."
    },
    "status": "full"
   },
@@ -3554,6 +3795,68 @@
    "status": "full"
   },
   {
+   "id": "fulcrum",
+   "name": "FULCRUM",
+   "kind": "full",
+   "stage_id": "S07",
+   "stage_name": "Differential Expression & Compositional/Differential Abundance",
+   "question_types": [
+    "composition_change"
+   ],
+   "answers": "Estimate continuous abundance differences between independent samples.",
+   "extends": [],
+   "input_contract": [
+    "donor_metadata",
+    "latent_coordinates",
+    "sample_design"
+   ],
+   "output_contract": [
+    "abundance_estimates",
+    "adjusted_scores"
+   ],
+   "contraindications": [
+    "Do not treat cells as replicates. Reject confounded or nonestimable contrasts."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "fulcrum-sc",
+    "url": "https://github.com/openevidence/fulcrum",
+    "install": "pip install fulcrum-sc==0.3.0",
+    "version_tested": "0.3.0"
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "software_only",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://github.com/openevidence/fulcrum/blob/4eeb06220eb7d28985ddc7734ce7ebdfe1572b37/README.md",
+    "licence": "MIT",
+    "retrieved": "2026-12-15"
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "Codex",
+    "date": "2026-12-15",
+    "how": "Checked upstream source, package metadata, MIT license and documented entry point. No peer review inferred. Executed the example on synthetic input with Python 3.12 on Apple Silicon. This checks API compatibility only."
+   },
+   "notes": "Experimental only. Do not treat cells as replicates. Reject confounded or nonestimable contrasts.",
+   "experimental": true,
+   "comparison": {
+    "baseline": "donor-level composition analysis or Milo",
+    "measure": "Compare null contrasts and direction across held-out donors. Respect study strata and pairing."
+   },
+   "status": "full"
+  },
+  {
    "id": "milo",
    "name": "Milo (miloR / milopy)",
    "kind": "pointer",
@@ -4171,6 +4474,68 @@
    "status": "full"
   },
   {
+   "id": "nomos",
+   "name": "NOMOS",
+   "kind": "full",
+   "stage_id": "S08",
+   "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+   "question_types": [
+    "multiomic_regulation",
+    "pathway_program"
+   ],
+   "answers": "Infer candidate transcription factor to target links.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "transcription_factors",
+    "donor_metadata"
+   ],
+   "output_contract": [
+    "candidate_regulons"
+   ],
+   "contraindications": [
+    "Selected priors can bias overlap. Computational edges alone do not support causal claims."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "nomos-grn",
+    "url": "https://github.com/openevidence/nomos",
+    "install": "pip install nomos-grn==1.1.0",
+    "version_tested": "1.1.0"
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "software_only",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://github.com/openevidence/nomos/blob/bd34d8f359fa5b87fbd3e0b6c7a65426307e9bd2/README.md",
+    "licence": "MIT",
+    "retrieved": "2026-12-15"
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "Codex",
+    "date": "2026-12-15",
+    "how": "Checked upstream source, package metadata, MIT license and documented entry point. No peer review inferred. Executed the example on synthetic input with Python 3.12 on Apple Silicon. This checks API compatibility only."
+   },
+   "notes": "Experimental only. Selected priors can bias overlap. Computational edges alone do not support causal claims.",
+   "experimental": true,
+   "comparison": {
+    "baseline": "a curated network such as CollecTRI",
+    "measure": "Compare edge overlap on a shared gene universe, donor splits and independent perturbation evidence."
+   },
+   "status": "full"
+  },
+  {
    "id": "pyscenic",
    "name": "pySCENIC (GRNBoost2 + cisTarget + AUCell)",
    "kind": "pointer",
@@ -4576,6 +4941,67 @@
     "evidence_tier": "Tier2_IndependentPeerReviewedBenchmark",
     "evidence_status": "verified",
     "source_url": "https://pubmed.ncbi.nlm.nih.gov/41145665/"
+   },
+   "status": "full"
+  },
+  {
+   "id": "rheon",
+   "name": "Rheon",
+   "kind": "full",
+   "stage_id": "S09",
+   "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+   "question_types": [
+    "trajectory_fate"
+   ],
+   "answers": "Estimate a transcriptional order from latent coordinates and a specified root.",
+   "extends": [],
+   "input_contract": [
+    "latent_coordinates",
+    "root_index"
+   ],
+   "output_contract": [
+    "pseudotime",
+    "static_mask"
+   ],
+   "contraindications": [
+    "A cross-sectional order cannot establish lineage direction or cell fate."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "rheon-sc",
+    "url": "https://github.com/openevidence/rheon",
+    "install": "pip install rheon-sc==0.1.0",
+    "version_tested": "0.1.0"
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "software_only",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://github.com/openevidence/rheon/blob/d005c470e6d8d8d26aa93cba8867ae23fe28af53/README.md",
+    "licence": "MIT",
+    "retrieved": "2026-12-15"
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "Codex",
+    "date": "2026-12-15",
+    "how": "Checked upstream source, package metadata, MIT license and documented entry point. No peer review inferred. Executed the example on synthetic input with Python 3.12 on Apple Silicon. This checks API compatibility only."
+   },
+   "notes": "Experimental only. A cross-sectional order cannot establish lineage direction or cell fate.",
+   "experimental": true,
+   "comparison": {
+    "baseline": "diffusion pseudotime and Palantir",
+    "measure": "Use identical cells and roots. Report finite coverage, rank concordance, alternative roots and abstentions."
    },
    "status": "full"
   },
@@ -6845,6 +7271,68 @@
     "source_url": "https://openproblems.bio/benchmarks/spatial_decomposition"
    },
    "status": "pointer"
+  },
+  {
+   "id": "solstice",
+   "name": "SOLSTICE",
+   "kind": "full",
+   "stage_id": "S14",
+   "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+   "question_types": [
+    "spatial_niche",
+    "cell_communication"
+   ],
+   "answers": "Identify spatial domains and nominate spatially variable genes in measured tissue.",
+   "extends": [],
+   "input_contract": [
+    "spatial_spot_counts",
+    "spatial_coordinates"
+   ],
+   "output_contract": [
+    "domain_labels",
+    "niche_scores"
+   ],
+   "contraindications": [
+    "Do not substitute a 2D embedding for physical coordinates. Co-expression cannot prove signaling."
+   ],
+   "ecosystem": "Python",
+   "package": {
+    "name": "solstice-spatial",
+    "url": "https://github.com/openevidence/solstice",
+    "install": "pip install solstice-spatial==0.3.0",
+    "version_tested": "0.3.0"
+   },
+   "paper": {
+    "doi": "",
+    "pmid": "",
+    "title": "",
+    "journal": "",
+    "year": ""
+   },
+   "evidence_level": "software_only",
+   "benchmark": {
+    "doi": "",
+    "finding": ""
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://github.com/openevidence/solstice/blob/fd97a119b1c1dcd0601f578950f2c1a2f095c8d5/README.md",
+    "licence": "MIT",
+    "retrieved": "2026-12-15"
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "Codex",
+    "date": "2026-12-15",
+    "how": "Checked upstream source, package metadata, MIT license and documented entry point. No peer review inferred. Executed the example on synthetic input with Python 3.12 on Apple Silicon. This checks API compatibility only."
+   },
+   "notes": "Experimental only. Do not substitute a 2D embedding for physical coordinates. Co-expression cannot prove signaling.",
+   "experimental": true,
+   "comparison": {
+    "baseline": "pathology regions or an established spatial partition",
+    "measure": "Check section-level agreement, coordinate shuffles, rotation and replicate stability. Compare mixture estimates only as a secondary diagnostic."
+   },
+   "status": "full"
   },
   {
    "id": "squidpy",
