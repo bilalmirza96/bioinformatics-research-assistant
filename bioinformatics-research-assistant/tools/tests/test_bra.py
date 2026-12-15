@@ -2196,3 +2196,60 @@ def test_stale_contrast_receipt(tmp_path):
     obj.pop("contrast_schema")
     record.write_text(json.dumps(obj))
     assert G.check_contrast(root).hard
+
+
+# Search-only checks: temporary text fixtures, no analysis packages or scientific execution.
+def test_search_reports_index_gap(tmp_path, monkeypatch):
+    import bra
+    monkeypatch.delenv('BRA_KDENSE_ROOT', raising=False)
+    rows = [dict(pack='K-Dense', name='scanpy', description='Single-cell QC',
+                 category='-', path=str(tmp_path / 'missing.md'))]
+    result = bra.search(rows, 'scprint2')
+    assert result['schema'] == 2 and result['status'] == 'no_matches'
+    assert result['matches'] == [] and result['gap'] == 'unresolved_coverage'
+    assert 'No matching established skill found in the index' in result['message']
+    assert 'installed pack contents' in result['next_action']
+    assert set(result['packs_searched']) == {'bioSkills', 'K-Dense'}
+    with pytest.raises(ValueError):
+        bra.search(rows, '   ')
+
+
+def test_search_distinguishes_access_and_candidates(tmp_path, monkeypatch):
+    import bra
+    monkeypatch.delenv('BRA_KDENSE_ROOT', raising=False)
+    file = tmp_path / 'SKILL.md'
+    rows = [dict(pack='K-Dense', name='scanpy', description='Single-cell QC',
+                 category='-', path=str(file))]
+    blocked = bra.search(rows, 'SCANPY')
+    assert blocked['status'] == 'access_blocked' and blocked['gap'] == 'access'
+    assert blocked['blocked_paths'] == [str(file)]
+    assert blocked['matches'][0]['access_error'] == 'FileNotFoundError'
+    file.write_text('Fixture instructions')
+    found = bra.search(rows, ' scanpy ')
+    assert found['status'] == 'matches_found' and found['gap'] is None
+    assert found['matches'][0]['source'] == 'review'
+    assert 'coverage has not yet been established' in found['message']
+    rows.append(dict(rows[0], name='scanpy-extra', path=str(tmp_path / 'absent.md')))
+    partial = bra.search(rows, 'scanpy')
+    assert partial['status'] == 'partial_access' and len(partial['blocked_paths']) == 1
+    original = Path.read_bytes
+    def denied(path):
+        if path == file:
+            raise PermissionError('fixture access denied')
+        return original(path)
+    monkeypatch.setattr(Path, 'read_bytes', denied)
+    result = bra.search(rows[:1], 'scanpy')
+    assert result['status'] == 'access_blocked'
+    assert result['matches'][0]['access_error'] == 'PermissionError'
+
+
+def test_search_cli_gap_and_empty_query(tmp_path):
+    def cli(term):
+        return subprocess.run([sys.executable, str(TOOLS / 'bra.py'), 'search', term],
+                              cwd=tmp_path, capture_output=True, text=True)
+    result = cli('bra-no-such-skill-fixture-84923')
+    assert result.returncode == 0
+    payload = json.loads(result.stdout)
+    assert payload['status'] == 'no_matches' and payload['matches'] == []
+    empty = cli('   ')
+    assert empty.returncode == 2 and 'must not be empty' in empty.stderr
