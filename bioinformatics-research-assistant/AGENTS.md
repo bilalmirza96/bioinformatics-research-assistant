@@ -17,6 +17,11 @@ python3 tools/bra.py method numbat
 python3 tools/bra.py gate status --root "$PROJECT"
 ```
 
+Search returns a schema-2 object rather than a bare list: read `status`, display `message` and `next_action`,
+and inspect candidates under `matches`. `no_matches` reports an unresolved index-coverage gap;
+`access_blocked` and `partial_access` report unreadable candidate paths. Exit 0 means the lookup completed,
+not that the task has skill coverage. See `skills/references/skill-routing.md`.
+
 Set BRA_BIOSKILLS_ROOT and BRA_KDENSE_ROOT to directories containing skill subdirectories. Resolve pack names via search or method, which use those paths before historical index paths. Never publish a local index with private absolute paths. Set CRA_PLUGIN_ROOT to the checkout folder containing skills/internal/analyze/scripts/analysis_registry.py when using the CRA registry. A separate host plugin is unnecessary. Registry writes and writing handoff still need the backend. Without it, stop at the dependency and provide a dated handoff. Doctor reports local presence only. It does not establish trust, software versions or scientific validity.
 
 The gate, inspect, suggest and registry subcommands forward arguments to the corresponding bra_*.py tools. Follow the original stage commands for exact syntax. Run status on the authorized host before analysis. A failure stops dependent work. Only the author approves the question and design. Never self-approve. Use the original bra_gate.py approve command with the exact author quote under a trusted approval process. No host hook is assumed. On hosts without a trusted approval channel, have the author record approval in their trusted session. Route analysis through lint and bra_registry.py run and retain receipts. The wrapper is not a sandbox.
