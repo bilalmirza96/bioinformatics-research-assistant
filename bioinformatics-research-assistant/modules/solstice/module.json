@@ -1,0 +1,61 @@
+{
+ "id": "solstice",
+ "name": "SOLSTICE",
+ "kind": "full",
+ "experimental": true,
+ "stage_id": "S14",
+ "stage_name": "Spatial Transcriptomics & Cross-Modal Tissue Architecture",
+ "question_types": [
+  "spatial_niche",
+  "cell_communication"
+ ],
+ "answers": "Identify spatial domains and nominate spatially variable genes in measured tissue.",
+ "extends": [],
+ "input_contract": [
+  "spatial_spot_counts",
+  "spatial_coordinates"
+ ],
+ "output_contract": [
+  "domain_labels",
+  "niche_scores"
+ ],
+ "contraindications": [
+  "Do not substitute a 2D embedding for physical coordinates. Co-expression cannot prove signaling."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "solstice-spatial",
+  "url": "https://github.com/openevidence/solstice",
+  "install": "pip install solstice-spatial==0.3.0",
+  "version_tested": "0.3.0"
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "software_only",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/openevidence/solstice/blob/fd97a119b1c1dcd0601f578950f2c1a2f095c8d5/README.md",
+  "licence": "MIT",
+  "retrieved": "2026-12-15"
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "Codex",
+  "date": "2026-12-15",
+  "how": "Checked upstream source, package metadata, MIT license and documented entry point. No peer review inferred. Executed the example on synthetic input with Python 3.12 on Apple Silicon. This checks API compatibility only."
+ },
+ "notes": "Experimental only. Do not substitute a 2D embedding for physical coordinates. Co-expression cannot prove signaling.",
+ "comparison": {
+  "baseline": "pathology regions or an established spatial partition",
+  "measure": "Check section-level agreement, coordinate shuffles, rotation and replicate stability. Compare mixture estimates only as a secondary diagnostic."
+ }
+}
