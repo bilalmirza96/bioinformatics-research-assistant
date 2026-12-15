@@ -1,0 +1,58 @@
+{
+ "id": "fissure",
+ "name": "FISSURE",
+ "kind": "full",
+ "experimental": true,
+ "stage_id": "S04",
+ "stage_name": "Dimensionality Reduction, Manifold Learning & Clustering",
+ "question_types": [
+  "cell_state_discovery"
+ ],
+ "answers": "Find partitions of an existing high-dimensional cell representation.",
+ "extends": [],
+ "input_contract": [
+  "latent_coordinates"
+ ],
+ "output_contract": [
+  "cluster_assignments"
+ ],
+ "contraindications": [
+  "Agreement with a reference partition does not establish cell identity. Do not tune on held-out annotations."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "fissure-cluster",
+  "url": "https://github.com/openevidence/fissure",
+  "install": "pip install fissure-cluster==0.3.0",
+  "version_tested": "0.3.0"
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "software_only",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/openevidence/fissure/blob/2704edca3f6388b297dd300549ebd6684b32a5a6/README.md",
+  "licence": "MIT",
+  "retrieved": "2026-12-15"
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "Codex",
+  "date": "2026-12-15",
+  "how": "Checked upstream source, package metadata, MIT license and documented entry point. No peer review inferred. Executed the example on synthetic input with Python 3.12 on Apple Silicon. This checks API compatibility only."
+ },
+ "notes": "Experimental only. Agreement with a reference partition does not establish cell identity. Do not tune on held-out annotations.",
+ "comparison": {
+  "baseline": "Leiden on the same latent space",
+  "measure": "Report the default cluster count, adjusted Rand index, rare-state recall and a separate matched-count comparison."
+ }
+}
