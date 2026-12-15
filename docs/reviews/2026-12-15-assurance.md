@@ -58,7 +58,7 @@ Set BRA_TEST_KDENSE_CHECKOUT to a reviewed K-Dense checkout and BRA_TEST_CRA_ROO
 
 ## Evidence on 15 December
 
-The Linux verification run passed 223 tests with no skips and one dependency warning. The explicit public challenge run passed 30 rejection checks and 10 controls. Some cases are also exercised by pytest. Do not sum these totals or infer independent scientific accuracy. The CRA registry script came from commit 6c97cc7e23eaee356571e050aba5f68e26eb341b. Both upstream collections matched all 738 pinned SKILL.md documents. This does not validate their dependencies or a native host installation.
+The Linux verification run passed 224 tests with no skips and one dependency warning. The explicit public challenge run passed 30 rejection checks and 10 controls. Some cases are also exercised by pytest. Do not sum these totals or infer independent scientific accuracy. The CRA registry script came from commit 6c97cc7e23eaee356571e050aba5f68e26eb341b. Both upstream collections matched all 738 pinned SKILL.md documents. This does not validate their dependencies or a native host installation.
 
 Of 112 modules, 21 had all input tokens recognized, 31 had partial coverage and 60 had none. Only 38 had a benchmark DOI and finding. Independence remains unassessed. 108 lacked a recorded tested version. The offline inventory found 123 distinct DOIs. The metadata comparison was tested on fixtures. No live surveillance schedule was deployed.
 
