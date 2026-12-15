@@ -6,6 +6,11 @@ user-invocable: false
 
 # Bilal's cell taxonomy
 
+Use the existing taxonomy command once per question. From outside the project supply --root PROJECT.
+Reuse the returned hierarchy, differential, confidence and stopping_rule. Read the linked source section
+only for an unresolved decision. Do not ask for tissue solely to rank candidates. Show the most relevant
+alternative and why it matters. Keep other matches available. See [lookup behaviour](references/lookup.md).
+
 Start with the [lineage index](references/README.md) and [evidence key](references/review.md).
 Read the matching [original table and atlas checks](references/supplements.md), lineage review and state card.
 Use the supplement follow-up for the latest disposition of first-pass gaps. Report contrary direction,
