@@ -1,0 +1,19 @@
+{
+  "name": "bra-marketplace",
+  "interface": {
+    "displayName": "Bioinformatics Research Assistant"
+  },
+  "plugins": [
+    {
+      "name": "bioinformatics-research-assistant",
+      "source": {
+        "source": "local",
+        "path": "./bioinformatics-research-assistant"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Research"
+    }
+  ]
+}

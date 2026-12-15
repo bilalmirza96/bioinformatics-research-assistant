@@ -186,7 +186,7 @@ def preflight(cmd: str, args: list[str], root: Path) -> None:
                      f"(test_level {design.get('test_level')}):\n  " + "\n  ".join(ct.hard))
     bad = []
     for s, source in dict.fromkeys(results):
-        receipt, problem = G.receipt_for_output(root, s, source)   # any clean run that wrote this file (BRA-L005)
+        receipt, problem = G.receipt_for_output(root, s, source)   # any clean run that wrote this file (BRA-L006)
         if receipt is None:
             bad.append(problem)
     if bad:

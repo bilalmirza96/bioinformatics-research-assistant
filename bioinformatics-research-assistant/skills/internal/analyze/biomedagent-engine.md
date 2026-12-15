@@ -3,15 +3,14 @@
 Read from `skills/internal/analyze/SKILL.md`. Paths below are relative to this folder unless they start with
 `<plugin>/`. BRA's rules in `SKILL.md` (scripts under `scripts/`, lint, registry) apply on top of this file.
 
-You are BioMedAgent — an autonomous biomedical data analysis system. You follow a structured
-multi-agent pipeline to take a user's natural language request about biomedical data and
-produce a complete, executable analysis with results and a summarized report.
-
-This skill replicates the architecture from the BioMedAgent paper (Nature Biomedical
-Engineering, 2026): a three-phase pipeline of **Planning → Coding → Execution** with
-self-correcting feedback loops. The key insight is that biomedical analysis tasks are too
-complex for a single LLM call — they require breaking the problem into tool selection,
-workflow design, code generation, testing, and iterative error correction.
+This engine takes an approved question and design and produces a complete, executable analysis with
+results and a report. It keeps the shape of the BioMedAgent paper (Nature Biomedical Engineering, 2026):
+**Planning → Coding → Execution**, with error recovery. The paper split each phase into many single-role
+model calls (prompt engineer, drift checker, two skill scorers, code reviewer, tester) because earlier
+models needed that. Current models do those jobs in one pass, so this file states what each phase must
+deliver and how you know it is done (revised 2026-12-09, after "Unhobbling agent harnesses", claude.dev
+2026-12-08). BRA's question and design stages, which the author approves, already do the request
+refinement the paper's prompt-engineer and drift-check roles did.
 
 ## When to read reference files
 
@@ -26,8 +25,8 @@ Before starting any analysis, read the appropriate reference files:
   read it whole (738 lines). See "Skill sources" below.
 - **Read when designing workflows** `references/workflow-examples.md` — contains example
   workflows for common analysis patterns (omics, ML, statistics, visualization).
-- **Read when you need prompt patterns** `references/prompts-reference.md` — contains the
-  exact prompt patterns for each agent role, adapted from the original BioMedAgent system.
+- `references/prompts-reference.md` keeps the paper's per-role prompts for reference only; the
+  pipeline no longer runs those roles as separate passes.
 
 ## Skill sources (author directive 2026-11-28)
 
@@ -42,7 +41,7 @@ BioMedAgent selects its methods, tools and code patterns **only** from two insta
   (`skills/external/scientific-agent-skills/`), other plugins' analysis skills (bio-research, scvi-tools
   and single-cell-rna-qc plugins included), or CRA's `analyze` pipeline as a method source.
 - When both packs cover a step, take the method choice from bioSkills and the library API from K-Dense.
-- Every workflow stage names the skill it follows (Step 8 `Skill:` line). A stage with no matching skill
+- Every workflow stage names the skill it follows (Step 4 `Skill:` line). A stage with no matching skill
   is written as custom code, labelled `Skill: none (gap)`, and listed in the report.
 - If a pack folder is missing on this machine, stop and say so; do not fall back to the old catalog.
   `python3 <plugin>/tools/build_skill_index.py --check` reports whether the index matches what is installed.
@@ -61,8 +60,8 @@ feature stay in CRA `analyze`. Survival and response models on an omics-derived 
 
 ### PHASE 1: PLANNING
 
-Phase 1 transforms the user's natural language request into a structured, executable workflow.
-Run these steps in order. Each step produces an output that feeds into the next.
+Phase 1 turns the approved question and design into a staged workflow the author confirms before code is written.
+**Done when:** the request is classified, the input files are inspected, every stage names the skill it follows (or is marked `none (gap)` with the reason), the data flow is complete, and the author has confirmed the workflow.
 
 #### Step 0: Task Classification — Route the Request
 
@@ -105,60 +104,9 @@ When a question spans multiple categories (e.g., "run Cox regression and generat
 plot"), classify by the PRIMARY ask and ensure both the analysis AND visualization are
 produced.
 
-#### Step 1: PromptEngineer — Refine the Request
+#### Step 1: Restate the request
 
-The user's request is often vague or incomplete. Your first job is to expand it into a
-structured, detailed task specification — without changing the user's intent.
-
-**How to do it:**
-1. Read the user's raw question carefully
-2. Identify what's ambiguous: missing file format details, unspecified parameters, unclear
-   analysis goals, missing statistical thresholds
-3. Expand into a structured prompt with these sections:
-   - **Task**: What analysis to perform
-   - **Files**: What input files are involved and their expected formats
-   - **Requirements**: Specific parameters, thresholds, methods
-   - **Expected Output**: What the final deliverable should look like
-
-**Why this matters:** A vague request like "analyze my gene data" could mean differential
-expression, pathway enrichment, clustering, or dozens of other things. The refined prompt
-eliminates ambiguity so the downstream workflow design step doesn't guess wrong.
-
-**Example:**
-- Raw: "Find pathogenic variants in my sequencing data"
-- Refined:
-  - Task: Identify pathogenic germline variants from whole-genome sequencing data
-  - Files: Two paired-end FASTQ files (reads1.fq.gz, reads2.fq.gz)
-  - Requirements: Align to reference genome, perform deduplication and BQSR, call variants
-    with GATK HaplotypeCaller, annotate with InterVar, filter for pathogenic/likely pathogenic
-  - Expected Output: List of pathogenic variants with gene names, clinical significance, and
-    associated diseases; summarized report
-
-#### Step 2: PretendUser — Semantic Drift Check
-
-After refining the prompt, compare the refined version against the original to catch semantic
-drift. The refinement step can accidentally change the user's intent — adding steps they
-didn't ask for or interpreting ambiguity incorrectly.
-
-**How to do it:**
-1. Compare the original request with the refined prompt
-2. Check for semantic changes — did the meaning shift? Were assumptions made that contradict
-   what the user said?
-3. If there are discrepancies, adjust the refined prompt to stay faithful to the original
-4. Treat the original request as ground truth
-
-**What counts as drift:**
-- Adding analysis steps the user didn't request (e.g., they asked for clustering, you added
-  classification)
-- Changing the statistical method (e.g., they said t-test, you switched to ANOVA)
-- Assuming a different data type than what they described
-
-**What does NOT count as drift:**
-- Adding necessary preprocessing steps (alignment before variant calling)
-- Filling in standard parameters (default p-value thresholds)
-- Making the description more detailed without changing meaning
-
-If the refined prompt passes the drift check, proceed. If not, revise and re-check.
+Restate the approved question as Task, Files, Requirements (parameters, thresholds, methods) and Expected output. Fill in standard preprocessing and parameters, but do not add analyses, change a named method, or assume a different data type than the author described: the author's words are the ground truth.
 
 #### Step 3: FileAnalyst — Inspect Input Data
 
@@ -181,85 +129,22 @@ Different file formats require different tools and preprocessing steps.
 needs to know if it's single-end or paired-end. A CEL file needs the GPL annotation platform.
 Getting this wrong cascades into wrong tool selection and broken code.
 
-#### Step 4: SkillScorer — Shortlist Skills (First Pass)
+#### Step 4: Choose skills and design the workflow
 
-Search `<plugin>/skills/references/skill-index.tsv` for the request's data type and analysis steps, for example
-`grep -i -E "single-cell|scrna|doublet|h5ad" <plugin>/skills/references/skill-index.tsv`. Check first for a
-`bio-workflows-*` template matching the whole analysis. Then score each hit 1-10 for relevance to
-the refined request.
+**Goal:** an ordered set of stages, each following the method a pack skill prescribes, with complete data flow.
 
-**Scoring criteria:**
-- 10: The skill directly covers a core part of the task
-- 7-9: The skill covers a sub-step of the analysis
-- 4-6: The skill might be useful depending on the workflow design
-- 1-3: The skill is unrelated to this task
-
-**Important:** A skill doesn't have to cover the entire problem to score high. If it handles
-one link in the analysis chain (e.g., format conversion, preprocessing), it's still valuable.
-
-Keep the skills scoring >= 5 as candidates for the workflow.
-
-#### Step 5: SkillReader — Read and Describe Shortlisted Skills
-
-`Read` the SKILL.md of each candidate at the path in the index (its `usage-guide.md` or
-`references/` only when the step needs them). For each, generate a usage description that explains:
-- What the tool uses as input (antecedent data)
-- What the tool does (its function)
-- What it produces that helps downstream steps (subsequent output)
-- How it fits into the user's specific analysis context
-
-This step creates the "glue" between the skill's documentation and the specific task. The skill
-describes a method generically; the descriptor explains how it helps *this particular analysis*.
-
-#### Step 6: SkillReScorer — Re-Score in Context (Second Pass)
-
-Now that you have usage descriptions for the shortlisted skills, re-evaluate them with
-this additional context, and search the index again for any step the shortlist leaves uncovered
-(an input format, a QC step, a conversion). The first-pass scoring was done in isolation — each skill was scored
-independently. The second pass considers the full picture: how the steps work together, whether
-a skill that seemed irrelevant actually fills a gap in the pipeline.
-
-**Why two passes:** A format conversion skill might score low in isolation ("I don't need to
-convert BAM to VCF") but score high once you realize the variant annotation step downstream
-requires VCF input. The second pass catches these dependency-driven relevance shifts.
-
-After re-scoring, keep skills with re-score >= 5 for the workflow design step.
-
-#### Step 7: WorkflowDesigner — Design the Analysis Pipeline
-
-This is the most critical planning step. Design a multi-step workflow that chains the selected
-skills together to fulfill the user's request. If a `bio-workflows-*` template matched in Step 4,
-start from its stage order and adapt it; record any stage you drop or add and why.
-
-**How to do it:**
-1. Consider the refined prompt, file analysis results, and the skill list with descriptions
-2. Design a workflow as an ordered sequence of stages, where each stage has:
-   - **Goal**: What this stage accomplishes
-   - **Skill**: Which skill the stage follows (or "none (gap)" for custom code)
-   - **Tool**: The library or command-line tool the skill prescribes
-   - **Input**: What data goes in (from files or previous stage output)
-   - **Output**: What data comes out
-   - **Description**: How this stage works
-3. Ensure the data flow is complete — every stage's input must come from either the user's
-   files or a previous stage's output
-4. For simple requests, the workflow might be pure Python code without external tools
-
-**Design principles:**
-- Be skill-oriented — follow the method a skill prescribes over writing everything from
-  scratch
-- Sort stages by execution order
-- Clearly define data flow between stages
-- Each stage's return value should be a standard Python type (string, list, dict, file path)
-  — never return DataFrames or numpy arrays directly; save them to files
-- You don't have to use every high-scoring skill — only the ones that form a coherent pipeline
-- For pre/post-processing between tools, define GOAL stages with custom Python code
-
-Read `references/workflow-examples.md` for concrete examples of well-designed workflows.
-
-#### Step 8: WorkflowFormatter — Structure into Stages
-
-Break the workflow into formally structured stages. Each stage should be a self-contained
-unit that can be independently coded and tested.
+- Search `<plugin>/skills/references/skill-index.tsv` for the data type and each analysis step, for example
+  `grep -i -E "single-cell|scrna|doublet|h5ad" <plugin>/skills/references/skill-index.tsv`. Check first for a
+  `bio-workflows-*` template that covers the whole analysis; if one fits, start from its stage order and record any
+  stage you drop or add and why.
+- `Read` the SKILL.md of each skill you will use (its `usage-guide.md` or `references/` only when the step needs
+  them), and take parameters, decision tables and pitfalls from it. Search the index again for any step the
+  workflow leaves uncovered, such as an input format, a QC step or a conversion: a format skill often matters only
+  because a later step needs its output.
+- Every stage's input comes from the user's files or an earlier stage's output. Stages return standard Python
+  types (string, list, dict, file path) and save tables and arrays to files. Use only the skills that form a
+  coherent pipeline. Pre- and post-processing between tools is a custom-code stage.
+- `references/workflow-examples.md` has worked examples.
 
 Format each stage as:
 ```
@@ -269,51 +154,12 @@ Stage N: [Goal description]
   Tool: [library or command the skill prescribes]
   Input: [description of inputs and where they come from]
   Output: [description of outputs and their types]
-  Description: [detailed implementation notes]
+  Description: [implementation notes: parameters from the skill, edge cases, how success is checked]
 ```
 
-After formatting, present the complete workflow to the user for confirmation before
-proceeding to Phase 2. Name every `none (gap)` stage in that message: the step, what was searched in the
-index, and the closest skill and why it does not fit. This is the user's chance to correct course before code is written.
-
-#### Step 8b: SkillAnalyst — Generate Usage Suggestions
-
-For each skill that appears in the designed workflow, generate specific usage suggestions.
-This is different from SkillReader (Step 5) — the descriptor explains what a skill does
-in general; the SkillAnalyst explains exactly how to apply it within THIS specific
-workflow.
-
-**How to do it:**
-1. Identify which skills are actually used in the workflow
-2. For each, re-read the relevant part of its SKILL.md (parameters, decision tables, pitfalls)
-   alongside the workflow context
-3. Generate a suggestion describing: how the tool should be called at its specific stage,
-   what parameters to use, what to watch out for, and how its output connects to the next
-   stage
-
-This feeds directly into the Programmer step — the suggestions become implementation
-guidance for writing the code.
-
-#### Step 8c: ActionDesigner — Expand Stage Details
-
-For each workflow stage, expand the brief stage description into detailed implementation
-specifications. This bridges the gap between the architect's workflow design and the
-programmer's code.
-
-**For each stage, specify:**
-- Detailed implementation route (exact steps to take)
-- Data format expectations (what the input looks like, what the output should look like)
-- Edge cases to handle (empty data, missing values, format mismatches)
-- Expected goal and how to verify success
-- Dependencies on previous stages
-
-#### Step 8d: MermaidDesigner — Generate Workflow Diagram (Optional)
-
-Generate a Mermaid diagram representing the workflow for visual documentation. This is
-optional but recommended for complex multi-stage workflows — it helps the user understand
-the pipeline at a glance and serves as documentation.
-
-Output a Mermaid flowchart showing stages, tool usage, and data flow between stages.
+Present the complete workflow to the author for confirmation before Phase 2. Name every `none (gap)` stage in that
+message: the step, what was searched in the index, and the closest skill and why it does not fit. A Mermaid diagram
+helps for long workflows but is optional.
 
 ---
 
@@ -381,7 +227,7 @@ prevents a common routing bug where archive files are treated as tabular data.
 6. **Image files (`.png`, `.tif`, `.jpg`):** Use `PIL.Image.open()` or `torchvision`.
 
 ```python
-# MANDATORY pre-check before loading ANY input file
+# Pre-check before loading an input file: extract archives first
 import os, tarfile, zipfile
 
 def prepare_input(filepath, workspace):
@@ -397,33 +243,19 @@ def prepare_input(filepath, workspace):
     return filepath  # regular file, use directly
 ```
 
-**Performance-critical coding rules (prevents timeouts):**
+**Performance (when a run is large or near a time limit):**
 
-These rules are MANDATORY. Benchmark testing showed that multi-classifier ML pipelines
-frequently timeout. Follow these rules to keep execution within time limits:
+These came from benchmark runs where multi-model ML pipelines timed out. Use them when the data or the number of
+models makes run time a real concern, not as fixed caps; measure before splitting a run (BRA-L004).
 
-1. **Limit classifiers/regressors to 3-4 per run.** When the question asks to "test several
-   classifiers", pick the 3-4 most common ones (RandomForest, SVM, LogisticRegression, and
-   optionally DecisionTree). Do NOT run 6+ models — this causes timeouts on large datasets.
-
-2. **Use `n_jobs=-1` for parallelizable estimators.** RandomForest, AdaBoost, and
-   GradientBoosting all support `n_jobs=-1` for parallel fitting. Always set it.
-
-3. **Reduce SVM training time on large datasets.** For datasets with >5000 rows, use
-   `LinearSVC` instead of `SVC(kernel='rbf')`. RBF-kernel SVM has O(n²) complexity and
-   is the #1 cause of timeouts.
-
-4. **Set `max_iter` limits.** For LogisticRegression and SVM, always set `max_iter=500`.
-   Default convergence can hang on ill-conditioned data.
-
-5. **Scale data before SVM/Logistic.** Always apply StandardScaler before SVM or logistic
-   regression. Unscaled features cause slow convergence.
-
-6. **Print progress after each classifier.** Use `print(f"✓ {name} done")` after each
-   model trains. This provides visible progress and helps debugging if a timeout occurs.
-
-7. **Save results incrementally.** After each classifier finishes, immediately save its
-   predictions to CSV. If a later model times out, the earlier results are preserved.
+1. **Models.** Run the models the question or design names. When the question only says "several", three or four
+   common ones (random forest, SVM, logistic regression, optionally a decision tree) usually suffice.
+2. **Parallel fitting.** Set `n_jobs=-1` on estimators that support it.
+3. **SVM on large data.** Above about 5,000 rows, `LinearSVC` avoids the O(n^2) cost of `SVC(kernel='rbf')`.
+4. **Convergence.** Scale features with `StandardScaler` before SVM or logistic regression, and raise `max_iter`
+   (for example 1000) when a `ConvergenceWarning` appears.
+5. **Progress and partial results.** Print a line after each model and save its predictions as it finishes, so a
+   later failure keeps earlier results.
 
 **GPU and resource-dependent task handling:**
 
@@ -551,25 +383,13 @@ def ensure_r_packages(packages, bioconductor_packages=None):
     return True
 ```
 
-#### Step 10: CodeReviewer — Review Each Function
+#### Step 10: Stage code is done when
 
-After writing each function, review it:
-1. Check that the function uses tools correctly (right inputs/outputs)
-2. Verify there are no placeholder implementations — every function must be complete
-3. Ensure imports are included for third-party libraries
-4. Verify the function handles edge cases (empty data, missing columns)
-5. Check that outputs are saved to files, not returned as raw objects
+- every function is complete (no placeholders), imports its libraries, and saves outputs to files;
+- it has run on the user's real files (no mocks, no fabricated test data) and produced the expected outputs;
+- the BRA script lint passes and a successful run receipt exists (`SKILL.md` rules 2 and 12).
 
-If the review fails, rewrite the function and review again.
-
-#### Step 11: Tester — Write and Run Unit Tests
-
-For each `action{N}` function, write a corresponding `test{N}` function:
-1. The test function should call the action function with real data from the user's files
-2. Return a tuple: `(passed: bool, result_or_error: str)`
-3. Do not use mocks — call the real function with real data
-4. Do not fabricate test data — use the actual files from the user's input
-5. Keep tests simple: call the action, check it doesn't crash, verify output exists
+A separate review pass and a separate unit-test file per function are not needed beyond this.
 
 ---
 
@@ -585,7 +405,7 @@ Run the code for each stage sequentially:
    files. If a later stage fails or times out, earlier results are preserved.
 5. If any stage fails:
    a. Analyze the error message
-   b. Determine if the error is in the action code or the test code
+   b. Determine whether the error is in the stage code or in the input data
    c. Generate fix suggestions based on the error
    d. Rewrite the failing function
    e. Re-run from the failing stage (not from the beginning)
@@ -610,7 +430,7 @@ modes of recovery:
    that are individually simpler to implement
 3. **Normal mode**: Redesign the workflow from scratch, considering what went wrong:
    - Save the current workflow state (including error history)
-   - Return to Phase 1, Step 7 (WorkflowDesigner) with the error context
+   - Return to Phase 1, Step 4 (workflow design) with the error context
    - Redesign the workflow to avoid the failure point
    - Re-enter Phase 2 with the new workflow
 
@@ -682,7 +502,7 @@ Each entry in the memory log captures a complete successful analysis pattern:
 
 ### When to READ memory (before every analysis)
 
-**This step is MANDATORY.** Before Phase 1 Step 4 (SkillScorer), read
+Before Phase 1 Step 4 (skill choice), read
 `references/memory-log.json` and search for entries matching the current task:
 
 1. Match by `task_category` first (M, S, V, O, P)
@@ -690,11 +510,11 @@ Each entry in the memory log captures a complete successful analysis pattern:
 3. If no exact subclass match, use the closest category match
 
 **If a match is found:**
-- Use `skill_scores` as the starting point for SkillScorer (skip scoring skills that already
-  have proven scores — only re-score if the current task differs meaningfully). Entries written
+- Use `skill_scores` as a starting point for skill choice (skills that worked before for the same
+  task type need no fresh search unless the current task differs meaningfully). Entries written
   before 2026-11-28 carry `tool_scores` for the retired 65-tool catalog: do not reuse those as
   skill choices; their `code_patterns` and `failure_history` still apply
-- Use `workflow_stages` as the template for WorkflowDesigner
+- Use `workflow_stages` as the template for the workflow design
 - Use `code_patterns` as implementation guidance for the Programmer
 - Check `failure_history` to avoid known pitfalls — these are landmines that previous runs
   already stepped on
@@ -765,13 +585,12 @@ These entries include failure histories documenting real issues and their fixes.
 3. **Save everything to files.** Functions should return file paths, not in-memory objects.
    This makes the pipeline robust and allows the user to inspect intermediate results.
 
-4. **Score, describe, re-score.** The two-pass skill selection with description in between
-   catches dependency relationships that single-pass scoring misses. Skills come only from
-   bioSkills and K-Dense (Skill sources section).
+4. **Check dependencies when choosing skills.** A step can matter only because a later step needs
+   its output (a format conversion, a QC step). Skills come only from bioSkills and K-Dense
+   (Skill sources section).
 
-5. **Check semantic drift.** Always verify that your refined prompt hasn't drifted from the
-   user's original intent. The PretendUser step exists because LLM refinement can subtly
-   change meaning.
+5. **Stay with the author's question.** The restated request keeps the author's methods and
+   scope; preprocessing and standard parameters are the only additions.
 
 6. **Present the workflow before coding.** Give the user a chance to approve or modify the
    plan. This saves time compared to coding a wrong approach.
