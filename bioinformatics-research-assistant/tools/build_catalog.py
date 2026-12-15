@@ -52,7 +52,7 @@ FIELDS = (
     ("output_contract", list), ("contraindications", list), ("ecosystem", str), ("package", dict),
     ("paper", dict), ("evidence_level", str), ("benchmark", dict), ("pack_skill", (str, type(None))),
     ("code_source", dict), ("author_decisions", list), ("verified", dict))
-OPTIONAL_FIELDS = (("notes", str), ("registry", dict))
+OPTIONAL_FIELDS = (("notes", str), ("registry", dict), ("experimental", bool), ("comparison", dict))
 SUBFIELDS = {
     "package": ("name", "url", "install", "version_tested"),
     "paper": ("doi", "pmid", "title", "journal", "year"),
@@ -201,6 +201,13 @@ def validate_module(folder: Path, skill_names: set) -> tuple:
     if level in ("peer_reviewed", "preprint") and not s("paper", "doi"):
         e(f"evidence_level '{level}' needs paper.doi")
 
+    if mod.get("experimental") or "comparison" in mod:
+        comp = mod.get("comparison")
+        if not isinstance(comp, dict) or set(comp) != {"baseline", "measure"} or not all(
+                isinstance(v, str) and v.strip() for v in comp.values()):
+            e("comparison requires a baseline and measure")
+        if mod.get("experimental") is not True:
+            e("remove the experimental comparison plan only after promotion review")
     examples = [x for x in EXAMPLES if (folder / x).is_file()]
     status = status_of(mod)
     if kind == "pointer":
@@ -298,7 +305,7 @@ def _table(mods: list) -> list:
         where = (f"pack skill `{m['pack_skill']}`" if m["kind"] == "pointer"
                  else (m["code_source"].get("url") or STUB_SOURCE))
         out.append("| " + " | ".join([
-            f"`{m['id']}`", _cell(m["name"]), m["kind"], m["evidence_level"],
+            f"`{m['id']}`", _cell(m["name"]) + (" (experimental)" if m.get("experimental") else ""), m["kind"], m["evidence_level"],
             _cell(", ".join(m["question_types"]) or "any (supporting step)"), _cell(m["answers"]), _cell(where)]) + " |")
     return out
 
@@ -317,6 +324,7 @@ def landscape_text(mods: list) -> str:
          "invoke that skill. `full` rows are BRA modules: read `modules/<id>/MODULE.md` and its example file.",
          "- A row answers the question types listed for it. \"any (supporting step)\" means the step serves every "
          "question (storage, alignment, QC, normalization).",
+         "- Experimental modules appear in a separate benchmark list. They cannot be first choices.",
          "- A method with evidence level `unverified` is never a first choice. A stub is never suggested at all.",
          "- Design still records each tool's own documentation, benchmarks and a reason for every setting (D9).", "",
          "## Evidence levels", "",
