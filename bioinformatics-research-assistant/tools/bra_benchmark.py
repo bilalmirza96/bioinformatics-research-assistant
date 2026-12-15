@@ -37,6 +37,9 @@ def identifiers(values):
             and len(set(values)) == len(values))
 
 
+PUBLIC_CASE_FIELDS = ('id', 'family', 'study', 'cohorts', 'source_sha256', 'dimension', 'split')
+
+
 def manifest(doc):
     check(set(doc) == {'protocol', 'systems', 'scope', 'rubric', 'curator', 'baseline', 'thresholds',
                        'development_groups', 'cases', 'key_sha256'}, 'Unexpected or missing public manifest fields')
@@ -67,7 +70,7 @@ def manifest(doc):
     for c in cases:
         check(isinstance(c, dict) and all(text(c.get(k)) for k in ('id', 'family', 'study'))
               and checksum(c.get('source_sha256')), 'Cases need IDs, families, studies and input hashes')
-        check(set(c) <= {'id', 'family', 'study', 'cohorts', 'source_sha256', 'dimension', 'split', 'tissue', 'lineage'},
+        check(set(c) <= set(PUBLIC_CASE_FIELDS) | {'tissue', 'lineage'},
               'Keep answers and reviewer material outside the public cases')
         check(c['id'] not in ids, 'Duplicate case ID')
         ids.add(c['id'])
@@ -162,11 +165,16 @@ def state(folder, chain):
             'benchmark_tasks_executed': False}
 
 
-def forbid_reuse(folder, spec):
+def forbid_reuse(folder, spec, root):
     # Check declared origins in this project. No access to other projects or external cohorts.
     def origins(case):
         return {x.casefold() for x in [case['study'], case['family'], case['source_sha256'], *case['cohorts']]}
     incoming = set().union(*(origins(c) for c in spec['cases']))
+    from bra_discovery import BASE, frozen
+    for path in (root / BASE).glob('*/frozen.json'):
+        record = frozen(root, path.parent.name)['payload']
+        used = {v.strip().casefold() for v in record['origins'] + record['findings']['studies']}
+        check(not used & incoming, 'Evaluation overlaps project discovery material. Use independent origins.')
     for path in folder.parent.glob('*/freeze.json'):
         if path.parent == folder or not (path.parent / 'calibrate.json').exists():
             continue
@@ -189,13 +197,13 @@ def run_stage(root, suite, action, source=None):
         chain = history(folder)
         check(state(folder, chain)['next'] == action, 'Stage already committed or out of order. See validation status.')
         implementation = {name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-                          for name in ('bra_benchmark.py', 'bra_calibration.py', 'bra_validation.py')}
+                          for name in ('bra_benchmark.py', 'bra_calibration.py', 'bra_validation.py', 'bra_discovery.py')}
         if chain:
             check(chain['freeze']['implementation'] == implementation,
                   'Restore the frozen evaluation code before continuing this suite')
         spec = chain.get('freeze', {}).get('payload')
         if spec:
-            forbid_reuse(folder, spec)
+            forbid_reuse(folder, spec, root)
         raw = Path(source).read_bytes()
         input_hash = sha256(raw).hexdigest()
         if action in ('calibrate', 'evaluate'):
@@ -205,7 +213,7 @@ def run_stage(root, suite, action, source=None):
         check(isinstance(doc, dict), 'Expected a JSON object')
         if action == 'freeze':
             payload = manifest(doc)
-            forbid_reuse(folder, payload)
+            forbid_reuse(folder, payload, root)
         elif action == 'seal':
             check(doc.get('freeze_sha256') == chain['freeze']['sha256'], 'Predictions are for a different manifest')
             payload = seal(doc, spec)
