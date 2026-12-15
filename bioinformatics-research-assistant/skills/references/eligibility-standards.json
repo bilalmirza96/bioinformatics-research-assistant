@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "reviewed_on": "2026-12-15",
+  "scope": "Initial curation for pseudobulk DE. Other module contracts are explicitly unreviewed; this is not a field-wide consensus database.",
+  "criteria": {
+    "pseudobulk_deseq2_edger:raw_counts": {
+      "basis": "published_method_requirement",
+      "standard": "The DESeq2 count-model workflow uses unnormalized count input; transformed expression is not a substitute. Supported count-import workflows require their documented offsets or corrections.",
+      "sources": ["https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html"],
+      "source_scope": "DESeq2 workflow; this does not establish every input option of all tools grouped in the BRA module.",
+      "bra_addition": "Whole-number inspection is only a screening proxy, not proof of raw-count provenance.",
+      "stop_adding_checks_when": "Input provenance and the selected implementation's count-input requirements are established. No extra transformation checks without a specific reason."
+    },
+    "pseudobulk_deseq2_edger:donor_id_replicates>=3": {
+      "basis": "bra_policy",
+      "standard": "Between-condition single-cell inference must account for biological replication. The cited papers support donor-aware inference; they do not establish BRA's universal three-donor cutoff for every design.",
+      "sources": ["https://doi.org/10.1038/s41467-021-25960-2", "https://doi.org/10.1038/s41576-023-00586-w"],
+      "source_scope": "Biological replication in between-condition single-cell differential expression, not a universal power or sample-size rule.",
+      "bra_addition": "The module's >=3 total donor threshold is a local rule. It neither measures per-group replication nor proves sufficient power or an identifiable design.",
+      "stop_adding_checks_when": "Independent units and the comparison design are established; additional robustness analyses need a decision-relevant justification."
+    },
+    "pseudobulk_deseq2_edger:cell_type_labels": {
+      "basis": "workflow_requirement",
+      "standard": "Cell-type-specific aggregation needs a grouping label. This is a requirement of this workflow, not a requirement for all RNA-seq analyses.",
+      "sources": ["https://doi.org/10.1038/s41467-021-25960-2"],
+      "source_scope": "Cell-type-specific pseudobulk construction.",
+      "bra_addition": "No additional annotation algorithm is mandated by this eligibility advisor.",
+      "stop_adding_checks_when": "The intended grouping labels and their provenance are available."
+    }
+  }
+}
