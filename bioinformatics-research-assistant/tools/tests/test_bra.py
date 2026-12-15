@@ -566,6 +566,37 @@ def test_taxonomy_preserves_ambiguous_and_missing_labels(tmp_path):
     assert lookup('missing', path)['gap']
 
 
+def test_bra_scoring_edition_preserves_pins_and_separates_names(monkeypatch, tmp_path):
+    from bra_taxonomy import DEFAULT, EDITION, catalog_path, lookup
+    monkeypatch.delenv('BRA_TAXONOMY_JSON', raising=False)
+    assert catalog_path() == DEFAULT
+    assert lookup('AT0')['version'] == EDITION
+    assert lookup('pre-TB secretory')['status'] == 'gap'
+    assert lookup('Mono_FCG3RA')['matches'][0]['matched_fields'] == ['search_alias']
+    assert lookup('Mono_FCGR3A')['matches'][0]['record']['type_specimen']['state'] == 'Mono_FCGR3A'
+    monkeypatch.setenv('BRA_TAXONOMY_JSON', str(tmp_path / 'pin.json'))
+    assert lookup('AT0')['status'] == 'unavailable'
+    assert catalog_path(DEFAULT) == DEFAULT
+
+
+def test_bra_scoring_edition_withholds_unresolved_and_conflicting_genes():
+    from bra_taxonomy import DEFAULT
+    catalog = json.loads(DEFAULT.read_text(encoding='utf8'))
+    for group in catalog['lineages'].values():
+        for state in group['states'].values():
+            tiers = state.get('marker_evidence', {})
+            held = set(tiers.get('D', [])) | set(tiers.get('X', []))
+            identity = catalog['identity'][state['identity']]
+            programme = catalog['programmes'].get(state.get('programme'), {})
+            for panel in (state, identity, programme):
+                assert held.isdisjoint(panel.get('genes', []))
+            assert held.isdisjoint(state.get('specific_genes', []))
+            assert set(state.get('countermarker_conflicts', [])).isdisjoint(state.get('anti_genes', []))
+            assert not any(c in state.get('synonyms', []) for c in state.get('comparators', []))
+    private = catalog['sibling_groups']['SIB.bgc_bmem_bna']['private_genes']['BPL.BGC']
+    assert {'MARCKSL1', 'HMGN1'}.isdisjoint(private)
+
+
 def test_taxonomy_evidence_is_version_specific_and_preserves_uncertainty():
     from bra_taxonomy import evidence_card
     key = 'MYL.RTM.perivascular_interstitial'
