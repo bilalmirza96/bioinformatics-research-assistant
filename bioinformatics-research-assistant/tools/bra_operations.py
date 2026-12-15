@@ -5,10 +5,11 @@ from pathlib import Path
 
 from bra_records import archive_then_save, load, locked, project
 
-COMMANDS = ('workflow', 'evidence', 'robustness', 'provenance', 'validation', 'maintenance', 'brief')
+COMMANDS = ('workflow', 'evidence', 'robustness', 'provenance', 'validation', 'maintenance', 'brief', 'memory', 'knowledge')
 
 
 def brief(root):
+    from bra_memory import recall
     from bra_context import context
     from bra_workflow import status
     from bra_evidence import review
@@ -21,6 +22,7 @@ def brief(root):
                                       'changed_sources': experiment['changed_sources'],
                                       'missing_records': experiment['missing_records']},
             'workflow': workflow, 'claims': claims['claims'], 'maintenance': plan(root),
+            'memory': recall(root),
             'next_action': 'Resolve only uncertainty relevant to the approved question. No command in this brief executes analysis.',
             'readiness': 'Scientific reliability is not inferred from completed paperwork or successful processes.'}
 
@@ -52,13 +54,20 @@ def main(args):
     validation.add_argument('--from', dest='source', type=Path)
     validation.add_argument('--save', action='store_true')
     maintenance = subs.add_parser('maintenance')
-    maintenance.add_argument('action', choices=('plan', 'record', 'pins-diff'))
+    maintenance.add_argument('action', choices=('plan', 'record', 'pins-diff', 'scan'))
     maintenance.add_argument('--root', type=Path, required=True)
     maintenance.add_argument('--from', dest='source', type=Path)
     maintenance.add_argument('--before', type=Path)
     maintenance.add_argument('--after', type=Path)
     summary = subs.add_parser('brief')
     summary.add_argument('--root', type=Path, required=True)
+    memory = subs.add_parser('memory')
+    memory.add_argument('--root', type=Path, required=True)
+    knowledge = subs.add_parser('knowledge')
+    knowledge.add_argument('--root', type=Path, required=True)
+    knowledge.add_argument('--catalog', type=Path)
+    knowledge.add_argument('--focus')
+    knowledge.add_argument('--tissue')
     a = parser.parse_args(args)
     try:
         if a.command == 'workflow':
@@ -125,9 +134,18 @@ def main(args):
                 if a.save:
                     with locked(project(a.root), 'validation'):
                         archive_then_save(project(a.root), 'bra/validation-summary.json', output)
+        elif a.command == 'memory':
+            from bra_memory import recall
+            output = recall(a.root)
+        elif a.command == 'knowledge':
+            from bra_memory import graph
+            output = graph(a.root, a.catalog, a.focus, a.tissue)
         elif a.command == 'maintenance':
             from bra_maintenance import plan, record, pins_diff
-            if a.action == 'plan':
+            if a.action == 'scan':
+                from bra_literature import scan
+                output = scan(a.root)
+            elif a.action == 'plan':
                 output = plan(a.root)
             elif a.action == 'record':
                 if not a.source or not a.source.is_file():
