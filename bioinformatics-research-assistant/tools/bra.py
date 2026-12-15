@@ -103,6 +103,8 @@ def main(args):
     taxonomy = sub.add_parser('taxonomy', help='Look up a cell-state record without scoring cells')
     taxonomy.add_argument('term')
     taxonomy.add_argument('--catalog', type=Path)
+    taxonomy.add_argument('--root', type=Path, help='Reuse a recorded specimen site from this project')
+    taxonomy.add_argument('--tissue', help='Specimen site override for ranking references only')
     method = sub.add_parser('method')
     method.add_argument('id')
     method.add_argument('--root', type=Path, help='Include advisory eligibility from existing project records')
@@ -161,7 +163,7 @@ def main(args):
                 'approvals': ['question', 'design'], 'host_guard': 'verify separately'}
     elif a.command == 'taxonomy':
         from bra_taxonomy import lookup
-        data = lookup(a.term, a.catalog)
+        data = lookup(a.term, a.catalog, root=a.root, tissue=a.tissue)
     elif a.command == 'stage':
         data = {'router': (ROOT / ROUTER).read_text(encoding='utf8'),
                 'decision_guide': (REF / 'decision-guide.md').read_text(encoding='utf8'),
