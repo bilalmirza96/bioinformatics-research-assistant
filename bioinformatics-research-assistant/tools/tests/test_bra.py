@@ -2623,6 +2623,67 @@ def _bound_operations_workflow(root):
     return workflow
 
 
+def test_discovery_recipe_and_s6(tmp_path):
+    from bra_workflow import plan
+    root = _operations_project(tmp_path)
+    nodes = {n['id']: n for n in plan(root, 'single_cell_core')['nodes']}
+    assert nodes['annotation']['depends_on'] == ['discovery']
+    code = "import bra_independent\nlineage = 'myeloid state'\n"
+    assert 'S6' not in lint_codes(tmp_path, code)[1]
+    assert 'S6' in lint_codes(tmp_path, code + 'import cell_taxonomy\n')[1]
+
+
+def test_discovery_freeze_before_mapping_and_preserve_local_ids(tmp_path):
+    from bra_discovery import freeze, reconcile, status
+    from bra_records import save
+    root = _operations_project(tmp_path)
+    catalog = root / 'catalog.json'
+    state = {'genes': ['A', 'B', 'C'], 'specific_genes': ['A', 'C'], 'anti_genes': ['D']}
+    save(catalog, {'version': 'fixture', 'lineages': {'L': {'states': {'s1': state, 's2': state}}},
+                   'programmes': {'activity': {'genes': ['A', 'B', 'C']}}})
+    with pytest.raises(ValueError):
+        reconcile(root, 'first', catalog=catalog)
+    markers = {'A': {'by_study': {'s': 1, 't': -1}}, 'B': {}, 'C': {}, 'D': {}}
+    findings = {'features_used': ['A', 'B'], 'studies': ['s', 't'],
+                'items': [{'id': 'P1', 'kind': 'population', 'markers': markers},
+                          {'id': 'F1', 'kind': 'programme', 'markers': {'A': {}, 'B': {}, 'C': {}}}]}
+    freeze(root, 'first', findings, source_ids=['x'], blinded=True)
+    with pytest.raises(ValueError):
+        freeze(root, 'first', findings, source_ids=['y'], blinded=True)
+    result = reconcile(root, 'first', catalog=catalog)
+    population, programme = result['records']
+    assert population['local_id'] == 'P1' and population['assigned_reference'] is None
+    assert population['status'] == 'multiple_candidates'
+    assert population['project_markers']['A']['project_pattern'] == 'discordant'
+    assert programme['reference_comparisons'][0]['id'] == 'activity'
+    assert status(root)['runs'][0]['reviews'][0]['proposals'] == []
+
+
+def test_discovery_extension_requires_separate_evidence(tmp_path):
+    from bra_discovery import freeze, reconcile
+    from bra_records import save
+    root = _operations_project(tmp_path)
+    catalog = root / 'catalog.json'
+    save(catalog, {'version': 'fixture', 'symbol_aliases': {'oldA': 'A'},
+                   'lineages': {'L': {'states': {'s': {'genes': ['X', 'Y', 'Z']}}}}})
+    findings = {'features_used': ['A'], 'studies': ['train'],
+                'items': [{'id': 'P', 'kind': 'population', 'markers': {'A': {}, 'B': {}, 'C': {}}}]}
+    sha = freeze(root, 'first', findings, source_ids=['train:1'], blinded=True)
+    assert not reconcile(root, 'first', catalog=catalog)['proposals']
+    proof = {'local_id': 'P', 'frozen_sha256': sha, 'result_id': 'check', 'studies': ['held'],
+             'origins': ['held:1'], 'assignment_features': ['D'], 'test_features': ['A', 'B', 'C'],
+             'reference_assigned': False, 'artifact_review': 'clear', 'outcome': 'supports'}
+    save(root / 'Reports/OMICS_RESULTS_REGISTRY.json', {'results': {'check': {'current': {'id': 'check'}}}})
+    for field, value in [('origins', ['train:1']), ('studies', ['Train']), ('assignment_features', ['oldA']),
+                         ('test_features', ['A']),
+                         ('reference_assigned', True), ('result_id', 'missing'), ('outcome', 'contradicts')]:
+        row = dict(proof, **{field: value})
+        assert not reconcile(root, 'first', catalog=catalog, review=field, validation=[row])['proposals']
+    result = reconcile(root, 'first', catalog=catalog, review='separate', validation=[proof])
+    assert result['proposals'] == ['P']
+    assert result['records'][0]['assigned_reference'] is None
+
+
 def test_operations_workflow_plan_is_read_only_and_never_replaces_bindings(tmp_path):
     from bra_workflow import plan, status
     root = _operations_project(tmp_path)
