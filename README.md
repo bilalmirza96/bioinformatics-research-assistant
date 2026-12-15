@@ -21,9 +21,9 @@ python3 bioinformatics-research-assistant/tools/bra.py next --root /path/to/proj
 
 The core uses files and Python. Claude and Codex manifests are optional adapters. Host guards, external packs, analysis packages and the CRA registry have separate requirements. Check availability before running. [Review and validation plan](docs/reviews/2026-12-14-portable.md).
 
-## Experimental methods in 0.6.1
+## Experimental methods in 0.6.2
 
-Run `python3 bioinformatics-research-assistant/tools/bra.py experimental` to list eight comparison plans.
+Run `python3 bioinformatics-research-assistant/tools/bra.py experimental` to list ten comparison plans.
 Use `method meridian` or another identifier to inspect the pinned source and inputs.
 BRA separates these candidates from ordinary answers and extensions. Discovery never installs or runs a package.
 
@@ -36,6 +36,8 @@ BRA separates these candidates from ordinary answers and extensions. Discovery n
 | Clustering | FISSURE | Leiden |
 | Abundance | FULCRUM | Donor-level composition or Milo |
 | Order | Rheon | Diffusion pseudotime and Palantir |
+| Branching curves | [Slingshot](bioinformatics-research-assistant/modules/slingshot/MODULE.md) | DPT and Palantir |
+| Gene trends | [tradeSeq](bioinformatics-research-assistant/modules/tradeseq/MODULE.md) | Patient-level pseudobulk trends |
 | Regulatory links | NOMOS | CollecTRI |
 
 Use the same input cells and independent units. Store comparison outputs separately.
@@ -99,7 +101,7 @@ project-init -> intake -> question -> [author approves] -> design -> [author app
 | Layer | What | Where |
 |---|---|---|
 | Question | Records the decision, population, specimen, time point, comparison and endpoint. Rules Q1-Q5 check them against the data: post-treatment specimens cannot predict, treated-only data cannot show benefit. When the data cannot answer the question, BRA offers the narrower one. The suggester lists methods that answer the question and methods that extend it | `skills/internal/question/`, `tools/bra_suggest.py` |
-| Methods | Pack skills first: **bioSkills** (561 `bio-*` skills: which method, pitfalls, thresholds) and **K-Dense Scientific Agent Skills** (177: library APIs). Then **BRA modules**: 120, of which 65 point to a pack skill and 54 hold published code for a method no pack covers. No new algorithm is written here | `skills/references/skill-index.tsv`, `modules/`, `skills/references/methods-landscape.md` |
+| Methods | Pack skills first: **bioSkills** (561 `bio-*` skills: which method, pitfalls, thresholds) and **K-Dense Scientific Agent Skills** (177: library APIs). Then **BRA modules**: 122, of which 65 point to a pack skill and 56 contain runnable examples. No new algorithm is written here | `skills/references/skill-index.tsv`, `modules/`, `skills/references/methods-landscape.md` |
 | Engine | BioMedAgent's plan, code, execute loop: shortlist skills, read them, design staged workflow, code, test, run | `skills/internal/analyze/` |
 | Gates | Intake (metadata before code), question, design (unit of analysis, pseudobulk, pairing, multiplicity), author approvals, input inspection, post-QC contrast check, feature freeze before outcomes, script lint S1-S18, report | `tools/bra_gate.py`, `tools/bra_inspect.py` |
 | Guard | Blocks `scripts/` runs and pipelines before approval or when the script fails lint; only the author's typed words approve a question or a design | `hooks/bra_guard.py` |

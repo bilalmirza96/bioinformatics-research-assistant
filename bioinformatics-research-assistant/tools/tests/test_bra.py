@@ -3115,3 +3115,16 @@ def test_experimental_cli_and_plan_validation(tmp_path):
     for bad in ({'comparison': {}}, {'experimental': False}, {'experimental': 'yes'}):
         path.write_text(json.dumps(dict(entry, **bad)))
         assert build_catalog.validate_module(card, set())[1]
+
+
+def test_experimental_trajectory_adapters():
+    catalog = G.load_catalog()
+    results = BS.suggest({'question_type': 'trajectory_fate'}, list(catalog.values()))
+    assert {'slingshot', 'tradeseq'} <= {x['id'] for x in results['experimental']}
+    for key in ('slingshot', 'tradeseq'):
+        mod = catalog[key]
+        assert mod['experimental'] and mod['status'] == 'full'
+        assert mod['paper']['pmid'] and mod['package']['version_tested']
+        assert (PLUGIN / 'modules' / key / 'example.R').is_file()
+        assert not BS.entry(mod, 'answer', 'check', '')['first_choice']
+    assert catalog['slingshot_paga']['kind'] == 'pointer'

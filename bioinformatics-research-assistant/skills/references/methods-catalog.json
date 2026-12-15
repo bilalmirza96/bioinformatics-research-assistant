@@ -3,10 +3,10 @@
  "built_by": "tools/build_catalog.py",
  "author_note": "Author decisions win over any module, pack skill or registry text. Example: doublet detection runs before SoupX or DecontX (author decision 2026-11-29, BRA lint S16); CellBender may still run first on the raw droplet matrix. A module lists the decisions that bind it in `author_decisions`.",
  "counts": {
-  "full": 54,
+  "full": 56,
   "pointer": 65,
   "stub": 1,
-  "total": 120
+  "total": 122
  },
  "modules": [
   {
@@ -5070,6 +5070,70 @@
    "status": "pointer"
   },
   {
+   "id": "slingshot",
+   "name": "Slingshot",
+   "kind": "full",
+   "stage_id": "S09",
+   "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+   "question_types": [
+    "trajectory_fate"
+   ],
+   "answers": "Fit smooth branching curves to related cell states in a common expression embedding.",
+   "extends": [],
+   "input_contract": [
+    "integrated_latent_space",
+    "cluster_labels",
+    "start_cluster"
+   ],
+   "output_contract": [
+    "pseudotime",
+    "lineage_weights",
+    "lineage_paths"
+   ],
+   "contraindications": [
+    "Confirm continuity before fitting. A fitted tree alone cannot establish lineage or direction."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "slingshot",
+    "url": "https://bioconductor.org/packages/3.23/bioc/html/slingshot.html",
+    "install": "BiocManager::install(\"slingshot\")",
+    "version_tested": "2.20.0"
+   },
+   "paper": {
+    "doi": "10.1186/s12864-018-4772-0",
+    "pmid": "29914354",
+    "title": "Slingshot: cell lineage and pseudotime inference for single-cell transcriptomics",
+    "journal": "BMC Genomics",
+    "year": "2018"
+   },
+   "evidence_level": "peer_reviewed",
+   "benchmark": {
+    "doi": "10.1038/s41587-019-0071-9",
+    "finding": "45 trajectory methods on 110 real and 229 synthetic datasets: tools are complementary and the choice should depend mostly on dataset dimensions and trajectory topology (Saelens 2019, abstract).",
+    "citation": "Saelens et al. Nat Biotechnol 2019; Heumos et al. 2023"
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://bioconductor.org/packages/3.23/bioc/vignettes/slingshot/inst/doc/vignette.html",
+    "licence": "Artistic-2.0",
+    "retrieved": "2026-12-15"
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "Codex",
+    "date": "2026-12-15",
+    "how": "Crossref article metadata and PubMed. Checked installed Bioconductor package metadata, vignette and execution under R 4.6.2."
+   },
+   "notes": "Benchmark only. The package is peer reviewed. Adapter validation is separate.",
+   "experimental": true,
+   "comparison": {
+    "baseline": "DPT and Palantir",
+    "measure": "Check path topology, state order, possible roots and study replication."
+   },
+   "status": "full"
+  },
+  {
    "id": "slingshot_paga",
    "name": "Slingshot / PAGA / Monocle 3",
    "kind": "pointer",
@@ -5134,6 +5198,70 @@
     "source_url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10066026/"
    },
    "status": "pointer"
+  },
+  {
+   "id": "tradeseq",
+   "name": "tradeSeq",
+   "kind": "full",
+   "stage_id": "S09",
+   "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+   "question_types": [
+    "trajectory_fate"
+   ],
+   "answers": "Model gene expression across inferred trajectories using negative binomial generalized additive models.",
+   "extends": [],
+   "input_contract": [
+    "raw_counts",
+    "pseudotime",
+    "lineage_weights",
+    "library_size"
+   ],
+   "output_contract": [
+    "gene_association_table",
+    "convergence_flags",
+    "BH_adjusted_pvalues"
+   ],
+   "contraindications": [
+    "Treat cell-level tests as exploratory. Validate trends across patients. Keep failed or nonestimable fits visible."
+   ],
+   "ecosystem": "R",
+   "package": {
+    "name": "tradeSeq",
+    "url": "https://bioconductor.org/packages/3.23/bioc/html/tradeSeq.html",
+    "install": "BiocManager::install(\"tradeSeq\")",
+    "version_tested": "1.26.0"
+   },
+   "paper": {
+    "doi": "10.1038/s41467-020-14766-3",
+    "pmid": "32139671",
+    "title": "Trajectory-based differential expression analysis for single-cell sequencing data",
+    "journal": "Nature Communications",
+    "year": "2020"
+   },
+   "evidence_level": "peer_reviewed",
+   "benchmark": {
+    "doi": "10.1038/s41467-020-14766-3",
+    "finding": "The developers evaluated within-lineage and between-lineage tests on simulated and real data. Independent atlas performance remains unknown."
+   },
+   "pack_skill": null,
+   "code_source": {
+    "url": "https://bioconductor.org/packages/3.23/bioc/vignettes/tradeSeq/inst/doc/fitGAM.html",
+    "licence": "MIT",
+    "retrieved": "2026-12-15"
+   },
+   "author_decisions": [],
+   "verified": {
+    "by": "Codex",
+    "date": "2026-12-15",
+    "how": "Crossref article metadata and PubMed. Checked installed Bioconductor package metadata, vignette and execution under R 4.6.2."
+   },
+   "notes": "Benchmark only. The package is peer reviewed. Adapter validation is separate.",
+   "experimental": true,
+   "comparison": {
+    "baseline": "Patient-level pseudobulk expression trends",
+    "measure": "Assess convergence, estimability, donor consistency and sensitivity to lineage weights and knots."
+   },
+   "status": "full"
   },
   {
    "id": "cellchat_v2",

@@ -1,0 +1,63 @@
+{
+ "id": "tradeseq",
+ "name": "tradeSeq",
+ "kind": "full",
+ "stage_id": "S09",
+ "stage_name": "Trajectory Inference, RNA Velocity & Optimal Transport Fate Mapping",
+ "question_types": [
+  "trajectory_fate"
+ ],
+ "answers": "Model gene expression across inferred trajectories using negative binomial generalized additive models.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "pseudotime",
+  "lineage_weights",
+  "library_size"
+ ],
+ "output_contract": [
+  "gene_association_table",
+  "convergence_flags",
+  "BH_adjusted_pvalues"
+ ],
+ "contraindications": [
+  "Treat cell-level tests as exploratory. Validate trends across patients. Keep failed or nonestimable fits visible."
+ ],
+ "ecosystem": "R",
+ "package": {
+  "name": "tradeSeq",
+  "url": "https://bioconductor.org/packages/3.23/bioc/html/tradeSeq.html",
+  "install": "BiocManager::install(\"tradeSeq\")",
+  "version_tested": "1.26.0"
+ },
+ "paper": {
+  "doi": "10.1038/s41467-020-14766-3",
+  "pmid": "32139671",
+  "title": "Trajectory-based differential expression analysis for single-cell sequencing data",
+  "journal": "Nature Communications",
+  "year": "2020"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "10.1038/s41467-020-14766-3",
+  "finding": "The developers evaluated within-lineage and between-lineage tests on simulated and real data. Independent atlas performance remains unknown."
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://bioconductor.org/packages/3.23/bioc/vignettes/tradeSeq/inst/doc/fitGAM.html",
+  "licence": "MIT",
+  "retrieved": "2026-12-15"
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "Codex",
+  "date": "2026-12-15",
+  "how": "Crossref article metadata and PubMed. Checked installed Bioconductor package metadata, vignette and execution under R 4.6.2."
+ },
+ "notes": "Benchmark only. The package is peer reviewed. Adapter validation is separate.",
+ "experimental": true,
+ "comparison": {
+  "baseline": "Patient-level pseudobulk expression trends",
+  "measure": "Assess convergence, estimability, donor consistency and sensitivity to lineage weights and knots."
+ }
+}

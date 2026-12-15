@@ -60,3 +60,17 @@ cluster and its reason in the design (D9).
   transcriptomics. BMC Genomics 2018;19:477. doi:10.1186/s12864-018-4772-0
 - PAGA (if used): Wolf FA, et al. Genome Biol 2019;20:59. doi:10.1186/s13059-019-1663-x
 - Monocle 3 (if used): Cao J, et al. Nature 2019;566:496-502. doi:10.1038/s41586-019-0969-x
+
+## Permutation checks
+
+PAGA connectivity is a display weight capped at one. If the shuffled 95th percentile reaches one,
+a strict greater-than test on that scale cannot pass. Keep Scanpy's display graph intact.
+For v1.2 connectivity, compare the uncapped observed-to-expected edge ratio on both sides
+using the same binary neighbor graph, group sizes and randomization scheme. Recalculate the
+denominator after each shuffle. Preserve ties in the upper tail and use the plus-one correction
+for Monte Carlo p-values. Check a planted enriched edge and a complete graph with ties.
+Test studies separately. Random mixing is a demanding null for separated clusters.
+A failed enrichment test alone cannot exclude a biological transition.
+
+The experimental [Slingshot adapter](../slingshot/MODULE.md) returns lineage weights for
+[tradeSeq](../tradeseq/MODULE.md). Check branch support before using a curve for annotation.
