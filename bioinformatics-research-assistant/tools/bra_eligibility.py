@@ -74,14 +74,15 @@ def eligibility(root, module, input_path=None):
         status = 'needs_information'
     if any(c['action'] == 'incompatible' for c in criteria):
         status = 'incompatible'
-    if experiment['conflicts'] and status == 'eligible_for_review':
+    if (experiment['conflicts'] or module.get('experimental')) and status == 'eligible_for_review':
         status = 'review_needed'
     # Explain existing behavior separately; do not silently weaken or extend execution policy.
     legacy = gate.method_input_check(module, [selected] if selected else [], intake)
     questions = [c['reason'] for c in criteria if c['action'] == 'clarify']
     if ambiguous:
         questions.insert(0, 'Which recorded input is intended for this method?')
-    return {'schema': 1, 'method': module['id'], 'status': status, 'advisory_only': True,
+    return {'schema': 1, 'method': module['id'], 'experimental': module.get('experimental', False),
+            'comparison': module.get('comparison'), 'status': status, 'advisory_only': True,
             'input': selected.get('path') if selected else None, 'criteria': criteria,
             'task_fit': {'status': task_fit, 'question_type': question_type, 'catalog_types': supported,
                          'limit': 'Catalog inclusion is a candidate match, not proof of suitability.'},
