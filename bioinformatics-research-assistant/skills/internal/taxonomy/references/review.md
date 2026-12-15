@@ -2,6 +2,9 @@
 
 15 December 2026 · reference dictionary 0.5.3 · 121 states · 385 catalog synonym entries
 
+Read [original supplements and atlas checks](supplements.md) first for the current disposition of each
+open marker, signed countermarker results and source labels. The lineage reviews below preserve the first pass.
+
 - [Myeloid](myeloid-review.md)
 - [Fibroblast](fibroblast-review.md)
 - [Mural](mural-review.md)
@@ -26,7 +29,7 @@ or change to the scorer follows from this review.
 - **Anchor**, **alias** and **panel source** describe catalog roles. Identical references are printed once per state. A table label records the archived mapping, which sometimes differs from the article's prose. A dictionary hit only verifies that the label exists. A related population, broader name or shared programme does not establish exact synonymy.
 - **Distinct comparator** marks a specific source label inappropriate for direct synonym transfer. Lookup keeps it for comparison and reports a gap if no other match remains. This changes retrieval guidance only. Existing cell labels, scoring and catalog contents remain intact.
 
-## Source provenance
+## First-pass source provenance
 
 [Original register](sources.md) and per-entry PubMed links identify the publications. The review used PubMed records,
 selected PMC full-text passages and pre-existing published reference extracts. Some full texts were partial or unavailable.
@@ -50,7 +53,7 @@ Use the [ontogeny nomenclature guidance](https://pubmed.ncbi.nlm.nih.gov/2503390
 developmental information a myeloid name implies. The [DC3 study](https://pubmed.ncbi.nlm.nih.gov/32610077/)
 illustrates why source names and developmental interpretation must be kept separate.
 
-## Open positive-marker questions
+## First-pass questions revisited in the [supplement review](supplements.md)
 
 - FIB.ACT.hypoxic_glycolytic — ANGPTL4, HK2
 - END.CAP.inflammatory_cytokine — CXCL8, PTGS2, CXCL1
