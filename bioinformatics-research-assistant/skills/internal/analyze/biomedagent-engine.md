@@ -610,4 +610,4 @@ These entries include failure histories documenting real issues and their fixes.
 
 ## Gotchas
 
-- **No single-gene cell states (L107, 2026-10-05).** Never label a myeloid/TAM state from one marker (e.g. FOLR2 > 0 as fetal-like TAM). Use a sourced panel of at least 3 genes from the standardized taxonomy module (`templates/tam-taxonomy`; `TAX.score_panel`, `TAX.score_ontogeny`, `TAX.score_states`), read ontogeny as tissue-resident, monocyte-derived and onco-fetal programs side by side, and report a single gene only as a descriptive column. FOLR2 is also a resident Kupffer gene, so a FOLR2 gate cannot separate onco-fetal reprogramming from Kupffer retention.
+- **No single-gene cell states (L107).** Freeze independent findings before fine-state scoring. For authorized comparisons use the pinned catalog and `templates/cell-taxonomy/cell_taxonomy.py` under S6. Keep single genes descriptive. Compare resident, monocyte-derived and onco-fetal programmes side by side without claiming ancestry. Use legacy TAM labels for crosswalks only.
