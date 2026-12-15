@@ -186,14 +186,9 @@ def preflight(cmd: str, args: list[str], root: Path) -> None:
                      f"(test_level {design.get('test_level')}):\n  " + "\n  ".join(ct.hard))
     bad = []
     for s, source in dict.fromkeys(results):
-        receipt, problem = G.check_receipt(root, s)
+        receipt, problem = G.receipt_for_output(root, s, source)   # any clean run that wrote this file (BRA-L005)
         if receipt is None:
             bad.append(problem)
-            continue
-        src = G.script_rel(root, source) if source else ""
-        if src.split("/")[0] in G.OUTPUT_DIRS and src not in {o.get("path") for o in receipt.get("outputs") or []}:
-            bad.append(f"{src} was not written by the last successful run of {receipt['script']} (receipt "
-                       f"{receipt['id']}); a result's source file must come from the run that is registered")
     if bad:
         sys.exit("bra_registry: refused, a result needs a successful run receipt:\n  " + "\n  ".join(dict.fromkeys(bad)))
 
