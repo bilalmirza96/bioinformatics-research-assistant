@@ -15,9 +15,12 @@ python3 tools/bra.py stage design
 python3 tools/bra.py context --root /path/to/project --sync
 python3 tools/bra.py search "differential gene expression"
 python3 tools/bra.py eligibility pseudobulk_deseq2_edger --root /path/to/project
+python3 tools/bra.py experimental
 python3 tools/bra.py method numbat
 python3 tools/bra.py gate status --root "$PROJECT"
 ```
+
+Use the experimental list for explicit comparisons only. Keep those outputs separate from production analysis.
 
 Search returns a schema-2 object rather than a bare list: read `status`, display `message` and `next_action`,
 and inspect candidates under `matches`. `no_matches` reports an unresolved index-coverage gap;
@@ -37,7 +40,7 @@ metadata/planning. Only `workflow run --execute` can launch scripts, and it requ
 design and operating envelope. Never use that flag during a no-analysis/no-compute task. Do not run
 `provenance --verify`, literature scans, evaluation scoring or tests during a no-compute task either.
 
-The 0.6.0 research-operations code and its tests are unexecuted and unvalidated. Do not describe the recipes
+The 0.6.0 research-operations code still needs independent end-to-end validation. Do not describe the recipes
 or local executor as reliable unattended workflows. Source/claim records and software scores cannot
 certify biological truth. Local execution/locking currently supports POSIX hosts; this is not a sandbox.
 
