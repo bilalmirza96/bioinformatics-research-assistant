@@ -47,17 +47,13 @@ def recall(root, evidence=None):
     for item in state.get('attempts', []):
         if item.get('node'):
             attempts[item['node']] = {k: item.get(k) for k in ('status', 'end', 'exit_status')}
-    drift = load(root / 'bra/maintenance.json').get('updates', [])
-    alerts = [u for u in drift if u['classification'] in ('withdraw', 'requires_rerun', 'uncertain')]
-    flagged = {u['source'] for u in alerts}
-    pmids = {str(u['affected_pmid']) for u in alerts if u.get('affected_pmid')}
+    from bra_maintenance import affected_sources
     sources = {s['id']: s for s in evidence.get('sources', [])}
-    changed = {sid for sid, s in sources.items() if sid in flagged or s.get('citation') in flagged
-               or str(s.get('pmid')) in pmids}
+    changed = affected_sources(root, evidence)
     return {'current': list(current.values()), 'method_history': attempts,
             'reviewed_sources': list(sources),
-            'affected_memory': [r['id'] for r in current.values() if r['source'] in changed | flagged
-                                or changed.intersection(r.get('support', []))],
+            'affected_memory': [r['id'] for r in current.values() if r['source'] in changed
+                                or changed.intersection(r.get('support', []) + r.get('contradictions', []))],
             'decisions': [{k: c[k] for k in ('id', 'status', 'decision', 'alternatives', 'taxonomy_id',
                                              'taxonomy_version', 'tissue', 'ceiling', 'discovery_run', 'local_id') if k in c}
                           for c in claims if c.get('decision') or c.get('taxonomy_id') or c.get('discovery_run')],
@@ -66,15 +62,18 @@ def recall(root, evidence=None):
 
 
 def graph(root, source=None, focus=None, tissue=None):
-    from bra_taxonomy import catalog_path
-    from bra_taxonomy_index import index, canonical
+    from bra_taxonomy import catalog_path, _lookup
+    from bra_taxonomy_index import index, canonical, edition_conflict
     from bra_taxonomy_review import ORGANS, scope, context_tissue
     root = project(root)
     data = load(root / 'bra/evidence.json')
     site = canonical(tissue or context_tissue(root))
     site = ORGANS.get(site, site)
-    catalog, names, states, _, _ = index(catalog_path(source))
+    catalog, _, states, _, _ = index(catalog_path(source))
     version = catalog['version']
+    if edition_conflict(catalog):
+        return {'version': version, 'site': site or None, 'nodes': [], 'edges': [],
+                'gaps': ['Catalog content differs from the bundled edition with this version. Review the pin.']}
     nodes, edges, gaps = {}, set(), []
 
     def node(kind, value, **details):
@@ -94,9 +93,12 @@ def graph(root, source=None, focus=None, tissue=None):
                     value = ORGANS.get(value, value)
                 link(owner, key, node('tissue' if key == 'metastatic_site' else key, value))
 
-    selected = set(names.get(canonical(focus), {})) if focus else set(states)
-    if focus and not selected:
-        gaps.append('No matching catalog term. Preserve the original label.')
+    selected = set(states)
+    if focus:
+        resolved = _lookup(focus, source, site)
+        selected = {hit['id'] for hit in resolved['matches']}
+        if not selected:
+            gaps.append(resolved['gap'])
     for key in sorted(selected):
         lineage, s = states[key]
         sid = node('state', key, label_text=s.get('label'), site_fit=scope(key, site, catalog),
@@ -119,12 +121,15 @@ def graph(root, source=None, focus=None, tissue=None):
             for gene in genes:
                 link(sid, 'marker_evidence_' + tier, node('gene', gene))
     sources = {s['id']: s for s in data.get('sources', [])}
+    history = recall(root, data)
     for kind, row in [('claim', c) for c in data.get('claims', [])] + [
-            ('memory', m) for m in recall(root, data)['current']]:
+            ('memory', m) for m in history['current']]:
         key = row.get('taxonomy_id')
         if focus and key not in selected:
             continue
-        cid = node(kind, row['id'], status=row.get('status'), decision=row.get('decision', row.get('text')))
+        flagged = history['reconsider' if kind == 'claim' else 'affected_memory']
+        cid = node(kind, row['id'], status=row.get('status'), reconsider=row['id'] in flagged,
+                   decision=row.get('decision', row.get('text')))
         if kind == 'memory':
             link(cid, 'recorded_from', node('evidence' if row['source'] in sources else 'record', row['source']))
         context(cid, row)
