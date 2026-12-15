@@ -2623,6 +2623,85 @@ def _bound_operations_workflow(root):
     return workflow
 
 
+def test_discovery_brief_and_workflow_boundaries(tmp_path):
+    from bra_operations import brief
+    from bra_records import save
+    from bra_workflow import plan, status
+    root = _operations_project(tmp_path)
+    save(root / 'bra/question.json', {'question_type': 'cell_state_discovery'})
+    (root / 'bra/evidence.json').write_text('unreadable prior labels')
+    assert brief(root)['mode'] == 'blind'
+    assert 'memory' not in brief(root, blind=True)
+    spec = plan(root, 'single_cell_core')
+    nodes = {n['id']: n for n in spec['nodes']}
+    nodes['qc']['references'] = ['bra/evidence.json']
+    nodes['annotation']['inputs'] = ['results/something_else']
+    save(root / 'bra/workflow.json', spec)
+    actions = [g['action'] for g in status(root)['gaps']]
+    assert any('Defer reference' in a for a in actions)
+    assert any('frozen.json' in a for a in actions)
+    nodes['qc']['references'] = []
+    nodes['discovery']['outputs'] = ['results/discovery/demo/frozen.json']
+    nodes['annotation'].update(inputs=nodes['discovery']['outputs'], references=['pin.json'])
+    save(root / 'bra/workflow.json', spec)
+    assert not any('frozen.json' in g['action'] for g in status(root)['gaps'])
+
+
+def test_edited_pin_and_comparator_do_not_inherit_matches(tmp_path):
+    from bra_memory import graph
+    from bra_taxonomy import DEFAULT, EDITION, lookup
+    from bra_records import save
+    root = _operations_project(tmp_path)
+    assert graph(root, DEFAULT, 'pre-TB secretory')['gaps']
+    pin = root / 'edited.json'
+    save(pin, {'version': EDITION, 'lineages': {'L': {'states': {'new': {}}}}})
+    assert lookup('new', pin, root=root)['status'] == 'unavailable'
+    assert not graph(root, pin)['nodes']
+
+
+def test_discovery_excluded_from_independent_suite(tmp_path):
+    from bra_benchmark import run_stage
+    from bra_records import save
+    from bra_validation import plan
+    from bra_discovery import freeze
+    root, spec, _ = _independent_documents(tmp_path)
+    assert set(plan(root)['required_case_fields']) == set(spec['cases'][0])
+    freeze(root, 'demo', {'features_used': ['X'], 'studies': ['STUDY-HOLDOUT-0'],
+                          'items': [{'id': 'P', 'kind': 'population', 'markers': {}}]}, source_ids=['local'])
+    save(root / 'public.json', spec)
+    with pytest.raises(ValueError, match='overlaps project discovery'):
+        run_stage(root, 'demo', 'freeze', root / 'public.json')
+
+
+def test_maintenance_alert_reaches_claim_and_taxonomy(tmp_path):
+    from bra_maintenance import record, plan
+    from bra_taxonomy import DEFAULT, EDITION, lookup
+    from bra_taxonomy_review import SPP1
+    from bra_evidence import merge, review
+    root = _operations_project(tmp_path)
+    merge(root, {'sources': [{'id': 'study', 'citation': 'fixture', 'pmid': '42'}],
+                 'claims': [{'id': 'c', 'observation': 'fixture', 'support': ['study'],
+                             'taxonomy_id': SPP1, 'taxonomy_version': EDITION}]})
+    notice = {'source': 'notice', 'affected_pmid': '42', 'classification': 'uncertain',
+              'observed_on': '2026-01-01', 'finding': 'fixture', 'affected_methods': ['annotation']}
+    record(root, {'updates': [notice]})
+    assert any(g['field'] == 'source_alert' for g in review(root)['claims'][0]['review_points'])
+    assert lookup(SPP1, DEFAULT, root=root)['stopping_rule']['action'] == 'qualify_claim'
+    alert = plan(root)['open_alerts'][0]
+    record(root, {'updates': [dict(notice, classification='unchanged')]})
+    assert plan(root)['open_alerts']
+    record(root, {'updates': [dict(notice, classification='unchanged', resolves=alert['alert_id'])]})
+    assert not plan(root)['open_alerts']
+
+
+def test_context_only_genes_cannot_nominate_a_state():
+    from bra_discovery import contrast
+    state = {'genes': ['X', 'Y', 'Z'], 'marker_evidence': {'C': ['X']}}
+    item = {'kind': 'population', 'markers': {'X': {}, 'Y': {}, 'Z': {}}}
+    catalog = {'lineages': {'L': {'states': {'broad': state}}}}
+    assert contrast(item, catalog, None, None, {})[0][0]['status'] == 'context_only'
+
+
 def test_discovery_recipe_and_s6(tmp_path):
     from bra_workflow import plan
     root = _operations_project(tmp_path)
@@ -2934,6 +3013,7 @@ def test_scientific_memory_and_versioned_graph(tmp_path, monkeypatch):
     merge(root, {'memory': [entry]})
     assert recall(root)['current'][0]['revision'] == revision
     assert lookup(SPP1, DEFAULT, root=root, tissue='lung')['stopping_rule']['action'] == 'preserve_source'
+    assert 'project_memory' not in lookup(SPP1, DEFAULT, root=root)['matches'][0]
     assert 'project_memory' not in lookup(SPP1, DEFAULT, root=root, tissue='liver')['matches'][0]
     frozen = dict(entry, frozen=True, supersedes=revision)
     merge(root, {'memory': [frozen]})
