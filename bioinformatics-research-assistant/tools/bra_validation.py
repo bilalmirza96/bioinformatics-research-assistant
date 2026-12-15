@@ -8,7 +8,15 @@ DIMENSIONS = ('routing', 'execution', 'statistics', 'biology', 'recovery')
 
 def plan(root, save_plan=False):
     root = project(root)
+    from bra_benchmark import AXES, PROTOCOL, STAGES
     result = {'schema': 1, 'status': 'planned_not_run',
+              'independent_evaluation': {'protocol': PROTOCOL, 'stages': list(STAGES),
+                  'dimensions': list(AXES), 'guide': 'skills/references/independent-validation.md',
+                  'splits': ['calibration', 'holdout'], 'case_unit': 'independent family',
+                  'calibration': 'family-weighted isotonic regression per system and dimension',
+                  'metrics': ['paired wins/losses', 'critical errors', 'coverage', 'abstention',
+                              'Brier score', 'fixed-bin ECE', 'risk versus coverage'],
+                  'automatic_adoption': False},
               'dimensions': list(DIMENSIONS), 'case_families': [],
               'required_case_fields': ['id', 'family', 'dimension', 'answerable', 'expected_action', 'critical_errors', 'source_hash'],
               'judgment_fields': ['case_id', 'family', 'dimension', 'pass', 'critical_error', 'answerable', 'appropriate_abstention', 'reviewer', 'host', 'model', 'version'],
