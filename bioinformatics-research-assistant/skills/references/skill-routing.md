@@ -31,5 +31,14 @@ scientific constraints and CRA handoffs still apply. Discovery does not authoriz
    use `Skill: none (gap)`, explain the proposed published-source fallback under analyze rule 9, and preserve
    existing author design approval. Never silently invent a method or claim a skill was followed unread.
 
+## Search output contract
+
+`bra.py search TERM` returns a schema-2 JSON object, replacing the earlier bare list. Consumers must read
+`matches` for candidates and display `message`, `gap`, `blocked_paths` and `next_action` to the user.
+`status` is `matches_found`, `no_matches`, `access_blocked` or `partial_access`. A no-match result explicitly
+reports an unresolved index-coverage gap; it does not prove no suitable skill exists anywhere. A readable
+candidate is not a verified task match. `source: review` still requires source review. Search returns exit 0
+for a completed lookup (including a gap), and exit 2 for an empty query. Always inspect the status.
+
 Installed coverage can differ by host and date. Check readable files before claiming access; an index count
 or source hash alone does not establish scientific suitability or successful execution.
