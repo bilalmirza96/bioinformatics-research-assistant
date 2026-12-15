@@ -5,15 +5,15 @@ scientific constraints and CRA handoffs still apply. Discovery does not authoriz
 
 1. Break the task into steps. Search both full bioSkills and K-Dense indexes for each step, using the task,
    assay, method and library names and synonyms. Use `python3 <plugin>/tools/bra.py search TERM` or search
-   `skills/references/skill-index.tsv` directly. Search terms separately: the CLI uses a literal substring,
-   not semantic search or an OR query. Do not limit discovery to curated profiles, module pointers, the
+   `skills/references/skill-index.tsv` directly. The CLI ranks names, descriptions and full SKILL.md text
+   using word boundaries and curated synonyms. Use `--deep` for bounded reference-document retrieval. Do not limit discovery to curated profiles, module pointers, the
    suggester, remembered workflows or the skills advertised in the current host's tool menu.
 2. Resolve candidates through the portable interface and read their actual SKILL.md files and relevant
    referenced instructions before choosing. Respect BRA_BIOSKILLS_ROOT and BRA_KDENSE_ROOT when configured;
    otherwise use indexed paths. All indexed K-Dense skills are candidates, not only library API skills.
    Check task fit, inputs and limitations; a related name alone is insufficient. Use complementary skills
    when useful. Existing BRA scientific rules and handoff boundaries still win.
-3. If index searches find no fit, search descriptions and relevant text in the configured installed pack
+3. If ranked searches find no fit, use `--deep` and inspect relevant text in configured installed pack
    roots with synonyms. The index contains only a description's first sentence and can miss coverage or
    newly installed skills. Treat unindexed or changed skills as source-review candidates: inspect provenance
    and relevant instructions before adoption. Do not silently update pins or install anything.
@@ -38,7 +38,16 @@ scientific constraints and CRA handoffs still apply. Discovery does not authoriz
 `status` is `matches_found`, `no_matches`, `access_blocked` or `partial_access`. A no-match result explicitly
 reports an unresolved index-coverage gap; it does not prove no suitable skill exists anywhere. A readable
 candidate is not a verified task match. `source: review` still requires source review. Search returns exit 0
-for a completed lookup (including a gap), and exit 2 for an empty query. Always inspect the status.
+for a completed lookup (including a gap), and exit 2 for an empty/common-word-only query. Always inspect the status.
+Results default to the top 20; `--limit N` changes this. `total_matches` reports the full candidate count.
+`retrieval` lists expanded terms, unreadable and truncated paths; each candidate explains matching fields.
+Ranking is lexical relevance, not semantic understanding, scientific eligibility or confidence.
+Reference retrieval is opt-in and limited to 20 Markdown files of at most 200 KB per indexed skill's
+references directory. It does not discover unindexed skills automatically.
+
+For project-aware selection, read `planning-context.md`. Reuse experiment facts and call
+`bra.py eligibility METHOD --root PROJECT` for catalog methods. Show published requirements separately
+from BRA additions; unknown standards stay unknown. No additional approval or checklist is introduced.
 
 Installed coverage can differ by host and date. Check readable files before claiming access; an index count
 or source hash alone does not establish scientific suitability or successful execution.
