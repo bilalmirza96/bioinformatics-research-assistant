@@ -1,0 +1,61 @@
+{
+ "id": "nomos",
+ "name": "NOMOS",
+ "kind": "full",
+ "experimental": true,
+ "stage_id": "S08",
+ "stage_name": "Gene Programs, Pathway Activity & Gene Regulatory Networks",
+ "question_types": [
+  "multiomic_regulation",
+  "pathway_program"
+ ],
+ "answers": "Infer candidate transcription factor to target links.",
+ "extends": [],
+ "input_contract": [
+  "raw_counts",
+  "transcription_factors",
+  "donor_metadata"
+ ],
+ "output_contract": [
+  "candidate_regulons"
+ ],
+ "contraindications": [
+  "Selected priors can bias overlap. Computational edges alone do not support causal claims."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "nomos-grn",
+  "url": "https://github.com/openevidence/nomos",
+  "install": "pip install nomos-grn==1.1.0",
+  "version_tested": "1.1.0"
+ },
+ "paper": {
+  "doi": "",
+  "pmid": "",
+  "title": "",
+  "journal": "",
+  "year": ""
+ },
+ "evidence_level": "software_only",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://github.com/openevidence/nomos/blob/bd34d8f359fa5b87fbd3e0b6c7a65426307e9bd2/README.md",
+  "licence": "MIT",
+  "retrieved": "2026-12-15"
+ },
+ "author_decisions": [],
+ "verified": {
+  "by": "Codex",
+  "date": "2026-12-15",
+  "how": "Checked upstream source, package metadata, MIT license and documented entry point. No peer review inferred. Executed the example on synthetic input with Python 3.12 on Apple Silicon. This checks API compatibility only."
+ },
+ "notes": "Experimental only. Selected priors can bias overlap. Computational edges alone do not support causal claims.",
+ "comparison": {
+  "baseline": "a curated network such as CollecTRI",
+  "measure": "Compare edge overlap on a shared gene universe, donor splits and independent perturbation evidence."
+ }
+}
