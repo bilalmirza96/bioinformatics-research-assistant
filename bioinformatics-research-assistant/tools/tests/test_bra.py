@@ -1819,7 +1819,7 @@ def test_registry_refuses_blocked_planned_method_and_missing_inspection(tmp_path
     n = len(G.load_receipts(root))
     set_methods(root, ["decoupler", "no_such_module_id"])                     # nothing the inspection must show
     r = run_script(root, "scripts/03_de.py")
-    assert r.returncode == 0 and "not checked" in r.stderr and len(G.load_receipts(root)) == n + 1
+    assert r.returncode != 0 and "M0" in r.stderr and len(G.load_receipts(root)) == n
     set_methods(root, ["pseudobulk_deseq2_edger"])
     inspect(root, write_h5ad(root / "data/raw/x.h5ad"))                       # counts and 4 donors: the check passes
     assert run_script(root, "scripts/03_de.py").returncode == 0
