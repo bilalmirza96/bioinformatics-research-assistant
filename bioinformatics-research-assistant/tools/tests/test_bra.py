@@ -2749,7 +2749,7 @@ def test_discovery_recipe_and_s6(tmp_path):
     assert nodes['annotation']['depends_on'] == ['discovery']
     code = "import bra_independent\nlineage = 'myeloid state'\n"
     assert 'S6' not in lint_codes(tmp_path, code)[1]
-    for mixed in ('import cell_taxonomy', 'import bra_s6', 'bra_discovery.reconcile(root, run)'):
+    for mixed in ('import cell_taxonomy', 'import bra_s6', 'import bra_malignancy', 'bra_discovery.reconcile(root, run)'):
         assert 'S6' in lint_codes(tmp_path, code + mixed)[1]
 
 
@@ -3712,6 +3712,7 @@ def test_s6_all_lineages_reference_only_after_freeze(tmp_path, monkeypatch):
     catalog = json.loads(DEFAULT.read_text())
     symbols = {gene for group in catalog['lineages'].values() for s in group['states'].values()
                for field in ('genes', 'specific_genes', 'anti_genes') for gene in s.get(field, [])}
+    symbols.update(g for parent in bra_s6.IDENTITY_CHECKS.values() for g in catalog['identity'][parent]['genes'])
     genes = sorted(symbols) + [f'control{i}' for i in range(300)]
     x = np.log1p(np.random.default_rng(42).poisson(1, (80, len(genes))).astype('float32'))
     ids = [f'c{i}' for i in range(80)]
@@ -3732,6 +3733,10 @@ def test_s6_all_lineages_reference_only_after_freeze(tmp_path, monkeypatch):
     panels = report['s6']['panels']
     assert {p['lineage'] for k, p in panels.items() if k in scores} == set(catalog['lineages'])
     assert scores.index.tolist() == ids and np.isfinite(scores.values).all()
+    assert len(report['s6']['identity_panels']) == 4
+    for state, parent in bra_s6.IDENTITY_CHECKS.items():
+        assert panels[state]['identity_panel'] == 'identity::' + parent
+        assert state in scores and 'identity::' + parent in scores
     assert not report['s6']['automatic_assignment']
     key = next(k for k in panels if k in scores)
     from scipy.sparse import csc_matrix
@@ -3766,3 +3771,53 @@ def test_s6_evidence_and_tissue_scope():
     p = panel('lung', 'ABCDEFGHIJ')
     assert p['gap'] is None and p['genes'] == list('ABEF')
     assert p['withheld'] == list('CDG') and p['countermarkers'] == list('HIJ')
+
+
+def test_genomic_evidence_remains_separate(tmp_path):
+    from bra_discovery import freeze, reconcile, frozen
+    from bra_records import digest
+    from bra_malignancy import genomic_review
+    root = _operations_project(tmp_path)
+    ids = ['a', 'b', 'c', 'd', 'e']
+    donors = ['D1'] * 5
+    labels = ['P0'] * 5
+    findings = dict(studies=['S'], features_used=['A'], cell_order=digest(ids), donor_order=digest(donors),
+                    population_sha256=hashlib.sha256('\n'.join(labels).encode()).hexdigest(),
+                    items=[dict(id='P0', kind='population', markers={})])
+    pin = freeze(root, 'joint', findings, source_ids=['S'], blinded=True)
+    def source(values):
+        rows = [dict(cell=i, donor='D1', evidence=v, qc_pass=i != 'c') for i, v in values.items()]
+        return dict(rows=rows, sha256=digest(rows), assay='paired_scDNA', origin='test')
+    one = source({'a': 'tumor_clone', 'b': 'host_control', 'c': 'tumor_clone', 'd': 'precursor'})
+    two = source({'b': 'tumor_clone'})
+    args = dict(cell_ids=ids, donor_ids=donors, labels=labels, sources=[one, two], rna_calls=['normal']*5)
+    plain = reconcile(root, 'joint')
+    reviewed = reconcile(root, 'joint', review='paired', genomic_inputs=args)
+    assert reviewed['records'] == plain['records'] and frozen(root, 'joint')['sha256'] == pin
+    summary = reviewed['genomics']
+    assert not summary['automatic_assignment']
+    assert summary['populations']['P0'] == dict(tumor_clone=1, conflict=1, unresolved=2, precursor=1, rna_discordance=1)
+    for change in (dict(cell_ids=ids[::-1]), dict(donor_ids=['D2']*5), dict(labels=['P1']*5)):
+        with pytest.raises(ValueError, match='binding'):
+            reconcile(root, 'joint', genomic_inputs={**args, **change})
+    for bad in [dict(one, assay='RNA_CNV'), dict(one, sha256='wrong'), source({'z': 'host_control'}),
+                source({'b': 'negative_variant'})]:
+        with pytest.raises(ValueError):
+            genomic_review(ids, donors, labels, [bad])
+    with pytest.raises(ValueError):
+        genomic_review(ids, ['D2']*5, labels, [one])
+
+
+def test_identity_support_never_replaces_activity():
+    from bra_s6 import identity_panels
+    key = 'MYL.MDM.ifn1_antiviral'
+    state = dict(identity='MYL.MDM')
+    anchor = dict(genes=list('ABCDE'), anti_genes=['D'], stage1_candidate=True)
+    reference = dict(lineages={'Myeloid': {'states': {key: state}}}, identity={'MYL.MDM': anchor})
+    meta = {key: dict(lineage='Myeloid', withheld=['E'], genes=['ISG15'])}
+    panel = identity_panels(reference, meta, set('ABCDEFGHI'))['identity::MYL.MDM']
+    assert panel['genes'] == list('ABC') and panel['withheld'] == list('DE')
+    assert meta[key]['genes'] == ['ISG15']
+    state['identity'] = 'other'
+    assert not identity_panels(reference, meta, set('ABCDE'))
+    assert meta[key]['identity_gap'] == 'missing_or_changed_parent'
