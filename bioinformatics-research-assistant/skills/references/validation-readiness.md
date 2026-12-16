@@ -1,8 +1,29 @@
 # Ten-phase validation and metastatic TME readiness
 
-Implementation pending validation. This is an optional evaluation project. Never use the production
+Independent validation is pending. This is an optional evaluation project. Never use the production
 project as the evaluation root. During setup or a no-compute request leave runners, scoring,
 literature scans and scientific workflows dormant. No new approvals apply to ordinary BRA work.
+
+## Local release checks
+
+From the plugin directory, preview with `python3 tools/release_check.py`. For an authorized local
+run, use `python3 tools/release_check.py --execute --report /path/to/new-report.json`.
+Choose a new output file. The runner checks the module catalog, Python suite, external skill pins,
+ten top-five retrieval probes, two gap probes, synthetic clustering and programme weights, and
+the R trajectory adapters. It returns a nonzero exit for skipped tests, unavailable tools, failed
+checks or changed sources. It never starts a paid agent run or changes the research project.
+
+Use a clean checkout and isolated environment. The tested setup uses Python 3.12 with pytest,
+Scanpy, igraph, statsmodels, scikit-learn and Zarr, and R 4.6 with slingshot and tradeSeq.
+Configure BRA_BIOSKILLS_ROOT and BRA_KDENSE_ROOT to the respective repository roots.
+Set BRA_TEST_KDENSE_CHECKOUT only to a reviewed K-Dense checkout. The test verifies two
+script digests before importing their code. Review third-party dependencies separately.
+
+The report fingerprints local tools, modules, instructions, hooks and plugin manifests.
+External skill document pins are reported separately. The deliberately separated synthetic
+populations are a positive control. Their adjusted Rand score cannot predict performance on real
+tumours. Routing probes are public development examples. Review skipped coverage and failures
+before considering a release. The independent protocol below remains separate.
 
 ## One specification
 
