@@ -1,0 +1,219 @@
+"""Post-freeze reference comparison only. Scanpy owns the gene-set scoring method."""
+
+from collections import Counter
+import hashlib
+from importlib.metadata import version, PackageNotFoundError
+
+from bra_records import digest
+from bra_discovery import frozen, strings, symbol_map
+from bra_independent import expression_binding
+from bra_taxonomy_review import ORGANS, scope
+
+OPTIONS = dict(
+    ctrl_as_ref=False, ctrl_size=50, n_bins=25, random_state=42, use_raw=False
+)
+
+
+def status():
+    info = dict(
+        adapter="BRA S6 v1",
+        method="scanpy.tl.score_genes",
+        scope="Post-freeze human RNA comparison only",
+        automatic_assignment=False,
+    )
+    try:
+        info.update(version=version("scanpy"), status="installed_unverified")
+    except PackageNotFoundError:
+        info.update(
+            status="dependency_missing",
+            remedy="Use the validation Python environment with Scanpy.",
+        )
+    return info
+
+
+def panels(reference, lineage, tissue, available):
+    site = (tissue or "").strip().casefold()
+    site = ORGANS.get(site, site)
+    for name, block in reference["lineages"].items():
+        for key, state in block["states"].items():
+            code = key.split(".")[0]
+            if lineage and lineage.casefold() not in (name.casefold(), code.casefold()):
+                continue
+            if code in ("MAL", "OUT"):
+                continue
+            fit = scope(key, site, reference)
+            ranks = state.get("marker_evidence", {})
+            exclude = set(ranks.get("D", [])) | set(ranks.get("X", []))
+            anti = set(state.get("anti_genes", []))
+            positive = set(state.get("genes", [])) | set(
+                state.get("specific_genes", [])
+            )
+            conflict = anti & positive
+            eligible = positive - exclude - conflict
+            used = eligible & available
+            core = used - set(ranks.get("C", []))
+            specific = set(state.get("specific_genes", []))
+            reason = None
+            if fit not in ("matched", "unrestricted"):
+                reason = "site_" + fit
+            elif len(core) < 3:
+                reason = "insufficient_genes"
+            elif specific and not specific & core:
+                reason = "missing_specific"
+            yield (
+                key,
+                dict(
+                    lineage=name,
+                    kind=state.get("assign", "state"),
+                    site=fit,
+                    genes=sorted(used),
+                    missing=sorted(eligible - available),
+                    withheld=sorted(exclude | conflict),
+                    contextual=sorted(used - core),
+                    unreviewed=sorted(used - set().union(*ranks.values())),
+                    countermarkers=sorted((anti - conflict - exclude) & available),
+                    missing_countermarkers=sorted(anti - available),
+                    gap=reason,
+                ),
+            )
+
+
+def score(
+    root,
+    run,
+    *,
+    log_expression,
+    genes,
+    cell_ids,
+    labels,
+    study_ids,
+    donor_ids,
+    frozen_sha256,
+    catalog=None,
+):
+    """Return row-aligned scores plus aggregate evidence. Never return an assignment."""
+    entry = frozen(root, run)
+    data = entry["payload"]
+    findings = data["findings"]
+    ids, genes, labels, studies, donors = map(
+        list, (cell_ids, genes, labels, study_ids, donor_ids)
+    )
+    n = len(ids)
+    if (
+        not all(strings(seq) for seq in (ids, genes, labels, studies, donors))
+        or any(len(v) != n for v in (labels, studies, donors))
+        or len(set(ids)) != n
+        or len(set(genes)) != len(genes)
+        or log_expression.shape != (n, len(genes))
+    ):
+        raise ValueError(
+            "Align unique cell IDs, genes, study, donor and local population vectors"
+        )
+    if (
+        entry["sha256"] != frozen_sha256
+        or findings.get("cell_order") != digest(ids)
+        or findings.get("population_sha256")
+        != hashlib.sha256("\n".join(labels).encode()).hexdigest()
+        or set(labels)
+        != {i["id"] for i in findings["items"] if i["kind"] == "population"}
+    ):
+        raise ValueError(
+            "Expected the original frozen discovery, cell order and local IDs"
+        )
+    if findings.get("expression_sha256") != expression_binding(
+        log_expression, genes, studies, donors
+    ):
+        raise ValueError(
+            "Missing or changed frozen expression, gene order or donor binding"
+        )
+    from bra_taxonomy import catalog_path
+    from bra_taxonomy_index import index, edition_conflict
+
+    reference = index(catalog_path(catalog))[0]
+    if edition_conflict(reference):
+        raise ValueError("Modified catalog under the bundled version")
+    import numpy as np
+    import pandas as pd
+    from scipy import sparse
+    import scanpy as sc
+    from anndata import AnnData
+
+    aliases = symbol_map(reference)
+    mapped = [aliases.get(g, g) for g in genes]
+    ambiguous = {k for k, v in Counter(mapped).items() if v > 1}
+    keep = [i for i, g in enumerate(mapped) if g not in ambiguous]
+    x = sparse.csc_matrix(log_expression)[:, keep]
+    if not np.isfinite(x.data).all() or (x.data < 0).any():
+        raise ValueError("Use nonnegative finite log-normalized expression")
+    x.sum_duplicates()
+    x.sort_indices()
+    x.eliminate_zeros()
+    names = [mapped[i] for i in keep]
+    detected = {gene for gene, count in zip(names, np.diff(x.indptr)) if count}
+    a = AnnData(X=x)
+    a.var_names = names
+    meta = dict(panels(reference, data["lineage"], data["tissue"], set(names)))
+    scores = {}
+    previous = np.random.get_state()
+    try:
+        for key, panel in meta.items():
+            panel["undetected"] = sorted(set(panel["genes"]) - detected)
+            if panel["gap"]:
+                continue
+            for suffix, markers in [
+                ("", panel["genes"]),
+                ("::counter", panel["countermarkers"]),
+            ]:
+                gap = "counter_gap" if suffix else "gap"
+                if len(markers) < 3:
+                    panel[gap] = "insufficient_genes"
+                    continue
+                if len(detected.intersection(markers)) < 3:
+                    panel[gap] = "insufficient_detected_genes"
+                    continue
+                if len(names) < OPTIONS["n_bins"] or len(names) == len(markers):
+                    panel[gap] = "insufficient_controls"
+                    continue
+                try:
+                    sc.tl.score_genes(a, markers, score_name="s6", **OPTIONS)
+                except RuntimeError as exc:
+                    if "No control genes" not in str(exc):
+                        raise
+                    panel[gap] = "insufficient_controls"
+                    continue
+                values = a.obs.pop("s6").to_numpy(copy=True)
+                if not np.isfinite(values).all():
+                    raise ValueError("Nonfinite Scanpy result")
+                scores[key + suffix] = values
+    finally:
+        np.random.set_state(previous)
+    frame = pd.DataFrame(scores, index=ids)
+    summary = {}
+    if scores:
+        means = frame.groupby([labels, studies, donors]).mean()
+        for local, part in means.groupby(level=0):
+            summary[local] = dict(
+                donors=len(part), scores=part.groupby(level=1).mean().mean().to_dict()
+            )
+    report = dict(
+        method=status(),
+        settings=OPTIONS,
+        source="K-Dense scanpy / bio-single-cell-markers-annotation",
+        frozen_sha256=entry["sha256"],
+        catalog_sha256=digest(reference),
+        catalog_version=reference["version"],
+        blind_declared=data["blind_declared"],
+        ambiguous_symbols=sorted(ambiguous),
+        panels=meta,
+        populations=summary,
+        cell_order=digest(ids),
+        columns=list(frame.columns),
+        scores_sha256=hashlib.sha256(frame.to_numpy(dtype="<f8").tobytes()).hexdigest(),
+        status="descriptive_only" if scores else "no_eligible_panels",
+        automatic_assignment=False,
+    )
+    if not meta:
+        report["gap"] = (
+            "No reference panels for the frozen lineage. Cancer status is outside S6."
+        )
+    return frame, report
