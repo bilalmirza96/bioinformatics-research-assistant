@@ -113,15 +113,57 @@ def verify_moves(approved, observed):
     return dict(verified_moves=len(actual), transition_sha256=hashlib.sha256(payload).hexdigest())
 
 
+def grouped_diagnostic(path):
+    """Summarize disjoint study/donor counts without changing any purity gate."""
+    groups, seen = {}, set()
+    with path.open(encoding='utf-8', newline='') as stream:
+        rows = csv.DictReader(stream, delimiter='\t')
+        if rows.fieldnames != ['study', 'donor_key', 'lineage', 'assay_name', 'checked', 'agreed']:
+            raise ValueError('expected study, donor_key, lineage, assay_name, checked, agreed TSV')
+        for row in rows:
+            if None in row or not all(v and v.strip() for v in row.values()):
+                raise ValueError('missing or extra field')
+            study, donor, label, assay, total, good = (v.strip() for v in row.values())
+            key = study, donor, label, assay
+            total, good = int(total), int(good)
+            if key in seen or not 0 <= good <= total or not total:
+                raise ValueError('duplicate stratum or invalid agreement counts')
+            seen.add(key)
+            pair = groups.setdefault(label, {}).setdefault(study, {}).setdefault(donor, [0, 0])
+            pair[0] += total
+            pair[1] += good
+    if not seen:
+        raise ValueError('empty diagnostic')
+    results = {}
+    for label, studies in groups.items():
+        pairs = [pair for donors in studies.values() for pair in donors.values()]
+        total, good = map(sum, zip(*pairs))
+        balanced = {s: sum(g / n for n, g in ds.values()) / len(ds) for s, ds in studies.items()}
+        omitted = {}
+        if len(studies) > 1:
+            for s, ds in studies.items():
+                n, g = map(sum, zip(*ds.values()))
+                omitted[s] = (good - g) / (total - n)
+        results[label] = dict(checked=total, agreed=good, pooled=good / total,
+                              study_donor_keys=len(pairs), studies=len(studies),
+                              equal_study_then_donor=sum(balanced.values()) / len(studies),
+                              donor_means_by_study=balanced, pooled_omitting_study=omitted)
+    return dict(scope='Descriptive only. Donor keys may recur. No held-out fit or certification.',
+                lineages=results)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('counts', type=Path)
     parser.add_argument('--require-target', action='store_true', help='exit 1 unless all numerical gates pass')
     parser.add_argument('--verify-moves', nargs=2, type=Path, metavar=('APPROVED', 'OBSERVED'),
                         help='check two exact transition TSVs, independently of the purity result')
+    parser.add_argument('--grouped-diagnostic', type=Path, help='study/donor agreement TSV, diagnostic only')
     args = parser.parse_args()
     try:
         result = audit(json.loads(args.counts.read_text(encoding='utf-8')))
+        if args.grouped_diagnostic:
+            result['grouped'] = grouped_diagnostic(args.grouped_diagnostic)
         if args.verify_moves:
             result['moves'] = verify_moves(*args.verify_moves)
     except (ValueError, OSError, ZeroDivisionError, csv.Error) as exc:
