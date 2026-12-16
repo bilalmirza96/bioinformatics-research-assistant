@@ -7,6 +7,26 @@ Independent benchmarking is pending. Intended applications include single-cell, 
 epigenomics, variants and proteomics, and survival or response models on omics-derived patient features. CRA
 stays the home of registry and clinical-cohort statistics and of all writing and figures.
 
+## 0.7.0-rc.1 · Research preview
+
+Start with [installation and verification](docs/reviews/release-candidate.md).
+The core CLI uses Python 3.10+ and works without scientific packages. Install external
+packs for skill routing. Full validation also needs Python and R analysis dependencies.
+See [CellHint and transfer results](docs/reviews/phase12.md) and the
+[public colorectal replay](docs/reviews/phase13.md). Predictions are research candidates.
+Human review remains necessary, especially for rare lineages, tumor status and shifted cohorts.
+The repository does not include the separate S6 cell_taxonomy.py scorer or the CRA registry backend.
+
+## 0.7.0-rc.1 · Research preview
+
+Start with [installation and verification](docs/reviews/release-candidate.md).
+The core CLI uses Python 3.10+ and works without scientific packages. Install external
+packs for skill routing. Full validation also needs Python and R analysis dependencies.
+See [CellHint and transfer results](docs/reviews/phase12.md) and the
+[public colorectal replay](docs/reviews/phase13.md). Predictions are research candidates.
+Human review remains necessary, especially for rare lineages, tumor status and shifted cohorts.
+The repository does not include the separate S6 cell_taxonomy.py scorer or the CRA registry backend.
+
 ## Start with any agent
 
 Read [AGENTS.md](bioinformatics-research-assistant/AGENTS.md) directly or run these from the repository root.
