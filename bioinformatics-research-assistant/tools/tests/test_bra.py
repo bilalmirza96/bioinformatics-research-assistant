@@ -3733,7 +3733,7 @@ def test_s6_all_lineages_reference_only_after_freeze(tmp_path, monkeypatch):
     panels = report['s6']['panels']
     assert {p['lineage'] for k, p in panels.items() if k in scores} == set(catalog['lineages'])
     assert scores.index.tolist() == ids and np.isfinite(scores.values).all()
-    assert len(report['s6']['identity_panels']) == 4
+    assert len(report['s6']['identity_panels']) == 9
     for state, parent in bra_s6.IDENTITY_CHECKS.items():
         assert panels[state]['identity_panel'] == 'identity::' + parent
         assert state in scores and 'identity::' + parent in scores
@@ -3821,3 +3821,32 @@ def test_identity_support_never_replaces_activity():
     state['identity'] = 'other'
     assert not identity_panels(reference, meta, set('ABCDE'))
     assert meta[key]['identity_gap'] == 'missing_or_changed_parent'
+
+
+def test_profile_concordance_checks_donor_alignment_and_ties():
+    pd = pytest.importorskip('pandas')
+    pytest.importorskip('scipy')
+    from bra_malignancy import profile_concordance
+    x = pd.DataFrame({'a': [1, 2, 3, 4], 'b': [4, 3, 2, 1]})
+    good = profile_concordance(x, x.iloc[::-1, ::-1])
+    assert good['strict_first'] == 2 and not good['automatic_assignment']
+    assert profile_concordance(x, x.assign(b=x.a))['ties'] == 2
+    assert profile_concordance(x, x.rename(columns={'a': 'b', 'b': 'a'}))['strict_first'] == 0
+    with pytest.raises(ValueError):
+        profile_concordance(x, x.rename(columns={'a': 'c'}))
+    with pytest.raises(ValueError):
+        profile_concordance(x, x.assign(a=1))
+
+
+def test_dc_comparison_is_scoped_and_advisory():
+    pd = pytest.importorskip('pandas')
+    pytest.importorskip('sklearn')
+    import bra_s6 as s
+    frame = pd.DataFrame(0., index=[0, 1], columns=list(s.DC_WEIGHTS))
+    frame.loc[0, 'identity::DEN.PDC'] = 1.
+    assert s.dc_comparison(frame, 'new', 'lung')['gap'] == 'changed_reference'
+    assert s.dc_comparison(frame, s.DC_REFERENCE, 'brain')['gap'] == 'outside_evaluated_tissues'
+    assert s.dc_comparison(frame.iloc[:, 1:], s.DC_REFERENCE, 'colon')['gap'] == 'missing_identity_panels'
+    assert s.DC_COLUMN not in frame
+    info = s.dc_comparison(frame, s.DC_REFERENCE, 'colon')
+    assert not info['automatic_assignment'] and frame[info['column']][0] > frame[info['column']][1]
