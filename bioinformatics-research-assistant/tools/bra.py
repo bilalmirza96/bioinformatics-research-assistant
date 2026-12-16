@@ -106,8 +106,9 @@ def search(rows, term, deep=False, limit=20):
 
 def scorer_status():
     """Inspect the optional external reference scorer without importing user code."""
+    from bra_s6 import status
     value = os.getenv('BRA_TAXONOMY_SCORER')
-    result = {'status': 'not_configured', 'scope': 'S6 reference scoring only',
+    result = {'status': 'not_configured', 'scope': 'Legacy diagnostic only, never executed',
               'setting': 'BRA_TAXONOMY_SCORER', 'sha256': None}
     if value:
         path = Path(value).expanduser()
@@ -118,7 +119,7 @@ def scorer_status():
                 result['status'] = 'present_unverified'
         except OSError:
             pass
-    return result
+    return dict(status(), legacy_external=result)
 
 
 def main(args):
