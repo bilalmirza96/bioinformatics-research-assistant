@@ -1,6 +1,8 @@
-# BRA 0.7.0-rc.4 · Research preview
+# BRA 0.7.0-rc.5 · Research preview
 
 This candidate supports supervised planning, skill retrieval, provenance and exploratory comparison. Keep clinical decisions, unattended execution and automatic biological assignments out of scope. The independent ten-phase evaluation and human expert review remain open. The local checks do not authorize release.
+
+See [Phase 17](phase17.md) for the limits of patient DNA matching, the lung-trained dendritic comparison and untested atlas states.
 
 ## First use
 
