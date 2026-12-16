@@ -56,3 +56,42 @@ If an existing evaluation is relevant, pass validation as a list of records with
 A candidate extension needs a declared blind discovery, an unmatched multi-marker observation, no observed cross-study reversal and support from a separate registered assessment with disjoint origins and assignment/test features, reference_assigned false and artifact_review clear. Outcomes are supports, contradicts or inconclusive. The records describe supplied evidence. They cannot certify hidden overlap, analyst blinding, artifact clearance, ontology coverage or novelty. Recheck original evidence and independent replication before any versioned adoption. Never edit the reference dictionary here.
 
 Add discovery_run, local_id and discovery_review to the existing evidence claim when relevant. Include taxonomy_id and taxonomy_version only for an actual reference comparison. Use provenance impact with discovery:RUN:LOCAL_ID to trace dependent claims. Keep the separate outcome-blinding requirements for survival work.
+
+## Phase 11 development comparisons (software_only)
+
+Keep the existing discovery default. In an authorized benchmark, pass
+`refine=True` to discover or discover_and_freeze for an experimental nested
+comparison. For matched comparisons reuse the unchanged global output with
+`refine_populations(matrix, genes, studies, donors, parents, findings)`.
+Use the original row and gene order. Pass fixed=True for resolution 1 alone.
+Within each parent, Scanpy rebuilds variable features, PCA and neighbors once.
+Leiden uses seeds 42/43/44 at each resolution (0.5, 1, 2), stopping at the
+first nontrivial split with minimum pairwise adjusted Rand index 0.8 and
+at least two study-qualified donors per seed-42 child. These are development
+settings, not biological criteria. Donor presence does not establish replication.
+Use distinct biological IDs within each study and check cross-study duplication.
+Parent boundaries cannot be corrected in this comparison. Preserve the original
+run and inspect donor imbalance, technical effects and continuous variation.
+
+The separate stable_children=True sensitivity experiment uses minimum best
+Jaccard overlap of 0.8 across repeats for individual children. Residual cells
+stay together with an empty marker list. Do not interpret them as a new state.
+This variant reduced coverage in both pilot datasets. Keep it out of routine use.
+
+After freeze, experimental_competition in population reconciliation shows the
+strongest states per ID prefix. It ranks by informative genes distinct among
+eligible groups, then specific overlaps, then informative overlap count.
+Distinct means relative to the eligible alternatives in this scope only.
+Cross-group ties and shared-only evidence abstain. Countermarkers flag review.
+A restricted lineage comparison cannot exclude alternatives outside its scope.
+Neither the leader nor its rank is a calibrated prediction. Preserve original
+comparisons, independent evidence status and unresolved local IDs.
+
+For public benchmark records use bra_partition_review.compare_frozen with the
+baseline key freeze, row IDs, donors, author groups, pinned catalog and tissue.
+Each record contains payload and its bra_records.digest as sha256. The baseline
+payload includes cell_order (digest of row IDs), labels and findings. Variants
+include the parent record hash as parent, row-aligned labels and findings.
+Use the single-study transfer_control separately on log-normalized expression
+with no shared fitted preprocessing. Keep study-specific mappings and absent
+classes explicit. Never pass author groups to discovery.
