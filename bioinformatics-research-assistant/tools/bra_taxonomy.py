@@ -24,7 +24,8 @@ def evidence_card(key, version, query=''):
         path = GUIDE / f'{stem}-states.md'
         body = section(path, key)
         if body:
-            result = {'file': str(path.relative_to(GUIDE.parents[2])),
+            plugin = Path(__file__).resolve().parents[1]
+            result = {'file': str(path.relative_to(plugin)),
                       'note': body.split('\n## ', 1)[0].split('**Catalog evidence**')[0].strip(),
                       'status': 'curated_guidance_only'}
             review = path.with_name(path.name.replace('-states.md', '-review.md'))
@@ -34,7 +35,7 @@ def evidence_card(key, version, query=''):
                 return dict(result, gap='State review missing. Check the source population.')
             matched = [line for line in records.splitlines()
                        if line.casefold().startswith(f'- **{query.casefold()}** — ')]
-            result.update(review_file=str(review.relative_to(GUIDE.parents[2])),
+            result.update(review_file=str(review.relative_to(plugin)),
                           review=summary.strip(), matching_sources=matched,
                           comparator_only=bool(matched) and all(' · distinct comparator · ' in line for line in matched))
             supplement = GUIDE / 'supplements.md'
@@ -44,7 +45,7 @@ def evidence_card(key, version, query=''):
                 checks = ''
             if not checks:
                 return dict(result, gap='Original table and atlas review unavailable for this state.')
-            result.update(supplement_file=str(supplement.relative_to(GUIDE.parents[2])),
+            result.update(supplement_file=str(supplement.relative_to(plugin)),
                           supplement_review=checks, countermarker_policy='context_only')
             updates = checks.partition('**Positive marker follow-up**')[2].partition('**Countermarkers')[0].strip()
             if updates:
@@ -56,6 +57,8 @@ def evidence_card(key, version, query=''):
                 line for line in checks.splitlines() if line.startswith('- ') and
                 ('countermarker overlap ' in line or ' — ' in line and 'Gap —' not in line)
             ]
+            if matched:
+                result['review'] += '\n\n' + '\n'.join(matched)
             return result
     return {'gap': 'No evidence note for this state ID.'}
 
