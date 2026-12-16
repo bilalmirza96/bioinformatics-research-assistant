@@ -43,7 +43,11 @@ local state and transient programmes in separate fields. A request to discuss a 
    original name with `python3 <plugin>/tools/bra.py taxonomy "MYL.RTM.perivascular_interstitial"`.
    Use the project's pinned JSON via --catalog or BRA_TAXONOMY_JSON when available. Otherwise the command
    reads the [BRA scoring dictionary](references/functional_taxonomy.json). Report the returned version. This catalog covers
-   non-malignant TME states. Preserve out-of-scope labels and report gaps. Never import the scorer for lookup.
+   non-malignant TME states. Keep cancer status separate from lineage. A reference gap, OUT,
+   nearest RNA label or absent mutation read cannot establish tumor or host identity. Reuse independent
+   evidence when available and report unresolved status otherwise. The public AML and glioma replays
+   are benchmark controls only. Never adopt their predictions automatically.
+   Preserve out-of-scope labels and report gaps. Never import the scorer for lookup.
 3. Read the matched fields. Only record_found identifies one catalog ID. A single alias remains a candidate.
    For ambiguous names show the competing definitions. For unavailable or gap explain what is missing.
    Compare the original paper's population definition against the proposed target. Record the relation
