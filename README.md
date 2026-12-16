@@ -7,7 +7,7 @@ Independent benchmarking is pending. Intended applications include single-cell, 
 epigenomics, variants and proteomics, and survival or response models on omics-derived patient features. CRA
 stays the home of registry and clinical-cohort statistics and of all writing and figures.
 
-## 0.7.0-rc.1 · Research preview
+## 0.7.0-rc.2 · Research preview
 
 Start with [installation and verification](docs/reviews/release-candidate.md).
 The core CLI uses Python 3.10+ and works without scientific packages. Install external
@@ -17,15 +17,7 @@ See [CellHint and transfer results](docs/reviews/phase12.md) and the
 Human review remains necessary, especially for rare lineages, tumor status and shifted cohorts.
 The repository does not include the separate S6 cell_taxonomy.py scorer or the CRA registry backend.
 
-## 0.7.0-rc.1 · Research preview
-
-Start with [installation and verification](docs/reviews/release-candidate.md).
-The core CLI uses Python 3.10+ and works without scientific packages. Install external
-packs for skill routing. Full validation also needs Python and R analysis dependencies.
-See [CellHint and transfer results](docs/reviews/phase12.md) and the
-[public colorectal replay](docs/reviews/phase13.md). Predictions are research candidates.
-Human review remains necessary, especially for rare lineages, tumor status and shifted cohorts.
-The repository does not include the separate S6 cell_taxonomy.py scorer or the CRA registry backend.
+The [malignancy benchmarks](docs/reviews/phase14.md) found major transfer errors. Keep cancer status unresolved without independent supporting evidence.
 
 ## Start with any agent
 
@@ -121,7 +113,7 @@ project-init -> intake -> question -> [author approves] -> design -> [author app
 | Layer | What | Where |
 |---|---|---|
 | Question | Records the decision, population, specimen, time point, comparison and endpoint. Rules Q1-Q5 check them against the data: post-treatment specimens cannot predict, treated-only data cannot show benefit. When the data cannot answer the question, BRA offers the narrower one. The suggester lists methods that answer the question and methods that extend it | `skills/internal/question/`, `tools/bra_suggest.py` |
-| Methods | Pack skills first: **bioSkills** (561 `bio-*` skills: which method, pitfalls, thresholds) and **K-Dense Scientific Agent Skills** (177: library APIs). Then **BRA modules**: 122, of which 65 point to a pack skill and 56 contain runnable examples. No new algorithm is written here | `skills/references/skill-index.tsv`, `modules/`, `skills/references/methods-landscape.md` |
+| Methods | Pack skills first: **bioSkills** (561 `bio-*` skills: which method, pitfalls, thresholds) and **K-Dense Scientific Agent Skills** (177: library APIs). Then **BRA modules**: 123, including 65 pack pointers and one stub. The source tree has 57 examples. Check PREVIEW.json for filtered builds. No new algorithm is written here | `skills/references/skill-index.tsv`, `modules/`, `skills/references/methods-landscape.md` |
 | Engine | BioMedAgent's plan, code, execute loop: shortlist skills, read them, design staged workflow, code, test, run | `skills/internal/analyze/` |
 | Gates | Intake (metadata before code), question, design (unit of analysis, pseudobulk, pairing, multiplicity), author approvals, input inspection, post-QC contrast check, feature freeze before outcomes, script lint S1-S18, report | `tools/bra_gate.py`, `tools/bra_inspect.py` |
 | Guard | Blocks `scripts/` runs and pipelines before approval or when the script fails lint; only the author's typed words approve a question or a design | `hooks/bra_guard.py` |
@@ -130,7 +122,7 @@ project-init -> intake -> question -> [author approves] -> design -> [author app
 
 ## Modules and evidence levels
 
-A module is a folder `modules/<id>/` with `module.json`, `MODULE.md` and, for a full module, an example copied
+A module is a folder `modules/<id>/` with `module.json`, `MODULE.md` and, for a full module with bundled code, an example copied
 or adapted from the package's official tutorial. Each records the paper, the code source and its licence
 (`modules/SCHEMA.md`). `tools/build_catalog.py` validates every module and writes the catalog.
 
