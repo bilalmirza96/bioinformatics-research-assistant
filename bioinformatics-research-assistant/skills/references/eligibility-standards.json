@@ -1,8 +1,11 @@
 {
   "schema": 1,
   "reviewed_on": "2026-12-15",
-  "scope": "Initial curation for pseudobulk DE. Other module contracts are explicitly unreviewed; this is not a field-wide consensus database.",
+  "scope": "Initial curation for pseudobulk DE and CellHint. Other module contracts are explicitly unreviewed; this is not a field-wide consensus database.",
   "criteria": {
+    "cellhint:frozen_populations": {"basis": "bra_policy", "standard": "The package requires existing cell labels.", "sources": ["https://cellhint.readthedocs.io/en/latest/cellhint.harmonize.html"], "source_scope": "CellHint harmonize API", "bra_addition": "BRA freezes discoveries before comparison to prevent reference leakage.", "stop_adding_checks_when": "Reuse the existing record and shared coordinate provenance."},
+    "cellhint:shared_representation": {"basis": "published_method_requirement", "standard": "Use common coordinates or log-normalized expression for CellHint.", "sources": ["https://cellhint.readthedocs.io/en/latest/cellhint.harmonize.html"], "source_scope": "CellHint harmonize API", "bra_addition": "The adapter expects shared coordinates for the comparison.", "stop_adding_checks_when": "Reuse the existing record and shared coordinate provenance."},
+    "cellhint:dataset_ids_and_population_ids": {"basis": "published_method_requirement", "standard": "CellHint uses dataset and cell type columns across datasets.", "sources": ["https://cellhint.readthedocs.io/en/latest/cellhint.harmonize.html"], "source_scope": "CellHint harmonize API", "bra_addition": "BRA preserves the original population IDs.", "stop_adding_checks_when": "Reuse the existing record and shared coordinate provenance."},
     "pseudobulk_deseq2_edger:raw_counts": {
       "basis": "published_method_requirement",
       "standard": "The DESeq2 count-model workflow uses unnormalized count input; transformed expression is not a substitute. Supported count-import workflows require their documented offsets or corrections.",
