@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "Bioinformatics research assistant, the omics sibling of the Clinical Research Assistant",
-    "version": "0.7.0-rc.4"
+    "version": "0.7.0-rc.5"
   },
   "plugins": [
     {
       "name": "bioinformatics-research-assistant",
       "source": "./bioinformatics-research-assistant",
       "description": "Question-first, gated omics analysis: checks what the data can answer, takes methods from the bioSkills and K-Dense packs and from labelled BRA modules built on published code, runs survival on omics features, and caps every claim; hands writing and figures to CRA.",
-      "version": "0.7.0-rc.4",
+      "version": "0.7.0-rc.5",
       "category": "research",
       "tags": ["bioinformatics", "omics", "single-cell", "rna-seq", "reproducibility"],
       "author": {
