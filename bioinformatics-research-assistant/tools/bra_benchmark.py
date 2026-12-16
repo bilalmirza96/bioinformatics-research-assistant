@@ -5,6 +5,7 @@ from pathlib import Path
 import re
 
 from bra_calibration import evaluate, fit
+from bra_pan_lineage import STRATA
 from bra_records import digest, load, local_path, locked, project, save
 from bra_validation import DIMENSIONS
 
@@ -70,13 +71,13 @@ def manifest(doc):
     for c in cases:
         check(isinstance(c, dict) and all(text(c.get(k)) for k in ('id', 'family', 'study'))
               and checksum(c.get('source_sha256')), 'Cases need IDs, families, studies and input hashes')
-        check(set(c) <= set(PUBLIC_CASE_FIELDS) | {'tissue', 'lineage'},
+        check(set(c) <= set(PUBLIC_CASE_FIELDS) | set(STRATA),
               'Keep answers and reviewer material outside the public cases')
         check(c['id'] not in ids, 'Duplicate case ID')
         ids.add(c['id'])
         check(c.get('dimension') in AXES and c.get('split') in SPLITS, 'Unknown dimension or split')
         check(identifiers(c.get('cohorts')) and c['cohorts'], 'Declare study-qualified cohort or case-origin IDs')
-        check(all(text(c[k]) for k in ('tissue', 'lineage') if k in c), 'Use string strata')
+        check(all(text(c[k]) for k in STRATA if k in c), 'Use string strata')
         family, split = c['family'], c['split']
         check(families.setdefault(family, split) == split, 'Family crosses splits')
         axes[split].add(c['dimension'])
@@ -213,7 +214,7 @@ def run_stage(root, suite, action, source=None):
         check(state(folder, chain)['next'] == action, 'Stage already committed or out of order. See validation status.')
         implementation = {name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
                           for name in ('bra_benchmark.py', 'bra_calibration.py', 'bra_validation.py',
-                                       'bra_discovery.py', 'bra_readiness.py')}
+                                       'bra_discovery.py', 'bra_readiness.py', 'bra_pan_lineage.py')}
         if chain:
             check(chain['freeze']['implementation'] == implementation,
                   'Restore the frozen evaluation code before continuing this suite')
