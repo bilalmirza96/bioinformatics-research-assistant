@@ -95,3 +95,31 @@ include the parent record hash as parent, row-aligned labels and findings.
 Use the single-study transfer_control separately on log-normalized expression
 with no shared fitted preprocessing. Keep study-specific mappings and absent
 classes explicit. Never pass author groups to discovery.
+
+## Cross-study comparisons after freeze
+
+For multi-study population harmonization search the packs first. If they lack coverage,
+report the gap and use `bra.py method cellhint` for eligible comparisons. Include
+`cell_ids=` in discover_and_freeze to retain row order hashes. Use one record per study.
+Reuse existing shared coordinates when appropriate. With independently fitted spaces
+or missing row keys, preserve the original findings and explain the comparison gap.
+Never reconstruct a missing frozen order from author labels. Keep CellHint's relation
+table and review flags, including unmatched rows. Shared coordinates make this a
+descriptive comparison. Keep external evaluation cohorts out of the fit.
+
+In approved benchmark scripts, bra_transfer.control takes row-normalized or log-normalized
+source and target data in identical gene order. Use study-qualified source donors after
+resolving duplicate participants. Its SGD logistic comparison holds out 20% of source
+donors for calibration and never uses target labels. Run with balanced=False and True
+on the same input. Bind the same cell_order and gene_hash digests to both outputs,
+then use compare_controls to flag changes. Retain broad local IDs and all alternatives.
+The calibrated score describes source data only. Require an independent reliability
+assessment in the intended setting before using any score as a decision threshold.
+
+Use malignancy_audit for benchmark comparators only. OUT means withheld. Keep unresolved
+tumor cells separate. For a malignancy question, consult the matched evidence and
+existing infercnv, copykat_scevan or numbat modules subject to eligibility. Record
+independent DNA or pathology support where available. Preserve disagreements. Never
+infer malignancy or normality from tissue of origin, CellHint, a tumor label on the
+sample, or abstention. Avoid using a CNV-derived label as independent proof of the
+same CNV procedure.
