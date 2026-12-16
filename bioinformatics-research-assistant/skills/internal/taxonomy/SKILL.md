@@ -64,10 +64,11 @@ local state and transient programmes in separate fields. A request to discuss a 
    stays labelled. See [the myeloid example](references/myeloid.md). A real citation alone cannot verify a mapping.
 6. Review the actual assignment separately. Compare positive and conflicting evidence with the closest
    alternative, assay coverage and plausible technical artifacts. Unmeasured genes are unknown.
-   S6 reference scoring needs an external cell_taxonomy.py. BRA does not bundle it. If absent,
-   report the scoring gap and retain the descriptive comparison only. Before authorized scoring call
-   `CT.load(result["catalog_path"])` with the same successful lookup and record CT.VERSION.
-   The module's implicit default may be an older shared copy. The TAM table serves
+   In authorized human RNA annotation, automatically pass the bound discovery inputs and exact
+   catalog to [post-freeze S6](../../references/discovery.md). Use the Scanpy environment used for
+   discovery. Keep state, overlay and countermarker scores separate. Report missing coverage or
+   dependencies without blocking descriptive review. Never promote the highest score to a label.
+   The TAM table serves
    as a crosswalk. The three-gene minimum and E grades are local policy. Passing them cannot establish
    identity. Keep M1/M2 only as source wording. Expression alone cannot prove origin, location or function.
    Preserve group_only, mixed or unresolved results. Do not force a subtype or turn shared activity into lineage.
