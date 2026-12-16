@@ -34,7 +34,7 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
    truly does not apply, and repeat the reason in the report. Then run it with a receipt (rule 12).
 3. **Seeds 42, QC before normalization, pseudobulk or mixed models for group tests, BH-FDR on every family of
    p-values, bootstrap CIs on every AUROC, paired tests for paired designs, independent discovery before annotation,
-   reference scoring through `templates/cell-taxonomy/cell_taxonomy.py` (at least 3 genes per state), GENIE panel coverage. No cutoff
+   reference scoring through the post-freeze `bra_discovery.reconcile(..., score_inputs=...)` adapter (at least 3 genes per state), GENIE panel coverage. No cutoff
    searched against an outcome unless the script says `# bra: exploratory cutoff` (S17); a Cox model comes with
    a proportional-hazards check (S18).**
 4. **Contrast check after QC, before any inferential script.** When QC is done, a script writes one
