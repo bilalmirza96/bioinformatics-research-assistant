@@ -14,7 +14,7 @@ the R trajectory adapters. It returns a nonzero exit for skipped tests, unavaila
 checks or changed sources. It never starts a paid agent run or changes the research project.
 
 Use a clean checkout and isolated environment. The tested setup uses Python 3.12 with pytest,
-Scanpy, igraph, statsmodels, scikit-learn and Zarr, and R 4.6 with slingshot and tradeSeq.
+Scanpy, igraph, statsmodels, scikit-learn, Zarr and CellHint 1.0.0, and R 4.6 with slingshot and tradeSeq.
 Configure BRA_BIOSKILLS_ROOT and BRA_KDENSE_ROOT to the respective repository roots.
 Set BRA_TEST_KDENSE_CHECKOUT only to a reviewed K-Dense checkout. The test verifies two
 script digests before importing their code. Review third-party dependencies separately.
