@@ -123,3 +123,16 @@ independent DNA or pathology support where available. Preserve disagreements. Ne
 infer malignancy or normality from tissue of origin, CellHint, a tumor label on the
 sample, or abstention. Avoid using a CNV-derived label as independent proof of the
 same CNV procedure.
+
+## Transfer diagnostics in 0.7.0-rc.1
+
+Use bra_transfer.audit_predictions on frozen benchmark records with cell IDs, comparator
+codes and biological donor IDs in the original order. Reserve ? for unknown and OUT for a
+withheld candidate. Keep MAL separate for malignant comparators. Counts and errors remain
+visible even if a predicted class has no matching comparator. Report exact results before
+any coarser sensitivity analysis. Report missing class-specific estimates, donor support,
+coverage and errors in each direction. A score threshold here is a reporting setting only.
+The pair_control comparison uses separate binary fits on the same source training split.
+It cannot reuse baseline confidence. It has no automatic assignment authority.
+When asked about the external S6 dependency, report doctor.reference_scorer. Setting
+BRA_TAXONOMY_SCORER to a reviewed file permits a presence and hash check only.
