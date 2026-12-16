@@ -16,7 +16,7 @@ OPTIONS = dict(
 
 def status():
     info = dict(
-        adapter="BRA S6 v1",
+        adapter="BRA S6 v2",
         method="scanpy.tl.score_genes",
         scope="Post-freeze human RNA comparison only",
         automatic_assignment=False,
@@ -76,6 +76,49 @@ def panels(reference, lineage, tissue, available):
                     gap=reason,
                 ),
             )
+
+
+# Activity is shared across lineages. Preserve each old score and test identity separately.
+IDENTITY_CHECKS = {
+    "MYL.MDM.ifn1_antiviral": "MYL.MDM",
+    "FIB.ACT.ifn_response": "FIB.ACT",
+    "DEN.CD2.ifn_activated": "DEN.CD2",
+    "END.CAP.lipid_transport": "END.CAP",
+}
+
+
+def identity_panels(reference, meta, available):
+    result = {}
+    for key, parent in IDENTITY_CHECKS.items():
+        if key not in meta:
+            continue
+        state = reference["lineages"][meta[key]["lineage"]]["states"][key]
+        anchor = reference.get("identity", {}).get(parent, {})
+        panel = meta[key]
+        panel["interpretation"] = (
+            "Activity only. Review identity separately before naming a state."
+        )
+        if state.get("identity") != parent or not anchor.get("stage1_candidate"):
+            panel["identity_gap"] = "missing_or_changed_parent"
+            continue
+        name = "identity::" + parent
+        panel["identity_panel"] = name
+        ranks = anchor.get("marker_evidence", {})
+        blocked = set(anchor.get("anti_genes", [])) | set(panel["withheld"])
+        for tier in ("C", "D", "X"):
+            blocked.update(ranks.get(tier, []))
+        original = set(anchor.get("genes", []))
+        markers = original - blocked
+        result[name] = dict(
+            parent=parent,
+            genes=sorted(markers & available),
+            missing=sorted(markers - available),
+            withheld=sorted(original & blocked),
+            countermarkers=[],
+            gap=None,
+            kind="identity_context",
+        )
+    return result
 
 
 def score(
@@ -153,10 +196,11 @@ def score(
     a = AnnData(X=x)
     a.var_names = names
     meta = dict(panels(reference, data["lineage"], data["tissue"], set(names)))
+    identities = identity_panels(reference, meta, set(names))
     scores = {}
     previous = np.random.get_state()
     try:
-        for key, panel in meta.items():
+        for key, panel in {**meta, **identities}.items():
             panel["undetected"] = sorted(set(panel["genes"]) - detected)
             if panel["gap"]:
                 continue
@@ -164,6 +208,8 @@ def score(
                 ("", panel["genes"]),
                 ("::counter", panel["countermarkers"]),
             ]:
+                if suffix and key in identities:
+                    continue
                 gap = "counter_gap" if suffix else "gap"
                 if len(markers) < 3:
                     panel[gap] = "insufficient_genes"
@@ -205,6 +251,7 @@ def score(
         blind_declared=data["blind_declared"],
         ambiguous_symbols=sorted(ambiguous),
         panels=meta,
+        identity_panels=identities,
         populations=summary,
         cell_order=digest(ids),
         columns=list(frame.columns),
