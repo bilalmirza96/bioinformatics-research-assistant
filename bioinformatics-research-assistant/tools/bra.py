@@ -14,6 +14,7 @@ REF = ROOT / 'skills/references'
 ROUTER = 'skills/bioinformatics-research-assistant/SKILL.md'
 STAGES = ('project-init', 'intake', 'question', 'design', 'analyze', 'survival', 'report', 'resume-project')
 TOOLS = {key: 'bra_' + key + '.py' for key in ('gate', 'inspect', 'suggest', 'registry')}
+TOOLS['lineage-audit'] = 'bra_lineage_audit.py'
 PACKS = {'bioSkills': 'BRA_BIOSKILLS_ROOT', 'K-Dense': 'BRA_KDENSE_ROOT'}
 
 
@@ -131,7 +132,7 @@ def main(args):
         if args[:2] == ['gate', 'approve']:
             sys.exit('Approval requires the original bra_gate.py approve command and the author’s exact words.')
         return subprocess.call([sys.executable, str(ROOT / 'tools' / TOOLS[args[0]]), *args[1:]])
-    p = argparse.ArgumentParser(description=__doc__, epilog='Pass through: gate, inspect, suggest, registry. Research operations (each has --help): ' + ', '.join(COMMANDS))
+    p = argparse.ArgumentParser(description=__doc__, epilog='Pass through: gate, inspect, suggest, registry, lineage-audit. Research operations (each has --help): ' + ', '.join(COMMANDS))
     sub = p.add_subparsers(dest='command', required=True)
     sub.add_parser('describe')
     sub.add_parser('doctor')
