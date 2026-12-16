@@ -1,4 +1,4 @@
-# BRA 0.7.0-rc.2 · Research preview
+# BRA 0.7.0-rc.3 · Research preview
 
 This candidate supports supervised planning, skill retrieval, provenance and exploratory comparison. Keep clinical decisions, unattended execution and automatic biological assignments out of scope. The independent ten-phase evaluation and human expert review remain open. The local checks do not authorize release.
 
@@ -30,7 +30,8 @@ python3 "$plugin/tools/bra.py" doctor
 python3 "$plugin/tools/build_skill_index.py" --check
 ```
 
-The optional CRA integration uses CRA_PLUGIN_ROOT. Without it, certain registry and writing operations remain unavailable. For a separately reviewed S6 scorer, BRA_TAXONOMY_SCORER can point to cell_taxonomy.py for a presence and digest check. The doctor command never imports the scorer. Local discovery, descriptive marker comparisons and CellHint are separate from S6 reference scoring.
+The optional CRA integration uses CRA_PLUGIN_ROOT. Without it, certain registry and writing operations remain unavailable. Use the same Python environment for discovery and [S6 scoring](phase15.md).
+The doctor command checks Scanpy package metadata. The optional legacy scorer path is diagnostic only. Local discovery, descriptive marker comparisons and CellHint are separate from S6 reference scoring.
 
 ## Reproduce the software checks
 
@@ -59,7 +60,7 @@ A successful run covers portable indexing, catalog consistency, Python tests, sk
 * Keep the [independent validation protocol](../../bioinformatics-research-assistant/skills/references/validation-readiness.md) separate from software smoke tests. Require independent biological adjudication before claims of general accuracy. Document the populations, institutions and platforms covered.
 * For issues include the version, operating system, reproduction steps and a small synthetic example. Redact local paths and never upload participant data or credentials. Report security-sensitive findings privately to the maintainer.
 
-## RC2 review package
+## Research preview package
 
 The [malignant identity audit](phase14.md) excludes both experimental classifiers from automatic use. The full software checks also run on Debian 13 arm64 with CPython 3.12, R 4.5.0, slingshot 2.20.0 and tradeSeq 1.26.0. This Linux setup checks the trajectory adapters separately from the macOS R 4.6 inventory. No x86 or Windows claim is made.
 
