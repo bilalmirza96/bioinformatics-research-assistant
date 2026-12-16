@@ -1,6 +1,6 @@
 # Module batch brief (build agents, 2026-12-02)
 
-You are completing BRA modules. Work only in `/Users/bilal/Claude/dev/bra-expert-upgrade/bioinformatics-research-assistant/modules/<id>/`
+You are completing BRA modules. Work only in `bioinformatics-research-assistant/modules/<id>/` relative to the checkout
 for the module ids you are given. Do not touch any other module, tool, test, catalog or file. Do not commit,
 push, git init or clone. Run Python that reads downloaded content with `python3 -I`.
 
