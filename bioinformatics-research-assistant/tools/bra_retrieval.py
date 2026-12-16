@@ -28,7 +28,12 @@ def ranked_candidates(rows, query, resolve, deep=False):
     tokens = sorted(set(normalize(query).split()) - STOP)
     if not tokens:
         raise ValueError('Search needs a method, assay or task term, not only common words')
-    aliases = sorted({term for group in ALIASES if any(contains(query, term) for term in group) for term in group})
+    concepts = [group for group in ALIASES if any(contains(query, term) for term in group)]
+    aliases = sorted({term for group in concepts for term in group})
+    phrases = {term: f' {normalize(term)} ' for term in aliases}
+    original = f' {normalize(query)} '
+    replacements = {term: {word for alt in group if contains(query, alt)
+                           for word in normalize(alt).split()} for group in concepts for term in group}
     found, unavailable, truncated = [], [], []
     for row in rows:
         result = resolve(row)
@@ -54,11 +59,15 @@ def ranked_candidates(rows, query, resolve, deep=False):
                     fields.append((str(file.relative_to(path.parent)), file.read_text(encoding='utf8', errors='replace'), 1))
                 except OSError:
                     unavailable.append(str(file))
-        score, reasons = 0, []
+        score, reasons, covered = 0, [], set()
         for source, text, weight in fields:
-            exact = contains(text, query)
-            hits = [t for t in tokens if contains(text, t)]
-            synonyms = [t for t in aliases if contains(text, t)]
+            padded = f' {normalize(text)} '
+            exact = original in padded
+            hits = [t for t in tokens if f' {t} ' in padded]
+            synonyms = [t for t in aliases if phrases[t] in padded]
+            covered.update(hits)
+            for term in synonyms:
+                covered.update(replacements[term])
             # Require original concepts together, or a recognized alternative term. Never fuzzy-match method names.
             if exact or len(hits) == len(tokens) or synonyms:
                 contribution = weight * (10 * exact + len(hits) + min(3, len(synonyms)))
@@ -67,8 +76,9 @@ def ranked_candidates(rows, query, resolve, deep=False):
                                 'exact_phrase': exact})
         if score:
             found.append(dict(result, retrieval_score=score, match_reasons=reasons,
+                              unmatched_terms=sorted(set(tokens) - covered),
                               description=row['description']))
-    found.sort(key=lambda r: (-r['retrieval_score'], r['pack'], r['name']))
+    found.sort(key=lambda r: (len(r['unmatched_terms']), -r['retrieval_score'], r['pack'], r['name']))
     return found, {'mode': 'ranked_tokens_and_synonyms', 'query_terms': tokens,
                    'expanded_terms': aliases, 'full_skill_text': True, 'references_searched': deep,
                    'unreadable_paths': sorted(set(unavailable)), 'truncated_paths': truncated,
