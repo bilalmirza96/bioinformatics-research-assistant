@@ -1,15 +1,9 @@
 #!/usr/bin/env python3
 """Build BRA's skill index from the installed bioSkills and K-Dense packs.
 
-BRA selects its methods only from these two packs (author directive 2026-11-28). The packs are read where they are installed, not vendored:
-
-  bioSkills (GPTomics)  ~/Library/Mobile Documents/com~apple~CloudDocs/Claude/Claude_Research/.claude/skills/bio-*
-  K-Dense               ~/.claude/skills/<name>   (minus NOT_KDENSE)
-
-Output: skills/references/skill-index.tsv, one line per skill:
-  pack<TAB>category<TAB>name<TAB>path<TAB>first sentence of the description
-Paths start with "~/" so the file is the same on every Mac with the same layout.
-
+Point BRA_BIOSKILLS_ROOT and BRA_KDENSE_ROOT to the respective upstream repositories
+or installed skill directories. Store pack-relative names only. Legacy flat installs
+remain available without configuration.
 Re-run after installing or updating either pack:
   python3 tools/build_skill_index.py          # rebuild
   python3 tools/build_skill_index.py --check  # exit 1 if the index is stale
@@ -17,13 +11,14 @@ Re-run after installing or updating either pack:
 from __future__ import annotations
 
 import argparse
+import os
 import re
 import sys
 from pathlib import Path
 
 HOME = Path.home()
-BIOSKILLS = HOME / "Library/Mobile Documents/com~apple~CloudDocs/Claude/Claude_Research/.claude/skills"
-KDENSE = HOME / ".claude/skills"
+BIOSKILLS = Path(os.getenv("BRA_BIOSKILLS_ROOT", HOME / "Library/Mobile Documents/com~apple~CloudDocs/Claude/Claude_Research/.claude/skills")).expanduser()
+KDENSE = Path(os.getenv("BRA_KDENSE_ROOT", HOME / ".claude/skills")).expanduser()
 NOT_KDENSE = {"synced", "database-expert"}  # folders in ~/.claude/skills that are not K-Dense skills
 OUT = Path(__file__).resolve().parents[1] / "skills/references/skill-index.tsv"
 
@@ -52,23 +47,26 @@ def description(skill_md: Path) -> str:
     return first.replace("\t", " ")
 
 
-def tilde(p: Path) -> str:
-    return "~/" + str(p.relative_to(HOME))
-
-
 def build() -> str:
-    rows: list[str] = []
-    if not BIOSKILLS.is_dir() or not KDENSE.is_dir():
-        sys.exit(f"missing pack folder: {BIOSKILLS if not BIOSKILLS.is_dir() else KDENSE}")
-    for md in sorted(BIOSKILLS.glob("bio-*/SKILL.md")):
-        name = md.parent.name
+    rows = []
+    for root in (BIOSKILLS, KDENSE):
+        if not root.is_dir():
+            sys.exit(f"missing pack folder: {root}")
+    bio = [(md.parent.name, md) for md in BIOSKILLS.glob("bio-*/SKILL.md")]
+    if not bio:
+        bio = [(f"bio-{md.parent.parent.name}-{md.parent.name}", md)
+               for md in BIOSKILLS.glob("*/*/SKILL.md") if md.parent.parent.name in BIO_CATEGORIES]
+    dense = KDENSE / "skills" if (KDENSE / "skills").is_dir() else KDENSE
+    for name, md in sorted(bio):
         cat = next((c for c in BIO_CATEGORIES if name.startswith(f"bio-{c}-")), "other")
-        rows.append(f"bioSkills\t{cat}\t{name}\t{tilde(md)}\t{description(md)}")
-    for md in sorted(KDENSE.glob("*/SKILL.md")):
+        rows.append(f"bioSkills\t{cat}\t{name}\t{name}/SKILL.md\t{description(md)}")
+    for md in sorted(dense.glob("*/SKILL.md")):
         name = md.parent.name
         if name in NOT_KDENSE or name.startswith("bio-"):
             continue
-        rows.append(f"K-Dense\t-\t{name}\t{tilde(md)}\t{description(md)}")
+        rows.append(f"K-Dense\t-\t{name}\t{name}/SKILL.md\t{description(md)}")
+    if not bio or len(rows) == len(bio):
+        sys.exit("Missing skills in one or both configured roots. Preserving existing index.")
     header = "pack\tcategory\tname\tpath\tdescription"
     return "\n".join([header, *rows]) + "\n"
 
