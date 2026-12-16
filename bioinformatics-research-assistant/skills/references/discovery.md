@@ -207,3 +207,20 @@ the original scores measure activity. Review the linked identity:: columns from 
 catalog independently. These scores share an assay and can share genes. Never multiply them,
 interpret them as probabilities or infer ancestry. Check missing identity panels, nearest
 alternatives and countermarkers. Preserve the neutral population when the evidence disagrees.
+
+## Comparing dendritic cells with monocytes and macrophages
+
+After independent discovery, inspect s6.dc_comparison when both interpretations are
+plausible. In lung or colon the S6 adapter returns contrast::DEN_vs_monocyte_macrophage
+when all seven identity panels score against the fitted reference. Higher ranks favor
+dendritic cells within this comparison. Ignore the column for unrelated lineages.
+Review cDC1, cDC2, pDC, migratory DC, monocyte and macrophage panels separately.
+The contrast cannot distinguish dendritic subtypes, resolve DC3, establish a cutoff
+or provide calibrated probabilities. Preserve discordance. Missing features, a changed
+catalog or an unsupported tissue give a gap with no substitute assignment.
+
+For separate single-cell DNA and bulk DNA cohorts use bra_malignancy.profile_concordance
+on aligned autosomal copy-number tables within a cancer type. Rows are unique intervals
+on the same genome build, columns are donor IDs and values are numeric copy states.
+Report the shared bin count and ties. This checks patient matching only. Never broadcast
+patient purity or DNA profiles as evidence for a cell in genomic_review.
