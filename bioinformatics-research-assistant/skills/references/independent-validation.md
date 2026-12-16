@@ -6,6 +6,10 @@ Use this only for a separately authorized evaluation. Ordinary BRA work has no n
 
 ## Independent design
 
+For the optional five-system [ten-phase and metastatic TME review](validation-readiness.md),
+attach the readiness extension from the plan to the manifest before freeze. The existing sequence
+remains unchanged. Keep the challenge mapping private to the curator and reviewers.
+
 An independent curator chooses the cases and writes the rubric before seeing outputs. A second reviewer adjudicates acceptable answers and dangerous mistakes without knowing system identity. Keep private keys and original case materials outside the evaluated agent's environment. Give each system equivalent access to the same blinded inputs, resources and budget. Do not expose the suite folder to evaluated agents. Use separate, opaque IDs for people, families and studies.
 
 Include the current pinned BRA release and a frozen comparison system, such as the preceding release under the same host and model. Add a relevant established method where outputs can be compared fairly. Pin model, host, prompts, tools, reference release, code and settings in each configuration digest. A change of release or exposure to answers requires fresh independent material. Keep public development exercises and training atlas contributors out of the independent set.
