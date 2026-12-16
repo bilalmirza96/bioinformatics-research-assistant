@@ -1,0 +1,62 @@
+{
+ "id": "cellhint",
+ "name": "CellHint",
+ "kind": "full",
+ "stage_id": "S06",
+ "stage_name": "Cell Type Annotation & Foundation Model Representations",
+ "question_types": [
+  "atlas_mapping"
+ ],
+ "answers": "Harmonize cell type labels across datasets after independent discovery and review unmatched and split populations.",
+ "extends": [
+  "celltypist"
+ ],
+ "input_contract": [
+  "dataset_ids_and_population_ids",
+  "shared_representation",
+  "frozen_populations"
+ ],
+ "output_contract": [
+  "cross_dataset_relations",
+  "candidate_reannotations"
+ ],
+ "contraindications": [
+  "Single dataset, incompatible feature spaces or missing local labels.",
+  "Do not use jointly estimated harmonization as an independent transfer test or malignancy call."
+ ],
+ "ecosystem": "Python",
+ "package": {
+  "name": "cellhint",
+  "url": "https://pypi.org/project/cellhint/",
+  "install": "pip install cellhint==1.0.0",
+  "version_tested": "1.0.0"
+ },
+ "paper": {
+  "doi": "10.1016/j.cell.2023.11.026",
+  "pmid": "38134877",
+  "journal": "Cell",
+  "year": "2023",
+  "title": "Automatic cell-type harmonization and integration across Human Cell Atlas datasets"
+ },
+ "evidence_level": "peer_reviewed",
+ "benchmark": {
+  "doi": "",
+  "finding": ""
+ },
+ "pack_skill": null,
+ "code_source": {
+  "url": "https://cellhint.readthedocs.io/en/latest/cellhint.harmonize.html",
+  "licence": "MIT",
+  "retrieved": "2026-12-15"
+ },
+ "author_decisions": [
+  "BRA rule S2 (research protocol minimum): QC filtering and doublet calls come before any normalization.",
+  "Between-condition differential expression on the resulting labels or embeddings uses pseudobulk or donor-level mixed models (L029, BRA lint S9), never cells as replicates."
+ ],
+ "verified": {
+  "by": "BRA literature review",
+  "date": "2026-12-15",
+  "how": "PubMed 38134877, official CellHint harmonize API, Teichlab/cellhint MIT licence and public cohort smoke test."
+ },
+ "notes": "Post-freeze comparison only. Do not replace the local annotation or infer novelty from an unmatched group."
+}
