@@ -57,6 +57,7 @@ def search(rows, term, deep=False, limit=20):
     matches, retrieval = ranked_candidates(rows, query, resolve, deep=deep)
     blocked = [r for r in matches if not r['available']]
     readable = len(matches) - len(blocked)
+    partial = readable and not any(r['available'] and not r['unmatched_terms'] for r in matches)
     if not matches:
         status = 'no_matches'
         message = f'No matching established skill found in the index for "{query}".'
@@ -66,6 +67,10 @@ def search(rows, term, deep=False, limit=20):
         status = 'access_blocked'
         message = 'Skill access is blocked: indexed candidates exist, but none of their files can be read.'
         next_action = 'Restore access to the listed paths or configure the pack roots; do not claim no skill exists.'
+    elif partial:
+        status = 'partial_coverage'
+        message = 'Related skills found. No readable candidate covers all search terms or their known aliases.'
+        next_action = 'Review unmatched_terms and blocked_paths. Search missing concepts separately and disclose unresolved gaps.'
     elif blocked:
         status = 'partial_access'
         message = 'Candidates found, but skill access is blocked for some matches.'
@@ -75,7 +80,7 @@ def search(rows, term, deep=False, limit=20):
         message = 'Readable skill candidates found; task coverage has not yet been established.'
         next_action = 'Read candidate instructions and verify task fit; review any source marked review before adoption.'
     return {'schema': 2, 'query': query, 'status': status, 'message': message,
-            'gap': 'unresolved_coverage' if not matches else 'access' if blocked else None,
+            'gap': 'unresolved_coverage' if not matches or partial else 'access' if blocked else None,
             'scope': 'Ranked search of indexed names, descriptions and readable SKILL.md text; optional references.',
             'packs_searched': list(PACKS),
             'indexed_by_pack': {pack: sum(r['pack'] == pack for r in rows) for pack in PACKS},
