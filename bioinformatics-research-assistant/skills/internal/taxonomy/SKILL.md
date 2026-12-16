@@ -127,3 +127,13 @@ Add `--verify-moves approved.tsv observed.tsv` to lineage-audit. Both files requ
 ordered columns study, sample_id, cell, before, after. Use a tab delimiter. BRA rejects
 extra, missing, duplicate or mismatched transitions. A successful comparison proves
 implementation fidelity only. Retain uncertainty and eligibility restrictions.
+
+### Study and donor sensitivity
+Use `lineage-audit counts.json --grouped-diagnostic groups.tsv` for a descriptive sensitivity check.
+Supply one disjoint row per study, donor, label and assay with tab-separated columns
+`study donor_key lineage assay_name checked agreed` in that order. Verify the keys, overlap and
+missing labels against the source before use. Run distinct comparators separately. Check which
+studies could actually report each lineage. Report pooled agreement, the equal-weight mean
+across studies of within-study donor means, and the pooled range after omitting one study at
+a time. Omission uses existing predictions. It is not held-out training. Repeated patients across
+studies and selection can still bias the comparison. This diagnostic never modifies certification.
