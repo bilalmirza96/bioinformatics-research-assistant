@@ -160,3 +160,41 @@ def bound_genomics(entry, *, cell_ids, donor_ids, labels, sources, rna_calls=Non
             "Genomic review needs the original frozen cell, donor and population binding"
         )
     return genomic_review(ids, donors, labels, sources, rna_calls)[1]
+
+
+def profile_concordance(single, bulk):
+    """Compare DNA profiles on one shared set of bins. Never infer cell status."""
+    import numpy as np
+    import pandas as pd
+    from scipy.stats import spearmanr
+
+    for frame in (single, bulk):
+        if not frame.index.is_unique or not frame.columns.is_unique or frame.empty:
+            raise ValueError("Expected unique genomic intervals and donor columns")
+        if any(not isinstance(k, str) or not k.strip() for k in frame.columns):
+            raise ValueError("Missing patient IDs")
+    if set(single.columns) != set(bulk.columns) or len(single.columns) < 2:
+        raise ValueError("Match donors and include unrelated controls")
+    n = len(single.columns)
+    pairs = pd.concat([single, bulk[single.columns]], axis=1, join="inner").dropna()
+    if (
+        len(pairs) < 3
+        or not np.isfinite(pairs.values).all()
+        or (pairs.nunique() < 2).any()
+    ):
+        raise ValueError("Insufficient variable shared DNA profiles")
+    matrix = spearmanr(pairs.values, axis=0).statistic[:n, n:]
+    same = matrix.diagonal().copy()
+    np.fill_diagonal(matrix, -np.inf)
+    best = matrix.max(axis=1)
+    return dict(
+        scope="patient_profile_only",
+        automatic_assignment=False,
+        patients=n,
+        shared_bins=len(pairs),
+        strict_first=int((same > best).sum()),
+        ties=int((same == best).sum()),
+        median_paired_rho=float(np.median(same)),
+        median_best_unrelated_rho=float(np.median(best)),
+        median_paired_margin=float(np.median(same - best)),
+    )
