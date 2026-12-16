@@ -8,7 +8,7 @@ literature scans and scientific workflows dormant. No new approvals apply to ord
 
 From the plugin directory, preview with `python3 tools/release_check.py`. For an authorized local
 run, use `python3 tools/release_check.py --execute --report /path/to/new-report.json`.
-Choose a new output file. The runner checks the module catalog, Python suite, external skill pins,
+Choose a new output file. The runner checks the portable skill index, module catalog, Python suite, external skill pins,
 ten top-five retrieval probes, two gap probes, synthetic clustering and programme weights, and
 the R trajectory adapters. It returns a nonzero exit for skipped tests, unavailable tools, failed
 checks or changed sources. It never starts a paid agent run or changes the research project.
