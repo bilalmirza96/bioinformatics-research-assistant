@@ -13,6 +13,8 @@ scientific constraints and CRA handoffs still apply. Discovery does not authoriz
    otherwise use indexed paths. All indexed K-Dense skills are candidates, not only library API skills.
    Check task fit, inputs and limitations; a related name alone is insufficient. Use complementary skills
    when useful. Existing BRA scientific rules and handoff boundaries still win.
+   For partial_coverage, inspect unmatched_terms. A related assay alone cannot cover an unfamiliar
+   method. Search unresolved concepts individually, including any blocked candidates.
 3. If ranked searches find no fit, use `--deep` and inspect relevant text in configured installed pack
    roots with synonyms. The index contains only a description's first sentence and can miss coverage or
    newly installed skills. Treat unindexed or changed skills as source-review candidates: inspect provenance
