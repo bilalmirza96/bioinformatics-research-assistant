@@ -120,7 +120,7 @@ def main(argv=None):
     fingerprint = source_digest()
     checks = {}
     packages = {}
-    for name in ('pytest', 'numpy', 'scanpy', 'anndata', 'scipy', 'scikit-learn', 'igraph', 'statsmodels', 'zarr'):
+    for name in ('pytest', 'numpy', 'scanpy', 'anndata', 'scipy', 'scikit-learn', 'igraph', 'statsmodels', 'zarr', 'cellhint'):
         try:
             packages[name] = version(name)
         except PackageNotFoundError:
