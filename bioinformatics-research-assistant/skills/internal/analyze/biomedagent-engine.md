@@ -51,7 +51,7 @@ BioMedAgent selects its methods, tools and code patterns **only** from two insta
 - Standing rules still override any skill's defaults: `random_state=42`, QC before normalization, BH-FDR,
   bootstrap CIs on AUROCs, Wilcoxon signed-rank for paired data, the pseudoreplication guard,
   [independent discovery](../../references/discovery.md) before fine-state mapping and reference
-  scoring through `templates/cell-taxonomy/cell_taxonomy.py`. Keep the gotchas at the end of this file.
+  scoring through the post-freeze `bra_discovery.reconcile(..., score_inputs=...)` adapter. Keep the gotchas at the end of this file.
 
 **Hand-offs to CRA** (`<plugin>/skills/references/handoff-to-cra.md`). CRA is used only for work that is not computation:
 publication figures go through CRA `visualize` (House Figure Style, `fig_style.py`); prose goes through
@@ -610,4 +610,4 @@ These entries include failure histories documenting real issues and their fixes.
 
 ## Gotchas
 
-- **No single-gene cell states (L107).** Freeze independent findings before fine-state scoring. For authorized comparisons use the pinned catalog and `templates/cell-taxonomy/cell_taxonomy.py` under S6. Keep single genes descriptive. Compare resident, monocyte-derived and onco-fetal programmes side by side without claiming ancestry. Use legacy TAM labels for crosswalks only.
+- **No single-gene cell states (L107).** Freeze independent findings before fine-state scoring. For authorized comparisons use the pinned catalog and the post-freeze `bra_discovery.reconcile(..., score_inputs=...)` adapter under S6. Keep single genes descriptive. Compare resident, monocyte-derived and onco-fetal programmes side by side without claiming ancestry. Use legacy TAM labels for crosswalks only.
