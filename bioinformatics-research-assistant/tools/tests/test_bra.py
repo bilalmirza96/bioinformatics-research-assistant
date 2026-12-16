@@ -3442,3 +3442,105 @@ def test_partition_review_protects_frozen_order():
         compare_frozen({'freeze': record}, ['b', 'a'], [], [], {}, None)
     with pytest.raises(ValueError, match='Changed discovery'):
         compare_frozen({'freeze': record}, ['a', 'b'], [], [], {}, None)
+
+
+def test_cellhint_search_keeps_pack_gap():
+    from bra import search
+    for query in ('CellHint', 'cell hint', 'cell-type harmonisation'):
+        result = search([], query)
+        assert result['module_fallback'] == 'cellhint'
+        assert result['status'] == 'no_matches'
+    assert search([], 'pseudobulk')['module_fallback'] is None
+
+
+def test_discover_matrix_to_cellhint_freeze(tmp_path):
+    pytest.importorskip('scanpy')
+    import numpy as np
+    from bra_independent import discover_and_freeze
+    from bra_cellhint import from_freeze
+    from bra_discovery import frozen
+    root = _operations_project(tmp_path)
+    x = np.log1p(np.random.default_rng(42).poisson(1, size=(90, 50)).astype('float32'))
+    ids = [f'c{i}' for i in range(90)]
+    labels, _, sha = discover_and_freeze(
+        root, 'matrix', x, [f'g{i}' for i in range(50)], ['study'] * 90, ['a', 'b'] * 45,
+        source_ids=['study/group'], blinded=True, cell_ids=ids, n_features=30, n_pcs=5,
+        neighbors=6, resolution=1., top_genes=5)
+    assert frozen(root, 'matrix')['payload']['findings']['studies'] == ['study']
+    assert from_freeze(root, 'matrix', labels, ids)['payload']['source_freeze'] == sha
+    with pytest.raises(ValueError, match='cell order'):
+        from_freeze(root, 'matrix', labels, ids[::-1])
+    with pytest.raises(ValueError, match='Local labels'):
+        from_freeze(root, 'matrix', ['changed'] * len(ids), ids)
+
+
+def test_cellhint_real_optional_package():
+    pytest.importorskip('cellhint')
+    import numpy as np
+    import pandas as pd
+    from bra_cellhint import harmonize
+    from bra_records import digest
+    ids = [f'cell{i}' for i in range(60)]
+    labels = ['P0', 'P1', 'P2'] * 20
+    payload = dict(labels=labels, cell_order=digest(ids))
+    record = dict(payload=payload, sha256=digest(payload))
+    rng = np.random.default_rng(42)
+    cells = {k: ids for k in ['a', 'b']}
+    coords = {k: pd.DataFrame(np.tile(np.eye(3), (20, 1)) + rng.normal(0, .03, (60, 3)),
+                              index=ids) for k in cells}
+    records = dict.fromkeys(cells, record)
+    result = harmonize(records, cells, coords)
+    assert result['cells'].local_id.tolist() == labels * 2
+    assert len(result['relations']) and result['status'] == 'comparison_only'
+    coords['b'] = coords['b'].iloc[::-1]
+    with pytest.raises(ValueError, match='Coordinate index'):
+        harmonize(records, cells, coords)
+
+
+def test_cellhint_preserves_conflicting_and_unmatched_links():
+    pd = pytest.importorskip('pandas')
+    from bra_cellhint import review_links
+    table = pd.DataFrame({'A': ['P1', 'P2', 'P2'], 'B': ['P2', 'NONE', 'UNRESOLVED']})
+    result = review_links(table, {'A': {'P1': 'TCL'}, 'B': {'P2': 'NKC'}})
+    assert 'conflicting_candidates' in result[0]['flags']
+    assert 'unmatched' in result[1]['flags']
+    assert 'unresolved' in result[2]['flags']
+    assert all(r['assigned_reference'] is None for r in result)
+
+
+def test_transfer_calibration_holds_out_donors():
+    pytest.importorskip('sklearn')
+    import numpy as np
+    from bra_transfer import control
+    matrix = np.tile(np.eye(3), (10, 1))
+    result = control(matrix, ['A', 'B', 'C'] * 10, np.repeat(np.arange(10), 3), np.eye(3), balanced=True)
+    assert result['training_donors'] == 8 and result['calibration_donors'] == 2
+    assert result['candidates'] == ['A', 'B', 'C']
+    assert not result['calibration_informative']
+
+
+def test_transfer_no_malignancy_assignment_or_unpaired_comparison():
+    from bra_transfer import compare_controls, malignancy_audit
+    a = dict(candidates=['OUT', 'TCL', 'BPL'], cell_order='a', gene_hash='xyz')
+    b = dict(a, candidates=['FIB', 'NKC', 'BPL'])
+    r = compare_controls(a, b)
+    assert r['changed'] == 2 and r['assigned_reference'] is None
+    with pytest.raises(ValueError):
+        compare_controls(a, dict(b, cell_order='b'))
+    result = malignancy_audit(['malignant', 'unknown', 'nonmalignant'], a['candidates'])
+    assert result['malignant'] == {'withheld': 1, 'suggested': 0}
+    assert result['unknown']['suggested'] == 1
+
+
+def test_cellhint_is_not_atac_hint(tmp_path, monkeypatch):
+    import bra
+    monkeypatch.delenv('BRA_KDENSE_ROOT', raising=False)
+    md = tmp_path / 'SKILL.md'
+    md.write_text('Run HINT footprinting for each cell population.')
+    row = dict(pack='K-Dense', name='atac', description='footprinting', category='-', path=str(md))
+    for term in ('CellHint', 'cell hint', 'cell-hint'):
+        result = bra.search([row], term)
+        assert result['gap'] == 'unresolved_coverage'
+        assert result['module_fallback'] == 'cellhint'
+        assert not result['matches']
+    assert bra.search([row], 'HINT footprinting')['matches']
