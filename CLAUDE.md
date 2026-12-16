@@ -9,7 +9,7 @@ features. CRA does writing, figures, and registry and clinical-cohort statistics
 ## 2. Status
 v0.6.0 (2026-12-15): research-operations implementation pending validation. Adds workflow recipes/controller,
 biological evidence, optional robustness planning, provenance/impact, validation specifications and maintenance.
-These additions and their tests are unexecuted; no scientific reliability claim is established. Read
+Public software controls cover parts of this workflow. Independent scientific validation remains open. Read
 `skills/references/research-operations.md` inside the plugin and `docs/plans/2026-12-15-complete-architecture.md`.
 v0.5.0 introduced persistent experiment context, ranked skill retrieval, and advisory method eligibility.
 Published requirements and BRA additions are separated; no new execution gate or approval stage.
