@@ -10,7 +10,7 @@ scientific constraints and CRA handoffs still apply. Discovery does not authoriz
    suggester, remembered workflows or the skills advertised in the current host's tool menu.
 2. Resolve candidates through the portable interface and read their actual SKILL.md files and relevant
    referenced instructions before choosing. Respect BRA_BIOSKILLS_ROOT and BRA_KDENSE_ROOT when configured;
-   otherwise use indexed paths. All indexed K-Dense skills are candidates, not only library API skills.
+   otherwise resolve pack-relative entries through the installed skill folders. Never resolve them against a project directory. All indexed K-Dense skills are candidates, not only library API skills.
    Check task fit, inputs and limitations; a related name alone is insufficient. Use complementary skills
    when useful. Existing BRA scientific rules and handoff boundaries still win.
    For partial_coverage, inspect unmatched_terms. A related assay alone cannot cover an unfamiliar
