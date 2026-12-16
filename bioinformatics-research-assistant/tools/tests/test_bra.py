@@ -2918,6 +2918,87 @@ def _independent_documents(tmp_path):
     return root, spec, predictions
 
 
+def test_readiness_contract(tmp_path, monkeypatch, capsys):
+    from bra_evidence import merge
+    from bra_maintenance import record
+    from bra_memory import graph, recall
+    from bra_operations import brief
+    from bra_taxonomy import DEFAULT, EDITION, lookup
+    from bra_taxonomy_review import SPP1
+    from bra_workflow import plan as workflow_plan, status as workflow_status
+    from bra_benchmark import manifest, run_stage, seal
+    from bra_readiness import SYSTEMS, regression_runner
+    from bra_records import digest, save
+    from bra_validation import plan
+    from bra_discovery import freeze
+    root, spec, rows = _independent_documents(tmp_path)
+    monkeypatch.setattr(subprocess, 'run', lambda *a, **kw: pytest.fail('unexpected launch'))
+    assert regression_runner([]) == 0
+    preview = json.loads(capsys.readouterr().out)
+    assert not preview['execution']
+    assert all(callable(globals()[r['test']]) for r in preview['fixtures'])
+    profile = plan(root)['readiness']
+    assert not (root / 'bra/validation').exists()
+    assert {p for t in profile['specification']['challenges'] for p in t['phases']} == set(range(1, 11))
+    draft = profile['manifest_extension']
+    assert digest(json.loads(json.dumps(profile['specification']))) == draft['spec_sha256']
+    spec['systems'] = {k: dict(spec['systems']['candidate'], version=k, config_sha256=digest(k)) for k in SYSTEMS}
+    spec.update(baseline='general', readiness=draft)
+    draft.update(max_interval_width=.2, case_tasks={c['id']: 'tme_conflict' for c in spec['cases']})
+    with pytest.raises(ValueError, match='origins'):
+        manifest(spec)
+    draft['excluded'].update(development=['dev'], atlases=['atlas'], production=['STUDY-HOLDOUT-0'])
+    with pytest.raises(ValueError, match='excluded material'):
+        manifest(spec)
+    draft['excluded']['production'] = ['real-project']
+    with pytest.raises(ValueError, match='challenge'):
+        manifest(dict(spec, readiness=dict(draft, case_tasks={k: 'gap' for k in draft['case_tasks']})))
+    monkeypatch.setenv('BRA_TAXONOMY_CACHE', 'off')
+    workflow_plan(root, 'single_cell_core', True)
+    assert brief(root)['mode'] == 'blind'
+    annotation = workflow_status(root)['incremental']['nodes'][-1]
+    assert 'discovery' in annotation['dependencies']
+    freeze(root, 'local', {'studies': ['local-study'], 'features_used': ['X'],
+                           'items': [{'id': 'P', 'kind': 'population', 'markers': {}}]},
+           source_ids=['unrelated'], blinded=True)
+    from bra_discovery import reconcile
+    comparison = reconcile(root, 'local', catalog=DEFAULT)
+    assert comparison['records'][0]['assigned_reference'] is None
+    merge(root, {'sources': [{'id': 'ref', 'citation': 'synthetic'}],
+                 'claims': [{'id': 'proposal', 'observation': 'unassigned', 'support': ['ref'],
+                             'taxonomy_id': SPP1, 'taxonomy_version': EDITION,
+                             'discovery_run': 'local', 'local_id': 'P'}]})
+    record(root, {'updates': [{'source': 'ref', 'observed_on': '2026-01-01', 'finding': 'fixture',
+                               'classification': 'uncertain', 'affected_methods': ['mapping']}]})
+    assert 'proposal' in recall(root)['reconsider']
+    assert any(e['relation'] == 'observed_in' for e in graph(root, DEFAULT, SPP1)['edges'])
+    hit = lookup(SPP1, DEFAULT, root=root)
+    assert hit['matches'][0]['confidence']['assignment'] == 'unassessed'
+    assert hit['stopping_rule']['action'] == 'qualify_claim'
+    path = root / 'manifest.json'
+    save(path, spec)
+    frozen = run_stage(root, 'dry', 'freeze', path)
+    assert frozen['readiness_coverage']['represented'] == 1
+    assert 'tme_units' in frozen['readiness_coverage']['missing_tme_tasks']
+    log = dict(seconds=1, cost=0, interventions=1, extra_checks=0)
+    predictions = [dict(row, system=s, operator_log=log) for s in SYSTEMS for row in rows
+                   if row['system'] == 'candidate']
+    with pytest.raises(ValueError, match='Operator logs'):
+        seal({'predictions': [dict(predictions[0], operator_log=dict(log, seconds=-1))]}, spec)
+    save(root / 'sealed.json', {'freeze_sha256': frozen['commitments']['freeze'], 'predictions': predictions})
+    run_stage(root, 'dry', 'seal', root / 'sealed.json')
+    run_stage(root, 'dry', 'calibrate', root / 'calibration.json')
+    report = run_stage(root, 'dry', 'evaluate', root / 'holdout.json')['report']['readiness']
+    assert report == run_stage(root, 'dry', 'status')['readiness']
+    assert report['systems']['full']['critical_families'] == 1
+    assert report['operator_metrics']['totals']['full']['seconds'] == 3
+    assert report['metastatic_tme']['status'] == 'critical_review'
+    assert len(report['phases']) == 10
+    assert 'tme_design' in report['metastatic_tme']['missing']
+    assert 'imprecise' in report['full_review_points'][0]['flags']
+    assert not report['execution_authorized'] and not report['automatic_adoption']
+
+
 def test_independent_evaluation_separates_studies_and_operators(tmp_path):
     from bra_benchmark import manifest, seal
     _, spec, predictions = _independent_documents(tmp_path)
