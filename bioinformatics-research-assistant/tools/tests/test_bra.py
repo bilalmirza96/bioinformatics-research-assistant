@@ -3370,3 +3370,75 @@ def test_experimental_trajectory_adapters():
         assert (PLUGIN / 'modules' / key / 'example.R').is_file()
         assert not BS.entry(mod, 'answer', 'check', '')['first_choice']
     assert catalog['slingshot_paga']['kind'] == 'pointer'
+
+
+def test_candidate_competition_abstains_and_keeps_conflicts():
+    from bra_discovery import competing_evidence
+
+    def row(key, genes):
+        return dict(id=key, shared=list(genes), specific_overlap=[], reference_tiers={'Z': 'C'},
+                    status='candidate_only', countermarker_overlap=['Q'])
+
+    one = row('A.1', 'abc')
+    two = row('B.2', 'abdZ')
+    assert competing_evidence([])['leading_candidate'] is None
+    assert competing_evidence([one, two])['reason'] == 'tied_groups'
+    result = competing_evidence([two, one, row('A.2', 'abce')])
+    assert result['leading_candidate'] == 'A'
+    assert result['alternatives'][0]['distinct_support'] == ['c', 'e']
+    assert result['alternatives'][0]['countermarkers_for_review'] == ['Q']
+
+
+def test_partition_diagnostic_excludes_held_donor():
+    pytest.importorskip('sklearn')
+    pytest.importorskip('pandas')
+    from bra_partition_review import evaluate
+
+    items = [dict(id=k, kind='population', markers={}) for k in ['P1', 'P2']]
+    r = evaluate(['P1', 'P1', 'P2'], ['a', 'b', 'b'], ['A', 'A', 'B'],
+                 {'items': items}, {'lineages': {}}, None)
+    majority = r['scores']['majority_diagnostic']
+    assert majority['groups']['B']['coverage'] == 0
+    assert majority['groups']['A']['recall'] == 1
+    assert r['scores']['competition']['coverage'] == 0
+
+
+def test_refinement_preserves_small_parents_and_programmes():
+    pytest.importorskip('scanpy')
+    import numpy as np
+    from bra_independent import refine_populations
+
+    programme = {'id': 'F1', 'kind': 'programme', 'markers': {}}
+    findings = dict(items=[programme], method=dict(neighbors=3, n_pcs=2, top_genes=1))
+    labels, result = refine_populations(np.eye(2), ['g', 'h'], ['s', 's'], ['d', 'd'],
+                                        ['P1', 'P2'], findings)
+    assert labels == ['P1', 'P2']
+    assert result['refinement']['P1']['reason'] == 'small_parent'
+    assert result['items'][-1] == programme
+    assert 'refinement' not in findings
+
+
+def test_stable_child_survives_unstable_siblings():
+    pytest.importorskip('sklearn')
+    from bra_independent import child_stability
+    assert child_stability([list('aabbcc'), list('xxzyzy'), list('zzxxyy')]) == {
+        'a': 1., 'b': 1/3, 'c': 1/3}
+
+
+def test_transfer_control_groups_donors():
+    pytest.importorskip('sklearn')
+    import numpy as np
+    from bra_partition_review import transfer_control
+    result = transfer_control(np.tile(np.eye(2), (5, 1)), np.repeat(np.arange(5), 2),
+                              ['A', 'B'] * 5)
+    assert result['accuracy'] == 1
+
+
+def test_partition_review_protects_frozen_order():
+    from bra_partition_review import compare_frozen
+    from bra_records import digest
+    record = {'payload': {'cell_order': digest(['a', 'b'])}, 'sha256': 'altered'}
+    with pytest.raises(ValueError, match='Cell order'):
+        compare_frozen({'freeze': record}, ['b', 'a'], [], [], {}, None)
+    with pytest.raises(ValueError, match='Changed discovery'):
+        compare_frozen({'freeze': record}, ['a', 'b'], [], [], {}, None)
