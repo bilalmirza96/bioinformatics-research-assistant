@@ -7,7 +7,7 @@ Independent benchmarking is pending. Intended applications include single-cell, 
 epigenomics, variants and proteomics, and survival or response models on omics-derived patient features. CRA
 stays the home of registry and clinical-cohort statistics and of all writing and figures.
 
-## 0.7.0-rc.4 · Research preview
+## 0.7.0-rc.5 · Research preview
 
 Start with [installation and verification](docs/reviews/release-candidate.md).
 The core CLI uses Python 3.10+ and works without scientific packages. Install external
@@ -19,6 +19,8 @@ Human review remains necessary, especially for rare lineages, tumor status and s
 It runs during authorized annotation after independent discovery. No personal scorer path is needed.
 [Phase 16](docs/reviews/phase16.md) adds paired genomic evidence review and separate lineage
 scores for four context-sensitive activities. Cancer status remains subject to review.
+[Phase 17](docs/reviews/phase17.md) adds a donor-level DNA check, an advisory dendritic
+comparison and a tissue-by-tissue atlas coverage report.
 The optional CRA registry backend remains separate.
 
 The [malignancy benchmarks](docs/reviews/phase14.md) found major transfer errors. Keep cancer status unresolved without independent supporting evidence.
