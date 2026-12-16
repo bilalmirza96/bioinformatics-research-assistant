@@ -3903,3 +3903,21 @@ def test_exact_lineage_moves(tmp_path):
         b.write_text(header + bad)
         with pytest.raises(ValueError):
             verify_moves(a, b)
+
+
+def test_grouped_lineage_diagnostic(tmp_path):
+    from bra_lineage_audit import grouped_diagnostic
+    file = tmp_path / 'groups.tsv'
+    header = 'study\tdonor_key\tlineage\tassay_name\tchecked\tagreed\n'
+    one = 'a\td\tL\tRNA\t99\t99\n'
+    two = 'b\td\tL\tRNA\t1\t0\n'
+    file.write_text(header + one + two)
+    r = grouped_diagnostic(file)['lineages']['L']
+    assert r['pooled'] == .99 and r['equal_study_then_donor'] == .5
+    assert r['pooled_omitting_study'] == {'a': 0., 'b': 1.}
+    file.write_text(header + one + one.replace('RNA', 'other'))
+    assert grouped_diagnostic(file)['lineages']['L']['study_donor_keys'] == 1
+    for bad in ('', one + one, one.replace('99', '-1'), two.replace('1', '0'), one.replace('d', '')):
+        file.write_text(header + bad)
+        with pytest.raises(ValueError):
+            grouped_diagnostic(file)
