@@ -48,12 +48,16 @@ ME = "verify_evidence.py"
 
 def fetch(url: str, accept: str = "*/*") -> tuple:
     """GET with retry and backoff. Return (status, body bytes); status 0 means no answer after all retries."""
+    parsed = urllib.parse.urlsplit(url)
+    if parsed.scheme != 'https' or not parsed.hostname or parsed.username is not None:
+        return 0, b""
     status, body = 0, b""
     for attempt in range(RETRIES):
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": accept})
         try:
             with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
-                return resp.status, resp.read()
+                data = resp.read(4_000_001)
+                return (resp.status, data) if len(data) <= 4_000_000 else (0, b"")
         except urllib.error.HTTPError as exc:
             status, body = exc.code, b""
             if exc.code != 429 and exc.code < 500:
