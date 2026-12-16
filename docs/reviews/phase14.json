@@ -1,0 +1,499 @@
+{
+  "aml": {
+    "source": "7314d4455fc43663691102f66ac9c57b6437dad87d3c474e16a9e0ab67224b4d",
+    "by_donor": [
+      {
+        "donor": "AML210A",
+        "comparator": "malignant",
+        "cells": 42,
+        "malignant": 33,
+        "normal": 9,
+        "withheld": 0
+      },
+      {
+        "donor": "AML329",
+        "comparator": "malignant",
+        "cells": 82,
+        "malignant": 74,
+        "normal": 8,
+        "withheld": 0
+      },
+      {
+        "donor": "AML419A",
+        "comparator": "malignant",
+        "cells": 105,
+        "malignant": 102,
+        "normal": 3,
+        "withheld": 0
+      },
+      {
+        "donor": "AML556",
+        "comparator": "malignant",
+        "cells": 320,
+        "malignant": 300,
+        "normal": 20,
+        "withheld": 0
+      },
+      {
+        "donor": "AML997",
+        "comparator": "malignant",
+        "cells": 6,
+        "malignant": 2,
+        "normal": 4,
+        "withheld": 0
+      },
+      {
+        "donor": "BM1",
+        "comparator": "normal",
+        "cells": 108,
+        "malignant": 6,
+        "normal": 102,
+        "withheld": 0
+      },
+      {
+        "donor": "BM2",
+        "comparator": "normal",
+        "cells": 188,
+        "malignant": 34,
+        "normal": 154,
+        "withheld": 0
+      },
+      {
+        "donor": "BM3",
+        "comparator": "normal",
+        "cells": 643,
+        "malignant": 101,
+        "normal": 542,
+        "withheld": 0
+      },
+      {
+        "donor": "BM4",
+        "comparator": "normal",
+        "cells": 3738,
+        "malignant": 926,
+        "normal": 2812,
+        "withheld": 0
+      },
+      {
+        "donor": "BM5",
+        "comparator": "normal",
+        "cells": 3021,
+        "malignant": 546,
+        "normal": 2475,
+        "withheld": 0
+      },
+      {
+        "donor": "AML210A",
+        "comparator": "unknown",
+        "cells": 706,
+        "malignant": 346,
+        "normal": 360,
+        "withheld": 0
+      },
+      {
+        "donor": "AML329",
+        "comparator": "unknown",
+        "cells": 443,
+        "malignant": 181,
+        "normal": 262,
+        "withheld": 0
+      },
+      {
+        "donor": "AML419A",
+        "comparator": "unknown",
+        "cells": 1084,
+        "malignant": 878,
+        "normal": 206,
+        "withheld": 0
+      },
+      {
+        "donor": "AML556",
+        "comparator": "unknown",
+        "cells": 2008,
+        "malignant": 1415,
+        "normal": 593,
+        "withheld": 0
+      },
+      {
+        "donor": "AML997",
+        "comparator": "unknown",
+        "cells": 77,
+        "malignant": 11,
+        "normal": 66,
+        "withheld": 0
+      }
+    ],
+    "rates": {
+      "malignant": {
+        "cells": 555,
+        "donors": 5,
+        "withheld": 0,
+        "cell_recovery": 0.9207207207207208,
+        "donor_recovery": 0.7860830429732869
+      },
+      "normal": {
+        "cells": 7698,
+        "donors": 5,
+        "withheld": 0,
+        "cell_recovery": 0.7904650558586646,
+        "donor_recovery": 0.8356112525208357
+      },
+      "unknown": {
+        "cells": 4318,
+        "donors": 5,
+        "withheld": 0
+      }
+    },
+    "automatic_adoption": false,
+    "sample_counts": {
+      "AML210A-D0": {
+        "n": 748,
+        "called_malignant": 379
+      },
+      "AML329-D0": {
+        "n": 525,
+        "called_malignant": 255
+      },
+      "AML419A-D0": {
+        "n": 1189,
+        "called_malignant": 980
+      },
+      "AML556-D0": {
+        "n": 2328,
+        "called_malignant": 1715
+      },
+      "AML997-D0": {
+        "n": 83,
+        "called_malignant": 13
+      },
+      "BM1": {
+        "n": 108,
+        "called_malignant": 6
+      },
+      "BM2": {
+        "n": 188,
+        "called_malignant": 34
+      },
+      "BM3": {
+        "n": 643,
+        "called_malignant": 101
+      },
+      "BM4": {
+        "n": 3738,
+        "called_malignant": 926
+      },
+      "BM5-34p": {
+        "n": 1431,
+        "called_malignant": 408
+      },
+      "BM5-34p38n": {
+        "n": 1590,
+        "called_malignant": 138
+      }
+    },
+    "refined_comparison": {
+      "source": "7314d4455fc43663691102f66ac9c57b6437dad87d3c474e16a9e0ab67224b4d",
+      "by_donor": [
+        {
+          "donor": "AML210A",
+          "comparator": "malignant",
+          "cells": 464,
+          "malignant": 343,
+          "normal": 121,
+          "withheld": 0
+        },
+        {
+          "donor": "AML329",
+          "comparator": "malignant",
+          "cells": 253,
+          "malignant": 215,
+          "normal": 38,
+          "withheld": 0
+        },
+        {
+          "donor": "AML419A",
+          "comparator": "malignant",
+          "cells": 1068,
+          "malignant": 938,
+          "normal": 130,
+          "withheld": 0
+        },
+        {
+          "donor": "AML556",
+          "comparator": "malignant",
+          "cells": 2062,
+          "malignant": 1697,
+          "normal": 365,
+          "withheld": 0
+        },
+        {
+          "donor": "AML210A",
+          "comparator": "normal",
+          "cells": 284,
+          "malignant": 36,
+          "normal": 248,
+          "withheld": 0
+        },
+        {
+          "donor": "AML329",
+          "comparator": "normal",
+          "cells": 272,
+          "malignant": 40,
+          "normal": 232,
+          "withheld": 0
+        },
+        {
+          "donor": "AML419A",
+          "comparator": "normal",
+          "cells": 121,
+          "malignant": 42,
+          "normal": 79,
+          "withheld": 0
+        },
+        {
+          "donor": "AML556",
+          "comparator": "normal",
+          "cells": 266,
+          "malignant": 18,
+          "normal": 248,
+          "withheld": 0
+        },
+        {
+          "donor": "AML997",
+          "comparator": "normal",
+          "cells": 11,
+          "malignant": 0,
+          "normal": 11,
+          "withheld": 0
+        },
+        {
+          "donor": "BM1",
+          "comparator": "normal",
+          "cells": 108,
+          "malignant": 6,
+          "normal": 102,
+          "withheld": 0
+        },
+        {
+          "donor": "BM2",
+          "comparator": "normal",
+          "cells": 188,
+          "malignant": 34,
+          "normal": 154,
+          "withheld": 0
+        },
+        {
+          "donor": "BM3",
+          "comparator": "normal",
+          "cells": 643,
+          "malignant": 101,
+          "normal": 542,
+          "withheld": 0
+        },
+        {
+          "donor": "BM4",
+          "comparator": "normal",
+          "cells": 3738,
+          "malignant": 926,
+          "normal": 2812,
+          "withheld": 0
+        },
+        {
+          "donor": "BM5",
+          "comparator": "normal",
+          "cells": 2238,
+          "malignant": 476,
+          "normal": 1762,
+          "withheld": 0
+        },
+        {
+          "donor": "AML997",
+          "comparator": "unknown",
+          "cells": 72,
+          "malignant": 13,
+          "normal": 59,
+          "withheld": 0
+        },
+        {
+          "donor": "BM5",
+          "comparator": "unknown",
+          "cells": 783,
+          "malignant": 70,
+          "normal": 713,
+          "withheld": 0
+        }
+      ],
+      "rates": {
+        "malignant": {
+          "cells": 3847,
+          "donors": 4,
+          "withheld": 0,
+          "cell_recovery": 0.8299974005718742,
+          "donor_recovery": 0.8225727634783068
+        },
+        "normal": {
+          "cells": 7869,
+          "donors": 10,
+          "withheld": 0,
+          "cell_recovery": 0.7866310840005083,
+          "donor_recovery": 0.8457505219055624
+        },
+        "unknown": {
+          "cells": 855,
+          "donors": 2,
+          "withheld": 0
+        }
+      },
+      "automatic_adoption": false
+    }
+  },
+  "glioma": {
+    "source": "dfb0a8ac8cbb2ef2378800c1585eb578d30ec8987dcb92b57c685e57f9e69fdd",
+    "by_donor": [
+      {
+        "donor": "GSE185269",
+        "comparator": "malignant",
+        "cells": 393,
+        "malignant": 2,
+        "normal": 391,
+        "withheld": 0
+      },
+      {
+        "donor": "GSE185269",
+        "comparator": "normal",
+        "cells": 450,
+        "malignant": 0,
+        "normal": 450,
+        "withheld": 0
+      },
+      {
+        "donor": "GSE185269",
+        "comparator": "unknown",
+        "cells": 367,
+        "malignant": 0,
+        "normal": 367,
+        "withheld": 0
+      }
+    ],
+    "rates": {
+      "malignant": {
+        "cells": 393,
+        "donors": 1,
+        "withheld": 0,
+        "cell_recovery": 0.005089058524173028,
+        "donor_recovery": 0.005089058524173028
+      },
+      "normal": {
+        "cells": 450,
+        "donors": 1,
+        "withheld": 0,
+        "cell_recovery": 1.0,
+        "donor_recovery": 1.0
+      },
+      "unknown": {
+        "cells": 367,
+        "donors": 1,
+        "withheld": 0
+      }
+    },
+    "automatic_adoption": false,
+    "logistic": false,
+    "training_fit": {
+      "malignant": {
+        "malignant": 1090,
+        "normal": 1
+      },
+      "normal": {
+        "malignant": 19,
+        "normal": 2479
+      }
+    },
+    "scaling": "none",
+    "training_counts": {
+      "normal": 2498,
+      "malignant": 1091
+    },
+    "excluded_training": 0,
+    "training_donors": 4,
+    "features": 18237,
+    "rna_cells": 1210,
+    "paired_cells": 843,
+    "by_clone": {
+      "GBM clone 1": {
+        "malignant": 0,
+        "normal": 15
+      },
+      "GBM clone 2": {
+        "malignant": 0,
+        "normal": 17
+      },
+      "GBM clone 3": {
+        "malignant": 2,
+        "normal": 359
+      },
+      "Normal cell": {
+        "malignant": 0,
+        "normal": 450
+      }
+    },
+    "discovery": {
+      "GBM clone 1": {
+        "P0": 7,
+        "P1": 7,
+        "P10": 0,
+        "P11": 0,
+        "P2": 1,
+        "P3": 0,
+        "P4": 0,
+        "P5": 0,
+        "P6": 0,
+        "P7": 0,
+        "P8": 0,
+        "P9": 0
+      },
+      "GBM clone 2": {
+        "P0": 5,
+        "P1": 10,
+        "P10": 0,
+        "P11": 0,
+        "P2": 0,
+        "P3": 0,
+        "P4": 1,
+        "P5": 0,
+        "P6": 0,
+        "P7": 0,
+        "P8": 1,
+        "P9": 0
+      },
+      "GBM clone 3": {
+        "P0": 116,
+        "P1": 94,
+        "P10": 27,
+        "P11": 0,
+        "P2": 0,
+        "P3": 1,
+        "P4": 97,
+        "P5": 0,
+        "P6": 0,
+        "P7": 0,
+        "P8": 26,
+        "P9": 0
+      },
+      "Normal cell": {
+        "P0": 2,
+        "P1": 3,
+        "P10": 0,
+        "P11": 45,
+        "P2": 93,
+        "P3": 56,
+        "P4": 0,
+        "P5": 66,
+        "P6": 70,
+        "P7": 59,
+        "P8": 0,
+        "P9": 56
+      }
+    },
+    "clone_ari": 0.17422751325456415
+  }
+}
