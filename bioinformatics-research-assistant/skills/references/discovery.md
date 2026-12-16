@@ -164,3 +164,46 @@ The pair_control comparison uses separate binary fits on the same source trainin
 It cannot reuse baseline confidence. It has no automatic assignment authority.
 doctor.reference_scorer reports Scanpy availability in the active interpreter without importing it.
 BRA_TAXONOMY_SCORER is a legacy diagnostic only. No external scorer is loaded or required.
+
+## Paired genomic evidence
+
+For a cancer identity question use existing registered paired data after discovery. Do not open clone
+assignments in the discovery node. Use study-qualified donor and cell IDs during discovery and review.
+With the same authorized annotation call, add the following input when curated same-cell evidence exists.
+
+```python
+comparison = bra_discovery.reconcile(
+    root, run_id, review="paired", catalog=pinned_path,
+    genomic_inputs=dict(cell_ids=cell_ids, donor_ids=donor_ids, labels=labels,
+                        sources=paired_sources, rna_calls=independent_rna_calls))
+```
+
+The optional score_inputs argument can be used alongside genomic_inputs. Omit rna_calls when
+there is no independently frozen RNA prediction. Use malignant, normal or withheld only. Do not use
+the genomic observations being evaluated to create the RNA candidates. Keep both calls and
+genomic inputs as pinned review dependencies. An older freeze lacking donor_order still supports
+its previous uses. Never backfill missing bindings from reference results.
+
+For each source provide assay (paired_scDNA or paired_targeted_genotype), origin (accession and
+comparator definition), rows and the previously recorded bra_records.digest(rows) in sha256.
+Each row contains cell, donor, boolean qc_pass and evidence. Only literal true passes. Use tumor_clone
+for a specifically supported tumor clone, host_control for a positively supported host comparator,
+precursor or multihit_clone for those narrower observations and unresolved otherwise. Missing calls,
+low coverage and wild type at a single locus cannot establish host identity. Dose, clonality,
+germline status and assay limitations require context. RNA-inferred CNV, transfer scores and bulk
+genomics can inform review separately. They do not meet this same-cell contract.
+
+The adapter checks declared row hashes and alignment. The study's assay definitions and QC require
+review. It does not call variants, verify patient identity or independently authenticate sources.
+Read comparison['genomics']['populations'] for counts. Multiple distinct observations for a cell
+are flagged as conflict for review. rna_discordance overlaps the clone or host count. Never add
+it to population size. Use bra_malignancy.genomic_review for the aligned local evidence table
+inside the same registered review. Never assign the entire population from a subset of cells.
+
+## Lineage and activity
+
+For MYL.MDM.ifn1_antiviral, DEN.CD2.ifn_activated, FIB.ACT.ifn_response and END.CAP.lipid_transport,
+the original scores measure activity. Review the linked identity:: columns from the pinned
+catalog independently. These scores share an assay and can share genes. Never multiply them,
+interpret them as probabilities or infer ancestry. Check missing identity panels, nearest
+alternatives and countermarkers. Preserve the neutral population when the evidence disagrees.
