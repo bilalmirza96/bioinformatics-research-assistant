@@ -45,7 +45,9 @@ local state and transient programmes in separate fields. A request to discuss a 
    reads the [BRA scoring dictionary](references/functional_taxonomy.json). Report the returned version. This catalog covers
    non-malignant TME states. Keep cancer status separate from lineage. A reference gap, OUT,
    nearest RNA label or absent mutation read cannot establish tumor or host identity. Reuse independent
-   evidence when available and report unresolved status otherwise. The public AML and glioma replays
+   evidence when available and report unresolved status otherwise. For approved paired data,
+   [bind same-cell evidence](../../references/discovery.md#paired-genomic-evidence) during post-freeze
+   review. Report discordance with RNA and retain precursor clones separately. The public AML and glioma replays
    are benchmark controls only. Never adopt their predictions automatically.
    Preserve out-of-scope labels and report gaps. Never import the scorer for lookup.
 3. Read the matched fields. Only record_found identifies one catalog ID. A single alias remains a candidate.
@@ -67,7 +69,9 @@ local state and transient programmes in separate fields. A request to discuss a 
    In authorized human RNA annotation, automatically pass the bound discovery inputs and exact
    catalog to [post-freeze S6](../../references/discovery.md). Use the Scanpy environment used for
    discovery. Keep state, overlay and countermarker scores separate. Report missing coverage or
-   dependencies without blocking descriptive review. Never promote the highest score to a label.
+   dependencies without blocking descriptive review. For the three IFN panels and endothelial lipid
+   panel carrying identity_panel, inspect the separate identity score first. Shared activity alone
+   cannot support a lineage. Never promote the highest score to a label.
    The TAM table serves
    as a crosswalk. The three-gene minimum and E grades are local policy. Passing them cannot establish
    identity. Keep M1/M2 only as source wording. Expression alone cannot prove origin, location or function.
