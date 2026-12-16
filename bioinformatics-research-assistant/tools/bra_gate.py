@@ -1464,7 +1464,7 @@ AUC_CI = re.compile(r"bootstrap|ci\.auc|BCa|n_boot|resample", re.I)
 UNPAIRED = re.compile(r"\b(ttest_ind|mannwhitneyu|ranksums)\b|wilcox\.test\s*\((?![^)]*paired\s*=\s*TRUE)")
 M1M2 = re.compile(r"['\"](M1|M2)(?:[-_ ]?(?:like|macrophage|TAM))?['\"]")
 MYELOID = re.compile(r"\b(macrophage|TAM|myeloid|monocyte)", re.I)
-TAX = re.compile(r"cell_taxonomy|tam_taxonomy|score_states|score_ontogeny")
+TAX = re.compile(r"cell_taxonomy|tam_taxonomy|score_states|score_ontogeny|bra_s6|bra_discovery\.reconcile|score_genes\s*\(")
 GENIE = re.compile(r"data_mutations", re.I)
 PANEL = re.compile(r"data_gene_panel|SEQ_ASSAY_ID|gene_panel", re.I)
 SCVI_SETUP = re.compile(r"\b(SCVI|SCANVI|MRVI|TOTALVI)\.setup_anndata\s*\(([^)]*)\)", re.S)
@@ -1573,7 +1573,7 @@ def lint_file(path: Path, design: dict | None) -> Findings:
     if design and design.get("paired") and UNPAIRED.search(code):
         hit("S5", "design is paired but the script uses an unpaired test (use ttest_rel / wilcoxon / paired=TRUE)")
 
-    # S6 myeloid states
+    # S6 discovery and reference comparison across lineages
     if M1M2.search(code):
         hit("S6", "Avoid binary M1/M2 assignments. Preserve the observed programme (L059).")
     discovery = re.search(r"\bbra_independent\b|\bbra_discovery\.freeze\s*\(", code)
