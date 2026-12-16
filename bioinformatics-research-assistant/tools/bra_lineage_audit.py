@@ -4,6 +4,8 @@ Software-only accounting check. Never changes assignments, selects a taxonomy, o
 infers biological truth. See skills/internal/taxonomy/SKILL.md for the JSON contract.
 """
 import argparse
+import csv
+import hashlib
 import json
 from fractions import Fraction
 from pathlib import Path
@@ -86,14 +88,43 @@ def audit(data):
                 numerical_gate=passed, scope='Finite census only. Verify keys, independence and adjudication externally. No automatic scientific approval.')
 
 
+def verify_moves(approved, observed):
+    """Compare exact key and transition sets independently of row order."""
+    def load(path):
+        rows = {}
+        fields = ['study', 'sample_id', 'cell', 'before', 'after']
+        with path.open(encoding='utf-8', newline='') as handle:
+            reader = csv.DictReader(handle, delimiter='\t')
+            if reader.fieldnames != fields:
+                raise ValueError(f'expected columns {fields}')
+            for row in reader:
+                if None in row or any(not v or v != v.strip() for v in row.values()):
+                    raise ValueError('invalid move row')
+                key = tuple(row[k] for k in fields[:3])
+                if key in rows or row['before'] == row['after']:
+                    raise ValueError('duplicate key or unchanged assignment')
+                rows[key] = (row['before'], row['after'])
+        return rows
+    expected = load(approved)
+    actual = load(observed)
+    if not expected or expected != actual:
+        raise ValueError('approval is empty or moves differ from approval')
+    payload = json.dumps(sorted(expected.items()), separators=(',', ':')).encode()
+    return dict(verified_moves=len(actual), transition_sha256=hashlib.sha256(payload).hexdigest())
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('counts', type=Path)
     parser.add_argument('--require-target', action='store_true', help='exit 1 unless all numerical gates pass')
+    parser.add_argument('--verify-moves', nargs=2, type=Path, metavar=('APPROVED', 'OBSERVED'),
+                        help='check two exact transition TSVs, independently of the purity result')
     args = parser.parse_args()
     try:
         result = audit(json.loads(args.counts.read_text(encoding='utf-8')))
-    except (ValueError, OSError, ZeroDivisionError) as exc:
+        if args.verify_moves:
+            result['moves'] = verify_moves(*args.verify_moves)
+    except (ValueError, OSError, ZeroDivisionError, csv.Error) as exc:
         parser.error(str(exc))
     print(json.dumps(result, allow_nan=False))
     return int(args.require_target and not result['numerical_gate'])
