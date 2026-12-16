@@ -3628,3 +3628,64 @@ def test_doctor_reports_optional_scoring_gap_without_import(tmp_path, monkeypatc
     found = json.loads(capsys.readouterr().out)['reference_scorer']
     assert found['status'] == 'present_unverified'
     assert found['sha256'] == hashlib.sha256(scorer.read_bytes()).hexdigest()
+
+
+def test_malignancy_benchmark_denominators():
+    from bra_records import digest
+    from bra_malignancy import evaluate_binary
+    ids = list('abcd')
+    payload = dict(training_donors=['train'], cell_order=digest(ids),
+                   candidates=['malignant', 'malignant', 'withheld', 'normal'])
+    record = dict(payload=payload, sha256=digest(payload))
+    report = evaluate_binary(record, ids, ['A', 'A', 'B', 'C'], ['malignant']*3 + ['unknown'])
+    assert report['automatic_adoption'] is False
+    rates = report['rates']
+    assert rates['malignant']['donor_recovery'] == .5
+    assert rates['malignant']['cell_recovery'] == 2/3 and rates['malignant']['withheld'] == 1
+    assert rates['normal']['cell_recovery'] is None and rates['unknown']['cells'] == 1
+
+
+@pytest.mark.parametrize('problem', ['overlap', 'order', 'tamper', 'duplicate', 'length', 'OUT', 'empty', 'reference'])
+def test_malignancy_benchmark_bad_evidence(problem):
+    from bra_records import digest
+    from bra_malignancy import evaluate_binary
+    ids = ['a', 'a' if problem == 'duplicate' else 'b']
+    payload = dict(training_donors=['train'], cell_order=digest(ids),
+                   candidates=['OUT' if problem == 'OUT' else 'normal', 'withheld'])
+    record = dict(payload=payload, sha256=digest(payload))
+    if problem == 'order':
+        ids.reverse()
+    if problem == 'tamper':
+        payload['candidates'][1] = 'normal'
+    refs = ['bad' if problem == 'reference' else 'normal', 'unknown']
+    donors = {'overlap': ['train', 'X'], 'empty': ['', 'X'], 'length': ['X']}.get(problem, ['X', 'Y'])
+    with pytest.raises(ValueError):
+        evaluate_binary(record, ids, donors, refs)
+
+
+def test_reference_card_has_no_example_or_first_choice(tmp_path):
+    card = _full(reference_only=True)
+    assert BC.status_of(card) == 'reference'
+    assert not _module_errors(tmp_path/'ok', card, example=False)
+    assert _module_errors(tmp_path/'extra', card, example=True)
+    assert _module_errors(tmp_path/'pointer', dict(_pointer(), reference_only=True))
+    entry = BS.entry(card, 'answer', 'test', '')
+    assert not entry['first_choice'] and card['code_source']['url'] in entry['source']
+
+
+def test_filtered_preview_integrity(tmp_path):
+    from release_check import preview_integrity
+    assert not preview_integrity(tmp_path)['filtered_archive']
+    card = tmp_path / 'README.md'
+    card.write_text('test')
+    manifest = dict(commit='example', release_authorized=False, sha256={'README.md': sha(card)},
+                    examples={'sample': {'bundled': False}})
+    (tmp_path/'PREVIEW.json').write_text(json.dumps(manifest))
+    assert preview_integrity(tmp_path)['ok']
+    card.write_text('changed')
+    assert not preview_integrity(tmp_path)['ok']
+    card.write_text('test')
+    folder = tmp_path / PLUGIN.name / 'modules' / 'sample'
+    folder.mkdir(parents=True)
+    (folder/'example.R').write_text('unexpected')
+    assert not preview_integrity(tmp_path)['ok']
