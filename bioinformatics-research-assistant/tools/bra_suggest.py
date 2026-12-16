@@ -91,7 +91,7 @@ def status_of(m: dict) -> str:
     cs = m.get("code_source") or {}
     if m.get("evidence_level") == "unverified" and not cs.get("url") and not cs.get("licence"):
         return "stub"
-    return "full"
+    return "reference" if m.get("reference_only") else "full"
 
 
 def entry(m: dict, role: str, why: str, dtype: str) -> dict:
@@ -111,6 +111,9 @@ def entry(m: dict, role: str, why: str, dtype: str) -> dict:
     if m.get("experimental"):
         e.update(experimental=True, first_choice=False, comparison=m["comparison"],
                  reason="Experimental method. Benchmark separately and preserve reference outputs.")
+    if st == "reference":
+        e.update(first_choice=False, source="Upstream only " + m["code_source"]["url"],
+                 reason="Example omitted from preview. Review upstream terms and implementation.")
     e["benchmark"] = m.get("benchmark") or {}
     need = sorted({NEEDS_DATA[q][0] for q in m.get("question_types") or [] if q in NEEDS_DATA
                    and not any(k in dtype.lower() for k in NEEDS_DATA[q][1])})
@@ -159,6 +162,8 @@ def suggest(question: dict, modules: list[dict], dtype: str = "", project_questi
                        "report a pack gap if nothing fits")
     elif all(a.get("needs") for a in answers):
         out["note"] = "No answer fits the recorded modality. Check the required inputs before selection."
+    elif any(a["status"] == "reference" for a in answers) and not any(a["first_choice"] for a in answers):
+        out["note"] = "No first choice. Some examples are upstream only. Review source and terms."
     elif not any(a["first_choice"] for a in answers):
         out["note"] = ("no answering module has verified evidence yet; run tools/verify_evidence.py and check the "
                        "source before any of these is chosen")
