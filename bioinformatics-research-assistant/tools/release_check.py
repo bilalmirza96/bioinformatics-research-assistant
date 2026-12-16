@@ -85,6 +85,29 @@ def source_digest():
     return sha.hexdigest()
 
 
+def preview_integrity(root):
+    """Recheck extracted bytes. The external ZIP checksum anchors the manifest."""
+    path = root / 'PREVIEW.json'
+    if not path.exists():
+        return dict(ok=True, filtered_archive=False)
+    manifest = json.loads(path.read_text(encoding='utf8'))
+    files = manifest['sha256']
+    if not files or manifest.get('release_authorized') is not False:
+        return dict(ok=False, filtered_archive=True)
+    for name, expected in files.items():
+        target = root / name
+        if (not target.resolve().is_relative_to(root.resolve()) or target.is_symlink()
+                or not target.is_file() or hashlib.sha256(target.read_bytes()).hexdigest() != expected):
+            return dict(ok=False, filtered_archive=True)
+    modules = root / PLUGIN.name / 'modules'
+    bundled = {key for key, value in manifest['examples'].items() if value['bundled']}
+    present = {p.parent.name for p in modules.glob('*/example.*')}
+    examples = [p for p in modules.glob('*/example.*') if p.is_file()]
+    ok = present == bundled and all(p.relative_to(root).as_posix() in files for p in examples)
+    return dict(ok=ok, filtered_archive=True, commit=manifest['commit'], verified_files=len(files),
+                bundled_examples=len(bundled), upstream_only=len(manifest['examples'])-len(bundled))
+
+
 def tests():
     with tempfile.TemporaryDirectory() as folder:
         xml = Path(folder) / 'tests.xml'
@@ -105,7 +128,7 @@ def main(argv=None):
     parser.add_argument('--execute', action='store_true')
     parser.add_argument('--report', type=Path, help='New JSON file outside production projects')
     args = parser.parse_args(argv)
-    steps = {'portable_index': lambda: run_child([sys.executable, 'tools/build_skill_index.py', '--check']),
+    steps = {'preview_integrity': lambda: preview_integrity(PLUGIN.parent), 'portable_index': lambda: run_child([sys.executable, 'tools/build_skill_index.py', '--check']),
              'catalog': lambda: run_child([sys.executable, 'tools/build_catalog.py', '--check']),
              'python_tests': tests, 'skill_routing': routing, 'synthetic_discovery': discovery,
              'trajectory': lambda: run_child(['Rscript', '--vanilla', 'tools/tests/trajectory_smoke.R'])}
