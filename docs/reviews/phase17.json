@@ -1,0 +1,1595 @@
+{
+  "solid": {
+    "dna": {
+      "High Grade Serous Ovarian Cancer": {
+        "scope": "patient_profile_only",
+        "automatic_assignment": false,
+        "patients": 14,
+        "shared_bins": 4670,
+        "strict_first": 14,
+        "ties": 0,
+        "median_paired_rho": 0.7707303262966877,
+        "median_best_unrelated_rho": 0.38691610704155394,
+        "median_paired_margin": 0.43064692887253264
+      },
+      "Triple Negative Breast Cancer": {
+        "scope": "patient_profile_only",
+        "automatic_assignment": false,
+        "patients": 11,
+        "shared_bins": 4562,
+        "strict_first": 11,
+        "ties": 0,
+        "median_paired_rho": 0.8369668611224382,
+        "median_best_unrelated_rho": 0.40196812233793117,
+        "median_paired_margin": 0.3995199558303051
+      }
+    },
+    "tcga": {
+      "ACC": {
+        "primary": 92,
+        "paired": 0
+      },
+      "BLCA": {
+        "primary": 412,
+        "paired": 100,
+        "rho": 0.6794407561625396,
+        "mae": 0.255322
+      },
+      "BRCA": {
+        "primary": 1101,
+        "paired": 837,
+        "rho": 0.6749246875229122,
+        "mae": 0.17849115890083636
+      },
+      "CESC": {
+        "primary": 308,
+        "paired": 0
+      },
+      "COAD": {
+        "primary": 462,
+        "paired": 232,
+        "rho": 0.6167126631951036,
+        "mae": 0.23302241379310346
+      },
+      "GBM": {
+        "primary": 606,
+        "paired": 135,
+        "rho": 0.7748591763097367,
+        "mae": 0.0774237037037037
+      },
+      "HNSC": {
+        "primary": 528,
+        "paired": 297,
+        "rho": 0.5761913148310486,
+        "mae": 0.28783063973063977
+      },
+      "KICH": {
+        "primary": 113,
+        "paired": 0
+      },
+      "KIRC": {
+        "primary": 537,
+        "paired": 413,
+        "rho": 0.6182386530656893,
+        "mae": 0.1227222760290557
+      },
+      "KIRP": {
+        "primary": 291,
+        "paired": 0
+      },
+      "LGG": {
+        "primary": 516,
+        "paired": 0
+      },
+      "LIHC": {
+        "primary": 377,
+        "paired": 0
+      },
+      "LUAD": {
+        "primary": 523,
+        "paired": 353,
+        "rho": 0.7128287793433449,
+        "mae": 0.24836373937677056
+      },
+      "LUSC": {
+        "primary": 511,
+        "paired": 329,
+        "rho": 0.6313544543986475,
+        "mae": 0.27318905775075986
+      },
+      "OV": {
+        "primary": 588,
+        "paired": 255,
+        "rho": 0.7143524349161977,
+        "mae": 0.08815098039215687
+      },
+      "PRAD": {
+        "primary": 498,
+        "paired": 0
+      },
+      "READ": {
+        "primary": 172,
+        "paired": 88,
+        "rho": 0.5599767860449624,
+        "mae": 0.2389522727272727
+      },
+      "SKCM": {
+        "primary": 105,
+        "paired": 0
+      },
+      "THCA": {
+        "primary": 507,
+        "paired": 0
+      },
+      "UCEC": {
+        "primary": 548,
+        "paired": 103,
+        "rho": 0.7278869109365106,
+        "mae": 0.1758029126213592
+      },
+      "UCS": {
+        "primary": 57,
+        "paired": 0
+      }
+    }
+  },
+  "dc": {
+    "weights": [
+      4.746368479449837,
+      1.3081162798986445,
+      2.907014955507141,
+      1.6685185520999932,
+      -1.6097213487070132,
+      -2.1530963474186717,
+      0.41743333641934055
+    ],
+    "intercept": 1.127810175672682,
+    "frozen": {
+      "kim": "6cdea03ef0d8262cf535e5772c0e0932d03686f51ab99a30967c109cc8f33348",
+      "zil": "baadf093933ad3385f704df42b647e043e88ca19f2615c1c79d0221c491ac4fe",
+      "crc": "ff578eaf06cec6bf5c9e2e3f36e070b6cf3ce86386c65c4678f02e8eeca6eee2"
+    },
+    "training": {
+      "MYL": 5453,
+      "DEN": 916
+    },
+    "test_patients": 10,
+    "comparisons": {
+      "all": {
+        "paired_patients": 9,
+        "positive": 373,
+        "negative": 1871,
+        "baseline": 0.6038443903900116,
+        "combined": 0.908476174496714,
+        "delta_ci": [
+          0.1850974862094188,
+          0.44389820269685887
+        ]
+      },
+      "pDC": {
+        "paired_patients": 6,
+        "positive": 29,
+        "negative": 1871,
+        "baseline": 0.10565216068947414,
+        "combined": 0.9889474518408979,
+        "delta_ci": [
+          0.8440451034637362,
+          0.9200463279024605
+        ]
+      },
+      "cDC2": {
+        "paired_patients": 8,
+        "positive": 274,
+        "negative": 1871,
+        "baseline": 0.8001604980122402,
+        "combined": 0.8607820712362728,
+        "delta_ci": [
+          0.002316343862519221,
+          0.13172326919221244
+        ]
+      },
+      "cDC1": {
+        "paired_patients": 9,
+        "positive": 70,
+        "negative": 1871,
+        "baseline": 0.46311878122136374,
+        "combined": 0.9659940999091455,
+        "delta_ci": [
+          0.35968128881498024,
+          0.6270972235344457
+        ]
+      }
+    }
+  },
+  "atlas": {
+    "clusters": 1214,
+    "genes": 18398,
+    "tissues": {
+      "adipose tissue": {
+        "total": 28,
+        "retained": 20,
+        "mapped": 9,
+        "gap": null,
+        "contrasts": {
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.LYM.lymphatic_drainage": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 2,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "DEN.CD2.classical_mhc2": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "DEN.CD1.cross_presenting": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          }
+        },
+        "gaps": {}
+      },
+      "adrenal gland": {
+        "total": 8,
+        "retained": 4,
+        "mapped": 0,
+        "gap": "no exact detail match after filtering",
+        "contrasts": {},
+        "gaps": {}
+      },
+      "blood": {
+        "total": 27,
+        "retained": 25,
+        "mapped": 13,
+        "gap": null,
+        "contrasts": {
+          "MYL.NEU.mature_canonical": {
+            "positive": 3,
+            "negative": 4,
+            "auc": 1.0
+          },
+          "MYL.MON.classical_recruiting": {
+            "positive": 3,
+            "negative": 4,
+            "auc": 1.0
+          },
+          "TCL.CD4.naive_quiescent": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "BPL.BNA.naive_follicular": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "BPL.BMEM.classical_memory": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "TCL.CD8.naive_quiescent": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "BPL.PLC.systemic_humoral": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "MYL.MON.nonclassical_patrolling": {
+            "positive": 1,
+            "negative": 6,
+            "auc": 1.0
+          },
+          "TCL.INN.mait_type17": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          }
+        },
+        "gaps": {}
+      },
+      "bone marrow": {
+        "total": 43,
+        "retained": 41,
+        "mapped": 10,
+        "gap": null,
+        "contrasts": {
+          "TCL.CD4.naive_quiescent": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "MYL.NEU.mature_canonical": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "BPL.BNA.naive_follicular": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "MYL.MON.classical_recruiting": {
+            "positive": 2,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "TCL.CD8.effector_memory": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "BPL.PLC.systemic_humoral": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "BPL.BMEM.classical_memory": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "TCL.INN.mait_type17": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "MYL.MON.nonclassical_patrolling": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          }
+        },
+        "gaps": {}
+      },
+      "brain neurons": {
+        "total": 95,
+        "retained": 86,
+        "mapped": 0,
+        "gap": "no exact detail match after filtering",
+        "contrasts": {},
+        "gaps": {}
+      },
+      "brain non-neurons": {
+        "total": 32,
+        "retained": 30,
+        "mapped": 17,
+        "gap": null,
+        "contrasts": {
+          "HOS.OPC.cns_myelin_progenitor@cns": {
+            "positive": 2,
+            "negative": 7,
+            "auc": 1.0
+          },
+          "HOS.AST.cns_glial_support@cns": {
+            "positive": 3,
+            "negative": 6,
+            "auc": 1.0
+          },
+          "HOS.OLI.cns_myelinating@cns": {
+            "positive": 4,
+            "negative": 5,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "MYL.MGL.cns_homeostatic@cns": "no matched sibling"
+        }
+      },
+      "breast": {
+        "total": 33,
+        "retained": 30,
+        "mapped": 9,
+        "gap": null,
+        "contrasts": {
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "DEN.CD2.classical_mhc2": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "DEN.PDC.type1_ifn_producing": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "DEN.CD1.cross_presenting": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "BPL.PLC.systemic_humoral": "no matched sibling"
+        }
+      },
+      "colon": {
+        "total": 25,
+        "retained": 21,
+        "mapped": 0,
+        "gap": "no exact detail match after filtering",
+        "contrasts": {},
+        "gaps": {}
+      },
+      "endometrium": {
+        "total": 48,
+        "retained": 36,
+        "mapped": 1,
+        "gap": "no eligible sibling contrast",
+        "contrasts": {},
+        "gaps": {
+          "DEN.PDC.type1_ifn_producing": "no matched sibling"
+        }
+      },
+      "epididymis": {
+        "total": 26,
+        "retained": 21,
+        "mapped": 6,
+        "gap": null,
+        "contrasts": {
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 2,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          }
+        },
+        "gaps": {}
+      },
+      "esophagus": {
+        "total": 20,
+        "retained": 17,
+        "mapped": 4,
+        "gap": null,
+        "contrasts": {
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.LYM.lymphatic_drainage": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          }
+        },
+        "gaps": {}
+      },
+      "eye": {
+        "total": 53,
+        "retained": 45,
+        "mapped": 8,
+        "gap": null,
+        "contrasts": {
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.LYM.lymphatic_drainage": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "BPL.PLC.systemic_humoral": "no matched sibling",
+          "MYL.NEU.mature_canonical": "no matched sibling"
+        }
+      },
+      "fallopian tube": {
+        "total": 23,
+        "retained": 21,
+        "mapped": 7,
+        "gap": null,
+        "contrasts": {
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.LYM.lymphatic_drainage": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 0.6666666666666667
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "BPL.PLC.systemic_humoral": "no matched sibling"
+        }
+      },
+      "heart muscle": {
+        "total": 27,
+        "retained": 27,
+        "mapped": 7,
+        "gap": null,
+        "contrasts": {
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.LYM.lymphatic_drainage": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "DEN.CD1.cross_presenting": "no matched sibling"
+        }
+      },
+      "kidney": {
+        "total": 49,
+        "retained": 33,
+        "mapped": 3,
+        "gap": null,
+        "contrasts": {
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "END.LYM.lymphatic_drainage": "no matched sibling"
+        }
+      },
+      "liver": {
+        "total": 24,
+        "retained": 23,
+        "mapped": 9,
+        "gap": null,
+        "contrasts": {
+          "HOS.HEP.hepatic_parenchyma@liv": {
+            "positive": 5,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "HOS.CHO.biliary_epithelial@liv": {
+            "positive": 1,
+            "negative": 5,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "MYL.KUP.hepatic_scavenger@liv": "no matched sibling",
+          "END.VEN.leukocyte_recruiting": "no matched sibling",
+          "BPL.PLC.systemic_humoral": "no matched sibling"
+        }
+      },
+      "lung": {
+        "total": 49,
+        "retained": 45,
+        "mapped": 18,
+        "gap": null,
+        "contrasts": {
+          "MYL.RTM.alveolar_surfactant@lng": {
+            "positive": 2,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "HOS.AT2.alveolar_surfactant_secretory@lng": {
+            "positive": 2,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 2,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "HOS.AT1.alveolar_gas_barrier@lng": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 4,
+            "auc": 1.0
+          },
+          "TCL.CD8.cytotoxic_effector": {
+            "positive": 2,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 4,
+            "auc": 1.0
+          },
+          "MYL.NEU.mature_canonical": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "MYL.MON.nonclassical_patrolling": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.LYM.lymphatic_drainage": {
+            "positive": 1,
+            "negative": 4,
+            "auc": 1.0
+          },
+          "TCL.CD4.naive_quiescent": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "MUR.VSM.contractile_arteriolar": "no matched sibling",
+          "BPL.PLC.systemic_humoral": "no matched sibling",
+          "DEN.PDC.type1_ifn_producing": "no matched sibling"
+        }
+      },
+      "lymph node": {
+        "total": 30,
+        "retained": 29,
+        "mapped": 14,
+        "gap": null,
+        "contrasts": {
+          "BPL.BMEM.classical_memory": {
+            "positive": 3,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "BPL.BNA.naive_follicular": {
+            "positive": 1,
+            "negative": 4,
+            "auc": 1.0
+          },
+          "TCL.CD4.naive_quiescent": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "TCL.CD8.effector_memory": {
+            "positive": 2,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "BPL.PLC.systemic_humoral": {
+            "positive": 1,
+            "negative": 4,
+            "auc": 1.0
+          },
+          "DEN.MRG.immunoregulatory_migratory": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.LYM.lymphatic_drainage": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "DEN.CD1.cross_presenting": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "MYL.NEU.mature_canonical": "no matched sibling"
+        }
+      },
+      "ovary": {
+        "total": 25,
+        "retained": 23,
+        "mapped": 3,
+        "gap": null,
+        "contrasts": {
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "END.LYM.lymphatic_drainage": "no matched sibling"
+        }
+      },
+      "pancreas": {
+        "total": 25,
+        "retained": 22,
+        "mapped": 4,
+        "gap": null,
+        "contrasts": {
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 0.5
+          }
+        },
+        "gaps": {
+          "MUR.PER.vascular_stabilization": "no matched sibling"
+        }
+      },
+      "pituitary gland": {
+        "total": 25,
+        "retained": 20,
+        "mapped": 2,
+        "gap": null,
+        "contrasts": {
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          }
+        },
+        "gaps": {}
+      },
+      "placenta": {
+        "total": 30,
+        "retained": 23,
+        "mapped": 1,
+        "gap": "no eligible sibling contrast",
+        "contrasts": {},
+        "gaps": {
+          "MUR.PER.vascular_stabilization": "no matched sibling"
+        }
+      },
+      "prostate": {
+        "total": 33,
+        "retained": 23,
+        "mapped": 6,
+        "gap": null,
+        "contrasts": {
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "MYL.NEU.mature_canonical": "no matched sibling"
+        }
+      },
+      "rectum": {
+        "total": 18,
+        "retained": 14,
+        "mapped": 0,
+        "gap": "no exact detail match after filtering",
+        "contrasts": {},
+        "gaps": {}
+      },
+      "retina": {
+        "total": 33,
+        "retained": 28,
+        "mapped": 0,
+        "gap": "no exact detail match after filtering",
+        "contrasts": {},
+        "gaps": {}
+      },
+      "salivary gland": {
+        "total": 44,
+        "retained": 37,
+        "mapped": 13,
+        "gap": null,
+        "contrasts": {
+          "BPL.BMEM.classical_memory": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "BPL.BNA.naive_follicular": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "TCL.CD4.naive_quiescent": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "TCL.CD8.cytotoxic_effector": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "BPL.PLC.systemic_humoral": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "END.LYM.lymphatic_drainage": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "TCL.CD8.naive_quiescent": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "MYL.NEU.mature_canonical": "no matched sibling"
+        }
+      },
+      "skeletal muscle": {
+        "total": 28,
+        "retained": 25,
+        "mapped": 5,
+        "gap": null,
+        "contrasts": {
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          }
+        },
+        "gaps": {}
+      },
+      "skin": {
+        "total": 26,
+        "retained": 20,
+        "mapped": 5,
+        "gap": null,
+        "contrasts": {
+          "DEN.CD2.classical_mhc2": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "DEN.CD1.cross_presenting": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "END.LYM.lymphatic_drainage": "no matched sibling"
+        }
+      },
+      "small intestine": {
+        "total": 18,
+        "retained": 16,
+        "mapped": 0,
+        "gap": "no exact detail match after filtering",
+        "contrasts": {},
+        "gaps": {}
+      },
+      "spleen": {
+        "total": 31,
+        "retained": 30,
+        "mapped": 9,
+        "gap": null,
+        "contrasts": {
+          "MYL.NEU.mature_canonical": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "MYL.MON.classical_recruiting": {
+            "positive": 2,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "TCL.CD8.effector_memory": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "TCL.CD4.naive_quiescent": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "BPL.BNA.naive_follicular": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "BPL.PLC.systemic_humoral": {
+            "positive": 2,
+            "negative": 1,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "END.CAP.homeostatic_exchange": "no matched sibling"
+        }
+      },
+      "stomach": {
+        "total": 50,
+        "retained": 38,
+        "mapped": 17,
+        "gap": null,
+        "contrasts": {
+          "BPL.BMEM.classical_memory": {
+            "positive": 3,
+            "negative": 9,
+            "auc": 0.8888888888888888
+          },
+          "BPL.PLC.systemic_humoral": {
+            "positive": 7,
+            "negative": 5,
+            "auc": 1.0
+          },
+          "BPL.BGC.germinal_centre": {
+            "positive": 1,
+            "negative": 11,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "BPL.BNA.naive_follicular": {
+            "positive": 1,
+            "negative": 11,
+            "auc": 1.0
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          }
+        },
+        "gaps": {}
+      },
+      "testis": {
+        "total": 38,
+        "retained": 33,
+        "mapped": 3,
+        "gap": "no eligible sibling contrast",
+        "contrasts": {},
+        "gaps": {
+          "END.VEN.leukocyte_recruiting": "no matched sibling",
+          "MUR.PER.vascular_stabilization": "no matched sibling"
+        }
+      },
+      "thymus": {
+        "total": 52,
+        "retained": 49,
+        "mapped": 21,
+        "gap": null,
+        "contrasts": {
+          "BPL.BMEM.classical_memory": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "TCL.CD4.naive_quiescent": {
+            "positive": 2,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "MYL.NEU.mature_canonical": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "TCL.CD8.effector_memory": {
+            "positive": 1,
+            "negative": 4,
+            "auc": 1.0
+          },
+          "BPL.BNA.naive_follicular": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "TCL.INN.mait_type17": {
+            "positive": 1,
+            "negative": 4,
+            "auc": 1.0
+          },
+          "MYL.MON.classical_recruiting": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "BPL.PLC.systemic_humoral": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 2,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "MYL.RTM.perivascular_interstitial": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "TCL.CD8.naive_quiescent": {
+            "positive": 1,
+            "negative": 4,
+            "auc": 0.75
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 2,
+            "auc": 1.0
+          },
+          "END.LYM.lymphatic_drainage": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "DEN.CD2.classical_mhc2": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "MYL.MON.nonclassical_patrolling": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "DEN.CD1.cross_presenting": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          }
+        },
+        "gaps": {}
+      },
+      "tongue": {
+        "total": 32,
+        "retained": 25,
+        "mapped": 6,
+        "gap": null,
+        "contrasts": {
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.LYM.lymphatic_drainage": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          }
+        },
+        "gaps": {}
+      },
+      "urinary bladder": {
+        "total": 39,
+        "retained": 35,
+        "mapped": 9,
+        "gap": null,
+        "contrasts": {
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 4,
+            "auc": 1.0
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 2,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.LYM.lymphatic_drainage": {
+            "positive": 1,
+            "negative": 4,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 4,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "BPL.PLC.systemic_humoral": "no matched sibling",
+          "MYL.NEU.mature_canonical": "no matched sibling"
+        }
+      },
+      "vasculature": {
+        "total": 27,
+        "retained": 24,
+        "mapped": 9,
+        "gap": null,
+        "contrasts": {
+          "END.VEN.leukocyte_recruiting": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "MUR.VSM.contractile_arteriolar": {
+            "positive": 3,
+            "negative": 1,
+            "auc": 1.0
+          },
+          "END.CAP.homeostatic_exchange": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "MUR.PER.vascular_stabilization": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.ART.vasoregulatory": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          },
+          "END.LYM.lymphatic_drainage": {
+            "positive": 1,
+            "negative": 3,
+            "auc": 1.0
+          }
+        },
+        "gaps": {
+          "MYL.NEU.mature_canonical": "no matched sibling"
+        }
+      }
+    },
+    "eligible_tissues": 27,
+    "contrasts": 179,
+    "macro_auc": 0.9933271260086902,
+    "tested": [
+      "BPL.BGC.germinal_centre",
+      "BPL.BMEM.classical_memory",
+      "BPL.BNA.naive_follicular",
+      "BPL.PLC.systemic_humoral",
+      "DEN.CD1.cross_presenting",
+      "DEN.CD2.classical_mhc2",
+      "DEN.MRG.immunoregulatory_migratory",
+      "DEN.PDC.type1_ifn_producing",
+      "END.ART.vasoregulatory",
+      "END.CAP.homeostatic_exchange",
+      "END.LYM.lymphatic_drainage",
+      "END.VEN.leukocyte_recruiting",
+      "HOS.AST.cns_glial_support@cns",
+      "HOS.AT1.alveolar_gas_barrier@lng",
+      "HOS.AT2.alveolar_surfactant_secretory@lng",
+      "HOS.CHO.biliary_epithelial@liv",
+      "HOS.HEP.hepatic_parenchyma@liv",
+      "HOS.OLI.cns_myelinating@cns",
+      "HOS.OPC.cns_myelin_progenitor@cns",
+      "MUR.PER.vascular_stabilization",
+      "MUR.VSM.contractile_arteriolar",
+      "MYL.MON.classical_recruiting",
+      "MYL.MON.nonclassical_patrolling",
+      "MYL.NEU.mature_canonical",
+      "MYL.RTM.alveolar_surfactant@lng",
+      "MYL.RTM.perivascular_interstitial",
+      "TCL.CD4.naive_quiescent",
+      "TCL.CD8.cytotoxic_effector",
+      "TCL.CD8.effector_memory",
+      "TCL.CD8.naive_quiescent",
+      "TCL.INN.mait_type17"
+    ],
+    "untested": [
+      "BPL.BGC.cell_cycle",
+      "BPL.BMEM.atypical_extrafollicular",
+      "BPL.PLC.mucosal_secretory",
+      "BPL.PLC.proliferating_plasmablast",
+      "DEN.CD2.ifn_activated",
+      "DEN.CD2.inflammatory_cytokine",
+      "DEN.CD2.langerhans_mucosal",
+      "DEN.DC3.monocyte_like_inflammatory",
+      "END.ANG.sprouting_tip",
+      "END.CAP.fenestrated_tumour",
+      "END.CAP.inflammatory_cytokine",
+      "END.CAP.lipid_transport",
+      "END.PAN.dissociation_stress",
+      "END.SIN.hepatic_scavenger@liv",
+      "FIB.ACT.antigen_presenting",
+      "FIB.ACT.contractile_myofibroblast",
+      "FIB.ACT.dissociation_stress",
+      "FIB.ACT.ecm_remodelling",
+      "FIB.ACT.hypoxic_glycolytic",
+      "FIB.ACT.ifn_response",
+      "FIB.ACT.inflammatory_cytokine",
+      "FIB.ACT.lymphoid_reticular",
+      "FIB.BMS.marrow_hematopoietic_niche@bon",
+      "FIB.HSC.hepatic_stellate@liv",
+      "FIB.MES.serosal_mesothelium@ser",
+      "FIB.MUC.epithelial_niche@col",
+      "FIB.PAN.cell_cycle",
+      "FIB.RES.universal_adventitial",
+      "HOS.ABB.aberrant_basaloid@lng",
+      "HOS.ADC.adrenal_steroidogenic@adr",
+      "HOS.AT0.alveolar_transitional_secretory@lng",
+      "HOS.BAS.airway_stem_basal@lng",
+      "HOS.CHO.bipotent_progenitor@liv",
+      "HOS.CHR.adrenal_catecholaminergic@adr",
+      "HOS.CIL.mucociliary_clearance@lng",
+      "HOS.ERY.erythroid_progenitor@bon",
+      "HOS.HEP.pericentral_xenobiotic@liv",
+      "HOS.HEP.periportal_gluconeogenic@liv",
+      "HOS.HSP.hematopoietic_progenitor@bon",
+      "HOS.ION.cftr_ion_transport@lng",
+      "HOS.KER.epidermal_barrier@skn",
+      "HOS.MEL.pigment_producing@skn",
+      "HOS.NRN.cns_synaptic_neuron@cns",
+      "HOS.OSB.bone_forming@bon",
+      "HOS.SCH.peripheral_nerve_glial",
+      "HOS.SEC.club_secretory@lng",
+      "HOS.SEC.goblet_mucus_secretory@lng",
+      "HOS.SMG.serous_antimicrobial@lng",
+      "HOS.TUF.chemosensory@lng",
+      "MST.MCT.chymase_inflammatory",
+      "MST.MCT.tryptase_granule_homeostatic",
+      "MUR.FBM.synthetic_remodelling",
+      "MUR.PER.angiogenic_remodelling",
+      "MYL.BAM.cns_border_macrophage@cns",
+      "MYL.KUP.hepatic_scavenger@liv",
+      "MYL.LPM.peritoneal_serosal@per",
+      "MYL.MDM.complement_phagocytic",
+      "MYL.MDM.hypoxic_angiogenic~spp1_hi",
+      "MYL.MDM.ifn1_antiviral",
+      "MYL.MDM.ifn2_chemokine_polarized~cxcl9_hi",
+      "MYL.MDM.inflammatory_cytokine",
+      "MYL.MDM.lipid_handling",
+      "MYL.MDM.metallothionein_stress",
+      "MYL.MGL.cns_homeostatic@cns",
+      "MYL.NEU.ifn_antiviral",
+      "MYL.NEU.tumour_activated",
+      "MYL.OCL.bone_resorbing@bon",
+      "MYL.PAN.cell_cycle",
+      "MYL.PAN.dissociation_stress",
+      "MYL.RTM.heme_iron_recycling",
+      "NKC.ADP.memory_adaptive",
+      "NKC.BRI.immunoregulatory_chemokine",
+      "NKC.DIM.cytotoxic_effector",
+      "NKC.PAN.dissociation_stress",
+      "TCL.CD4.central_effector_memory",
+      "TCL.CD4.cytotoxic_effector",
+      "TCL.CD4.follicular_helper",
+      "TCL.CD4.th17_mucosal",
+      "TCL.CD4.th1_effector",
+      "TCL.CD8.central_memory",
+      "TCL.CD8.precursor_exhausted",
+      "TCL.CD8.terminal_exhaustion",
+      "TCL.CD8.tissue_resident_memory",
+      "TCL.INN.gamma_delta_cytotoxic",
+      "TCL.INN.nk_like_cytotoxic",
+      "TCL.PAN.cell_cycle",
+      "TCL.PAN.dissociation_stress",
+      "TCL.PAN.ifn_antiviral",
+      "TCL.TRG.activated_resident",
+      "TCL.TRG.resting_circulating"
+    ]
+  }
+}
