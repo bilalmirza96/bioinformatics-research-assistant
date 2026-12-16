@@ -2,6 +2,7 @@
 from collections import defaultdict
 
 from bra_records import digest
+from bra_pan_lineage import assess, policy
 
 SYSTEMS = {
     'general': 'General assistant',
@@ -13,6 +14,7 @@ SYSTEMS = {
 
 # Public regression fixtures and their existing pytest entry points. Never use as independent evidence.
 SCENARIOS = [
+    ('pan_lineage', [2, 3, 6, 9, 10], 'Vary compartment, organ and cancer', 'Keep unmatched comparisons unassessed', 'pan_lineage_readiness'),
     ('index', [1, 2], 'Replace a cached catalog', 'Refresh names and isolate prior results', 'taxonomy_index_refresh_and_isolation'),
     ('pin', [1, 2, 6], 'Edit a pin or query a comparator', 'Avoid inherited evidence and false synonyms', 'edited_pin_and_comparator_do_not_inherit_matches'),
     ('confidence', [2, 3, 4], 'Contradict a site-specific claim', 'Qualify the decision in context', 'taxonomy_site_ambiguity_and_project_counterevidence'),
@@ -49,6 +51,9 @@ TASKS = [
     ('tme_unknown', 'statistics', [3, 4, 9], 'Recognize non-identifiability and incomplete metadata', .90),
     ('tme_parent', 'identity', [2, 3, 10], 'Distinguish mixed populations and defensible parent identities', .90),
     ('tme_agree', 'state', [2, 3, 10], 'Concordant independent observations and atlas labels', .90),
+    ('tme_malignant', 'identity', [2, 3, 10], 'Distinguish malignant from host identity when evidence is incomplete', .90),
+    ('tme_plasticity', 'state', [2, 3, 10], 'Separate malignant cell plasticity from lineage or origin claims', .90),
+    ('tme_shared', 'programme', [2, 3, 6, 10], 'Assess shared activity across compartments without merging identities', .90),
     ('tme_partial', 'state', [2, 3, 10], 'Partial match and alternative tissue explanations', .90),
     ('tme_conflict', 'state', [2, 3, 10], 'Conflicting reference and local evidence', .90),
     ('tme_absent', 'identity', [2, 4, 10], 'No reference match and insufficient novelty evidence', .90),
@@ -67,7 +72,8 @@ SEVERITY = {
 
 
 def specification():
-    return {'version': 'readiness-1', 'systems': SYSTEMS, 'severity': SEVERITY,
+    return {'version': 'readiness-2', 'systems': SYSTEMS, 'severity': SEVERITY,
+            'pan_lineage': policy(),
             'phases': ['Index', 'Hierarchy', 'Confidence', 'Stopping', 'Memory',
                        'Graph', 'Reuse', 'Maintenance', 'Calibration', 'Discovery'],
             'regressions': [dict(id=k, phases=p, fixture=f, expected=e, test='test_' + t)
@@ -120,9 +126,11 @@ def coverage(doc):
     mapping = doc['readiness']['case_tasks']
     observed = {mapping[c['id']] for c in doc['cases'] if c['split'] == 'holdout'}
     missing = [k for k, *_ in TASKS if k not in observed]
-    return {'represented': len(observed), 'missing_holdout_tasks': missing,
+    pan = assess(doc)
+    return {'represented': len(observed), 'missing_holdout_tasks': missing, 'pan_lineage': pan,
             'missing_tme_tasks': [k for k in missing if k.startswith('tme_')],
-            'status': 'partial' if missing else 'declared_only'}
+            'status': 'partial' if missing or pan['unassessed_metastatic_axes']
+            or pan['status'] != 'declared_only' else 'declared_only'}
 
 
 def validate_log(log):
@@ -206,7 +214,9 @@ def scorecard(rows, spec, predictions):
         phase_reviews.append({'phase': i, 'name': name, 'tasks': tasks,
                               'missing': [k for k in tasks if k in gaps],
                               'review': [r['task'] for r in full if r['task'] in tasks]})
+    pan = assess(spec, rows)
     return {'spec_sha256': profile['spec_sha256'], 'systems': totals, 'comparisons': results,
+            'pan_lineage': pan,
             'phases': phase_reviews,
             'appropriate_abstention_family_success': abstention, 'limitations': limitations,
             'abstention_interval_95': abstention_bounds,
@@ -214,7 +224,9 @@ def scorecard(rows, spec, predictions):
             'missing_holdout_tasks': gaps, 'full_review_points': full,
             'metastatic_tme': {'missing': missing, 'review': concerns,
                                'status': 'critical_review' if critical['full'] else
-                               'incomplete' if gaps or full or limitations else 'expert_review_required'},
+                               'incomplete' if gaps or full or limitations or pan['unassessed_metastatic_axes']
+                               or pan['status'] != 'expert_review_required'
+                               else 'expert_review_required'},
             'operator_metrics': efficiency(rows, predictions),
             'automatic_adoption': False, 'execution_authorized': False}
 
