@@ -53,7 +53,7 @@ def discover(log_expression, genes, study_ids, donor_ids, *, n_features, n_pcs, 
                                            for k in order if loading[k] > 0}})
 
     populations = summarize(log_expression, genes, study_ids, donor_ids, labels, top_genes)
-    findings = {'features_used': list(map(str, x.var_names)), 'studies': sorted(studies),
+    findings = {'features_used': list(map(str, x.var_names)), 'studies': sorted(set(study_ids)),
                 'method': {'clustering': 'Leiden', 'programme_factors': factors, 'seed': 42,
                            'n_features': n_features, 'n_pcs': n_pcs, 'neighbors': neighbors,
                            'resolution': resolution, 'top_genes': top_genes},
@@ -65,12 +65,18 @@ def discover(log_expression, genes, study_ids, donor_ids, *, n_features, n_pcs, 
 
 
 def discover_and_freeze(root, run, log_expression, genes, study_ids, donor_ids, *,
-                        source_ids, lineage=None, tissue=None, blinded=False, **settings):
+                        source_ids, lineage=None, tissue=None, blinded=False, cell_ids=None, **settings):
     """One handoff for approved scripts. Return row-aligned outputs and the frozen record hash."""
     import hashlib
     from bra_discovery import freeze
     labels, weights, findings = discover(log_expression, genes, study_ids, donor_ids, **settings)
     findings['population_sha256'] = hashlib.sha256('\n'.join(labels).encode()).hexdigest()
+    if cell_ids is not None:
+        from bra_records import digest
+        ids = list(cell_ids)
+        if len(ids) != len(labels) or len(set(ids)) != len(ids):
+            raise ValueError('Align unique cell IDs with matrix rows before freezing')
+        findings['cell_order'] = digest(ids)
     if weights is not None:
         findings['weight_sha256'] = hashlib.sha256(weights.tobytes(order='C')).hexdigest()
     fingerprint = freeze(root, run, findings, source_ids=source_ids, lineage=lineage,
