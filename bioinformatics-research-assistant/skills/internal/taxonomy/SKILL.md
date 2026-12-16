@@ -120,3 +120,10 @@ per lineage may contribute verified cells. Verify independence and unique keys b
 Bounds assume worst and best outcomes for unverified assignments. Unresolved cells
 count against overall accuracy. For sampled inference separately document the design,
 coverage and uncertainty across patients and studies. Never extrapolate from selected cells.
+
+For provisional revisions, independently compute every changed row from the old and new
+full tables after checking unique keys, identical membership and unchanged protected flags.
+Add `--verify-moves approved.tsv observed.tsv` to lineage-audit. Both files require the
+ordered columns study, sample_id, cell, before, after. Use a tab delimiter. BRA rejects
+extra, missing, duplicate or mismatched transitions. A successful comparison proves
+implementation fidelity only. Retain uncertainty and eligibility restrictions.
