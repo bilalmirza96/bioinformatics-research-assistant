@@ -101,9 +101,11 @@ def evaluate(rows, curves, baseline, thresholds):
                   'tied': sum(v == reference[f] for f, v in outcomes.items())}
         strata = defaultdict(list)
         for r in group:
-            for field in ('lineage', 'tissue', 'study'):
+            for field in ('lineage', 'tissue', 'primary_cancer', 'setting', 'study'):
                 if r.get(field):
                     strata[field, r[field]].append(r)
+            for cohort in r.get('cohorts', []):
+                strata['cohort', cohort].append(r)
         slices = [{'field': field, 'value': value, 'families': len(family_outcomes(part)),
                    'cases': len(part), 'accuracy': mean(part, lambda r: r['correct']),
                    'brier': mean(part, lambda r: (r['calibrated'] - r['correct']) ** 2)}
