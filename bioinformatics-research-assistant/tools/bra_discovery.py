@@ -222,6 +222,8 @@ def reconcile(root, run, *, catalog=None, validation=(), review='initial'):
                                'reference_hits': marker_index.get(g, [])}
                            for g, v in item['markers'].items()}
         records.append({'local_id': item['id'], 'kind': item['kind'], 'status': status,
+                        'experimental_competition': (competing_evidence(matches)
+                                                     if item['kind'] == 'population' else None),
                         'project_markers': project_markers, 'reference_comparisons': matches,
                         'validation': comparisons, 'reference_gap': gap, 'assigned_reference': None})
     payload = {'run': run, 'frozen_sha256': entry['sha256'], 'catalog_version': reference['version'],
@@ -262,3 +264,41 @@ def status(root):
         runs.append({'run': run, 'sha256': entry['sha256'], 'blind_declared': entry['payload']['blind_declared'],
                      'reviews': reviews})
     return {'runs': runs, 'automatic_adoption': False, 'execution': False}
+
+
+def competing_evidence(matches):
+    """Summarize eligible alternatives. Countermarkers are review flags, never vetoes."""
+    groups = {}
+    for row in matches:
+        if row['status'] != 'candidate_only':
+            continue
+        group = row['id'].split('.')[0]
+        evidence = {g for g in row['shared'] if row['reference_tiers'].get(g) not in ('C', 'D', 'X')}
+        groups.setdefault(group, []).append((row, evidence))
+    alternatives = []
+    for group, rows in groups.items():
+        others = set().union(*(genes for key, values in groups.items() if key != group
+                               for _, genes in values))
+        def rank(pair):
+            row, genes = pair
+            return len(genes - others), len(row['specific_overlap']), len(genes)
+        best = max(map(rank, rows))
+        leaders = [(r, g) for r, g in rows if rank((r, g)) == best]
+        alternatives.append({'group': group, 'states': sorted(r['id'] for r, _ in leaders),
+                             'distinct_support': sorted(set().union(*(g - others for _, g in leaders))),
+                             'shared_support': sorted(set().union(*(g & others for _, g in leaders))),
+                             'countermarkers_for_review': sorted(set().union(
+                                 *(r['countermarker_overlap'] for r, _ in leaders))),
+                             'rank': list(best)})
+    alternatives.sort(key=lambda v: v['rank'], reverse=True)
+    lead = None
+    reason = 'no_eligible_candidate'
+    if alternatives:
+        top = alternatives[0]
+        if len(alternatives) > 1 and top['rank'] == alternatives[1]['rank']:
+            reason = 'tied_groups'
+        elif not top['distinct_support']:
+            reason = 'shared_only'
+        else:
+            lead, reason = top['group'], 'candidate_only'
+    return {'leading_candidate': lead, 'reason': reason, 'alternatives': alternatives}
