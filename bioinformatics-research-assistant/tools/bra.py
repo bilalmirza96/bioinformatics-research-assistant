@@ -28,6 +28,13 @@ def resolve(row):
     p = (Path(directory).expanduser() / row['name'] / 'SKILL.md'
          if directory else Path(row['path']).expanduser())
     name = row['name']
+    if not directory and not p.is_absolute():
+        # Pack-relative entries must never silently load a skill from the working directory.
+        root = Path.home() / '.claude/skills'
+        p = root / name / 'SKILL.md'
+        if row['pack'] == 'bioSkills' and not p.is_file():
+            from build_skill_index import BIOSKILLS
+            p = BIOSKILLS / name / 'SKILL.md'
     if directory and not p.is_file():
         cat = row['category']
         folder = Path('skills') / name if row['pack'] == 'K-Dense' else (
@@ -95,6 +102,23 @@ def search(rows, term, deep=False, limit=20):
             'matches': matches[:limit], 'total_matches': len(matches), 'returned_matches': min(limit, len(matches)),
             'retrieval': retrieval, 'blocked_paths': [r['path'] for r in blocked],
             'next_action': next_action, 'confidence': 'unknown'}
+
+
+def scorer_status():
+    """Inspect the optional external reference scorer without importing user code."""
+    value = os.getenv('BRA_TAXONOMY_SCORER')
+    result = {'status': 'not_configured', 'scope': 'S6 reference scoring only',
+              'setting': 'BRA_TAXONOMY_SCORER', 'sha256': None}
+    if value:
+        path = Path(value).expanduser()
+        result['status'] = 'unavailable'
+        try:
+            if path.is_file():
+                result['sha256'] = hashlib.sha256(path.read_bytes()).hexdigest()
+                result['status'] = 'present_unverified'
+        except OSError:
+            pass
+    return result
 
 
 def main(args):
@@ -203,8 +227,13 @@ def main(args):
                 registry = str(cra_registry_tool())
             except SystemExit:
                 registry = None
-            data = {'packs': {k: sum(resolve(r)['available'] for r in rows if r['pack'] == k) for k in PACKS},
-                    'matching_documents': sum(resolve(r)['source'] == 'match' for r in rows),
+            resolved = [resolve(r) for r in rows]
+            available = {k: sum(r['available'] for r in resolved if r['pack'] == k) for k in PACKS}
+            missing = [k for k in PACKS if not available[k]]
+            data = {'reference_scorer': scorer_status(), 'packs': available, 'missing_packs': missing,
+                    'configure': {k: PACKS[k] for k in missing},
+                    'changed_documents': sum(r['source'] == 'review' for r in resolved),
+                    'matching_documents': sum(r['source'] == 'match' for r in resolved),
                     'registry_backend': registry, 'host_guard': 'unverified', 'indexed': len(rows)}
         elif a.command == 'search':
             try:
