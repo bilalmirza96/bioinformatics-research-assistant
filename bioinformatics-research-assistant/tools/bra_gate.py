@@ -713,6 +713,12 @@ def contrast_findings(rows: list[dict], targets: list[str], design: dict) -> tup
 
     # C2 a declared pair lost one member (the sample itself is gone)
     paired = bool(design.get("paired"))
+    if not paired and unit == "patient":
+        patient_groups = {}
+        for r in rows:
+            patient_groups.setdefault(r["patient"], set()).add(r["group"])
+        if any(len(arms) > 1 for arms in patient_groups.values()):
+            F.h("C2", "The same patient contributes to more than one independent arm. Reconcile IDs and model repeated observations.")
     pairs: dict[str, list[dict]] = {}
     for r in rows:
         if r.get("pair_id"):
@@ -742,29 +748,51 @@ def contrast_findings(rows: list[dict], targets: list[str], design: dict) -> tup
                       "from the paired contrast and say so, or the test is no longer paired")
 
     # C3 site, batch or regimen perfectly separates the groups
-    n_pat = len({r["patient"] for r in rows if r.get("patient")})
     excused = {str(e.get("factor")): str(e.get("reason") or "").strip()
                for e in design.get("contrast_exceptions") or [] if isinstance(e, dict)}
-    for fac in CONTRAST_FACTORS:
-        levels: dict[str, set] = {}
-        for r in rows:
-            if r.get(fac):
-                levels.setdefault(r[fac], set()).add(r["group"])
-        # one level per patient or per sample is the replicate itself, not a shared factor
-        if len(groups) < 2 or len(levels) < 2 or (fac != "study" and len(levels) >= n_pat) or fac == comp.get("variable"):
-            continue
-        if all(len(gs) == 1 for gs in levels.values()):
-            msg = (f"{fac} perfectly separates the groups ({', '.join(f'{k}: {sorted(v)[0]}' for k, v in sorted(levels.items()))}); "
-                   f"the group effect cannot be told apart from {fac}, and batch correction does not fix it")
-            if fac != "study" and len(excused.get(fac, "")) >= 8:
-                F.w("C3", msg + f" [design.contrast_exceptions: {excused[fac]}]")
-            else:
-                F.h("C3", msg)
+
+    def separation(subset, target="", previous=None):
+        issues = {}
+        patients = {r["patient"] for r in subset}
+        if len(groups) < 2 or set(groups) != {r["group"] for r in subset}:
+            return issues
+        for fac in CONTRAST_FACTORS:
+            if fac == comp.get("variable"):
+                continue
+            levels = {}
+            for row in subset:
+                if row.get(fac):
+                    arms = levels.setdefault(row[fac], {})
+                    arms.setdefault(row["group"], set()).add(row["patient"])
+            if len(levels) < 2 or (fac != "study" and len(levels) >= len(patients)):
+                continue
+            shared = [arms for arms in levels.values() if len(arms) > 1]
+            if not shared:
+                issues[fac] = "separated"
+                if previous and previous.get(fac) == "separated":
+                    continue
+                msg = (f"{target}{fac} perfectly separates the groups among recorded values. "
+                       f"The group effect cannot be told apart from {fac} on those observations.")
+                if fac != "study" and len(excused.get(fac, "")) >= 8:
+                    F.w("C3", msg + f" [design.contrast_exceptions: {excused[fac]}]")
+                else:
+                    F.h("C3", msg)
+            elif (len(groups) == 2 and len(shared) == 1
+                  and min(map(len, shared[0].values())) == 1):
+                issues[fac] = "thin"
+                if not previous or fac not in previous:
+                    F.w("C3", f"{target}Overlap in {fac} depends on one patient. Review the contrast's support.")
+        return issues
+
+    overall = separation(rows)
 
     # C1, C4 per target cell type
     summary: dict[str, dict] = {}
     for t in targets:
         summary[t] = {}
+        contributing = [r for r in rows if int(r.get(t) or 0) > 0]
+        if len(contributing) != len(rows):
+            separation(contributing, f"{t}: ", overall)
         for g in groups:
             cells: dict[str, int] = {}
             for r in rows:
