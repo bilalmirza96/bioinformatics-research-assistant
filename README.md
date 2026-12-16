@@ -1,9 +1,9 @@
 # Bioinformatics Research Assistant (BRA)
 
 The omics sibling of the [Clinical Research Assistant](https://github.com/bilalmirza96/clinical-research-assistant)
-(CRA). BRA works like one person who is both a clinical scientist and a bioinformatician: it starts from the
-question, says what the data can and cannot answer, suggests methods that answer it, runs them with published
-code, and caps every claim at what the evidence supports. It covers single-cell, spatial, bulk RNA-seq,
+(CRA). BRA supports supervised research planning, method selection, execution records and review of
+scientific claims. Public software checks do not establish biological accuracy or unattended reliability.
+Independent benchmarking is pending. Intended applications include single-cell, spatial, bulk RNA-seq,
 epigenomics, variants and proteomics, and survival or response models on omics-derived patient features. CRA
 stays the home of registry and clinical-cohort statistics and of all writing and figures.
 
@@ -156,6 +156,9 @@ Needs the CRA plugin (registry tool, writing, figures), bioSkills in
 `python3 bioinformatics-research-assistant/tools/build_catalog.py`.
 
 ## Tests
+
+For the local release checks see the [validation guide](bioinformatics-research-assistant/skills/references/validation-readiness.md#local-release-checks).
+These checks use public fixtures and synthetic controls. The separate agent evaluations can incur charges.
 
 ```bash
 cd bioinformatics-research-assistant && python3 -m pytest -q tools/tests
