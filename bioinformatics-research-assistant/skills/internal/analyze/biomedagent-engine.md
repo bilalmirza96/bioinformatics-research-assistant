@@ -35,8 +35,8 @@ BioMedAgent selects its methods, tools and code patterns **only** from two insta
 
 | Pack | Where | Use it for |
 |---|---|---|
-| **bioSkills** (GPTomics, 561 `bio-*` skills) | `~/Library/Mobile Documents/com~apple~CloudDocs/Claude/Claude_Research/.claude/skills/bio-*` | Which method to use for each analysis step, its pitfalls and QC thresholds, in R or Python. `bio-workflows-*` are end-to-end pipeline templates. |
-| **K-Dense Scientific Agent Skills** (177 skills) | `~/.claude/skills/<name>` | How to call a specific library (scanpy, pydeseq2, pysam, rdkit, ...). |
+| **bioSkills** (GPTomics, 561 `bio-*` skills) | `BRA_BIOSKILLS_ROOT` | Which method to use for each analysis step, its pitfalls and QC thresholds, in R or Python. `bio-workflows-*` are end-to-end pipeline templates. |
+| **K-Dense Scientific Agent Skills** (177 skills) | `BRA_KDENSE_ROOT` | How to call a specific library (scanpy, pydeseq2, pysam, rdkit, ...). |
 
 - Do **not** use the retired 65-tool BioMedAgent catalog, the older K-Dense copy vendored inside CRA
   (`skills/external/scientific-agent-skills/`), other plugins' analysis skills (bio-research, scvi-tools
@@ -46,7 +46,7 @@ BioMedAgent selects its methods, tools and code patterns **only** from two insta
   is reported to the author immediately, even if a BRA module covers it. Follow
   `<plugin>/skills/references/skill-routing.md` and analyze rule 9 for published-code fallbacks; never
   silently substitute custom code. Mark an uncovered step `Skill: none (gap)` and list it in the report.
-- If a pack folder is missing on this machine, stop and say so; do not fall back to the old catalog.
+- If a pack folder is missing, report the access gap and its impact. Continue independent steps with available sources and follow the documented fallback order.
   `python3 <plugin>/tools/build_skill_index.py --check` reports whether the index matches what is installed.
 - Standing rules still override any skill's defaults: `random_state=42`, QC before normalization, BH-FDR,
   bootstrap CIs on AUROCs, Wilcoxon signed-rank for paired data, the pseudoreplication guard,
