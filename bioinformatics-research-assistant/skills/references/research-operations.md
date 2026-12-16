@@ -214,6 +214,10 @@ used during a no-compute session. External historical paths are not read implici
 
 ## Reliability evaluation and source maintenance
 
+For the ten-phase review or metastatic TME assessment, use the
+[readiness guide](validation-readiness.md). The existing validation plan includes its templates.
+Keep independent evaluation projects separate from production. Never run fixtures during setup.
+
 BRA checks declared evaluation origins against frozen project discovery studies and cohort IDs at each stage.
 Curators still need to declare external development groups and harmonize aliases. Resume existing sealed
 suites with their pinned implementation.
