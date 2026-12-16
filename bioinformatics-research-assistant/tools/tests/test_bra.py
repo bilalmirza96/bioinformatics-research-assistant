@@ -2057,7 +2057,14 @@ def test_suggester_returns_the_survival_modules(tmp_path, capsys):
 
     ans, ext = suggest("outcome_association")
     assert set(SURVIVAL_MODULES) <= set(ans)
-    assert all(ans[i]["first_choice"] for i in SURVIVAL_MODULES)
+    manifest = PLUGIN.parent / 'PREVIEW.json'
+    inventory = json.loads(manifest.read_text())['examples'] if manifest.exists() else {}
+    for key in SURVIVAL_MODULES:
+        upstream = key in inventory and not inventory[key]['bundled']
+        assert ans[key]['first_choice'] is (not upstream)
+        if upstream:
+            assert ans[key]['status'] == 'reference'
+            assert ans[key]['source'] == 'Upstream only ' + inventory[key]['source']['url']
     assert ans["cox_lifelines"]["source"] == "pack skill bio-clinical-biostatistics-survival-analysis"
     assert ans["random_survival_forest"]["source"] == "pack skill scikit-survival"
     assert "maxstat_cutpoint" not in ans and ext["maxstat_cutpoint"]["role"] == "extension"   # never an answer
