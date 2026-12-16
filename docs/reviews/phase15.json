@@ -1,0 +1,572 @@
+[
+  {
+    "study": "wu",
+    "cells": 24000,
+    "excluded": 6982,
+    "populations": 31,
+    "freeze": "3ca9c091b1ae628984c562a33598eb2bbb51f24dabb0dcd3f020301e3426bbad",
+    "catalog": "fff86748feee48aa0394f33583110ec752da7dd9736787c1c5cc1b57dc4e30c1",
+    "score_hash": "9370fd388f1bf996f752802a8c5c644b8c25b1afee65cff0562d2e8df8cc98a0",
+    "panel_status": {
+      "scored": 83,
+      "site_unknown": 38
+    },
+    "counter_panels": 82,
+    "parent_comparison": {
+      "BPL": {
+        "donors": 22,
+        "cells": 1602,
+        "panels": 7,
+        "auroc": 0.7162289336433024,
+        "permuted": 0.4972135939244114,
+        "donor_bootstrap_95": [
+          0.6927595420023653,
+          0.7368950425782126
+        ],
+        "state_vs_parent": {
+          "BPL.BNA.naive_follicular": 0.8349079403643164,
+          "BPL.BMEM.classical_memory": 0.6988271776098145,
+          "BPL.BMEM.atypical_extrafollicular": 0.5588807298561653,
+          "BPL.BGC.germinal_centre": 0.8431662909979001,
+          "BPL.BGC.cell_cycle": 0.6618056896671292,
+          "BPL.PLC.systemic_humoral": 0.7119001482709741,
+          "BPL.PLC.mucosal_secretory": 0.7041145587368175
+        }
+      },
+      "DEN": {
+        "donors": 24,
+        "cells": 221,
+        "panels": 8,
+        "auroc": 0.7322342115565569,
+        "permuted": 0.49654496831504735,
+        "donor_bootstrap_95": [
+          0.7056990950621156,
+          0.7571504838330644
+        ],
+        "state_vs_parent": {
+          "DEN.CD1.cross_presenting": 0.790418552996878,
+          "DEN.CD2.classical_mhc2": 0.9229392917163054,
+          "DEN.CD2.langerhans_mucosal": 0.7263264382549509,
+          "DEN.CD2.inflammatory_cytokine": 0.7456591254191808,
+          "DEN.CD2.ifn_activated": 0.47438664786465573,
+          "DEN.DC3.monocyte_like_inflammatory": 0.6657043990855086,
+          "DEN.MRG.immunoregulatory_migratory": 0.7651268147833138,
+          "DEN.PDC.type1_ifn_producing": 0.7673124223316622
+        }
+      },
+      "END": {
+        "donors": 25,
+        "cells": 1779,
+        "panels": 8,
+        "auroc": 0.7850370454743018,
+        "permuted": 0.48876558925121644,
+        "donor_bootstrap_95": [
+          0.7598269042466428,
+          0.8094988831751074
+        ],
+        "state_vs_parent": {
+          "END.ANG.sprouting_tip": 0.8930483613330478,
+          "END.CAP.fenestrated_tumour": 0.9583861352418963,
+          "END.ART.vasoregulatory": 0.6778063833963823,
+          "END.CAP.homeostatic_exchange": 0.7230402332703304,
+          "END.CAP.lipid_transport": 0.7373359114770038,
+          "END.CAP.inflammatory_cytokine": 0.8601458258100542,
+          "END.VEN.leukocyte_recruiting": 0.8170239995125422,
+          "END.LYM.lymphatic_drainage": 0.6135095137531565
+        }
+      },
+      "FIB": {
+        "donors": 26,
+        "cells": 1591,
+        "panels": 7,
+        "auroc": 0.7320990104311709,
+        "permuted": 0.5050612882895993,
+        "donor_bootstrap_95": [
+          0.7070947603626383,
+          0.7580951657935305
+        ],
+        "state_vs_parent": {
+          "FIB.ACT.ecm_remodelling": 0.9749375670583506,
+          "FIB.ACT.contractile_myofibroblast": 0.887455735315998,
+          "FIB.RES.universal_adventitial": 0.9656362254605083,
+          "FIB.ACT.inflammatory_cytokine": 0.6431748424753898,
+          "FIB.ACT.ifn_response": 0.5157028895254127,
+          "FIB.ACT.lymphoid_reticular": 0.5846188382393396,
+          "FIB.ACT.hypoxic_glycolytic": 0.5531669749431972
+        }
+      },
+      "MUR": {
+        "donors": 26,
+        "cells": 1269,
+        "panels": 4,
+        "auroc": 0.9324945060133916,
+        "permuted": 0.502679975172136,
+        "donor_bootstrap_95": [
+          0.9057072745081161,
+          0.9555746899890382
+        ],
+        "state_vs_parent": {
+          "MUR.PER.vascular_stabilization": 0.9405744048933337,
+          "MUR.PER.angiogenic_remodelling": 0.9522160418423791,
+          "MUR.VSM.contractile_arteriolar": 0.9673484916579855,
+          "MUR.FBM.synthetic_remodelling": 0.8698390856598677
+        }
+      },
+      "MYL": {
+        "donors": 26,
+        "cells": 2123,
+        "panels": 13,
+        "auroc": 0.7815754370993466,
+        "permuted": 0.5003703235987519,
+        "donor_bootstrap_95": [
+          0.7595693444917173,
+          0.8005242128742073
+        ],
+        "state_vs_parent": {
+          "MYL.RTM.perivascular_interstitial": 0.895735839179876,
+          "MYL.RTM.heme_iron_recycling": 0.9506563856278324,
+          "MYL.MDM.complement_phagocytic": 0.9553031826284337,
+          "MYL.MDM.hypoxic_angiogenic~spp1_hi": 0.6574084922374079,
+          "MYL.MDM.lipid_handling": 0.8703590498589594,
+          "MYL.MDM.ifn1_antiviral": 0.5019192980304367,
+          "MYL.MDM.ifn2_chemokine_polarized~cxcl9_hi": 0.6621619346323604,
+          "MYL.MDM.inflammatory_cytokine": 0.8646027038793841,
+          "MYL.MON.classical_recruiting": 0.9114364036531697,
+          "MYL.MON.nonclassical_patrolling": 0.9714140154457594,
+          "MYL.NEU.mature_canonical": 0.6662794950413334,
+          "MYL.NEU.ifn_antiviral": 0.5722568892918674,
+          "MYL.NEU.tumour_activated": 0.6809469927846863
+        }
+      },
+      "NKC": {
+        "donors": 24,
+        "cells": 460,
+        "panels": 3,
+        "auroc": 0.8451383162636045,
+        "permuted": 0.4892994478679788,
+        "donor_bootstrap_95": [
+          0.8058226386792732,
+          0.8820268554405784
+        ],
+        "state_vs_parent": {
+          "NKC.DIM.cytotoxic_effector": 0.8791635230877809,
+          "NKC.BRI.immunoregulatory_chemokine": 0.9235938480753099,
+          "NKC.ADP.memory_adaptive": 0.7326575776277223
+        }
+      },
+      "TCL": {
+        "donors": 26,
+        "cells": 7973,
+        "panels": 18,
+        "auroc": 0.7472368582290723,
+        "permuted": 0.4940948328127283,
+        "donor_bootstrap_95": [
+          0.7218612672186521,
+          0.77064570832949
+        ],
+        "state_vs_parent": {
+          "TCL.CD8.naive_quiescent": 0.844694156871705,
+          "TCL.CD8.central_memory": 0.7541655723029521,
+          "TCL.CD8.effector_memory": 0.8486217380812847,
+          "TCL.CD8.cytotoxic_effector": 0.7350309963547412,
+          "TCL.CD8.tissue_resident_memory": 0.7583719320971737,
+          "TCL.CD8.precursor_exhausted": 0.7952378073249808,
+          "TCL.CD8.terminal_exhaustion": 0.7681434304995314,
+          "TCL.CD4.naive_quiescent": 0.7306341648622876,
+          "TCL.CD4.central_effector_memory": 0.6598250333354868,
+          "TCL.CD4.th1_effector": 0.82663160247371,
+          "TCL.CD4.th17_mucosal": 0.732150803574793,
+          "TCL.CD4.follicular_helper": 0.7730751523546213,
+          "TCL.CD4.cytotoxic_effector": 0.6841506615454661,
+          "TCL.TRG.resting_circulating": 0.6154860285928065,
+          "TCL.TRG.activated_resident": 0.8105769296042811,
+          "TCL.INN.mait_type17": 0.564921187194913,
+          "TCL.INN.gamma_delta_cytotoxic": 0.7329004831144309,
+          "TCL.INN.nk_like_cytotoxic": 0.8156457679381359
+        }
+      }
+    },
+    "within_parent": {
+      "BPL.BNA.naive_follicular": {
+        "comparator": "B cells Naive",
+        "positive_cells": 132,
+        "donors": 6,
+        "auroc": 0.8671677523274193,
+        "donor_bootstrap_95": [
+          0.7845356356988136,
+          0.9428370839470964
+        ]
+      },
+      "BPL.BMEM.classical_memory": {
+        "comparator": "B cells Memory",
+        "positive_cells": 600,
+        "donors": 13,
+        "auroc": 0.859924934139709,
+        "donor_bootstrap_95": [
+          0.7444951899272422,
+          0.9533210204661274
+        ]
+      },
+      "BPL.PLC.proliferating_plasmablast": {
+        "comparator": "Plasmablasts",
+        "positive_cells": 870,
+        "donors": 12,
+        "auroc": 0.9213165713109186,
+        "donor_bootstrap_95": [
+          0.8335200225900923,
+          0.9805603313153692
+        ]
+      },
+      "DEN.CD1.cross_presenting": {
+        "comparator": "Myeloid_c3_cDC1_CLEC9A",
+        "positive_cells": 34,
+        "donors": 13,
+        "auroc": 0.989010989010989,
+        "donor_bootstrap_95": [
+          0.967032967032967,
+          1.0
+        ]
+      },
+      "DEN.CD2.classical_mhc2": {
+        "comparator": "Myeloid_c11_cDC2_CD1C",
+        "positive_cells": 85,
+        "donors": 18,
+        "auroc": 0.9218227387767617,
+        "donor_bootstrap_95": [
+          0.8386107793866415,
+          0.9824323066779963
+        ]
+      },
+      "DEN.MRG.immunoregulatory_migratory": {
+        "comparator": "Myeloid_c0_DC_LAMP3",
+        "positive_cells": 27,
+        "donors": 12,
+        "auroc": 0.9935897435897436,
+        "donor_bootstrap_95": [
+          0.9807692307692308,
+          1.0
+        ]
+      },
+      "DEN.PDC.type1_ifn_producing": {
+        "comparator": "Myeloid_c4_DCs_pDC_IRF7",
+        "positive_cells": 75,
+        "donors": 17,
+        "auroc": 0.9928698752228164,
+        "donor_bootstrap_95": [
+          0.9786096256684492,
+          1.0
+        ]
+      },
+      "MYL.MON.nonclassical_patrolling": {
+        "comparator": "Myeloid_c7_Monocyte_3_FCGR3A",
+        "positive_cells": 9,
+        "donors": 7,
+        "auroc": 0.8060988382744745,
+        "donor_bootstrap_95": [
+          0.6145851957804399,
+          0.9852941176470589
+        ]
+      },
+      "TCL.CD4.follicular_helper": {
+        "comparator": "T_cells_c3_CD4+_Tfh_CXCL13",
+        "positive_cells": 539,
+        "donors": 24,
+        "auroc": 0.9280583445513525,
+        "donor_bootstrap_95": [
+          0.8963952812875734,
+          0.9548770378169934
+        ]
+      },
+      "TCL.TRG.activated_resident": {
+        "comparator": "T_cells_c2_CD4+_T-regs_FOXP3",
+        "positive_cells": 1033,
+        "donors": 26,
+        "auroc": 0.9336848713396145,
+        "donor_bootstrap_95": [
+          0.9147308896044096,
+          0.9506787293432755
+        ]
+      }
+    }
+  },
+  {
+    "study": "pelka",
+    "cells": 24000,
+    "excluded": 11174,
+    "populations": 28,
+    "freeze": "968e492f4bf74f83e56388fe4b0d8cde791750ed103e93c73bf102a73398d6eb",
+    "catalog": "fff86748feee48aa0394f33583110ec752da7dd9736787c1c5cc1b57dc4e30c1",
+    "score_hash": "d359f54c2fd9973baa8ff46c4eb4025184d4686bdbdb8a1b305657f066fa9fe8",
+    "panel_status": {
+      "scored": 84,
+      "site_other_site": 37
+    },
+    "counter_panels": 83,
+    "parent_comparison": {
+      "BPL": {
+        "donors": 59,
+        "cells": 4101,
+        "panels": 7,
+        "auroc": 0.7182521418782005,
+        "permuted": 0.5014610682553953,
+        "donor_bootstrap_95": [
+          0.7100156766654749,
+          0.7261715200165761
+        ],
+        "state_vs_parent": {
+          "BPL.BNA.naive_follicular": 0.783157313428435,
+          "BPL.BMEM.classical_memory": 0.5774194113711597,
+          "BPL.BMEM.atypical_extrafollicular": 0.5964109159440286,
+          "BPL.BGC.germinal_centre": 0.8770553905312896,
+          "BPL.BGC.cell_cycle": 0.7029575147754321,
+          "BPL.PLC.systemic_humoral": 0.7283839070506082,
+          "BPL.PLC.mucosal_secretory": 0.7623805400464495
+        }
+      },
+      "DEN": {
+        "donors": 57,
+        "cells": 359,
+        "panels": 8,
+        "auroc": 0.6818805439797372,
+        "permuted": 0.4990096612415,
+        "donor_bootstrap_95": [
+          0.6646852570019078,
+          0.6988688236184152
+        ],
+        "state_vs_parent": {
+          "DEN.CD1.cross_presenting": 0.7561516902337545,
+          "DEN.CD2.classical_mhc2": 0.9340890216991713,
+          "DEN.CD2.langerhans_mucosal": 0.6933510935570302,
+          "DEN.CD2.inflammatory_cytokine": 0.626932792972509,
+          "DEN.CD2.ifn_activated": 0.49118505041196364,
+          "DEN.DC3.monocyte_like_inflammatory": 0.6115237792097435,
+          "DEN.MRG.immunoregulatory_migratory": 0.7594700756512003,
+          "DEN.PDC.type1_ifn_producing": 0.5823408481025242
+        }
+      },
+      "END": {
+        "donors": 55,
+        "cells": 470,
+        "panels": 8,
+        "auroc": 0.8070195707583767,
+        "permuted": 0.5186846073836022,
+        "donor_bootstrap_95": [
+          0.7931944921475081,
+          0.8207400782502816
+        ],
+        "state_vs_parent": {
+          "END.ANG.sprouting_tip": 0.9457011955442212,
+          "END.CAP.fenestrated_tumour": 0.9752527164727443,
+          "END.ART.vasoregulatory": 0.7945836054930516,
+          "END.CAP.homeostatic_exchange": 0.9203872959135682,
+          "END.CAP.lipid_transport": 0.4326757574037845,
+          "END.CAP.inflammatory_cytokine": 0.8656524289666572,
+          "END.VEN.leukocyte_recruiting": 0.8571738981070959,
+          "END.LYM.lymphatic_drainage": 0.6647296681658906
+        }
+      },
+      "FIB": {
+        "donors": 55,
+        "cells": 311,
+        "panels": 8,
+        "auroc": 0.7893854756238581,
+        "permuted": 0.494040712308994,
+        "donor_bootstrap_95": [
+          0.7641143216762862,
+          0.8122387211721328
+        ],
+        "state_vs_parent": {
+          "FIB.ACT.ecm_remodelling": 0.9792031947526442,
+          "FIB.ACT.contractile_myofibroblast": 0.9576467485975718,
+          "FIB.RES.universal_adventitial": 0.9615194554179064,
+          "FIB.ACT.inflammatory_cytokine": 0.7299853805221563,
+          "FIB.MUC.epithelial_niche@col": 0.917976913609866,
+          "FIB.ACT.ifn_response": 0.48455458291190834,
+          "FIB.ACT.lymphoid_reticular": 0.5344532371547343,
+          "FIB.ACT.hypoxic_glycolytic": 0.7497442920240769
+        }
+      },
+      "MST": {
+        "donors": 49,
+        "cells": 270,
+        "panels": 2,
+        "auroc": 0.9088830045573066,
+        "permuted": 0.50305175511002,
+        "donor_bootstrap_95": [
+          0.8813451968539467,
+          0.9329222913937945
+        ],
+        "state_vs_parent": {
+          "MST.MCT.tryptase_granule_homeostatic": 0.9999751665337326,
+          "MST.MCT.chymase_inflammatory": 0.8177908425808805
+        }
+      },
+      "MUR": {
+        "donors": 45,
+        "cells": 160,
+        "panels": 4,
+        "auroc": 0.9677982705409945,
+        "permuted": 0.46018303619450796,
+        "donor_bootstrap_95": [
+          0.9476407702350731,
+          0.9816467332158276
+        ],
+        "state_vs_parent": {
+          "MUR.PER.vascular_stabilization": 0.965761154735483,
+          "MUR.PER.angiogenic_remodelling": 0.9892287556586801,
+          "MUR.VSM.contractile_arteriolar": 0.9927974518997784,
+          "MUR.FBM.synthetic_remodelling": 0.923405719870037
+        }
+      },
+      "MYL": {
+        "donors": 62,
+        "cells": 2358,
+        "panels": 13,
+        "auroc": 0.785914129010325,
+        "permuted": 0.49729613046947374,
+        "donor_bootstrap_95": [
+          0.7771731972728527,
+          0.7946392666996552
+        ],
+        "state_vs_parent": {
+          "MYL.RTM.perivascular_interstitial": 0.869167423238447,
+          "MYL.RTM.heme_iron_recycling": 0.9724517634001448,
+          "MYL.MDM.complement_phagocytic": 0.9089265961255486,
+          "MYL.MDM.hypoxic_angiogenic~spp1_hi": 0.8458539658850753,
+          "MYL.MDM.lipid_handling": 0.8534633751016879,
+          "MYL.MDM.ifn1_antiviral": 0.451477094141919,
+          "MYL.MDM.ifn2_chemokine_polarized~cxcl9_hi": 0.6680904380286629,
+          "MYL.MDM.inflammatory_cytokine": 0.8199240353181643,
+          "MYL.MON.classical_recruiting": 0.9700689527085609,
+          "MYL.MON.nonclassical_patrolling": 0.9763030091914434,
+          "MYL.NEU.mature_canonical": 0.6660497119463193,
+          "MYL.NEU.ifn_antiviral": 0.5302573839287743,
+          "MYL.NEU.tumour_activated": 0.6848499281194753
+        }
+      },
+      "NKC": {
+        "donors": 53,
+        "cells": 235,
+        "panels": 3,
+        "auroc": 0.8336535552115965,
+        "permuted": 0.4799439848568964,
+        "donor_bootstrap_95": [
+          0.810307321836908,
+          0.8555305987082974
+        ],
+        "state_vs_parent": {
+          "NKC.DIM.cytotoxic_effector": 0.9479045417307029,
+          "NKC.BRI.immunoregulatory_chemokine": 0.7424802119057982,
+          "NKC.ADP.memory_adaptive": 0.8105759119982888
+        }
+      },
+      "TCL": {
+        "donors": 62,
+        "cells": 4562,
+        "panels": 18,
+        "auroc": 0.757709565456735,
+        "permuted": 0.5048451058466968,
+        "donor_bootstrap_95": [
+          0.7485568829860421,
+          0.7672575407800654
+        ],
+        "state_vs_parent": {
+          "TCL.CD8.naive_quiescent": 0.7671552366126143,
+          "TCL.CD8.central_memory": 0.6445721498004197,
+          "TCL.CD8.effector_memory": 0.8400910481160374,
+          "TCL.CD8.cytotoxic_effector": 0.7515958188179578,
+          "TCL.CD8.tissue_resident_memory": 0.8290300456164205,
+          "TCL.CD8.precursor_exhausted": 0.7400461925719517,
+          "TCL.CD8.terminal_exhaustion": 0.8139071404948242,
+          "TCL.CD4.naive_quiescent": 0.6149688582314574,
+          "TCL.CD4.central_effector_memory": 0.6490894344460207,
+          "TCL.CD4.th1_effector": 0.8696449346151712,
+          "TCL.CD4.th17_mucosal": 0.8156291668188105,
+          "TCL.CD4.follicular_helper": 0.8143225659115386,
+          "TCL.CD4.cytotoxic_effector": 0.7190111572845008,
+          "TCL.TRG.resting_circulating": 0.6226608516921718,
+          "TCL.TRG.activated_resident": 0.7931729491592419,
+          "TCL.INN.mait_type17": 0.7148800958533832,
+          "TCL.INN.gamma_delta_cytotoxic": 0.7560546560433598,
+          "TCL.INN.nk_like_cytotoxic": 0.882939876135345
+        }
+      }
+    },
+    "within_parent": {}
+  },
+  {
+    "study": "brain",
+    "cells": 3589,
+    "excluded": 1091,
+    "populations": 23,
+    "freeze": "b4d712930d7301f32f57b7ad2bf51f7edd1adc63c5c1c51f8663834af65e007a",
+    "catalog": "fff86748feee48aa0394f33583110ec752da7dd9736787c1c5cc1b57dc4e30c1",
+    "score_hash": "a88227637e16e0b3c5855fe1c4ef7afcd27ec12410bce7b47914308d6baa13e4",
+    "panel_status": {
+      "scored": 89,
+      "site_other_site": 32
+    },
+    "counter_panels": 88,
+    "parent_comparison": {
+      "HOS": {
+        "donors": 4,
+        "cells": 600,
+        "panels": 4,
+        "auroc": 0.7412648234963228,
+        "permuted": 0.4987826377038868,
+        "donor_bootstrap_95": [
+          0.6919877315414973,
+          0.7748671015154027
+        ],
+        "state_vs_parent": {
+          "HOS.AST.cns_glial_support@cns": 0.8435505851275333,
+          "HOS.OLI.cns_myelinating@cns": 0.8747921571967028,
+          "HOS.OPC.cns_myelin_progenitor@cns": 0.7396092722929243,
+          "HOS.NRN.cns_synaptic_neuron@cns": 0.5071072793681315
+        }
+      }
+    },
+    "within_parent": {
+      "HOS.AST.cns_glial_support@cns": {
+        "comparator": "Astocyte",
+        "positive_cells": 88,
+        "donors": 4,
+        "auroc": 0.96619875663049,
+        "donor_bootstrap_95": [
+          0.9139464987067726,
+          0.9991258741258742
+        ]
+      },
+      "HOS.OLI.cns_myelinating@cns": {
+        "comparator": "Oligodendrocyte",
+        "positive_cells": 85,
+        "donors": 4,
+        "auroc": 0.9840128529287822,
+        "donor_bootstrap_95": [
+          0.9553571428571428,
+          1.0
+        ]
+      },
+      "HOS.OPC.cns_myelin_progenitor@cns": {
+        "comparator": "OPC",
+        "positive_cells": 406,
+        "donors": 4,
+        "auroc": 0.9685897113663196,
+        "donor_bootstrap_95": [
+          0.9064051203581992,
+          0.9998690642458101
+        ]
+      },
+      "HOS.NRN.cns_synaptic_neuron@cns": {
+        "comparator": "Neuron",
+        "positive_cells": 21,
+        "donors": 2,
+        "auroc": 0.9032033935493309,
+        "donor_bootstrap_95": [
+          0.8595041322314049,
+          0.9469026548672568
+        ]
+      }
+    }
+  }
+]
