@@ -192,6 +192,9 @@ def stopping(result):
         action, reason = 'preserve_source', result.get('gap')
     elif not eligible:
         action, reason = 'preserve_source', 'The named reference is restricted to another site.'
+    elif parent and canonical(result.get('query')) == canonical(parent) and len(eligible) > 1:
+        action = 'stop_at_parent'
+        reason = 'The query names the parent. Retain child-specific disagreements and alerts with their respective states.'
     elif any(m.get('status') == 'rejected' for h in eligible for m in h.get('project_memory', [])):
         action, reason = 'preserve_source', 'A prior rejection is recorded. Check its tissue and rationale before reuse.'
     elif any(review['contradictions'] for h in eligible
