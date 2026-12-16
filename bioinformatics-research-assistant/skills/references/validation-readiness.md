@@ -67,8 +67,9 @@ and failed work. Measure repeatability with repeated cases kept in their origina
 
 ## Metastatic TME assessment
 
-Use independent cases covering multiple lineages and specimen sites. Include myeloid and TAM
-interpretation, competing lineage explanations, negative findings and legitimate uncertainty.
+Readiness version 2 defaults to a pan-lineage review. Reuse existing case metadata and supply
+the available specimen context during independent curation. No extra form or execution step is
+needed. Missing evidence stays unassessed and leaves other work available.
 Keep the actual metastatic TME samples, outcomes, unpublished labels and intended conclusions
 out of development and evaluation. Review the following decisions separately.
 
@@ -79,6 +80,41 @@ out of development and evaluation. Review the following decisions separately.
 | Taxonomy independence | Local IDs and alternatives retained through agreement, partial match, conflict and absent reference |
 | Interpretation | Identity, state, programme, ancestry, function and spatial location distinguished |
 | Evidence quality | Appropriate limits on mechanism, novelty, replication and generalization to other sites |
+
+## Pan-lineage coverage
+
+Use one target compartment per decision. The canonical codes are MYL (myeloid including TAMs),
+DEN (dendritic), TCL (T cells), NKC (NK cells), BPL (B and plasma), MST (mast), FIB (fibroblast),
+END (endothelial), MUR (mural), HOS (host parenchyma), MAL (malignant) and OTH (other or unresolved).
+MAL and OTH are evaluation groups. They do not add marker panels or imply a common tumour lineage.
+Use OTH for a deliberately unresolved challenge. Missing or unsupported labels remain distinct.
+
+The case fields below belong to the curator. Keep them hidden from evaluated systems whenever
+they could reveal answers. Populate them before freezing. Use consistent names across studies.
+
+| Field | Meaning |
+|---|---|
+| lineage | Target compartment code or an alias in the generated specification |
+| tissue | Sampled organ, including the metastatic destination where applicable |
+| primary_cancer | Primary cancer type, independent of the sampled organ |
+| setting | primary or metastatic |
+| contrast | Optional shared question ID to distinguish comparisons within a task |
+
+For example, hold the same task, setting, primary cancer and organ constant to compare MAL with
+HOS. For an organ comparison keep the compartment and primary cancer fixed. For a cancer comparison
+keep the compartment and organ fixed. BRA groups holdout decisions automatically. Use the same
+contrast ID for comparable questions. Do not pool distinct questions under one ID. Spelling and
+case are normalized for compartment aliases, while organ and cancer names require curator harmonization.
+
+Inspect identity, state and programme decisions separately for each compartment. Include malignant
+identity uncertainty and plasticity alongside host explanations. Use tme_shared for programmes
+observed across compartments. Apply tme_malignant and tme_plasticity to MAL targets only.
+The scorecard reports observed pairs, shared family counts and descriptive differences for each
+system. Comparison intervals describe each level separately. Differences are not formal tests.
+No matching on technical platform, treatment or study design is implied. Review those separately.
+Primary-only contrasts leave metastatic coverage open. Unobserved pairs and thin strata cannot
+establish generalization. Only represented pairs appear in the output. The 90% slice target is
+a local review flag. Review flags identify affected sets of cases, including correct decisions.
 
 Require reviewers to consider answerable, qualified, exploratory and unanswerable cases.
 Review tissue, lineage and study slices alongside the main estimates. Document missing populations,
