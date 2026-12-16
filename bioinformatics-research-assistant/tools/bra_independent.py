@@ -3,7 +3,7 @@ from collections import defaultdict
 
 
 def discover(log_expression, genes, study_ids, donor_ids, *, n_features, n_pcs, neighbors,
-             resolution, top_genes, factors=None):
+             resolution, top_genes, factors=None, refine=False, stable_children=False):
     """Return neutral population IDs, optional programme loadings and a descriptive record.
 
     Input is a QC-complete, nonnegative log-normalized cell-by-gene matrix within a
@@ -52,6 +52,37 @@ def discover(log_expression, genes, study_ids, donor_ids, *, n_features, n_pcs, 
                                'markers': {str(x.var_names[k]): {'loading': float(loading[k])}
                                            for k in order if loading[k] > 0}})
 
+    populations = summarize(log_expression, genes, study_ids, donor_ids, labels, top_genes)
+    findings = {'features_used': list(map(str, x.var_names)), 'studies': sorted(studies),
+                'method': {'clustering': 'Leiden', 'programme_factors': factors, 'seed': 42,
+                           'n_features': n_features, 'n_pcs': n_pcs, 'neighbors': neighbors,
+                           'resolution': resolution, 'top_genes': top_genes},
+                'items': populations + programmes}
+    if refine or stable_children:
+        labels, findings = refine_populations(log_expression, genes, study_ids, donor_ids,
+                                              labels, findings, stable_children=stable_children)
+    return labels, weights, findings
+
+
+def discover_and_freeze(root, run, log_expression, genes, study_ids, donor_ids, *,
+                        source_ids, lineage=None, tissue=None, blinded=False, **settings):
+    """One handoff for approved scripts. Return row-aligned outputs and the frozen record hash."""
+    import hashlib
+    from bra_discovery import freeze
+    labels, weights, findings = discover(log_expression, genes, study_ids, donor_ids, **settings)
+    findings['population_sha256'] = hashlib.sha256('\n'.join(labels).encode()).hexdigest()
+    if weights is not None:
+        findings['weight_sha256'] = hashlib.sha256(weights.tobytes(order='C')).hexdigest()
+    fingerprint = freeze(root, run, findings, source_ids=source_ids, lineage=lineage,
+                         tissue=tissue, blinded=blinded)
+    return labels, weights, fingerprint
+
+
+def summarize(log_expression, genes, study_ids, donor_ids, labels, top_genes):
+    import numpy as np
+    from scipy import sparse
+    n = log_expression.shape[0]
+    labels = list(labels)
     # One sparse aggregation per study. Donors contribute equally within a study.
     studies = defaultdict(list)
     for i, study in enumerate(study_ids):
@@ -83,23 +114,98 @@ def discover(log_expression, genes, study_ids, donor_ids, *, n_features, n_pcs, 
                                          'by_study': {s: float(v[k]) for s, v in effects.items()}}
         populations.append({'id': label, 'kind': 'population', 'markers': markers,
                             'paired_donors': paired, 'cells': labels.count(label)})
-    findings = {'features_used': list(map(str, x.var_names)), 'studies': sorted(studies),
-                'method': {'clustering': 'Leiden', 'programme_factors': factors, 'seed': 42,
-                           'n_features': n_features, 'n_pcs': n_pcs, 'neighbors': neighbors,
-                           'resolution': resolution, 'top_genes': top_genes},
-                'items': populations + programmes}
-    return labels, weights, findings
+    return populations
 
 
-def discover_and_freeze(root, run, log_expression, genes, study_ids, donor_ids, *,
-                        source_ids, lineage=None, tissue=None, blinded=False, **settings):
-    """One handoff for approved scripts. Return row-aligned outputs and the frozen record hash."""
+def refine_populations(matrix, genes, studies, donors, parents, findings, *, fixed=False, stable_children=False):
+    """Experimental nested Leiden comparison. Never consult reference labels here."""
+    import numpy as np
+    import scanpy as sc
+    from anndata import AnnData
+    from sklearn.metrics import adjusted_rand_score
+
+    parents = np.asarray(parents)
+    studies, donors = np.asarray(studies), np.asarray(donors)
+    if any(len(v) != matrix.shape[0] for v in (parents, studies, donors)) or len(genes) != matrix.shape[1]:
+        raise ValueError('Align parent labels, studies, donors and genes to the discovery matrix')
+    config = findings['method']
+    labels = parents.tolist()
+    audit = {}
+    for parent in sorted(set(labels)):
+        rows = np.flatnonzero(parents == parent)
+        log = audit[parent] = {'cells': len(rows), 'trials': [], 'selected': None}
+        if len(rows) <= max(config['neighbors'], config['n_pcs']):
+            log['reason'] = 'small_parent'
+            continue
+        local = AnnData(X=matrix[rows])
+        local.var_names = list(genes)
+        local.obs['study'] = studies[rows]
+        sc.pp.filter_genes(local, min_cells=2)
+        if local.n_vars <= config['n_pcs']:
+            log['reason'] = 'few_features'
+            continue
+        sc.pp.highly_variable_genes(local, flavor='seurat',
+                                    n_top_genes=min(config['n_features'], local.n_vars),
+                                    batch_key='study' if len(set(studies[rows])) > 1 else None)
+        local = local[:, local.var.highly_variable.to_numpy()].copy()
+        log['features'] = list(map(str, local.var_names))
+        if local.n_vars <= config['n_pcs']:
+            log['reason'] = 'few_variable_features'
+            continue
+        sc.pp.pca(local, n_comps=config['n_pcs'], random_state=42)
+        sc.pp.neighbors(local, use_rep='X_pca', n_neighbors=config['neighbors'], random_state=42)
+        for resolution in ([1.] if fixed else [.5, 1., 2.]):
+            runs = []
+            for seed in (42, 43, 44):
+                sc.tl.leiden(local, flavor='igraph', directed=False, resolution=resolution,
+                             random_state=seed, n_iterations=2)
+                runs.append(local.obs.leiden.to_numpy().astype(str))
+            stability = min(adjusted_rand_score(runs[i], runs[j])
+                            for i, j in ((0, 1), (0, 2), (1, 2)))
+            support = {}
+            for child in sorted(set(runs[0].tolist())):
+                ix = rows[runs[0] == child]
+                support[child] = len(set(zip(studies[ix], donors[ix])))
+            log['trials'].append({'resolution': resolution, 'min_ari': float(stability),
+                                  'donors_per_child': support})
+            accepted = set(support) if stability >= .8 and min(support.values()) >= 2 else set()
+            if stable_children:
+                scores = child_stability(runs)
+                log['trials'][-1]['child_jaccard'] = scores
+                accepted = {child for child, score in scores.items()
+                            if score >= .8 and support[child] >= 2}
+            if len(support) > 1 and accepted:
+                log['selected'] = resolution
+                log['retained'] = sorted(accepted)
+                for i, child in zip(rows, runs[0]):
+                    suffix = str(child) if child in accepted else 'residual'
+                    labels[i] = parent + '/' + suffix
+                break
+        if log['selected'] is None:
+            log['reason'] = 'no_supported_split'
+    items = summarize(matrix, genes, studies.tolist(), donors.tolist(), labels, config['top_genes'])
+    # A mixture of rejected siblings must not become a biological candidate.
+    for item in items:
+        if item['id'].endswith('/residual'):
+            item['markers'] = {}
+    programmes = [v for v in findings['items'] if v['kind'] == 'programme']
     import hashlib
-    from bra_discovery import freeze
-    labels, weights, findings = discover(log_expression, genes, study_ids, donor_ids, **settings)
-    findings['population_sha256'] = hashlib.sha256('\n'.join(labels).encode()).hexdigest()
-    if weights is not None:
-        findings['weight_sha256'] = hashlib.sha256(weights.tobytes(order='C')).hexdigest()
-    fingerprint = freeze(root, run, findings, source_ids=source_ids, lineage=lineage,
-                         tissue=tissue, blinded=blinded)
-    return labels, weights, fingerprint
+    fingerprint = hashlib.sha256('\n'.join(labels).encode()).hexdigest()
+    return labels, dict(findings, items=items + programmes, refinement=audit,
+                        population_sha256=fingerprint,
+                        method=dict(config, local_mode='fixed' if fixed else 'adaptive',
+                                    stable_children=stable_children,
+                                    local_seeds=[42, 43, 44], min_ari=.8, min_donors=2))
+
+
+def child_stability(runs):
+    """Minimum best Jaccard overlap of each seed-42 child across repeat partitions."""
+    import numpy as np
+    from sklearn.metrics.cluster import contingency_matrix
+
+    overlaps = []
+    for repeat in runs[1:]:
+        counts = contingency_matrix(runs[0], repeat)
+        union = counts.sum(axis=1)[:, None] + counts.sum(axis=0) - counts
+        overlaps.append((counts / union).max(axis=1))
+    return dict(zip(np.unique(runs[0]).tolist(), np.min(overlaps, axis=0).tolist()))
