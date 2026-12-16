@@ -51,10 +51,11 @@ def search(rows, term, deep=False, limit=20):
     query = term.strip()
     if not query:
         raise ValueError('Search term must not be empty')
-    from bra_retrieval import ranked_candidates
+    from bra_retrieval import ranked_candidates, normalize
+    normalized = (" " + normalize(query) + " ").replace(" cell hint ", " cellhint ").strip()
     if limit < 1:
         raise ValueError('Search limit must be positive')
-    matches, retrieval = ranked_candidates(rows, query, resolve, deep=deep)
+    matches, retrieval = ranked_candidates(rows, normalized, resolve, deep=deep)
     blocked = [r for r in matches if not r['available']]
     readable = len(matches) - len(blocked)
     partial = readable and not any(r['available'] and not r['unmatched_terms'] for r in matches)
@@ -79,7 +80,14 @@ def search(rows, term, deep=False, limit=20):
         status = 'matches_found'
         message = 'Readable skill candidates found; task coverage has not yet been established.'
         next_action = 'Read candidate instructions and verify task fit; review any source marked review before adoption.'
-    return {'schema': 2, 'query': query, 'status': status, 'message': message,
+    # Keep gaps visible even when a published implementation is available.
+    fallback = None
+    if ('cellhint' in normalized.split() or
+            any(t in normalized for t in ('cell type harmoniz', 'cell type harmonis',
+                                          'cell label harmoniz', 'cell label harmonis'))):
+        fallback = 'cellhint'
+        next_action += ' After checking skill coverage, see bra.py method cellhint for post-freeze comparison.'
+    return {'module_fallback': fallback, 'schema': 2, 'query': query, 'status': status, 'message': message,
             'gap': 'unresolved_coverage' if not matches or partial else 'access' if blocked else None,
             'scope': 'Ranked search of indexed names, descriptions and readable SKILL.md text; optional references.',
             'packs_searched': list(PACKS),
