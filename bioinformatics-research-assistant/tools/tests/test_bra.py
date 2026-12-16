@@ -2749,7 +2749,8 @@ def test_discovery_recipe_and_s6(tmp_path):
     assert nodes['annotation']['depends_on'] == ['discovery']
     code = "import bra_independent\nlineage = 'myeloid state'\n"
     assert 'S6' not in lint_codes(tmp_path, code)[1]
-    assert 'S6' in lint_codes(tmp_path, code + 'import cell_taxonomy\n')[1]
+    for mixed in ('import cell_taxonomy', 'import bra_s6', 'bra_discovery.reconcile(root, run)'):
+        assert 'S6' in lint_codes(tmp_path, code + mixed)[1]
 
 
 def test_discovery_freeze_before_mapping_and_preserve_local_ids(tmp_path):
@@ -3625,14 +3626,16 @@ def test_doctor_reports_optional_scoring_gap_without_import(tmp_path, monkeypatc
     monkeypatch.delenv('BRA_TAXONOMY_SCORER', raising=False)
     bra.main(['doctor'])
     info = json.loads(capsys.readouterr().out)
-    assert info['reference_scorer']['status'] == 'not_configured'
+    assert info['reference_scorer']['status'] in ('installed_unverified', 'dependency_missing')
+    assert info['reference_scorer']['legacy_external']['status'] == 'not_configured'
     scorer = tmp_path / 'cell_taxonomy.py'
     monkeypatch.setenv('BRA_TAXONOMY_SCORER', str(scorer))
     bra.main(['doctor'])
-    assert json.loads(capsys.readouterr().out)['reference_scorer']['status'] == 'unavailable'
+    assert json.loads(capsys.readouterr().out)['reference_scorer']['legacy_external']['status'] == 'unavailable'
     scorer.write_text('raise RuntimeError("never import from doctor")')
     bra.main(['doctor'])
     found = json.loads(capsys.readouterr().out)['reference_scorer']
+    found = found['legacy_external']
     assert found['status'] == 'present_unverified'
     assert found['sha256'] == hashlib.sha256(scorer.read_bytes()).hexdigest()
 
@@ -3696,3 +3699,70 @@ def test_filtered_preview_integrity(tmp_path):
     folder.mkdir(parents=True)
     (folder/'example.R').write_text('unexpected')
     assert not preview_integrity(tmp_path)['ok']
+
+
+def test_s6_all_lineages_reference_only_after_freeze(tmp_path, monkeypatch):
+    sc = pytest.importorskip('scanpy')
+    import numpy as np
+    from anndata import AnnData
+    import bra_s6
+    from bra_independent import discover_and_freeze
+    from bra_discovery import reconcile, frozen
+    from bra_taxonomy_index import DEFAULT
+    catalog = json.loads(DEFAULT.read_text())
+    symbols = {gene for group in catalog['lineages'].values() for s in group['states'].values()
+               for field in ('genes', 'specific_genes', 'anti_genes') for gene in s.get(field, [])}
+    genes = sorted(symbols) + [f'control{i}' for i in range(300)]
+    x = np.log1p(np.random.default_rng(42).poisson(1, (80, len(genes))).astype('float32'))
+    ids = [f'c{i}' for i in range(80)]
+    studies, donors = ['study'] * 80, ['a', 'b'] * 40
+    root = _operations_project(tmp_path)
+    with pytest.raises(ValueError, match='missing'):
+        reconcile(root, 'unseen', score_inputs={})
+    labels, _, pin = discover_and_freeze(root, 's6', x, genes, studies, donors,
+        cell_ids=ids, source_ids=['test'], blinded=True, tissue='brain',
+        n_features=60, n_pcs=6, neighbors=10, resolution=1., top_genes=6)
+    args = dict(log_expression=x, genes=genes, labels=labels, study_ids=studies, donor_ids=donors,
+                cell_ids=ids, frozen_sha256=pin)
+    plain = reconcile(root, 's6')
+    report, scores = reconcile(root, 's6', review='scores', score_inputs=args, return_scores=True)
+    assert frozen(root, 's6')['sha256'] == pin
+    assert report['records'] == plain['records']
+    assert all(r['assigned_reference'] is None for r in report['records'])
+    panels = report['s6']['panels']
+    assert {p['lineage'] for k, p in panels.items() if k in scores} == set(catalog['lineages'])
+    assert scores.index.tolist() == ids and np.isfinite(scores.values).all()
+    assert not report['s6']['automatic_assignment']
+    key = next(k for k in panels if k in scores)
+    from scipy.sparse import csc_matrix
+    sparse_report, sparse_frame = reconcile(root, 's6', review='scores', return_scores=True,
+                                             score_inputs={**args, 'log_expression': csc_matrix(x)})
+    assert sparse_report == report and sparse_frame.equals(scores)
+    direct = AnnData(csc_matrix(x))
+    direct.var_names = genes
+    sc.tl.score_genes(direct, panels[key]['genes'], **bra_s6.OPTIONS)
+    np.testing.assert_allclose(scores[key], direct.obs['score'], atol=1e-6)
+    for change in (dict(cell_ids=ids[::-1]), dict(labels=['other']*80), dict(genes=genes[::-1]),
+                   dict(donor_ids=donors[::-1]), dict(frozen_sha256='other'), dict(log_expression=x+1)):
+        with pytest.raises(ValueError):
+            reconcile(root, 's6', score_inputs={**args, **change})
+    monkeypatch.setattr(bra_s6, 'status', lambda: {'status': 'dependency_missing'})
+    fallback = reconcile(root, 's6', review='missing', score_inputs=args)
+    assert fallback['s6']['status'] == 'dependency_missing' and fallback['records'] == plain['records']
+
+
+def test_s6_evidence_and_tissue_scope():
+    from bra_s6 import panels
+    state = dict(genes=list('ABCDEFG'), specific_genes=['A'], anti_genes=list('GHIJ'),
+                 marker_evidence={'C': ['B'], 'X': ['C'], 'D': ['D']})
+    key = 'MYL.test@lng'
+    reference = {'lineages': {'Myeloid': {'states': {key: state}}}}
+    def panel(site, genes):
+        return dict(panels(reference, 'MYL', site, set(genes)))[key]
+    assert not list(panels(reference, 'MAL', 'lung', set('ABC')))
+    assert panel('liver', 'ABCDEFGHIJ')['gap'] == 'site_other_site'
+    assert panel('', 'ABCDEFGHIJ')['gap'] == 'site_unknown'
+    assert panel('lung', 'ABCDE')['gap'] == 'insufficient_genes'
+    p = panel('lung', 'ABCDEFGHIJ')
+    assert p['gap'] is None and p['genes'] == list('ABEF')
+    assert p['withheld'] == list('CDG') and p['countermarkers'] == list('HIJ')
