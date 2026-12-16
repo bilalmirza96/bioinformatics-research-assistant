@@ -64,11 +64,27 @@ def discover(log_expression, genes, study_ids, donor_ids, *, n_features, n_pcs, 
     return labels, weights, findings
 
 
+def expression_binding(matrix, genes, studies, donors):
+    """Bind the exact ordered input for later comparisons, without consulting any reference."""
+    import hashlib
+    import numpy as np
+    from scipy import sparse
+    from bra_records import digest
+    x = sparse.csr_matrix(matrix, copy=True)
+    x.sum_duplicates()
+    x.eliminate_zeros()
+    x.sort_indices()
+    parts = [hashlib.sha256(np.ascontiguousarray(v)).hexdigest()
+             for v in (x.indptr.astype('<i8'), x.indices.astype('<i8'), x.data)]
+    return digest([x.shape, x.dtype.str, parts, list(genes), list(studies), list(donors)])
+
+
 def discover_and_freeze(root, run, log_expression, genes, study_ids, donor_ids, *,
                         source_ids, lineage=None, tissue=None, blinded=False, cell_ids=None, **settings):
     """One handoff for approved scripts. Return row-aligned outputs and the frozen record hash."""
     import hashlib
     from bra_discovery import freeze
+    genes, study_ids, donor_ids = map(list, (genes, study_ids, donor_ids))
     labels, weights, findings = discover(log_expression, genes, study_ids, donor_ids, **settings)
     findings['population_sha256'] = hashlib.sha256('\n'.join(labels).encode()).hexdigest()
     if cell_ids is not None:
@@ -77,6 +93,7 @@ def discover_and_freeze(root, run, log_expression, genes, study_ids, donor_ids, 
         if len(ids) != len(labels) or len(set(ids)) != len(ids):
             raise ValueError('Align unique cell IDs with matrix rows before freezing')
         findings['cell_order'] = digest(ids)
+        findings['expression_sha256'] = expression_binding(log_expression, genes, study_ids, donor_ids)
     if weights is not None:
         findings['weight_sha256'] = hashlib.sha256(weights.tobytes(order='C')).hexdigest()
     fingerprint = freeze(root, run, findings, source_ids=source_ids, lineage=lineage,
