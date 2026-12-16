@@ -137,9 +137,9 @@ def contrast(item, catalog, lineage, tissue, aliases):
             references.append((key, programme, programme.get('genes', []), 'unrestricted'))
     else:
         for group, block in catalog['lineages'].items():
-            if lineage and group.casefold() != lineage.casefold():
-                continue
             for key, state in block['states'].items():
+                if lineage and lineage.casefold() not in (group.casefold(), key.split('.')[0].casefold()):
+                    continue
                 if state.get('assign') == 'overlay':
                     continue
                 fit = scope(key, site, catalog)
@@ -176,10 +176,20 @@ def contrast(item, catalog, lineage, tissue, aliases):
     return matches, {raw: marker_index.get(symbol, []) for raw, symbol in symbols.items()}, None
 
 
-def reconcile(root, run, *, catalog=None, validation=(), review='initial'):
+def reconcile(root, run, *, catalog=None, validation=(), review='initial', score_inputs=None, return_scores=False):
     """Call in a separately authorized comparison stage after independent discovery is frozen."""
     root = project(root)
     entry = frozen(root, run)
+    scores = evidence = None
+    if score_inputs is not None:
+        import bra_s6
+        if not entry['payload']['findings'].get('expression_sha256'):
+            evidence = dict(status='legacy_freeze_unbound', automatic_assignment=False,
+                            gap='No bound expression in this freeze. Keep descriptive comparisons only.')
+        elif bra_s6.status()['status'] == 'dependency_missing':
+            evidence = bra_s6.status()
+        else:
+            scores, evidence = bra_s6.score(root, run, catalog=catalog, **score_inputs)
     from bra_taxonomy import catalog_path
     from bra_taxonomy_index import edition_conflict, index
     reference = index(catalog_path(catalog))[0]
@@ -230,11 +240,16 @@ def reconcile(root, run, *, catalog=None, validation=(), review='initial'):
                'catalog_sha256': digest(reference), 'review': review, 'records': records,
                'proposals': [r['local_id'] for r in records if r['status'] == 'candidate_extension_for_review'],
                'limits': 'Overlap and recurrence are descriptive. External support is declared. No novelty, replication or assignment is certified.'}
+    if evidence is not None:
+        if scores is not None and (evidence['catalog_sha256'] != payload['catalog_sha256']
+                                   or evidence['frozen_sha256'] != entry['sha256']):
+            raise ValueError('Reference or discovery changed while scoring')
+        payload['s6'] = evidence
     if not re.fullmatch('[a-zA-Z0-9][a-zA-Z0-9_-]{0,95}', review):
         raise ValueError('Use a simple review ID')
     with locked(root, 'discovery'):
         record_once(folder(root, run) / f'review-{review}.json', payload)
-    return payload
+    return (payload, scores) if return_scores else payload
 
 
 def status(root):
@@ -258,6 +273,7 @@ def status(root):
                 reviews.append({'file': file.name, 'status': 'review_record_mismatch'})
                 continue
             reviews.append({'review': body['review'], 'catalog_version': body['catalog_version'],
+                            's6': body.get('s6', {}).get('status', 'not_requested'),
                             'proposals': body['proposals'],
                             'unresolved': [r['local_id'] for r in body['records']
                                            if r['status'] not in ('reference_candidate', 'candidate_extension_for_review')]})
