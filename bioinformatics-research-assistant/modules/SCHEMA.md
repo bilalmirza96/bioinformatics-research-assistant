@@ -118,3 +118,10 @@ Every error is collected; one error fails the build (exit 1).
 3. Write the example file from that source (header and label line as above) and run `bra_gate.py lint` on it.
 4. Rewrite `MODULE.md`, replacing the stub label with the full label.
 5. Run `tools/build_catalog.py`, then the tests.
+
+### Research preview
+
+A sourced full module may have `reference_only: true` in a filtered archive. Its derived
+status is `reference`. It retains the upstream URL, licence, date and method contract.
+No example is bundled. Such a card cannot be a first choice. Pack pointers and stubs
+cannot use this flag.
