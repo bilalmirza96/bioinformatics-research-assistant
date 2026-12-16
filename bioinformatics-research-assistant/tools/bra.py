@@ -250,6 +250,8 @@ def main(args):
                     'validation': 'Check evidence for this task and version before selection.'}
             if module.get('experimental'):
                 data['validation'] = 'Experimental comparison only. Preserve reference outputs and test independent data.'
+            if module.get('reference_only'):
+                data['validation'] += ' Reference only. Check upstream terms. No bundled example.'
             if a.root:
                 from bra_eligibility import eligibility
                 try:
