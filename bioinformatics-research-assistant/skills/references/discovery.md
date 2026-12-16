@@ -40,7 +40,10 @@ The catalog follows lookup pin precedence. Use the exact catalog lineage key or 
 Inspect raw names, aliases, withheld evidence and countermarkers. BRA requires three shared genes outside tiers C, D and X
 for a descriptive candidate, including a specific gene where the panel defines one. Incompatible sites and broader overlaps
 remain context only and cannot by themselves justify an extension. This is a local heuristic. Missing markers are unknown.
-Use cell_taxonomy.py under S6 for actual reference scores. Preserve local IDs and competing interpretations.
+For S6 reference scores check for the separately supplied cell_taxonomy.py. Without it, disclose the
+missing scoring dependency and preserve local IDs and competing interpretations. A top candidate
+cannot establish malignancy or exclude it. The bundled catalog contains only nonmalignant states.
+Evaluate minority populations separately. Broad agreement can hide complete losses of rare groups.
 
 ## Project evidence and reversibility
 
