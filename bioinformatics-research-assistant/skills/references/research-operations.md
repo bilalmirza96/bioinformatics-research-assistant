@@ -4,10 +4,9 @@ The assistant maintains these records from existing project files and the work i
 additional forms for the author. Use only the components needed for the question. Existing question/design
 approval remains the authorization boundary. No new general scientific gate is introduced.
 
-This implementation is untested and scientifically unvalidated. No research job or benchmark was used to
-establish readiness. Describe it as an implementation pending validation, never as a dependable unattended
-service. Metadata, successful execution, multiple agreeing models and a plausible report do not establish
-scientific validity.
+Public software exercises cover selected operations. Independent scientific validation remains open.
+Use supervised workflows. Metadata, successful execution, agreement between models and plausible
+reports cannot establish scientific validity.
 
 ## One project brief
 
@@ -265,7 +264,7 @@ workflow or updates a scoring dictionary. No background scheduler is installed.
 
 ## What remains unproven
 
-The code, unit tests and public challenge specifications are authored but unexecuted in this release.
+See the [local checks](validation-readiness.md#local-release-checks) for the software test scope.
 Independent judgments, published-workflow reproduction, biological performance, package/container
 compatibility, local execution/recovery behavior and cross-host enforcement still require authorized
 validation. The five recipes do not extend validated unattended coverage to all omics. For other assays,
