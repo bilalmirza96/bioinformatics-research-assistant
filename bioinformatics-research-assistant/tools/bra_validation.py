@@ -9,7 +9,9 @@ DIMENSIONS = ('routing', 'execution', 'statistics', 'biology', 'recovery')
 def plan(root, save_plan=False):
     root = project(root)
     from bra_benchmark import AXES, PROTOCOL, PUBLIC_CASE_FIELDS, STAGES
+    from bra_readiness import blueprint
     result = {'schema': 1, 'status': 'planned_not_run',
+              'readiness': blueprint(),
               'independent_evaluation': {'protocol': PROTOCOL, 'stages': list(STAGES),
                   'dimensions': list(AXES), 'guide': 'skills/references/independent-validation.md',
                   'splits': ['calibration', 'holdout'], 'case_unit': 'independent family',
