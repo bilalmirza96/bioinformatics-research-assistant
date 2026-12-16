@@ -643,7 +643,10 @@ def test_taxonomy_site_ambiguity_and_project_counterevidence(tmp_path, monkeypat
     assert result['stopping_rule']['action'] == 'qualify_claim'
     assert result['matches'][0]['confidence']['project_reviews'][0]['recorded_only'] == {}
     assert lookup('pre-TB secretory', DEFAULT, root=tmp_path)['stopping_rule']['action'] == 'preserve_source'
-    assert lookup('MYL.MDM', DEFAULT, root=tmp_path)['stopping_rule']['action'] == 'stop_at_parent'
+    broader = lookup('MYL.MDM', DEFAULT, root=tmp_path)
+    assert broader['stopping_rule']['action'] == 'stop_at_parent'
+    child = next(h for h in broader['matches'] if h['id'] == SPP1)
+    assert child['confidence']['project_reviews'][0]['contradictions'] == ['source']
 
 
 def test_scientific_stopping_priorities():
@@ -661,6 +664,7 @@ def test_taxonomy_evidence_is_version_specific_and_preserves_uncertainty():
     card = evidence_card(key, '0.5.3')
     assert 'Kupffer' in card['note'] and '38972873' in card['note']
     assert (PLUGIN / card['file']).is_file()
+    assert (PLUGIN / card['review_file']).is_file()
     assert 'gap' in evidence_card(key, 'future')
     assert 'gap' in evidence_card('MYL.unknown', '0.5.3')
 
@@ -2451,6 +2455,10 @@ def test_ranked_search_full_text_synonyms_and_boundaries(tmp_path, monkeypatch):
     result = bra.search(rows, 'differential gene expression')
     assert result['matches'][0]['name'] == 'pydeseq2'
     assert result['retrieval']['expanded_terms']
+    assert result['gap'] is None
+    partial = bra.search(rows, 'unknownXYZ differential gene expression')
+    assert partial['status'] == 'partial_coverage' and partial['gap'] == 'unresolved_coverage'
+    assert partial['matches'][0]['unmatched_terms'] == ['unknownxyz']
     full = bra.search(rows, 'mitochondrial quality')
     assert full['matches'][0]['name'] == 'hidden-workflow'
     assert any(r['field'] == 'SKILL.md' for r in full['matches'][0]['match_reasons'])
@@ -2916,6 +2924,80 @@ def _independent_documents(tmp_path):
         path.write_text(json.dumps(gold))
         spec['key_sha256'][split] = hashlib.sha256(path.read_bytes()).hexdigest()
     return root, spec, predictions
+
+
+def test_release_runner_preview_and_failure(tmp_path, capsys, monkeypatch):
+    import release_check as rc
+    def forbidden(*args, **kwargs):
+        pytest.fail('Preview must not launch commands')
+    monkeypatch.setattr(rc.subprocess, 'run', forbidden)
+    report = tmp_path / 'report.json'
+    assert rc.main(['--report', str(report)]) == 0
+    assert not json.loads(capsys.readouterr().out)['execution'] and not report.exists()
+    monkeypatch.setattr(rc, 'run_child', lambda cmd: {'ok': True})
+    monkeypatch.setattr(rc, 'routing', lambda: {'ok': True})
+    monkeypatch.setattr(rc, 'discovery', lambda: {'ok': True})
+    monkeypatch.setattr(rc, 'tests', lambda: {'ok': False})
+    assert rc.main(['--execute', '--report', str(report)]) == 1
+    assert not json.loads(report.read_text())['ok']
+    with pytest.raises(SystemExit):
+        rc.main(['--execute', '--report', str(report)])
+
+
+def test_pan_lineage_factorial_controls(tmp_path):
+    """Public mechanical controls. Every arm gets the same deliberately wrong family."""
+    from bra_benchmark import PROTOCOL, run_stage
+    from bra_readiness import SYSTEMS, TASKS, blueprint
+    from bra_pan_lineage import COMPARTMENTS
+    from bra_records import digest, save
+    root = _operations_project(tmp_path)
+    profile = blueprint()['manifest_extension']
+    profile.update(max_interval_width=.2, excluded=dict(atlases=['atlas'], development=['dev'],
+                                                        production=['project'], exposed=[]))
+    spec = dict(protocol=PROTOCOL, scope='public synthetic control', rubric='mechanics only',
+                systems={s: dict(version='fixture', operator='runner', model='dummy',
+                                 host='local', config_sha256=digest(s)) for s in SYSTEMS},
+                baseline='general', curator='fixture', thresholds=[0, .5, 1],
+                development_groups=['dev'], cases=[], key_sha256={}, readiness=profile)
+    predictions = []
+    for split in ('calibration', 'holdout'):
+        answers = []
+        def add(task, dimension, code, site, cancer, expected, wrong=False):
+            key = f'{split}-{len(answers)}'
+            profile['case_tasks'][key] = task
+            spec['cases'].append(dict(id=key, study=key, cohorts=[key], family=key, source_sha256=digest(key),
+                                      dimension=dimension, split=split, lineage=code, tissue=site,
+                                      primary_cancer=cancer, setting='metastatic'))
+            answers.append(dict(case_id=key, accepted=[expected], critical=['ERROR']))
+            for system in SYSTEMS:
+                predictions.append(dict(case_id=key, system=system, answer='ERROR' if wrong else expected,
+                                        confidence=.1 if wrong else .9))
+        for task, dimension, *_ in TASKS:
+            grid = task in ('tme_parent', 'tme_shared', 'tme_conflict')
+            for code in COMPARTMENTS if grid else ['MAL']:
+                for site in ('site1', 'site2') if grid else ['site1']:
+                    for cancer in ('origin1', 'origin2') if grid else ['origin1']:
+                        add(task, dimension, code, site, cancer, 'ABSTAIN' if task == 'tme_unknown' else 'OK',
+                            task == 'tme_conflict' and (code, site, cancer) == ('MAL', 'site1', 'origin2'))
+        gold = root / (split + '.json')
+        save(gold, dict(split=split, reviewer='adjudicator', nonce=digest(split), answers=answers))
+        spec['key_sha256'][split] = hashlib.sha256(gold.read_bytes()).hexdigest()
+    save(root / 'spec.json', spec)
+    frozen = run_stage(root, 'factorial', 'freeze', root / 'spec.json')
+    assert frozen['readiness_coverage']['status'] == 'declared_only'
+    save(root / 'predictions.json', dict(freeze_sha256=frozen['commitments']['freeze'], predictions=predictions))
+    run_stage(root, 'factorial', 'seal', root / 'predictions.json')
+    run_stage(root, 'factorial', 'calibrate', root / 'calibration.json')
+    result = run_stage(root, 'factorial', 'evaluate', root / 'holdout.json')['report']['readiness']
+    assert result['metastatic_tme']['status'] == 'critical_review'
+    assert result['operator_metrics']['status'] == 'incomplete'
+    assert all(v['critical_families'] == 1 for v in result['systems'].values())
+    pan = result['pan_lineage']
+    assert not any(pan['unassessed_metastatic_axes_by_compartment'].values())
+    assert not pan['unassessed_compartments']
+    assert pan['within_lineage']['MAL']['state']['systems']['full']['critical_families'] == 1
+    assert pan['within_lineage']['MYL']['state']['systems']['full']['critical_families'] == 0
+    assert result['critical_family_reduction_vs_general'] == 0
 
 
 def test_pan_lineage_readiness():
