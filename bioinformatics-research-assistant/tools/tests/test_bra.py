@@ -2918,6 +2918,56 @@ def _independent_documents(tmp_path):
     return root, spec, predictions
 
 
+def test_pan_lineage_readiness():
+    from bra_pan_lineage import assess, COMPARTMENTS
+    from bra_readiness import SYSTEMS
+    from bra_taxonomy import FILES
+    assert set(COMPARTMENTS) == set(FILES) | {'MAL', 'OTH'}
+    cases = []
+    tasks = {}
+
+    def add(key, lineage, tissue='liver', cancer='A', setting='metastatic',
+            task='tme_conflict', split='holdout', family=None):
+        cases.append(dict(id=key, lineage=lineage, tissue=tissue, primary_cancer=cancer,
+                          setting=setting, dimension='state', split=split, family=family or key))
+        tasks[key] = task
+
+    spec = {'cases': cases, 'systems': SYSTEMS,
+            'readiness': {'case_tasks': tasks, 'max_interval_width': .1}}
+    add('a', 'MAL')
+    add('repeat', 'Malignant cells', family='a')
+    add('different', 'MYL', tissue='lung', cancer='B')
+    add('primary', 'TCL', setting='primary')
+    add('cal', 'DEN', split='calibration')
+    add('unknown', 'unsupported')
+    add('no_site', 'HOS', tissue='unknown')
+    add('other_task', 'MAL', cancer='C', task='tme_partial')
+    first = assess(spec)
+    assert len(first['unassessed_axes']) == 3
+    assert 'DEN' in first['unassessed_compartments'] and 'OTH' in first['unassessed_compartments']
+    assert {c['id'] for c in first['incomplete_context']} == {'unknown', 'no_site'}
+    add('lineage', 'Host parenchyma')
+    add('organ', 'MAL', tissue='lung')
+    add('cancer', 'MAL', cancer='B')
+    add('bad_target', 'MYL', task='tme_plasticity')
+    rows = [dict(c, system=s, correct=c['id'] != 'repeat', critical=c['id'] == 'repeat')
+            for s in SYSTEMS for c in cases if c['split'] == 'holdout']
+    result = assess(spec, rows)
+    assert not result['unassessed_axes'] and not result['unassessed_metastatic_axes']
+    assert not result['unassessed_metastatic_axes_by_compartment']['MAL']
+    assert 'cancer' in result['unassessed_metastatic_axes_by_compartment']['HOS']
+    assert result['within_lineage']['MAL']['state']['families'] == 4
+    assert result['within_lineage']['MAL']['identity']['status'] == 'unassessed'
+    assert 'critical' in result['within_lineage']['MAL']['state']['systems']['full']['flags']
+    assert any(r['id'] == 'bad_target' for r in result['incomplete_context'])
+    contrast = result['cross_comparisons']['lineage'][0]
+    assert contrast['levels']['MAL']['families'] == 1
+    assert contrast['pairs'][0]['success_difference_first_minus_second']['full'] == 1
+    for case in cases:
+        case['setting'] = 'primary'
+    assert len(assess(spec)['unassessed_metastatic_axes']) == 3
+
+
 def test_readiness_contract(tmp_path, monkeypatch, capsys):
     from bra_evidence import merge
     from bra_maintenance import record
@@ -2951,6 +3001,8 @@ def test_readiness_contract(tmp_path, monkeypatch, capsys):
     with pytest.raises(ValueError, match='excluded material'):
         manifest(spec)
     draft['excluded']['production'] = ['real-project']
+    for case in spec['cases']:
+        case.update(lineage='MAL', setting='metastatic', tissue='lung', primary_cancer='A')
     with pytest.raises(ValueError, match='challenge'):
         manifest(dict(spec, readiness=dict(draft, case_tasks={k: 'gap' for k in draft['case_tasks']})))
     monkeypatch.setenv('BRA_TAXONOMY_CACHE', 'off')
@@ -2979,6 +3031,7 @@ def test_readiness_contract(tmp_path, monkeypatch, capsys):
     save(path, spec)
     frozen = run_stage(root, 'dry', 'freeze', path)
     assert frozen['readiness_coverage']['represented'] == 1
+    assert 'MAL' not in frozen['readiness_coverage']['pan_lineage']['unassessed_compartments']
     assert 'tme_units' in frozen['readiness_coverage']['missing_tme_tasks']
     log = dict(seconds=1, cost=0, interventions=1, extra_checks=0)
     predictions = [dict(row, system=s, operator_log=log) for s in SYSTEMS for row in rows
@@ -2993,6 +3046,7 @@ def test_readiness_contract(tmp_path, monkeypatch, capsys):
     assert report['systems']['full']['critical_families'] == 1
     assert report['operator_metrics']['totals']['full']['seconds'] == 3
     assert report['metastatic_tme']['status'] == 'critical_review'
+    assert 'MYL' in report['pan_lineage']['unassessed_compartments']
     assert len(report['phases']) == 10
     assert 'tme_design' in report['metastatic_tme']['missing']
     assert 'imprecise' in report['full_review_points'][0]['flags']
