@@ -22,7 +22,7 @@ import bra_independent
 labels, weights, frozen_sha256 = bra_independent.discover_and_freeze(
     root, run_id, log_expression, gene_symbols, study_ids, donor_ids,
     source_ids=origin_ids, lineage=broad_lineage, tissue=specimen_site,
-    blinded=independence_documented, **approved_settings)
+    blinded=independence_documented, cell_ids=cell_ids, **approved_settings)
 ```
 
 The settings are n_features, n_pcs, neighbors, resolution, top_genes and optional factors. Use factors only for an approved programme question. NMF weights are continuous and can overlap. F0 is the first weight column. Save labels and weights with the exact ordered cell IDs locally using the normal script output contract. The frozen record retains digests of the row-aligned outputs. Discovery stores no patient identifiers in those arrays of summary statistics. Use opaque study and origin identifiers. Include all study-qualified donor and cohort groups needed to recognize reused cohorts and atlas derivatives.
@@ -32,7 +32,11 @@ The adapter's descriptive marker contrast is each donor's mean log expression in
 ```python
 # Later annotation script
 import bra_discovery
-comparison = bra_discovery.reconcile(root, run_id, catalog=pinned_path)
+comparison = bra_discovery.reconcile(
+    root, run_id, catalog=pinned_path,
+    score_inputs=dict(log_expression=log_expression, genes=gene_symbols,
+                      cell_ids=cell_ids, labels=labels, study_ids=study_ids,
+                      donor_ids=donor_ids, frozen_sha256=frozen_sha256))
 ```
 
 Use `brief --blind` before freezing and `brief --full` afterwards. Prior exposure to expected labels still needs disclosure.
@@ -40,8 +44,32 @@ The catalog follows lookup pin precedence. Use the exact catalog lineage key or 
 Inspect raw names, aliases, withheld evidence and countermarkers. BRA requires three shared genes outside tiers C, D and X
 for a descriptive candidate, including a specific gene where the panel defines one. Incompatible sites and broader overlaps
 remain context only and cannot by themselves justify an extension. This is a local heuristic. Missing markers are unknown.
-For S6 reference scores check for the separately supplied cell_taxonomy.py. Without it, disclose the
-missing scoring dependency and preserve local IDs and competing interpretations. A top candidate
+
+### S6 quantitative comparison
+
+For authorized human RNA annotation supply score_inputs automatically from the existing discovery
+handoff. Do not ask for a new manifest. Use the same full log-normalized expression matrix, dtype,
+unique symbols, ordered cell IDs, study-qualified donors and local IDs. Reuse the frozen digest.
+Discovery binds those inputs without loading any reference. An inconsistent binding stops scoring.
+A legacy freeze without that binding or missing Scanpy yields a recorded gap and descriptive review.
+Omit score_inputs for metadata-only review. Never recreate a blind freeze from an annotated object.
+
+The bundled adapter calls [Scanpy score_genes](https://scanpy.readthedocs.io/en/stable/api/generated/scanpy.tl.score_genes.html)
+from the established annotation and Scanpy workflows. It uses sparse CSC, explicit X, seed 42,
+50 controls per expression bin, 25 bins and ctrl_as_ref=False. Tested with Scanpy 1.12.6.
+It excludes alias collisions, unresolved and conflicting positive genes and contradictory directions.
+At least three informative features must be present and at least three panel genes detected across
+the input. Site-specific panels require matching tissue. Specific markers must be represented where
+defined. These are local coverage rules. A gene detected in one cell may still be absent in others.
+Report ambiguous, unmeasured and undetected genes separately. Never interpret missing data as negative evidence.
+
+Read comparison['s6'] for gaps, state and overlay panels, separate ::counter panels, software version,
+catalog fingerprint and population summaries. Each summary averages cells by donor, donors by study,
+then studies equally. Control genes are sampled from the supplied matrix. Scores are relative to that
+input and cannot be read as probabilities or compared across separately scored datasets as absolute values.
+Use return_scores=True only when the registered script also needs the cell-level table. It returns
+(comparison, frame), with frame absent on dependency or legacy gaps. Save that table locally if needed.
+No assignment, novelty claim or promotion follows from a score. A top candidate
 cannot establish malignancy or exclude it. The bundled catalog contains only nonmalignant states.
 Evaluate minority populations separately. Broad agreement can hide complete losses of rare groups.
 
@@ -134,5 +162,5 @@ any coarser sensitivity analysis. Report missing class-specific estimates, donor
 coverage and errors in each direction. A score threshold here is a reporting setting only.
 The pair_control comparison uses separate binary fits on the same source training split.
 It cannot reuse baseline confidence. It has no automatic assignment authority.
-When asked about the external S6 dependency, report doctor.reference_scorer. Setting
-BRA_TAXONOMY_SCORER to a reviewed file permits a presence and hash check only.
+doctor.reference_scorer reports Scanpy availability in the active interpreter without importing it.
+BRA_TAXONOMY_SCORER is a legacy diagnostic only. No external scorer is loaded or required.
