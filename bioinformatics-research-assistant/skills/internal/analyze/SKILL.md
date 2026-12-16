@@ -42,7 +42,9 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
    target cell type holding its cells after QC. `group` holds the design's comparison groups. Then run
    `python3 <plugin>/tools/bra_gate.py contrast --root <project> <table.csv>` (writes `bra/contrast.json`).
    It stops (C1-C3) when a group has fewer patients with cells than the design's `min_patients_per_group`, a
-   declared pair lost a member, or site, batch or regimen perfectly separates the groups; it warns (C4, C5)
+   declared pair lost a member, a patient repeats across independent arms, or study, site, batch
+   or regimen perfectly separates groups overall or among cells of a target. A single patient
+   sustaining overlap warrants review (C3). BRA also warns (C4, C5)
    when one patient gives more than half a group's cells or an arm has fewer than 3 patients. On a hard
    finding do not run DE, composition, correlation or any other test: show the author the table and go back
    to design (a narrower contrast, another cell type, or descriptive work). Batch correction does not repair
