@@ -3850,3 +3850,40 @@ def test_dc_comparison_is_scoped_and_advisory():
     assert s.DC_COLUMN not in frame
     info = s.dc_comparison(frame, s.DC_REFERENCE, 'colon')
     assert not info['automatic_assignment'] and frame[info['column']][0] > frame[info['column']][1]
+
+
+def test_lineage_audit_protects_rare_lineage_and_exact_threshold():
+    from bra_lineage_audit import audit
+    def lineage(name, n, agree):
+        return dict(name=name, assigned=n, checks=[dict(
+            source='blinded census', kind='independent_adjudication',
+            checked=n, agree=agree, unrepresented=0)])
+    data = dict(total=10000, threshold='0.99', unresolved=0,
+                lineages=[lineage('common', 9900, 9900), lineage('rare', 100, 99)])
+    result = audit(data)
+    assert result['overall']['lower'] > .99 and not result['numerical_gate']
+    data['lineages'][1] = lineage('rare', 100, 100)
+    assert audit(data)['numerical_gate']
+    data['lineages'][1]['checks'] *= 2
+    with pytest.raises(ValueError):
+        audit(data)
+
+
+def test_lineage_audit_missing_labels_and_overlap():
+    from bra_lineage_audit import audit
+    checks = [dict(source=k, kind=k, checked=98, agree=95, unrepresented=3)
+              for k in ('source', 'shared', 'orthogonal')]
+    data = dict(total=100, threshold=.99, unresolved=2,
+                lineages=[dict(name='mural', assigned=98, checks=checks)])
+    result = audit(data)
+    assert result['minimum_resolutions'] == 2 and result['overall']['upper'] == .98
+    assert result['overall']['verified_agree'] == 0
+    assert result['lineages']['mural']['diagnostics'][0]['comparable_agreement'] == 1
+    assert not result['numerical_gate']
+    for wrong in (1, True, -1, 2.0):
+        with pytest.raises(ValueError):
+            audit(dict(data, unresolved=wrong))
+    for bad in (dict(agree=96), dict(checked=99), dict(kind='unknown')):
+        checks[0] = dict(checks[1], **bad)
+        with pytest.raises(ValueError):
+            audit(data)
