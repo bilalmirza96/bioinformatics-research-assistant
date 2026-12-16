@@ -1,0 +1,399 @@
+{
+  "target": {
+    "total": 19221,
+    "excluded": 7530,
+    "folds": [
+      "07ac366e135de06529be8295737090f07a7bc7a3afb7c31ed45618ae90ca23b3",
+      "a7ff2b974258d6695dde2fbb851ab25c6ff8c24e207e28a8d3d25c0413d73b5b",
+      "4d628c47167b64780de3d5557d67090a53fc2949991deca6bae97d18b40d2901",
+      "13c8f595627acbc68b2ce28fc9d47f7cf3ebe6c9c9bd31b472e54353bdb8cdb1",
+      "93450914733217c734996fe239cc43b951f85ef2fbc3e5195463767c2104a63e"
+    ],
+    "donors": 18,
+    "automatic_assignment": false,
+    "genomic_support": {
+      "multihit_clone": 7927,
+      "precursor": 3764,
+      "unresolved": 7530
+    },
+    "mixed_donors": 12,
+    "multihit": {
+      "cells": 7927,
+      "donors": 15,
+      "correct": 6854,
+      "mixed_donor_mean": 0.858125145006654,
+      "donor_mean": 0.8532880611417247,
+      "donor_interval": [
+        0.7501667258215252,
+        0.9456323872990762
+      ]
+    },
+    "preleukemic": {
+      "cells": 3764,
+      "donors": 15,
+      "correct": 3286,
+      "mixed_donor_mean": 0.7983659961740122,
+      "donor_mean": 0.8054485857114903,
+      "donor_interval": [
+        0.7269445090337545,
+        0.8735798423276918
+      ]
+    }
+  },
+  "kim": {
+    "study": "kim",
+    "profiles": 16000,
+    "included": 11136,
+    "freeze": "6cdea03ef0d8262cf535e5772c0e0932d03686f51ab99a30967c109cc8f33348",
+    "scores": "3f1ea38824010ce7799fb1165fce3f53a7183f896764cde0b8aca3fd65ac6e6a",
+    "catalog": "fff86748feee48aa0394f33583110ec752da7dd9736787c1c5cc1b57dc4e30c1",
+    "comparisons": {
+      "MYL.MDM.ifn1_antiviral": {
+        "donors": 11,
+        "positives": 2411,
+        "state": 0.5978479868884804,
+        "identity": 0.9850454935534809,
+        "delta": 0.3871975066650005,
+        "intervals": [
+          [
+            0.5217147466833333,
+            0.6686089499602044
+          ],
+          [
+            0.9701562288912166,
+            0.9936498358243473
+          ],
+          [
+            0.3130099719524297,
+            0.4657375149251947
+          ]
+        ],
+        "myeloid_vs_dendritic": {
+          "donors": 11,
+          "positives": 2411,
+          "state": 0.6806867734279577,
+          "identity": 0.8504111516087555,
+          "delta": 0.1697243781807976,
+          "intervals": [
+            [
+              0.6237343705872912,
+              0.7407507219924075
+            ],
+            [
+              0.7786063200797645,
+              0.9012128600603262
+            ],
+            [
+              0.09440856437705339,
+              0.23437893612863914
+            ]
+          ]
+        }
+      },
+      "FIB.ACT.ifn_response": {
+        "donors": 10,
+        "positives": 479,
+        "state": 0.42068818416697473,
+        "identity": 1.0,
+        "delta": 0.5793118158330252,
+        "intervals": [
+          [
+            0.34784918526975905,
+            0.508184364847691
+          ],
+          [
+            1.0,
+            1.0
+          ],
+          [
+            0.4918156351523088,
+            0.652150814730241
+          ]
+        ]
+      },
+      "DEN.CD2.ifn_activated": {
+        "donors": 11,
+        "positives": 563,
+        "state": 0.5105937053189415,
+        "identity": 0.915525619791946,
+        "delta": 0.4049319144730046,
+        "intervals": [
+          [
+            0.47372282741456423,
+            0.5532852787092432
+          ],
+          [
+            0.8912657138152743,
+            0.9373012467504513
+          ],
+          [
+            0.35384462052459115,
+            0.45161337433540877
+          ]
+        ],
+        "myeloid_vs_dendritic": {
+          "donors": 11,
+          "positives": 563,
+          "state": 0.3653098013033594,
+          "identity": 0.7689108551408625,
+          "delta": 0.4036010538375031,
+          "intervals": [
+            [
+              0.29415422706577615,
+              0.4365591710578015
+            ],
+            [
+              0.7247249250821118,
+              0.8190087306733858
+            ],
+            [
+              0.3013322280593623,
+              0.5158376338158561
+            ]
+          ]
+        }
+      },
+      "END.CAP.lipid_transport": {
+        "donors": 11,
+        "positives": 241,
+        "state": 0.5424246392194152,
+        "identity": 0.99498018299251,
+        "delta": 0.45255554377309504,
+        "intervals": [
+          [
+            0.40003871832574667,
+            0.6615095190751141
+          ],
+          [
+            0.9873516749672809,
+            0.9999755730163254
+          ],
+          [
+            0.3313850586901659,
+            0.5955531072509271
+          ]
+        ]
+      }
+    }
+  },
+  "zil": {
+    "study": "zil",
+    "profiles": 16000,
+    "included": 12580,
+    "freeze": "baadf093933ad3385f704df42b647e043e88ca19f2615c1c79d0221c491ac4fe",
+    "scores": "a24830d2146330dd26f364503266d7d4de06fd2e2830c3513c0278f93d7aecdc",
+    "catalog": "fff86748feee48aa0394f33583110ec752da7dd9736787c1c5cc1b57dc4e30c1",
+    "comparisons": {
+      "MYL.MDM.ifn1_antiviral": {
+        "donors": 7,
+        "positives": 3042,
+        "state": 0.5294743277571835,
+        "identity": 0.9808274796330594,
+        "delta": 0.45135315187587594,
+        "intervals": [
+          [
+            0.4853395939493987,
+            0.5795472666445372
+          ],
+          [
+            0.9765549257258113,
+            0.9847680686310702
+          ],
+          [
+            0.40316087714316096,
+            0.49488697134015913
+          ]
+        ],
+        "myeloid_vs_dendritic": {
+          "donors": 7,
+          "positives": 3042,
+          "state": 0.48775718153383696,
+          "identity": 0.8978565240297688,
+          "delta": 0.4100993424959317,
+          "intervals": [
+            [
+              0.3157646525796164,
+              0.6128008474982831
+            ],
+            [
+              0.8578866120331953,
+              0.9387246899310406
+            ],
+            [
+              0.25975223036275136,
+              0.6210349494145326
+            ]
+          ]
+        }
+      },
+      "FIB.ACT.ifn_response": {
+        "donors": 7,
+        "positives": 225,
+        "state": 0.5915585616508799,
+        "identity": 0.9999723410655675,
+        "delta": 0.40841377941468754,
+        "intervals": [
+          [
+            0.5213169413655273,
+            0.6979224239052935
+          ],
+          [
+            0.9999438702233235,
+            0.9999966128332972
+          ],
+          [
+            0.30207757609470653,
+            0.47862177357644026
+          ]
+        ]
+      },
+      "DEN.CD2.ifn_activated": {
+        "donors": 7,
+        "positives": 353,
+        "state": 0.523600434072485,
+        "identity": 0.8438632615395311,
+        "delta": 0.320262827467046,
+        "intervals": [
+          [
+            0.4661020779666087,
+            0.6012807945333067
+          ],
+          [
+            0.7638636429335388,
+            0.9154347337752752
+          ],
+          [
+            0.23865054416071216,
+            0.4094765396094569
+          ]
+        ],
+        "myeloid_vs_dendritic": {
+          "donors": 7,
+          "positives": 353,
+          "state": 0.43662935670181174,
+          "identity": 0.712038840855631,
+          "delta": 0.27540948415381916,
+          "intervals": [
+            [
+              0.355846558959381,
+              0.5217857688249405
+            ],
+            [
+              0.6169148512499828,
+              0.8168439163719501
+            ],
+            [
+              0.1662054275496746,
+              0.38657585575820114
+            ]
+          ]
+        }
+      },
+      "END.CAP.lipid_transport": {
+        "donors": 7,
+        "positives": 215,
+        "state": 0.4646986562321104,
+        "identity": 0.9570275442566267,
+        "delta": 0.4923288880245164,
+        "intervals": [
+          [
+            0.3794511721866622,
+            0.554606822050468
+          ],
+          [
+            0.9114585874681579,
+            0.9925102333080837
+          ],
+          [
+            0.39960768850009765,
+            0.5778479157198726
+          ]
+        ]
+      }
+    }
+  },
+  "brain_replay": {
+    "reused": true,
+    "total": 1210,
+    "counts": {
+      "unresolved": 367,
+      "tumor_clone": 393,
+      "rna_discordance": 391,
+      "host_control": 450
+    },
+    "review": {
+      "sources": {
+        "37dfbdbfad7b700a6e05378e862e4d8f6f5f22bf3a3376162278f58e71606e94": {
+          "assay": "paired_scDNA",
+          "origin": "GSE185269 Clone_type intersect paired DNA columns"
+        }
+      },
+      "populations": {
+        "P0": {
+          "unresolved": 47,
+          "tumor_clone": 128,
+          "rna_discordance": 128,
+          "host_control": 2
+        },
+        "P2": {
+          "host_control": 93,
+          "unresolved": 23,
+          "tumor_clone": 1,
+          "rna_discordance": 1
+        },
+        "P3": {
+          "host_control": 56,
+          "unresolved": 34,
+          "tumor_clone": 1,
+          "rna_discordance": 1
+        },
+        "P4": {
+          "unresolved": 53,
+          "tumor_clone": 98,
+          "rna_discordance": 98
+        },
+        "P5": {
+          "unresolved": 50,
+          "host_control": 66
+        },
+        "P1": {
+          "unresolved": 48,
+          "tumor_clone": 111,
+          "rna_discordance": 111,
+          "host_control": 3
+        },
+        "P6": {
+          "unresolved": 27,
+          "host_control": 70
+        },
+        "P7": {
+          "host_control": 59,
+          "unresolved": 17
+        },
+        "P8": {
+          "tumor_clone": 27,
+          "rna_discordance": 26,
+          "unresolved": 7
+        },
+        "P9": {
+          "unresolved": 21,
+          "host_control": 56
+        },
+        "P10": {
+          "unresolved": 29,
+          "tumor_clone": 27,
+          "rna_discordance": 26
+        },
+        "P11": {
+          "host_control": 45,
+          "unresolved": 11
+        }
+      },
+      "cell_order": "1ecb6759bd55b6c6ae058f619e30ef1cfde8954e2a614dd4ed1b97845de688c0",
+      "observations_sha256": "2ae95094ac07de1c47d18ddef47685a8663a35a47a17322896c501013006b89f",
+      "rna_sha256": "906648bcfbf6327881d1cd6930ca652dcacdf47e1c811396bbb590a61eb20ade",
+      "automatic_assignment": false,
+      "limits": "Curated genomic support only. Review assay QC, specificity and discordance. No diagnosis."
+    }
+  }
+}
