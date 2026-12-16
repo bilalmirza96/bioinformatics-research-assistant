@@ -3887,3 +3887,19 @@ def test_lineage_audit_missing_labels_and_overlap():
         checks[0] = dict(checks[1], **bad)
         with pytest.raises(ValueError):
             audit(data)
+
+
+def test_exact_lineage_moves(tmp_path):
+    from bra_lineage_audit import verify_moves
+    a, b = tmp_path / 'approved', tmp_path / 'observed'
+    header = 'study\tsample_id\tcell\tbefore\tafter\n'
+    x = 's\tA\tbarcode\tM\tL\n'
+    y = 's\tB\tbarcode\tF\tL\n'
+    a.write_text(header + x + y)
+    b.write_text(header + y + x)
+    assert verify_moves(a, b)['verified_moves'] == 2
+    for bad in (x, x+x, x+y+x, x+y.replace('F', 'M'), x+y.replace('B', 'C'),
+                x+y.replace('F', 'L'), x+y.replace('barcode', ''), x+y.rstrip()+'\textra\n'):
+        b.write_text(header + bad)
+        with pytest.raises(ValueError):
+            verify_moves(a, b)
