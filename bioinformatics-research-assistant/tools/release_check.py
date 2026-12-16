@@ -105,7 +105,8 @@ def main(argv=None):
     parser.add_argument('--execute', action='store_true')
     parser.add_argument('--report', type=Path, help='New JSON file outside production projects')
     args = parser.parse_args(argv)
-    steps = {'catalog': lambda: run_child([sys.executable, 'tools/build_catalog.py', '--check']),
+    steps = {'portable_index': lambda: run_child([sys.executable, 'tools/build_skill_index.py', '--check']),
+             'catalog': lambda: run_child([sys.executable, 'tools/build_catalog.py', '--check']),
              'python_tests': tests, 'skill_routing': routing, 'synthetic_discovery': discovery,
              'trajectory': lambda: run_child(['Rscript', '--vanilla', 'tools/tests/trajectory_smoke.R'])}
     if not args.execute:
