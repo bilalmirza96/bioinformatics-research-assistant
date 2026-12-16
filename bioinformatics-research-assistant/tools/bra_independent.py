@@ -93,6 +93,7 @@ def discover_and_freeze(root, run, log_expression, genes, study_ids, donor_ids, 
         if len(ids) != len(labels) or len(set(ids)) != len(ids):
             raise ValueError('Align unique cell IDs with matrix rows before freezing')
         findings['cell_order'] = digest(ids)
+        findings['donor_order'] = digest(donor_ids)
         findings['expression_sha256'] = expression_binding(log_expression, genes, study_ids, donor_ids)
     if weights is not None:
         findings['weight_sha256'] = hashlib.sha256(weights.tobytes(order='C')).hexdigest()
