@@ -94,3 +94,29 @@ Keep numerical calibration distinct from literature tiers. Never tune the dictio
 Include ambiguous labels, unfamiliar tissues and absent reference types. Track wrong fine labels,
 parent-level agreement and unresolved coverage separately. Keep reused cohorts together. Review errors
 before changing rules. These are development recommendations, not per-project requirements.
+
+### Broad lineage accuracy and purity
+
+When assessing a lineage purity or whole-atlas accuracy target run
+`python3 tools/bra.py lineage-audit counts.json --require-target` from the plugin.
+This software-only accounting check exits 1 when the evidence cannot clear the target.
+Use disjoint, unique cell keys. Preserve the original denominator across splits and merges.
+Record historical labels and uncertain malignancy separately. Resolve identity using
+positive and competing biological evidence before reconciling author taxonomy.
+Report how often a source lacked the target class, alongside raw agreement.
+Never promote a cell by dropping a conflicting study.
+
+Example input
+
+```json
+{"total":100,"threshold":"0.99","unresolved":2,"lineages":[{"name":"mural","assigned":98,"checks":[{"source":"atlas A","kind":"source","checked":75,"agree":60,"unrepresented":10}]}]}
+```
+
+Use one row per proposed lineage. Within each check, unrepresented is the number
+among checked for which the reference lacks the assigned lineage. Checks may overlap.
+Source labels (source), shared inputs (shared) and selected orthogonal assays
+(orthogonal) remain diagnostic. Only one reconciled independent_adjudication count
+per lineage may contribute verified cells. Verify independence and unique keys before use.
+Bounds assume worst and best outcomes for unverified assignments. Unresolved cells
+count against overall accuracy. For sampled inference separately document the design,
+coverage and uncertainty across patients and studies. Never extrapolate from selected cells.
