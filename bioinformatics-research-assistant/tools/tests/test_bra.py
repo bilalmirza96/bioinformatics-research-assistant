@@ -1309,6 +1309,31 @@ def test_contrast_pair_lost(tmp_path):
     assert rc == 1 and hard == {"C2"}
 
 
+def test_evidence_fetch_limits(tmp_path, monkeypatch):
+    import io
+    import verify_evidence as verifier
+    stream = io.BytesIO(b"x" * 4_000_001)
+    monkeypatch.setattr(verifier.urllib.request, "urlopen", lambda *a, **kw: stream)
+    for url in ((tmp_path / "file").as_uri(), "http://example.org", "https://user@example.org"):
+        assert verifier.fetch(url) == (0, b"")
+        assert not stream.closed
+    assert verifier.fetch("https://example.org") == (0, b"")
+    assert stream.closed
+
+
+def test_contrast_target_support_and_repeated_patients():
+    rows = [dict(patient=str(i), group=str(i // 4), site=str(i % 2), T=10,
+                 B=10 if i % 2 == i // 4 else 0) for i in range(8)]
+    design = {"min_patients_per_group": 2}
+    issues, _ = G.contrast_findings(rows, ["T", "B"], design)
+    assert len(issues.hard) == 1 and "B: site perfectly separates" in issues.hard[0]
+    thin = [dict(r, site="A" if i < 5 else "B") for i, r in enumerate(rows)]
+    issues, _ = G.contrast_findings(thin, ["T"], design)
+    assert not issues.hard and any("depends on one patient" in w for w in issues.warn)
+    rows[-1]["patient"] = rows[0]["patient"]
+    assert any("independent arm" in h for h in G.contrast_findings(rows, ["T"], design)[0].hard)
+
+
 def test_contrast_site_equals_group(tmp_path):
     root = make_project(tmp_path, paired=False, n_pat=8, approve=True)
     rc, hard, _ = contrast(root, unpaired_rows())
