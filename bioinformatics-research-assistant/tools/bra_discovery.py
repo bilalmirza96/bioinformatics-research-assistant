@@ -176,7 +176,7 @@ def contrast(item, catalog, lineage, tissue, aliases):
     return matches, {raw: marker_index.get(symbol, []) for raw, symbol in symbols.items()}, None
 
 
-def reconcile(root, run, *, catalog=None, validation=(), review='initial', score_inputs=None, return_scores=False):
+def reconcile(root, run, *, catalog=None, validation=(), review='initial', score_inputs=None, return_scores=False, genomic_inputs=None):
     """Call in a separately authorized comparison stage after independent discovery is frozen."""
     root = project(root)
     entry = frozen(root, run)
@@ -240,6 +240,9 @@ def reconcile(root, run, *, catalog=None, validation=(), review='initial', score
                'catalog_sha256': digest(reference), 'review': review, 'records': records,
                'proposals': [r['local_id'] for r in records if r['status'] == 'candidate_extension_for_review'],
                'limits': 'Overlap and recurrence are descriptive. External support is declared. No novelty, replication or assignment is certified.'}
+    if genomic_inputs is not None:
+        from bra_malignancy import bound_genomics
+        payload['genomics'] = bound_genomics(entry, **genomic_inputs)
     if evidence is not None:
         if scores is not None and (evidence['catalog_sha256'] != payload['catalog_sha256']
                                    or evidence['frozen_sha256'] != entry['sha256']):
@@ -273,6 +276,7 @@ def status(root):
                 reviews.append({'file': file.name, 'status': 'review_record_mismatch'})
                 continue
             reviews.append({'review': body['review'], 'catalog_version': body['catalog_version'],
+                            'genomic_review': 'genomics' in body,
                             's6': body.get('s6', {}).get('status', 'not_requested'),
                             'proposals': body['proposals'],
                             'unresolved': [r['local_id'] for r in body['records']
