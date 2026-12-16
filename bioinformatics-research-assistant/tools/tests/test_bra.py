@@ -3544,3 +3544,87 @@ def test_cellhint_is_not_atac_hint(tmp_path, monkeypatch):
         assert result['module_fallback'] == 'cellhint'
         assert not result['matches']
     assert bra.search([row], 'HINT footprinting')['matches']
+
+
+def test_frozen_prediction_audit_distinguishes_missing_and_discordant():
+    from bra_transfer import audit_predictions
+    from bra_records import digest
+    ids = ['a', 'b', 'c', 'd', 'e']
+    payload = dict(cell_order=digest(ids), candidates=['MUR', 'NKC', 'OUT', 'TCL', 'BPL'],
+                   raw=[.99] * 5, calibrated=[.97] * 5,
+                   source_class_calibrated=[None, .91, .9, .5, .99])
+    record = dict(payload=payload, sha256=digest(payload))
+    truth = ['FIB', 'NKC', 'DEN', 'MAL', '?']
+    families = ['d1', 'd1', 'd2', 'd2', 'd2']
+    audit = audit_predictions(record, ids, truth, families)
+    assert audit['known'] == 4 and audit['coverage'] == .75
+    assert audit['groups']['DEN']['recall'] == 0
+    assert audit['groups']['MUR']['recall'] is None
+    assert audit['missing_comparators'] == ['MUR', 'TCL']
+    assert audit['scores']['calibrated']['errors'] == 2
+    assert audit['scores']['source_class_calibrated']['unsupported'] == 1
+    assert audit['scores']['source_class_calibrated']['selected'] == 1
+    assert audit_predictions(record, ids, ['?'] * 5, families)['macro_f1'] is None
+    with pytest.raises(ValueError, match='order'):
+        audit_predictions(record, ids[::-1], truth, families)
+    payload['raw'][0] = 0
+    with pytest.raises(ValueError, match='changed'):
+        audit_predictions(record, ids, truth, families)
+
+
+def test_pair_control_preserves_other_cells_and_missing_classes():
+    pytest.importorskip('sklearn')
+    import numpy as np
+    from bra_transfer import pair_control
+    train = np.tile(np.eye(3), (10, 1))
+    inputs = (train, ['A', 'B', 'C'] * 10, np.repeat(np.arange(10), 3),
+              np.eye(3), ['B', 'A', 'OUT'])
+    result = pair_control(*inputs, [('A', 'B'), ('C', 'D')])
+    assert result['candidates'] == ['A', 'B', 'OUT']
+    assert result['confidence_status'] == 'unassessed'
+    assert result['comparisons'][1]['status'] == 'missing_training_group'
+    with pytest.raises(ValueError, match='disjoint'):
+        pair_control(*inputs, [('A', 'B'), ('B', 'C')])
+    with pytest.raises(ValueError, match='disjoint'):
+        pair_control(*inputs, [('A', 'OUT')])
+
+
+def test_pack_index_checkout_and_flat_equivalence(tmp_path, monkeypatch):
+    import build_skill_index as index
+    import bra
+    bio, dense = tmp_path / 'bio', tmp_path / 'dense'
+    monkeypatch.setattr(index, 'BIOSKILLS', bio)
+    monkeypatch.setattr(index, 'KDENSE', dense)
+    for path in [bio / 'single-cell/example', dense / 'skills/example']:
+        path.mkdir(parents=True)
+        (path / 'SKILL.md').write_text('---\ndescription: Example.\n---')
+    checkout = index.build()
+    assert str(tmp_path) not in checkout
+    (bio / 'single-cell/example').rename(bio / 'bio-single-cell-example')
+    (dense / 'skills/example').rename(dense / 'example')
+    (dense / 'skills').rmdir()
+    assert index.build() == checkout
+    monkeypatch.chdir(dense)
+    monkeypatch.delenv('BRA_KDENSE_ROOT', raising=False)
+    monkeypatch.setenv('HOME', str(tmp_path))
+    row = dict(name='example', pack='K-Dense', category='-', path='example/SKILL.md')
+    assert not bra.resolve(row)['available']
+    monkeypatch.setenv('BRA_KDENSE_ROOT', str(dense))
+    assert bra.resolve(row)['available']
+
+
+def test_doctor_reports_optional_scoring_gap_without_import(tmp_path, monkeypatch, capsys):
+    import bra
+    monkeypatch.delenv('BRA_TAXONOMY_SCORER', raising=False)
+    bra.main(['doctor'])
+    info = json.loads(capsys.readouterr().out)
+    assert info['reference_scorer']['status'] == 'not_configured'
+    scorer = tmp_path / 'cell_taxonomy.py'
+    monkeypatch.setenv('BRA_TAXONOMY_SCORER', str(scorer))
+    bra.main(['doctor'])
+    assert json.loads(capsys.readouterr().out)['reference_scorer']['status'] == 'unavailable'
+    scorer.write_text('raise RuntimeError("never import from doctor")')
+    bra.main(['doctor'])
+    found = json.loads(capsys.readouterr().out)['reference_scorer']
+    assert found['status'] == 'present_unverified'
+    assert found['sha256'] == hashlib.sha256(scorer.read_bytes()).hexdigest()
