@@ -41,7 +41,7 @@ PUBLIC_CASE_FIELDS = ('id', 'family', 'study', 'cohorts', 'source_sha256', 'dime
 
 
 def manifest(doc):
-    check(set(doc) == {'protocol', 'systems', 'scope', 'rubric', 'curator', 'baseline', 'thresholds',
+    check(set(doc) - {'readiness'} == {'protocol', 'systems', 'scope', 'rubric', 'curator', 'baseline', 'thresholds',
                        'development_groups', 'cases', 'key_sha256'}, 'Unexpected or missing public manifest fields')
     check(doc.get('protocol') == PROTOCOL, 'Unknown independent evaluation protocol')
     check(all(text(doc.get(k)) for k in ('curator', 'scope', 'rubric', 'baseline')), 'Specify scope, rubric, curator and baseline')
@@ -85,6 +85,9 @@ def manifest(doc):
             check(key not in development, 'Development material cannot enter independent evaluation')
             check(owners.setdefault(key, family) == family, 'Shared study, cohort or input must remain in one family')
     check(axes['calibration'] == axes['holdout'], 'Each dimension needs both calibration and holdout cases')
+    if 'readiness' in doc:
+        from bra_readiness import validate_profile
+        validate_profile(doc)
     return doc
 
 
@@ -94,7 +97,12 @@ def seal(doc, spec):
     required = {(c['id'], system) for c in spec['cases'] for system in spec['systems']}
     clean = []
     for row in rows:
-        check(isinstance(row, dict) and set(row) == {'case_id', 'system', 'answer', 'confidence'},
+        fields = {'case_id', 'system', 'answer', 'confidence'}
+        if 'readiness' in spec and isinstance(row, dict) and 'operator_log' in row:
+            from bra_readiness import validate_log
+            validate_log(row['operator_log'])
+            fields.add('operator_log')
+        check(isinstance(row, dict) and set(row) == fields,
               'A prediction needs case_id, system, answer and numeric confidence')
         key = row['case_id'], row['system']
         check(key in required, 'Unknown or duplicate prediction')
@@ -158,11 +166,14 @@ def history(folder):
 
 
 def state(folder, chain):
+    extra = {}
+    if 'readiness_coverage' in chain.get('freeze', {}):
+        extra['readiness_coverage'] = chain['freeze']['readiness_coverage']
     return {'protocol': PROTOCOL, 'suite': folder.name, 'completed': list(chain),
             'next': STAGES[len(chain)] if len(chain) < len(STAGES) else None,
             'commitments': {stage: entry['sha256'] for stage, entry in chain.items()},
             'unattended_readiness': 'not_established', 'automatic_adoption': False,
-            'benchmark_tasks_executed': False}
+            'benchmark_tasks_executed': False, **extra}
 
 
 def forbid_reuse(folder, spec, root):
@@ -191,13 +202,18 @@ def run_stage(root, suite, action, source=None):
     folder = local_path(root, 'bra/validation/' + suite)
     if action == 'status':
         check(source is None, 'Status has no input document')
-        return state(folder, history(folder))
+        chain = history(folder)
+        result = state(folder, chain)
+        if 'evaluate' in chain and 'readiness' in chain['evaluate']['payload']:
+            result['readiness'] = chain['evaluate']['payload']['readiness']
+        return result
     check(action in STAGES and source and Path(source).is_file(), 'Supply the appropriate input via --from')
     with locked(root, 'validation'):
         chain = history(folder)
         check(state(folder, chain)['next'] == action, 'Stage already committed or out of order. See validation status.')
         implementation = {name: sha256(Path(__file__).with_name(name).read_bytes()).hexdigest()
-                          for name in ('bra_benchmark.py', 'bra_calibration.py', 'bra_validation.py', 'bra_discovery.py')}
+                          for name in ('bra_benchmark.py', 'bra_calibration.py', 'bra_validation.py',
+                                       'bra_discovery.py', 'bra_readiness.py')}
         if chain:
             check(chain['freeze']['implementation'] == implementation,
                   'Restore the frozen evaluation code before continuing this suite')
@@ -228,9 +244,15 @@ def run_stage(root, suite, action, source=None):
                            'limitations': ['Independence and blinding depend on curator declarations.',
                                            'Intervals assume independent families. Small slices are descriptive.',
                                            'No validation of untested systems or automatic promotion.']}
+                if 'readiness' in spec:
+                    from bra_readiness import scorecard
+                    payload['readiness'] = scorecard(rows, spec, chain['seal']['payload'])
         record = {'stage': action, 'protocol': PROTOCOL, 'input_sha256': input_hash,
                   'implementation': implementation,
                   'parent': list(chain.values())[-1]['sha256'] if chain else None, 'payload': payload}
+        if action == 'freeze' and 'readiness' in payload:
+            from bra_readiness import coverage
+            record['readiness_coverage'] = coverage(payload)
         record['sha256'] = digest(record)
         save(folder / (action + '.json'), record)
         chain[action] = record
