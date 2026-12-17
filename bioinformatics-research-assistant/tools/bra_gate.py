@@ -2017,6 +2017,17 @@ def check_headline(F: Findings, root: Path, text: str) -> None:
                    "remove the word or say what validation is still needed")
 
 
+def check_red_team(F: Findings, root: Path, report: Path) -> None:
+    """R12 (warning only; author decision 2026-12-17: the red team never blocks anything)."""
+    try:
+        import bra_redteam
+        rel = report.resolve().relative_to(root.resolve()).as_posix()
+        for w in bra_redteam.status(root, rel)["warnings"]:
+            F.w("R12", w)
+    except Exception as exc:  # noqa: BLE001 - an advisory check must never break the report gate
+        F.w("R12", f"red-team status unavailable ({type(exc).__name__}: {exc})")
+
+
 def check_report(root: Path, report: Path) -> Findings:
     F = check_status(root)
     if not report.is_file():
@@ -2036,6 +2047,7 @@ def check_report(root: Path, report: Path) -> Findings:
             F.h("R2", "Skills used must be a table with Stage and Skill columns")
         check_pack_gaps(F, text, body)
     check_headline(F, root, text)
+    check_red_team(F, root, report)
     if not re.search(r"\b(seed|random_state)\D{0,12}42\b", text):
         F.h("R3", "Reproducibility must state seed 42")
     if not re.search(r"\b(version|v\d+\.\d+|==\d)", text, re.I):
