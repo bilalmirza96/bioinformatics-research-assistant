@@ -1,6 +1,6 @@
 # BRA rigor standards
 
-These override any bioSkills or K-Dense default. Codes match `tools/bra_gate.py`; lessons ids match
+These override any pack skill default (bioSkills, K-Dense, Anthropic, DeepMind, OpenAI). Codes match `tools/bra_gate.py`; lessons ids match
 `lessons-log.json` (most were learned in CRA projects and keep their CRA ids).
 
 | Code | Rule | Enforced by | Source |
