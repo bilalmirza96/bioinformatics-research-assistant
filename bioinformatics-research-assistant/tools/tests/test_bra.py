@@ -4017,3 +4017,27 @@ def test_kang_sample_namespace_and_conflicting_ids():
         assert any("duplicate sample" in msg for msg in f.hard)
         assert not summary
 
+
+def test_guard_with_broken_gate_blocks_only_inside_projects(tmp_path):
+    """A broken bra_gate.py (e.g. merge conflict markers) must not lock tools outside BRA projects (2026-12-17)."""
+    import shutil
+    plugin = tmp_path / "plugin"
+    (plugin / "hooks").mkdir(parents=True)
+    (plugin / "tools").mkdir()
+    shutil.copy(GUARD, plugin / "hooks" / "bra_guard.py")
+    (plugin / "tools" / "bra_gate.py").write_text("<<<<<<< HEAD\nbroken\n")
+    outside = tmp_path / "elsewhere"
+    outside.mkdir()
+    project = tmp_path / "proj"
+    (project / "bra").mkdir(parents=True)
+    (project / "bra" / "project.json").write_text("{}")
+    def guard(event, payload):
+        return subprocess.run([sys.executable, "-S", str(plugin / "hooks" / "bra_guard.py"), event],
+                              input=json.dumps(payload), capture_output=True, text=True)
+    assert guard("bash", {"cwd": str(outside), "tool_input": {"command": "echo hi"}}).returncode == 0
+    assert guard("write", {"cwd": str(outside), "tool_input": {"file_path": str(outside / "a.txt")}}).returncode == 0
+    assert guard("bash", {"cwd": str(project), "tool_input": {"command": "echo hi"}}).returncode == 2
+    assert guard("bash", {"cwd": str(outside),
+                          "tool_input": {"command": f"python3 {project}/scripts/a.py"}}).returncode == 2
+    assert guard("write", {"cwd": str(outside),
+                           "tool_input": {"file_path": str(project / "bra" / "x.json")}}).returncode == 2
