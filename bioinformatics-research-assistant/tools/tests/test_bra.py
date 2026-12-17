@@ -705,7 +705,8 @@ def test_engine_uses_only_the_two_packs():
 def test_skill_index_rows():
     rows = (PLUGIN / "skills/references/skill-index.tsv").read_text().splitlines()
     assert rows[0] == "pack\tcategory\tname\tpath\tdescription"
-    assert {r.split("\t")[0] for r in rows[1:]} == {"bioSkills", "K-Dense"}
+    packs = {p["id"] for p in json.loads((PLUGIN / "skills/references/packs.json").read_text())["packs"]}
+    assert {r.split("\t")[0] for r in rows[1:]} == packs
 
 
 def test_report_template_matches_gate():
@@ -3921,3 +3922,34 @@ def test_grouped_lineage_diagnostic(tmp_path):
         file.write_text(header + bad)
         with pytest.raises(ValueError):
             grouped_diagnostic(file)
+
+
+def test_linked_packs_index_resolve_and_licence(tmp_path, monkeypatch):
+    """Linked packs (packs.json) resolve from their clone root, drift shows as review, and a
+    proprietary pack contributes no description text to the public index."""
+    import bra
+    import csv
+    import json as _json
+    cfg = _json.loads((bra.REF / "packs.json").read_text())
+    ids = {p["id"] for p in cfg["packs"] if not p.get("legacy")}
+    no_text = {p["id"] for p in cfg["packs"] if not p.get("index_descriptions", True)}
+    with (bra.REF / "skill-index.tsv").open(encoding="utf8") as f:
+        rows = list(csv.DictReader(f, delimiter="\t"))
+    names = [r["name"] for r in rows]
+    assert len(names) == len(set(names))
+    assert ids <= {r["pack"] for r in rows}
+    assert all(r["description"] == "" for r in rows if r["pack"] in no_text)
+    prefixes = tuple(p["prefix"] for p in cfg["packs"] if not p.get("legacy"))
+    assert all(r["name"].startswith(prefixes) for r in rows if r["pack"] in ids)
+    row = next(r for r in rows if r["pack"] == "DeepMind")
+    monkeypatch.setenv("BRA_DEEPMIND_ROOT", str(tmp_path))
+    bra.linked_roots.cache_clear()
+    try:
+        assert bra.resolve(row)["source"] == "missing"
+        file = tmp_path / row["path"]
+        file.parent.mkdir(parents=True)
+        file.write_text("modified")
+        got = bra.resolve(row)
+        assert got["source"] == "review" and got["path"] == str(file.resolve())
+    finally:
+        bra.linked_roots.cache_clear()
