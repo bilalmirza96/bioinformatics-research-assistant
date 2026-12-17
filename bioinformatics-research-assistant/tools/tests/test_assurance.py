@@ -35,6 +35,27 @@ def test_audit_triage(tmp_path):
     assert not any("test:" in x for x in data["pending"])
 
 
+def test_audit_lints_requested_scripts(tmp_path):
+    root = make_project(tmp_path)
+    (root / "scripts").mkdir(exist_ok=True)
+    (root / "scripts/auc.py").write_text("from sklearn.metrics import roc_auc_score\nprint(roc_auc_score([0, 1], [0.2, 0.9]))\n")
+    data = bra_audit.audit(root, ["scripts/auc.py"])
+    assert any(x.startswith("lint scripts/auc.py: S4") for x in data["blockers"])
+
+
+def test_crosscheck_notes_are_advisory(tmp_path):
+    root = make_project(tmp_path)
+    (root / "Reports").mkdir(exist_ok=True)
+    entries = {"de": {"status": "DISAGREE", "reasons": ["spearman low"]}, "auc": {"status": "PASS", "reasons": []},
+               "cox": {"status": "NOT_RUN", "reasons": ["no R"]}}
+    (root / "Reports/crosscheck.json").write_text(json.dumps(entries))
+    notes = bra_audit.crosscheck_notes(root, {"de", "auc", "cox", "survival"})
+    assert notes["pending"] == ["survival: no second-implementation record (bra.py crosscheck record, or not-run --reason)"]
+    assert any(w.startswith("de: second implementation DISAGREE") and "low" in w for w in notes["warnings"])
+    assert any(w.startswith("cox: second implementation NOT_RUN: no R") for w in notes["warnings"])
+    assert not any(w.startswith("auc") for w in notes["warnings"])
+
+
 def test_watch():
     refs = {"10.1234/x": [["abc", "paper"]]}
     row = {"DOI": "10.1234/X", "type": "journal-article", "title": ["Batch correction methods"]}
