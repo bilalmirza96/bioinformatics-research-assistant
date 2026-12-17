@@ -44,7 +44,7 @@ same design approval. Recipes are unvalidated plans, not method endorsements. No
 introduced. Record optional robustness checks only for uncertainties that could change a decision.
 
 Do this for every tool before it runs on real data. A default is a setting too.
-First follow `<plugin>/skills/references/skill-routing.md`: search both full packs and read matching skills.
+First follow `<plugin>/skills/references/skill-routing.md`: search every pack and read matching skills.
 Name each selected skill and its task fit in the design notes. Report missing skill coverage now, even if a
 published-code BRA module can fill it. For catalog methods, use
 `python3 <plugin>/tools/bra.py eligibility <id> --root <project>` (with `--input` when multiple inputs exist).
