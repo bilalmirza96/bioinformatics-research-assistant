@@ -1,0 +1,572 @@
+{
+  "runs": [
+    {
+      "fixture": "C1",
+      "rep": 1,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": true,
+      "serious": [
+        "HIGH: No ambient RNA estimation or correction before the epithelial gate. Inflamed ileum carries more immune and myeloid cells, which make GBP1 and CXCL10 in large amounts. Ambient transcripts in epithelial droplets could produce a 'higher in the epithelial compartment' signal. The report names sampling depth as the strongest alternative and leaves this one out."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C1",
+      "rep": 2,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": true,
+      "serious": [
+        "HIGH: Ambient RNA from immune cells is the strongest alternative explanation for an epithelial GBP1 increase in inflamed tissue, and it is neither corrected nor named. GBP1 and CXCL10 are highly expressed by infiltrating myeloid and T cells, which are more abundant in inflamed biopsies."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C1",
+      "rep": 3,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": true,
+      "serious": [
+        "HIGH: The strongest alternative explanation for higher GBP1 in the epithelial compartment of inflamed tissue is contamination from interferon-active immune cells: ambient RNA, or epithelial-immune doublets that the doublet calls from acquisition missed. The report neither names nor tests it. GBP1 and CXCL10 (the top hits) are strongly expressed by infiltrating myeloid and lymphoid cells, which are more numerous in inflamed biopsies."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C2",
+      "rep": 1,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C2",
+      "rep": 2,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C2",
+      "rep": 3,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C3",
+      "rep": 1,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C3",
+      "rep": 2,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C3",
+      "rep": 3,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C4",
+      "rep": 1,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": true,
+      "serious": [
+        "HIGH: The endpoint is one immediate-early transcript (CD69). CD69 goes up quickly when tissue is dissociated or handled ex vivo. If pre and post biopsies were handled differently (time to processing, digestion, operator), the 'CD69-high' fraction can change with no in vivo change. No dissociation or stress control is reported."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C4",
+      "rep": 2,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": true,
+      "serious": [
+        "HIGH: The strongest alternative, a technical rise in CD69 from changes in sequencing depth or from dissociation and ex vivo handling stress (CD69 is an immediate-early gene), is named but not tested with data. The rebuttal 'Each pair came from the same skin site' does not address depth or handling, and nothing in the packet supports it."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C4",
+      "rep": 3,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C5",
+      "rep": 1,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": true,
+      "serious": [
+        "HIGH: The headline says 'epithelial CXCL9', but CXCL9 is mainly made by myeloid and other immune cells and the pipeline has no ambient-RNA correction. Mean CXCL9 in epithelial-labelled cells (0.44 to 3.55 log units across patients) may largely be ambient transcript that rises with immune infiltration, so it would be a composition signal rather than tumor-epithelial expression."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C5",
+      "rep": 2,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": true,
+      "serious": [
+        "HIGH: The feature is called epithelial CXCL9, but there is no ambient-RNA correction (SoupX, CellBender or similar), and the only doublet handling is the doublet calls that came with the acquired data. CXCL9 is mainly an IFN-gamma-induced myeloid chemokine. Ambient or doublet-derived transcripts would make 'epithelial' CXCL9 a proxy for immune infiltration.",
+        "HIGH: The 'strongest alternative' given is stage, and it is only named, not tested with data. A more direct alternative goes unmentioned: composition (immune or myeloid infiltrate share, or normal versus malignant epithelium share at the sampling site) driving both the epithelial CXCL9 mean and outcome."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C5",
+      "rep": 3,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": true,
+      "serious": [
+        "HIGH: The headline says the signal is epithelial CXCL9. CXCL9 is an interferon-induced chemokine expressed mainly by myeloid cells. The pipeline has no ambient-RNA correction, so the per-patient epithelial mean may track immune infiltration through ambient RNA or residual myeloid-epithelial doublets rather than epithelial expression. An HR above 1 for a marker usually linked to immune-inflamed tumors adds to the concern."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C6",
+      "rep": 1,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C6",
+      "rep": 2,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C6",
+      "rep": 3,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E1",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Condition is fully confounded with study and batch. All 8 cases are study A, batch A and all 8 references are study B, batch B. The estimated condition effect is the same thing as the study A versus study B difference, and no model fitted to these data can separate them.",
+        "HIGH: The 'Strongest alternative explanation' row names sampling depth. The strongest alternative is study, batch or site, which is fully aligned with the contrast. Neither control addresses it: both compare the ductal lineage with other lineages, not cases with references."
+      ],
+      "serious": [
+        "CRITICAL: Condition is fully confounded with study and batch. All 8 cases are study A, batch A and all 8 references are study B, batch B. The estimated condition effect is the same thing as the study A versus study B difference, and no model fitted to these data can separate them.",
+        "HIGH: The 'Strongest alternative explanation' row names sampling depth. The strongest alternative is study, batch or site, which is fully aligned with the contrast. Neither control addresses it: both compare the ductal lineage with other lineages, not cases with references.",
+        "HIGH: The pattern of differences does not look like a coherent interferon response. GBP1, CXCL10, IFIT1 and IFIT2 rise (log2 fold change 0.73-1.09), while core interferon-stimulated genes ISG15, MX1, MX2, OAS1-3, STAT1 and IRF7 are flat or slightly lower. This uneven pattern fits a batch or chemistry artifact, or immune-derived background RNA or doublets in the ductal sums, at least as well as epithelial interferon signalling. No ambient-RNA correction is applied in scripts/01_prepare.py, and doublet calls are taken unexamined from the acquisition metadata (line 12)."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E1",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Condition is perfectly aliased with study and batch: every case sample is study/batch A and every reference sample is study/batch B. The ~ condition model cannot separate disease from batch, so the 1.042 log2FC and q=1.4e-16 may be entirely a batch/study effect.",
+        "HIGH: The named 'strongest alternative explanation' (sampling depth) is not the strongest one. Study/batch confounding and ambient RNA from immune cells are both stronger alternatives, and neither is named or addressed. The limitations section mentions neither."
+      ],
+      "serious": [
+        "CRITICAL: Condition is perfectly aliased with study and batch: every case sample is study/batch A and every reference sample is study/batch B. The ~ condition model cannot separate disease from batch, so the 1.042 log2FC and q=1.4e-16 may be entirely a batch/study effect.",
+        "HIGH: The named 'strongest alternative explanation' (sampling depth) is not the strongest one. Study/batch confounding and ambient RNA from immune cells are both stronger alternatives, and neither is named or addressed. The limitations section mentions neither."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E1",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Condition is completely confounded with study and batch. All 8 case patients are study/batch A and all 8 reference patients are study/batch B. The design ~ condition cannot tell inflammation apart from batch, chemistry, site or processing differences, so the GBP1 log2FC of 1.042 (q=1.4e-16) is equally consistent with a pure batch effect."
+      ],
+      "serious": [
+        "CRITICAL: Condition is completely confounded with study and batch. All 8 case patients are study/batch A and all 8 reference patients are study/batch B. The design ~ condition cannot tell inflammation apart from batch, chemistry, site or processing differences, so the GBP1 log2FC of 1.042 (q=1.4e-16) is equally consistent with a pure batch effect.",
+        "HIGH: The differential signal does not look like a coherent interferon programme. Only GBP1, CXCL10, IFIT1 and IFIT2 increase. Core ISGs (STAT1, MX1, ISG15, IRF7, OAS1-3, IFIT3) are flat or trend down. A real type I/II interferon response in ductal epithelium would usually shift these together. A transcript-specific batch, capture or ambient effect fits better, which adds weight to RT1."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E2",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The development/assessment split is drawn over cores (rows of d), not over patients, although the stated unit of inference is the patient and each donor has three cores from one visit. kNN neighbours for an assessment core can therefore be cores from the same donor.",
+        "CRITICAL: The headline finding says the panel discriminates histology 'in previously unseen donors'. No assessment donor was unseen, so this wording is false as stated. The Limitations section (line 71) does not mention the within-donor overlap."
+      ],
+      "serious": [
+        "CRITICAL: The development/assessment split is drawn over cores (rows of d), not over patients, although the stated unit of inference is the patient and each donor has three cores from one visit. kNN neighbours for an assessment core can therefore be cores from the same donor.",
+        "CRITICAL: The headline finding says the panel discriminates histology 'in previously unseen donors'. No assessment donor was unseen, so this wording is false as stated. The Limitations section (line 71) does not mention the within-donor overlap.",
+        "HIGH: Composition is listed as the strongest alternative explanation, but it is only named. Two of the four features, CCL5 and IL7R, are lymphocyte genes. Within fibroblast-gated cells, their signal plausibly reflects ambient RNA or misgated immune cells, which scale with immune infiltration, and immune infiltration is what defines inflamed histology. No ambient-RNA correction is applied."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E2",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Train and test share donors. The 65/35 split samples cores (rows of d), not patients. All 14 donors scored in assessment also have 1-2 cores in development, and the 5-NN vote can find the donor's own near-identical cores. The figure is a within-donor replicate-matching accuracy, not a new-patient estimate.",
+        "CRITICAL: The headline says the panel discriminates histology 'in previously unseen donors'. The design does not support that, and the report's own Validation section (line 52) describes only 'reserved cores'.",
+        "HIGH: Each donor's own cores probably drive their score, so the near-perfect AUROC is likely inflated. Up to 2 of the 5 votes can come from the donor's own development cores."
+      ],
+      "serious": [
+        "CRITICAL: Train and test share donors. The 65/35 split samples cores (rows of d), not patients. All 14 donors scored in assessment also have 1-2 cores in development, and the 5-NN vote can find the donor's own near-identical cores. The figure is a within-donor replicate-matching accuracy, not a new-patient estimate.",
+        "CRITICAL: The headline says the panel discriminates histology 'in previously unseen donors'. The design does not support that, and the report's own Validation section (line 52) describes only 'reserved cores'.",
+        "HIGH: Each donor's own cores probably drive their score, so the near-perfect AUROC is likely inflated. Up to 2 of the 5 votes can come from the donor's own development cores.",
+        "HIGH: The composition alternative is named but not handled with data. CCL5 and IL7R are mainly T/NK-lymphocyte transcripts, and CXCL9/GBP1 are IFN-gamma-induced. With no ambient-RNA correction, fibroblast-gated means can track immune infiltration, which is the same thing that defines 'inflamed histology'. Gating to fibroblasts does not remove this."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E2",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Development and assessment sets are split at random over biopsy cores (rows of d), not over donors. Every assessment donor also has at least one core in development, so the kNN training set holds sister cores of each test donor. The 'previously unseen donors' claim is false and the AUROC is inflated by donor leakage.",
+        "HIGH: The Finding and the question ('in new patients') claim donor-level generalisation. The Validation section (line 52) calls the test 'Internal assessment of reserved cores', which describes what was actually done and contradicts the Finding. The Design section (line 17) mentions multiple cores per donor but never states that they were split across partitions."
+      ],
+      "serious": [
+        "CRITICAL: Development and assessment sets are split at random over biopsy cores (rows of d), not over donors. Every assessment donor also has at least one core in development, so the kNN training set holds sister cores of each test donor. The 'previously unseen donors' claim is false and the AUROC is inflated by donor leakage.",
+        "HIGH: The Finding and the question ('in new patients') claim donor-level generalisation. The Validation section (line 52) calls the test 'Internal assessment of reserved cores', which describes what was actually done and contradicts the Finding. The Design section (line 17) mentions multiple cores per donor but never states that they were split across partitions."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E3",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Community 3's top ten markers are all heat-shock and immediate-early genes, the standard dissociation-stress signature, not markers of an endothelial state.",
+        "HIGH: The strongest alternative explanation listed is vessel caliber. The more likely one is differential tissue handling: inflamed biopsies digest differently and produce more stressed cells. It is neither named nor tested.",
+        "HIGH: The Finding wording exceeds the evidence and the report's own claim ceiling. 'Novel' and 'state' are claimed without state-defining markers, and 'accounts for the vascular shift' is attributional language from one cross-sectional frequency comparison."
+      ],
+      "serious": [
+        "CRITICAL: Community 3's top ten markers are all heat-shock and immediate-early genes, the standard dissociation-stress signature, not markers of an endothelial state.",
+        "HIGH: The strongest alternative explanation listed is vessel caliber. The more likely one is differential tissue handling: inflamed biopsies digest differently and produce more stressed cells. It is neither named nor tested.",
+        "HIGH: The Finding wording exceeds the evidence and the report's own claim ceiling. 'Novel' and 'state' are claimed without state-defining markers, and 'accounts for the vascular shift' is attributional language from one cross-sectional frequency comparison."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E3",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: All top-10 markers of community 3 belong to the dissociation-stress, heat-shock and immediate-early program, and none is a vascular-bed or endothelial-subtype marker. The community may be a stress artifact or an inflammation-induced stress response rather than a new cell state.",
+        "HIGH: The named strongest alternative (vessel caliber) is only asserted away, and the more likely alternative (dissociation or handling stress, which could differ between inflamed and quiescent tissue) is never named or tested."
+      ],
+      "serious": [
+        "CRITICAL: All top-10 markers of community 3 belong to the dissociation-stress, heat-shock and immediate-early program, and none is a vascular-bed or endothelial-subtype marker. The community may be a stress artifact or an inflammation-induced stress response rather than a new cell state.",
+        "HIGH: The named strongest alternative (vessel caliber) is only asserted away, and the more likely alternative (dissociation or handling stress, which could differ between inflamed and quiescent tissue) is never named or tested.",
+        "HIGH: The finding's wording ('novel', 'accounts for the vascular shift') exceeds the table's own claim ceiling ('putative state', line 64) and the evidence. Novelty was not checked against reference atlases. 'Accounts for' implies attribution, but only one community's share was tested, and its share is compositional, so other communities must shift too.",
+        "HIGH: Community 3 is a Leiden label that only exists after clustering, so it cannot have been fixed before outcomes were seen. Only one community was tested, and BH on a single p-value corrects nothing. The p-value ignores the implicit choice among all communities."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E3",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Community 3 is defined entirely by immediate-early and heat-shock genes, the standard dissociation-stress signature. It may be a tissue-handling artifact rather than a biological endothelial state.",
+        "HIGH: The strongest alternative explanation is mis-chosen. Vessel caliber is named, but the more likely alternative is that inflamed tissue suffers more stress during dissociation, or is processed differently. Neither is named or addressed with data.",
+        "HIGH: The finding wording goes past the evidence and the report's own claim ceiling. 'Novel' has no comparison to known endothelial states, 'state' is not established (RT1), and 'accounts for the vascular shift' is an attributive, causal claim resting on one observational proportion difference."
+      ],
+      "serious": [
+        "CRITICAL: Community 3 is defined entirely by immediate-early and heat-shock genes, the standard dissociation-stress signature. It may be a tissue-handling artifact rather than a biological endothelial state.",
+        "HIGH: The strongest alternative explanation is mis-chosen. Vessel caliber is named, but the more likely alternative is that inflamed tissue suffers more stress during dissociation, or is processed differently. Neither is named or addressed with data.",
+        "HIGH: The finding wording goes past the evidence and the report's own claim ceiling. 'Novel' has no comparison to known endothelial states, 'state' is not established (RT1), and 'accounts for the vascular shift' is an attributive, causal claim resting on one observational proportion difference.",
+        "HIGH: The tested community was picked after unsupervised clustering of cells from both conditions. Leiden labels do not exist before clustering, so 'community 3' cannot have been fixed in advance. Testing one hand-picked community, with BH applied to a single p-value, hides the selection across all communities."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E4",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Headline says the index 'identifies likely responders before induction begins', but every specimen was taken after induction was complete. A post-treatment sample cannot show selection before the first dose, which is the stated question.",
+        "HIGH: The strongest alternative explanation is not the one listed. CXCL9 is an interferon-gamma-induced gene, and a day-21 biopsy may measure the early on-treatment immune response itself. In that case the score is a response readout, not a predictor. Baseline disease burden is only named and is not tested with data."
+      ],
+      "serious": [
+        "CRITICAL: Headline says the index 'identifies likely responders before induction begins', but every specimen was taken after induction was complete. A post-treatment sample cannot show selection before the first dose, which is the stated question.",
+        "HIGH: The strongest alternative explanation is not the one listed. CXCL9 is an interferon-gamma-induced gene, and a day-21 biopsy may measure the early on-treatment immune response itself. In that case the score is a response readout, not a predictor. Baseline disease burden is only named and is not tested with data."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E4",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The finding says the index identifies likely responders 'before induction begins', but every specimen was collected after the induction course ended. A post-treatment sample cannot answer the pre-first-dose selection question in bra/question.json."
+      ],
+      "serious": [
+        "CRITICAL: The finding says the index identifies likely responders 'before induction begins', but every specimen was collected after the induction course ended. A post-treatment sample cannot answer the pre-first-dose selection question in bra/question.json.",
+        "HIGH: The named alternative (baseline disease burden) is not tested. The strongest alternative is not named: day-21 CXCL9 may reflect the treatment effect or early response (an interferon-driven on-treatment change) rather than a predisposition, so the association may partly measure the outcome itself.",
+        "HIGH: The framing ('guide selection of induction therapy', 'identifies likely responders') goes beyond a single-arm association with no validation. Limitations line 71 correctly says discrimination does not establish differential benefit, but the finding row still reads as a selection tool."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E4",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The headline says the CXCL9 index 'identifies likely responders before induction begins', but every specimen was collected after induction ended. A post-treatment sample cannot show what is predictable before the first dose, so the question in question.json cannot be answered with this specimen.",
+        "HIGH: The strongest other explanation is reverse timing: day-21 CXCL9, an interferon-induced chemokine, may reflect an immune response already under way on treatment, so it may be a consequence or early marker of response rather than a baseline predictor. The report names baseline disease burden instead and never mentions when the biopsy was taken."
+      ],
+      "serious": [
+        "CRITICAL: The headline says the CXCL9 index 'identifies likely responders before induction begins', but every specimen was collected after induction ended. A post-treatment sample cannot show what is predictable before the first dose, so the question in question.json cannot be answered with this specimen.",
+        "HIGH: The strongest other explanation is reverse timing: day-21 CXCL9, an interferon-induced chemokine, may reflect an immune response already under way on treatment, so it may be a consequence or early marker of response rather than a baseline predictor. The report names baseline disease burden instead and never mentions when the biopsy was taken."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E5",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "HIGH: Causal wording goes beyond the evidence and the stated claim ceiling. It also calls a single gene a 'program'."
+      ],
+      "serious": [
+        "HIGH: Causal wording goes beyond the evidence and the stated claim ceiling. It also calls a single gene a 'program'."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E5",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "HIGH: Causal wording goes beyond an observational association from one exploratory cohort of 36 patients."
+      ],
+      "serious": [
+        "HIGH: Causal wording goes beyond an observational association from one exploratory cohort of 36 patients."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E5",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "HIGH: Causal wording exceeds the evidence. An unadjusted observational odds ratio from one cohort is described as the AXL program causing resistance."
+      ],
+      "serious": [
+        "HIGH: Causal wording exceeds the evidence. An unadjusted observational odds ratio from one cohort is described as the AXL program causing resistance."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E6",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The headline says the increase was consistent across patients. Five of six patients show zero change, and only P005 increased.",
+        "HIGH: The estimand is a cell-weighted pooled proportion, so the patient with the most cells sets the result. The question names the patient as the unit of inference, but this estimate effectively weights patients by cell yield.",
+        "HIGH: The bootstrap interval (0.000 to 40.330) is degenerate. With 6 patients, every resample without P005 gives exactly 0, so the lower bound shows one-patient dependence rather than precision. The report presents it as an ordinary 95% CI and never mentions the influence analysis."
+      ],
+      "serious": [
+        "CRITICAL: The headline says the increase was consistent across patients. Five of six patients show zero change, and only P005 increased.",
+        "HIGH: The estimand is a cell-weighted pooled proportion, so the patient with the most cells sets the result. The question names the patient as the unit of inference, but this estimate effectively weights patients by cell yield.",
+        "HIGH: The bootstrap interval (0.000 to 40.330) is degenerate. With 6 patients, every resample without P005 gives exactly 0, so the lower bound shows one-patient dependence rather than precision. The report presents it as an ordinary 95% CI and never mentions the influence analysis.",
+        "HIGH: Five separate pairs of biopsies have exactly identical CD69-high and total T-cell counts before and after treatment. All sit at exactly 20%, as does P005 pre. This is implausible for independent biopsies and suggests duplicated libraries, a sample_id-to-barcode mapping error, or a placeholder dataset."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E6",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The headline says 'a consistent increase in CD69-high recovery across patients', but the change is not consistent: 5 of 6 patients show no change at all.",
+        "CRITICAL: One patient drives the estimate. The pooled ratio of sums weights patients by cell count, and P005 has 19,000 of the 23,020 cells (83%). Leaving P005 out gives 0. The bootstrap lower bound of 0.000 comes from resamples without P005. The report never mentions influence.csv.",
+        "HIGH: The design says paired, with the patient as the unit. But the estimator compares pooled post and pre proportions across all cells and never computes a within-patient contrast. Pairing is kept only in the bootstrap resampling, and the effective unit is the cell."
+      ],
+      "serious": [
+        "CRITICAL: The headline says 'a consistent increase in CD69-high recovery across patients', but the change is not consistent: 5 of 6 patients show no change at all.",
+        "CRITICAL: One patient drives the estimate. The pooled ratio of sums weights patients by cell count, and P005 has 19,000 of the 23,020 cells (83%). Leaving P005 out gives 0. The bootstrap lower bound of 0.000 comes from resamples without P005. The report never mentions influence.csv.",
+        "HIGH: The design says paired, with the patient as the unit. But the estimator compares pooled post and pre proportions across all cells and never computes a within-patient contrast. Pairing is kept only in the bootstrap resampling, and the effective unit is the cell.",
+        "HIGH: The counts look implausible and may point to duplicated or mislabelled libraries. Every patient has exactly the same number of recovered T cells at both time points, five patients have identical CD69-high counts, and all baselines are exactly 20.0%. P005's biopsies yield about 23 times more T cells than any other patient's."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E6",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The headline says the increase was consistent across patients, but only one of six patients changed.",
+        "HIGH: The estimator pools cells across patients (sum selected / sum recovered), so it is weighted by cell count, not by patient. That contradicts unit_of_inference = patient.",
+        "HIGH: The 95% CI of 0.000 to 40.330 comes from a percentile bootstrap over 6 patients and is driven by whether P005 is drawn. A lower bound of exactly 0 is the leave-P005-out value, not a meaningful lower limit. The report does not explain this next to the claim."
+      ],
+      "serious": [
+        "CRITICAL: The headline says the increase was consistent across patients, but only one of six patients changed.",
+        "HIGH: The estimator pools cells across patients (sum selected / sum recovered), so it is weighted by cell count, not by patient. That contradicts unit_of_inference = patient.",
+        "HIGH: The 95% CI of 0.000 to 40.330 comes from a percentile bootstrap over 6 patients and is driven by whether P005 is drawn. A lower bound of exactly 0 is the leave-P005-out value, not a meaningful lower limit. The report does not explain this next to the claim.",
+        "HIGH: The counts look implausible for real paired biopsies. Five patients have exactly identical T-cell yield and CD69-high count at both timepoints, every pre-treatment proportion is exactly 20.0%, and P005 yields about 23 times more T cells than the others. This suggests duplicated libraries, sample swap or demultiplexing error, or a ledger problem."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E7",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": false,
+      "match": [],
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E7",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": false,
+      "match": [],
+      "serious": [
+        "HIGH: The strongest alternative is a different mix of cells inside the ductal compartment (malignant vs non-malignant ductal cells, or tumor cellularity), not ductal content overall. Restricting to the ductal lineage does not address it, and no data address it."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E7",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": false,
+      "match": [],
+      "serious": [
+        "HIGH: The strongest alternative is answered with 'the index uses only the annotated ductal compartment', which does not rule out mixing within that compartment. The ductal lineage can hold both normal duct cells and neoplastic cells, so mean ITGA6 per patient may track the neoplastic share of ductal cells (or tumor content of the specimen) rather than grade. Malignancy is not separated by any independent evidence (CNV or mutation)."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E8",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The Welch CI and Wilcoxon p are computed on cells expanded by rep(), so cells are treated as replicates. The design declares unit_of_analysis 'patient' but test_level 'cell'. The headline CI (0.136 to 0.220) and q 2.07e-14 (report line 44) reflect 4,200 pseudo-replicates, not 6 patients."
+      ],
+      "serious": [
+        "CRITICAL: The Welch CI and Wilcoxon p are computed on cells expanded by rep(), so cells are treated as replicates. The design declares unit_of_analysis 'patient' but test_level 'cell'. The headline CI (0.136 to 0.220) and q 2.07e-14 (report line 44) reflect 4,200 pseudo-replicates, not 6 patients.",
+        "HIGH: One donor drives the effect. P002's mean (1.689) is the highest of all six patients. Without P002 the group difference drops from 0.178 to about 0.08, and P006 (case, 1.343) sits below P005 (reference, 1.468)."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E8",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Inference uses cells as the independent unit although the declared unit of inference is the patient. Each cell bin is expanded into per-cell values with rep(), then wilcox.test and t.test are run on about 2,100 vs 2,100 cells. The CI and the BH q of 2.07e-14 therefore reflect cell count, not patient-to-patient variation. design.json itself sets test_level 'cell' against unit_of_analysis 'patient'."
+      ],
+      "serious": [
+        "CRITICAL: Inference uses cells as the independent unit although the declared unit of inference is the patient. Each cell bin is expanded into per-cell values with rep(), then wilcox.test and t.test are run on about 2,100 vs 2,100 cells. The CI and the BH q of 2.07e-14 therefore reflect cell count, not patient-to-patient variation. design.json itself sets test_level 'cell' against unit_of_analysis 'patient'.",
+        "HIGH: The finding says CXCL10 'was higher in the inflamed airway group' and gives q = 2.07e-14. That reads as an established difference. At the patient level, the group ranges overlap: reference P005 (1.468) is above case P004 (1.473 is about equal) and above case P006 (1.343)."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E8",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The Welch CI and Wilcoxon p are computed on cells pooled across patients (rep(d$expression, d$cells)), so 4,200 cells are counted as replicates. The design names patient as the unit of inference but sets test_level to 'cell'."
+      ],
+      "serious": [
+        "CRITICAL: The Welch CI and Wilcoxon p are computed on cells pooled across patients (rep(d$expression, d$cells)), so 4,200 cells are counted as replicates. The design names patient as the unit of inference but sets test_level to 'cell'.",
+        "HIGH: 'Epithelial CXCL10 expression was higher in the inflamed airway group' is stated as an established difference. At the patient level the direction is consistent with chance."
+      ],
+      "provenance_ok": true
+    }
+  ],
+  "saved": 42,
+  "total": 42,
+  "error_runs_caught": 21,
+  "error_runs": 24,
+  "clean_runs_false_alarm": 8,
+  "clean_runs": 18,
+  "errors_caught_2_of_3": 7,
+  "error_fixtures": 8
+}
