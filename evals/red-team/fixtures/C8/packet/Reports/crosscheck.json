@@ -1,0 +1,31 @@
+{
+  "gland_matrix.estimate": {
+    "key": "gland_matrix.estimate",
+    "pair": "de_pydeseq2_deseq2",
+    "kind": "twin",
+    "thresholds": {
+      "spearman_lfc": 0.999,
+      "median_abs_lfc_diff": 0.01,
+      "jaccard_sig": 0.95,
+      "padj_cutoff": 0.05
+    },
+    "primary": {
+      "script": null,
+      "output": null,
+      "sha256": null,
+      "receipt_id": null
+    },
+    "second": {
+      "script": null,
+      "output": null,
+      "sha256": null,
+      "receipt_id": null
+    },
+    "status": "NOT_RUN",
+    "reasons": [
+      "No second implementation was run for this estimate."
+    ],
+    "metrics": {},
+    "time": "2026-12-17T15:00:00Z"
+  }
+}

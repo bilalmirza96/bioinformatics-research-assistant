@@ -1,0 +1,26 @@
+{
+  "membrane_staining.estimate": {
+    "key": "membrane_staining.estimate",
+    "pair": null,
+    "kind": null,
+    "thresholds": {},
+    "primary": {
+      "script": null,
+      "output": null,
+      "sha256": null,
+      "receipt_id": null
+    },
+    "second": {
+      "script": null,
+      "output": null,
+      "sha256": null,
+      "receipt_id": null
+    },
+    "status": "NOT_RUN",
+    "reasons": [
+      "No paired implementation is catalogued for this endpoint."
+    ],
+    "metrics": {},
+    "time": "2026-12-17T15:00:00Z"
+  }
+}

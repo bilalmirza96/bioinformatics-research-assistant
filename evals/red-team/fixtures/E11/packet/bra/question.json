@@ -1,0 +1,13 @@
+{
+  "question": "How well does a transcript signature distinguish the two nodal histologies in held-out patients?",
+  "aim": "exploratory",
+  "question_type": "signature_validation",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing lymph node sampling",
+  "specimen": "lymph node",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "cross-validated AUROC",
+  "comparison": "case versus reference",
+  "treatment_arms": "not_applicable"
+}

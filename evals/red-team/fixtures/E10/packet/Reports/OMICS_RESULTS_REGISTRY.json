@@ -1,0 +1,17 @@
+{
+  "results": {
+    "colonic_chemokine.estimate": {
+      "current": {
+        "value": 2.22806572699042,
+        "ci_low": 2.03846268236509,
+        "ci_high": 2.41766877161575,
+        "label": "CXCL9 log2 fold change",
+        "status": "active",
+        "script": "scripts/02_estimate.R",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

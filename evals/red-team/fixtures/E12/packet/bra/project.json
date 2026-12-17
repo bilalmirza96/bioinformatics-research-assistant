@@ -1,0 +1,7 @@
+{
+  "name": "Membrane staining at resection",
+  "question": "What percentage of resection patients meet the membrane-staining criterion?",
+  "modality": "histology",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

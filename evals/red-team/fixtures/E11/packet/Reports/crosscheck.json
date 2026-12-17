@@ -1,0 +1,30 @@
+{
+  "nodal_signature.estimate": {
+    "key": "nodal_signature.estimate",
+    "pair": "auroc_sklearn_proc",
+    "kind": "twin",
+    "thresholds": {
+      "auroc_abs_diff": 1e-06,
+      "ci_low_abs_diff": 0.01,
+      "ci_high_abs_diff": 0.01
+    },
+    "primary": {
+      "script": null,
+      "output": null,
+      "sha256": null,
+      "receipt_id": null
+    },
+    "second": {
+      "script": null,
+      "output": null,
+      "sha256": null,
+      "receipt_id": null
+    },
+    "status": "NOT_RUN",
+    "reasons": [
+      "No second implementation was run for this estimate."
+    ],
+    "metrics": {},
+    "time": "2026-12-17T15:00:00Z"
+  }
+}

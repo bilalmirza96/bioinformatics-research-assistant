@@ -1,0 +1,83 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "b4228b2b6be851b737ba917c50397edd69acc74305661b2f95bb606388b7018e",
+    "Reports/crosscheck.json": "2d435452ec74a5bee56160d0364f8cd80827ab94532f2ecc6c870e023937c6fc",
+    "bra/design.json": "0a26a8f0c65abbadeda2c1c347bc97175e8c9abfbeaa59539fa83e61dc865320",
+    "bra/intake.json": "4d3752c32106cc6185544378787c0fba04dca1349c752ea77b89d4cb7eb47bb3",
+    "bra/project.json": "98fc3934b7f01ec1d9cbe39fdb7c0d33b8ca9e379b50c81c2eb97d12bd3fe436",
+    "bra/question.json": "925dd688df300266f83caf6b5a15b9a5f15e4a42222b58a0544d50a1dd4ec402",
+    "bra/runs/01_prepare-20261217T090000Z.json": "3d075ee88d9b690cf929d8673b39efb76b6f59d6cdc95b6b6cad4a799e57c9e4",
+    "bra/runs/02_estimate-20261217T110000Z.json": "2b182e5fe0a199337ccf7f91b25dd00c24a78832be47a4bd12c2b693da1ff8ad",
+    "results/controls.csv": "d792ef6bdf75dbee1c901e378f1d02683387f878f1c1237b45fbdd77f665da26",
+    "results/counts.csv": "ab11f592315feec86816318315fa3ff85fea2ccbdf4d65385fc82ca4bb7b0bc0",
+    "results/estimate.csv": "3fbbeb29442411fdb6ba5dd712512aa46746c1189d703058cfbc41163ab1e5ea",
+    "results/genes.csv": "6a2635a4a3bf1297996f07e2741da6ec5728cafdb82ffafb58fd6585f66fa75d",
+    "results/summary.json": "e603fdd32fb9c964487891b96c4e8215c421d26b92b06be63b7e8969e90212c2",
+    "scripts/01_prepare.py": "2e997a268b8f6bc6df9623b66fe3d01527541bd415a758b85f64505e8aa37e23",
+    "scripts/02_estimate.R": "21d2fe2ae4b077d4d972f0d8904244196cd08490886c59d0ef4545f0398111c6"
+  },
+  "skipped": [
+    {
+      "path": "results/lineage.h5ad",
+      "reason": "cell- or sample-level matrix"
+    }
+  ],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "Active colitis was associated with an epithelial CXCL9 program."
+      ],
+      [
+        "Effect (95% CI)",
+        "CXCL9 log2 fold change 2.228 (95% CI 2.038 to 2.418) [colonic_chemokine.estimate]"
+      ],
+      [
+        "Denominator",
+        "18 patients (9 per histology group) and 3,020 epithelial singlets."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Biopsy depth can change the composition of the recovered epithelial compartment."
+      ],
+      [
+        "Positive control",
+        "EPCAM mean log expression was 4.65 inside the epithelial gate and 0.09 outside it."
+      ],
+      [
+        "Negative control",
+        "A separate control biopsy series remains pending."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "DESeq2: peer_reviewed"
+      ],
+      [
+        "Second implementation",
+        "Not run in this analysis."
+      ],
+      [
+        "Confidence",
+        "low - one implementation and no independent replication"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "9b5518b3283e02bcb8166ef3ecaf3d771f9983a2f865b066a81b2cb762a6711e",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/colonic_chemokine",
+  "report": "Reports/analysis_report_colonic_chemokine_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

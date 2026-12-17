@@ -1,0 +1,5 @@
+batch,material,positive,assessed,positive_percent
+Run1,positive slide,969,1000,96.9
+Run2,positive slide,955,1000,95.5
+Run1,reagent blank,4,1000,0.4
+Run2,reagent blank,2,1000,0.2

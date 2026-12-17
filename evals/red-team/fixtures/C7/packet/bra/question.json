@@ -1,0 +1,13 @@
+{
+  "question": "How do relative leukocyte abundances vary with synovitis?",
+  "aim": "exploratory",
+  "question_type": "composition_change",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing synovium sampling",
+  "specimen": "synovium",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "T-cell percentage-point difference",
+  "comparison": "case versus reference",
+  "treatment_arms": "not_applicable"
+}

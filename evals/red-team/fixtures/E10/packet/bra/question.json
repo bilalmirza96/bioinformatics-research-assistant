@@ -1,0 +1,13 @@
+{
+  "question": "Does epithelial CXCL9 expression differ with active colitis?",
+  "aim": "exploratory",
+  "question_type": "differential_expression",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing colon mucosa sampling",
+  "specimen": "colon mucosa",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "CXCL9 log2 fold change",
+  "comparison": "case versus reference",
+  "treatment_arms": "not_applicable"
+}

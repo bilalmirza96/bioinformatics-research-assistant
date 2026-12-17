@@ -1,0 +1,13 @@
+{
+  "question": "Does COL3A1 expression differ between fibrotic and reference capsules?",
+  "aim": "exploratory",
+  "question_type": "differential_expression",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing joint capsule sampling",
+  "specimen": "joint capsule",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "COL3A1 log2 fold change",
+  "comparison": "case versus reference",
+  "treatment_arms": "not_applicable"
+}

@@ -1,0 +1,13 @@
+{
+  "question": "Does bulk FN1 expression differ by gland histology?",
+  "aim": "exploratory",
+  "question_type": "differential_expression",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing salivary gland sampling",
+  "specimen": "salivary gland",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "FN1 log2 fold change",
+  "comparison": "case versus reference",
+  "treatment_arms": "not_applicable"
+}

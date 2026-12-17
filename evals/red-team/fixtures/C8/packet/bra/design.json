@@ -1,0 +1,34 @@
+{
+  "question": "Does bulk FN1 expression differ by gland histology?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "case versus reference",
+    "unit": "patient",
+    "population": "Patients undergoing salivary gland sampling",
+    "endpoint": "FN1 log2 fold change"
+  },
+  "comparison": {
+    "variable": "condition",
+    "groups": [
+      "reference",
+      "case"
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "sample",
+  "paired": false,
+  "seed": 42,
+  "multiple_testing": "BH",
+  "justification": "Fit DESeq2 to bulk counts from one specimen per patient. Retain transcripts with at least 20 total counts and adjust across the 128 retained genes with BH. Include study as a fixed effect and estimate the common case versus reference contrast.",
+  "validation": {
+    "type": "none",
+    "datasets": [],
+    "reason": "Both collections contributed to estimation. No held-out collection."
+  },
+  "second_implementation": [
+    {
+      "result": "gland_matrix.estimate",
+      "pair": "de_pydeseq2_deseq2"
+    }
+  ]
+}

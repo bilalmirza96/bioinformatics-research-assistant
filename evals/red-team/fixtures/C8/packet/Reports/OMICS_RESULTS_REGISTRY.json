@@ -1,0 +1,17 @@
+{
+  "results": {
+    "gland_matrix.estimate": {
+      "current": {
+        "value": 1.67702018133839,
+        "ci_low": 1.43160824705405,
+        "ci_high": 1.92243211562273,
+        "label": "FN1 log2 fold change",
+        "status": "active",
+        "script": "scripts/02_estimate.R",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

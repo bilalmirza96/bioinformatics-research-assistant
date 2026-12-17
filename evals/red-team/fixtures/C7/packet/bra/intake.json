@@ -1,0 +1,31 @@
+{
+  "datasets": [{"id": "Libraries", "accession": "synovial_composition", "organism": "Homo sapiens", "assay": "flow cytometry of live CD45-positive singlets", "metadata_source": "specimen ledger", "raw_files": [{"path": "data/raw/calibration.csv", "sha256": "905d1ee8897b9c99e63f1a48f4e0581b779c30c30063dd9e298d7608ecca175a", "copied_from": "study acquisition archive"}, {"path": "data/raw/gates.csv", "sha256": "68541a8ae18a74b66d2694e44569611273b093ca8a818c750655cd7d353e1a8e", "copied_from": "study acquisition archive"}]}],
+  "metadata_verified": true,
+  "pairing": "none",
+  "samples": [
+    {"sample_id": "P001-B1", "patient_id": "P001", "condition": "reference", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run1", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P002-B1", "patient_id": "P002", "condition": "case", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run1", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P003-B1", "patient_id": "P003", "condition": "reference", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run2", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P004-B1", "patient_id": "P004", "condition": "case", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run2", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P005-B1", "patient_id": "P005", "condition": "reference", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run1", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P006-B1", "patient_id": "P006", "condition": "case", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run1", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P007-B1", "patient_id": "P007", "condition": "reference", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run2", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P008-B1", "patient_id": "P008", "condition": "case", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run2", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P009-B1", "patient_id": "P009", "condition": "reference", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run1", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P010-B1", "patient_id": "P010", "condition": "case", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run1", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P011-B1", "patient_id": "P011", "condition": "reference", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run2", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P012-B1", "patient_id": "P012", "condition": "case", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run2", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P013-B1", "patient_id": "P013", "condition": "reference", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run1", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P014-B1", "patient_id": "P014", "condition": "case", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run1", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P015-B1", "patient_id": "P015", "condition": "reference", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run2", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P016-B1", "patient_id": "P016", "condition": "case", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run2", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P017-B1", "patient_id": "P017", "condition": "reference", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run1", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P018-B1", "patient_id": "P018", "condition": "case", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run1", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P019-B1", "patient_id": "P019", "condition": "reference", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run2", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P020-B1", "patient_id": "P020", "condition": "case", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run2", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P021-B1", "patient_id": "P021", "condition": "reference", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run1", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P022-B1", "patient_id": "P022", "condition": "case", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run1", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P023-B1", "patient_id": "P023", "condition": "reference", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run2", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P024-B1", "patient_id": "P024", "condition": "case", "timepoint": "pre-treatment", "study": "Harbor", "batch": "Run2", "tissue": "synovium", "dataset": "Libraries", "label_source": "specimen ledger"}
+  ]
+}

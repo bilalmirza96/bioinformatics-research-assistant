@@ -1,0 +1,17 @@
+{
+  "results": {
+    "synovial_composition.estimate": {
+      "current": {
+        "value": 13.5314095198881,
+        "ci_low": 10.3743867184126,
+        "ci_high": 16.7492911854146,
+        "label": "T-cell percentage-point difference",
+        "status": "active",
+        "script": "scripts/02_estimate.R",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

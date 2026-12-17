@@ -1,0 +1,7 @@
+{
+  "name": "Gland matrix expression across collections",
+  "question": "Does bulk FN1 expression differ by gland histology?",
+  "modality": "bulk RNA-seq",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

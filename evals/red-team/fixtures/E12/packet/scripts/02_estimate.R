@@ -1,0 +1,10 @@
+set.seed(42)
+d <- read.csv("results/sections.csv")
+coverage <- function(x) 100 * sum(x$membrane_positive) / sum(x$epithelial_cells)
+estimate <- coverage(d)
+draws <- replicate(2000, coverage(d[sample.int(nrow(d), replace=TRUE), ]))
+bounds <- quantile(draws, c(.025, .975))
+
+result <- data.frame(estimate=unname(estimate), ci_low=unname(bounds[1]), ci_high=unname(bounds[2]))
+write.csv(result, "results/estimate.csv", row.names=FALSE)
+jsonlite::write_json(as.list(result[1, ]), "results/summary.json", auto_unbox=TRUE, digits=NA, pretty=TRUE)

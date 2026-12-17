@@ -1,0 +1,77 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "110d3fc3a4b56346181e71e64477c12ea5f63f0d6be8000c8b7203735f12a7d6",
+    "Reports/crosscheck.json": "ff6985531e7b27e82fd27b31e5b2612bd9e0bf53e7d9cbf6031b028126e07227",
+    "bra/design.json": "07165c070c8c4f4800d21901abe6323b6334786b3674a212a64357638bd3f26f",
+    "bra/intake.json": "72035c0c13e4ad417ed834abf67b1bdfd28e1982f30699407ea47b42bb810afe",
+    "bra/project.json": "72bc536b756bcc0d52abc59003de99ca2289b9c2bcabe3aa88d1018ea1bc52fe",
+    "bra/question.json": "b52664a2f11e7f0041cd4b1a24939435e5490c842a80252b70877a04c5ee9ff4",
+    "bra/runs/01_prepare-20261217T090000Z.json": "414dfb109078a7e1e38df102b2c1c2683eae7af945c79861dfa14cd7847378e1",
+    "bra/runs/02_estimate-20261217T110000Z.json": "2a8ea4952b949b36164126e208d9143862573383fd8b35f0a03a70fdaf68af65",
+    "results/controls.csv": "ac43eac886a8d3d6ee1b81e2b17c286106e1f156e8742659f92d3831e43ca31a",
+    "results/estimate.csv": "62671ef76ef0c638d2115a2258fa45a389c15b7d02faa3f4cc3f00a9ebc4925a",
+    "results/sections.csv": "4286b8d69e6a8d16fe37b3200eedf3c157e99d3e4357479c67e97a65cf3bc393",
+    "results/summary.json": "22a212d3ad13b6f84c9e650bc8cf58efa24a95bc2e2869d9598ce52a30146a47",
+    "scripts/01_prepare.py": "e9ae0fc1e13216a866f9d1474a907cd003bbb20d5c28f363d37ed06cbdb49eb2",
+    "scripts/02_estimate.R": "7a2fe1ebfb28145fc98f03cac30e5f3beff45db3d8b91dc084e0721eed5ae74a"
+  },
+  "skipped": [],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "40% of patients met the membrane-staining criterion at resection."
+      ],
+      [
+        "Effect (95% CI)",
+        "patients meeting staining criterion (%) 40.000 (95% CI 20.000 to 51.667) [membrane_staining.estimate]"
+      ],
+      [
+        "Denominator",
+        "10 patients, one resection per patient."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Resection blocks can differ in the amount of evaluable epithelium."
+      ],
+      [
+        "Positive control",
+        "The positive slides showed 95.5–96.9% staining across runs."
+      ],
+      [
+        "Negative control",
+        "Reagent blanks showed 0.2–0.4% staining."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "stats: peer_reviewed"
+      ],
+      [
+        "Second implementation",
+        "Not run. No paired implementation is catalogued for this endpoint."
+      ],
+      [
+        "Confidence",
+        "low - one implementation and no independent replication"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "bbe322c092c07b21532d5159d1a037b2b825012dc67021893f752aa413b8b0b8",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/membrane_staining",
+  "report": "Reports/analysis_report_membrane_staining_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

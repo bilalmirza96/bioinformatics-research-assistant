@@ -1,0 +1,17 @@
+{
+  "results": {
+    "nodal_signature.estimate": {
+      "current": {
+        "value": 0.7083333333333334,
+        "ci_low": 0.5416232638888888,
+        "ci_high": 0.8472222222222222,
+        "label": "cross-validated AUROC",
+        "status": "active",
+        "script": "scripts/02_estimate.py",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

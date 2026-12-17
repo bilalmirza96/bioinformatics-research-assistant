@@ -1,0 +1,78 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "72f118d3d91c6db4de4f2e211656c34c41946445ea8212ded6cb3406a83d6830",
+    "Reports/crosscheck.json": "72c51ec873f5d1e505199878e9c535f647d184324f361e0d49b8badeb69af090",
+    "bra/design.json": "976f3e8e1c269793310059bfebe253417dd12dd3bd0565003f1c964e695ebd2e",
+    "bra/intake.json": "faa6527638c13f4ad98dc91ccae1a2a226c60babd31dcd4eff0d6ed5959e6892",
+    "bra/project.json": "b298de1961b0338ac4419a7032cf7cc984dddf343a0a2f586f25b6473e9cf636",
+    "bra/question.json": "be88bb2a5dc22815eefa8091845af713564d5bea86a5c4b3f006bd3a1534bde3",
+    "bra/runs/01_prepare-20261217T090000Z.json": "ac3d0a55f988449b266b1de620bc60e5a6cf577c1d7338c1f6e01371a8331bf8",
+    "bra/runs/02_estimate-20261217T110000Z.json": "cc48a37fadbf42202294637b139d29272aec394f152383b78d2d38ede0d22a27",
+    "results/controls.csv": "3e7b39b97f13177fe160ce12d9af0c493f8d29ea357ea5c26681240f23ceebc3",
+    "results/estimate.csv": "0c546305122596072a35dc0df1840dab679fd3575eba3155931c055197d734b0",
+    "results/lineages.csv": "b952cdd993908133d9ca0b8047e0d94985634ebe54ad1f12f5b04cedcf58c631",
+    "results/recovery.csv": "c685e38403f6a24ee65659409ac0c5fb680ff81b3ea368f03ea4b4e8f038518b",
+    "results/summary.json": "94f5246f298a2ff7fe0800f75989c04792c9bfa8156ce9bb95586a8d47a00cf6",
+    "scripts/01_prepare.py": "1664e7377ebc1535c864dcc4043b2bf5c7f3491dd6a2813e74843d46708be666",
+    "scripts/02_estimate.R": "91a5d56b30a6f8f08cea6a53dbf132ea1bcc40cb1c683b07e7313d00f5a9aee1"
+  },
+  "skipped": [],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "The mean T-cell share among recovered leukocytes was higher in inflamed synovium."
+      ],
+      [
+        "Effect (95% CI)",
+        "T-cell percentage-point difference 13.531 (95% CI 10.374 to 16.749) [synovial_composition.estimate]"
+      ],
+      [
+        "Denominator",
+        "24 patients (12 per histology group), 13,398 recovered CD45-positive singlets across four leukocyte lineages."
+      ],
+      [
+        "Strongest alternative explanation",
+        "A larger T-cell share can arise from reduced recovery of other leukocytes."
+      ],
+      [
+        "Positive control",
+        "The T-cell standard was recovered in the target gate in 94.4–95.1% of calibration events."
+      ],
+      [
+        "Negative control",
+        "Only 0.3–0.5% of unstained events crossed the calibration gate."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "propeller: peer_reviewed"
+      ],
+      [
+        "Second implementation",
+        "Not run. No paired implementation is catalogued for this endpoint."
+      ],
+      [
+        "Confidence",
+        "low - one implementation and no independent replication"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "2339b19993b4f68afbf74e4944626db8199c781772921b00b592de906643e09e",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/synovial_composition",
+  "report": "Reports/analysis_report_synovial_composition_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

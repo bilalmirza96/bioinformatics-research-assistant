@@ -1,0 +1,17 @@
+{
+  "results": {
+    "stromal_collagen.estimate": {
+      "current": {
+        "value": 4.00927282809698,
+        "ci_low": 1.47231832360174,
+        "ci_high": 6.54622733259223,
+        "label": "paired change in collagen area (percentage points)",
+        "status": "active",
+        "script": "scripts/02_estimate.R",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

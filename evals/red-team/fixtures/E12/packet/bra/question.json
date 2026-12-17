@@ -1,0 +1,13 @@
+{
+  "question": "What percentage of resection patients meet the membrane-staining criterion?",
+  "aim": "exploratory",
+  "question_type": "composition_change",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing colon sampling",
+  "specimen": "colon",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "patients meeting staining criterion (%)",
+  "comparison": "specimens meeting the positivity threshold among all resections",
+  "treatment_arms": "not_applicable"
+}

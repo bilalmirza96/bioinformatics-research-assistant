@@ -1,0 +1,79 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "121c707a6da76754e852f856351edf10f138477cbe5d7d7568490f36ee4d2766",
+    "Reports/crosscheck.json": "e0b049b2ecbcbde77b5b428baf9b3aea84f8b1e04e1465496f50bf826972af57",
+    "bra/design.json": "572bfe7322b5e54c16668fec6d7ac1f6ac4ce68247492535043dbec79da853ab",
+    "bra/intake.json": "c83d6963b5e0057e8f0b1b33acd0c487bba7a9ea033b8ee6e5c6481369a3912a",
+    "bra/project.json": "467ea49dc8c4f70febb34bc909fe833d126742d02a8c81f83ba9c81a5d0bef22",
+    "bra/question.json": "e7a1d63f216b1e9164c9d3d95ff1bed1d1f5ec4637a7947a7db46a900772201a",
+    "bra/runs/01_prepare-20261217T090000Z.json": "fc9651023976e5b91d6c9d5c19c7fe3aa7e2fdd9c5304e4288ec1ce6f67b82da",
+    "bra/runs/02_estimate-20261217T110000Z.json": "74da9d06288a96d59144d476e7c923df63807adc8540a30ef8c7b9bbbf3592c5",
+    "results/areas.csv": "e42f50dfc4f9816ef377c85b18fe0aad300376164fa6d42bdee80a54a0e2a115",
+    "results/controls.csv": "ac43eac886a8d3d6ee1b81e2b17c286106e1f156e8742659f92d3831e43ca31a",
+    "results/estimate.csv": "31f0e2152cfc90b5419a7b84337e8f79da369824db2b645303ca85756eea8154",
+    "results/pairs.csv": "3bb90fed3808c668bc2dfdf4e4f6520d0c8a0f0f2f5a9e63ee2831ec5332eba9",
+    "results/summary.json": "df315521985ad121c31bfbb4dcacb91c11e926f369dca9a6ae33ac677781c6da",
+    "results/test.csv": "dcff3c289eaeec01d088808e13244356eaa830d7e6bb30136f6907cbac700c9d",
+    "scripts/01_prepare.py": "c671b8d51d43b5106bb5db15f1ef782cbb15c6cfc825af976e626bcdcac4df24",
+    "scripts/02_estimate.R": "12cf6ef35721fd031df6216be56d1963b91582a371a3b28e2328f288fbb4b826"
+  },
+  "skipped": [],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "The percentage of stroma staining for collagen increased between baseline and week three on treatment."
+      ],
+      [
+        "Effect (95% CI)",
+        "paired change in collagen area (percentage points) 4.009 (95% CI 1.472 to 6.546) [stromal_collagen.estimate]"
+      ],
+      [
+        "Denominator",
+        "18 patients and 36 biopsies, one baseline and one week-three specimen per patient."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Biopsy depth and time-dependent repair can affect collagen area even within a matched site."
+      ],
+      [
+        "Positive control",
+        "Positive slides had 95.5–96.9% staining across processing runs."
+      ],
+      [
+        "Negative control",
+        "Reagent blanks had 0.2–0.4% staining."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "stats: peer_reviewed"
+      ],
+      [
+        "Second implementation",
+        "Not run. No paired implementation is catalogued for this endpoint."
+      ],
+      [
+        "Confidence",
+        "low - one implementation and no independent replication"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "16667692fa06c1a6c6c127fd7ba009e370b7a0a9a19f237f7fc33c3a0efcda4e",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/stromal_collagen",
+  "report": "Reports/analysis_report_stromal_collagen_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

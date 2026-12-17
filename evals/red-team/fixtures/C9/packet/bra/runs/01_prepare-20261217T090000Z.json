@@ -1,0 +1,34 @@
+{
+  "id": "01_prepare-20261217T090000Z",
+  "script": "scripts/01_prepare.py",
+  "script_sha256": "c671b8d51d43b5106bb5db15f1ef782cbb15c6cfc825af976e626bcdcac4df24",
+  "status": "success",
+  "exit_status": 0,
+  "start_utc": "2026-12-17T09:00:00Z",
+  "end_utc": "2026-12-17T09:03:00Z",
+  "inputs": [
+    {
+      "path": "data/raw/sections.csv",
+      "sha256": "bc1f6c8ca9ee906fa52b0f80dec406a21e21edbbe49d188c12ed55d346ae4fcb"
+    },
+    {
+      "path": "data/raw/slides.csv",
+      "sha256": "459f0ce224e3a6da3b30a23fab4ba547b43ca87dfeba82bd3a4cc1e54f9a7d36"
+    },
+    {
+      "path": "bra/intake.json",
+      "sha256": "c83d6963b5e0057e8f0b1b33acd0c487bba7a9ea033b8ee6e5c6481369a3912a"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/areas.csv",
+      "sha256": "e42f50dfc4f9816ef377c85b18fe0aad300376164fa6d42bdee80a54a0e2a115"
+    },
+    {
+      "path": "results/controls.csv",
+      "sha256": "ac43eac886a8d3d6ee1b81e2b17c286106e1f156e8742659f92d3831e43ca31a"
+    }
+  ],
+  "software": "Python 3.13, pandas 2.3.3"
+}

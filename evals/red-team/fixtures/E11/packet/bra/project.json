@@ -1,0 +1,7 @@
+{
+  "name": "Nodal expression signature",
+  "question": "How well does a transcript signature distinguish the two nodal histologies in held-out patients?",
+  "modality": "bulk RNA profiling",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

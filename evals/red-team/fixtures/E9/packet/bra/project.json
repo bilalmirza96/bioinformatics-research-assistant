@@ -1,0 +1,7 @@
+{
+  "name": "Capsule matrix expression",
+  "question": "Does COL3A1 expression differ between fibrotic and reference capsules?",
+  "modality": "bulk RNA-seq",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

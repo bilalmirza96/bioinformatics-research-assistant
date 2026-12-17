@@ -1,0 +1,7 @@
+{
+  "name": "Synovial leukocyte composition",
+  "question": "How do relative leukocyte abundances vary with synovitis?",
+  "modality": "flow cytometry",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

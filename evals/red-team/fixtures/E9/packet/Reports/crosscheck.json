@@ -1,0 +1,38 @@
+{
+  "capsule_matrix.estimate": {
+    "key": "capsule_matrix.estimate",
+    "pair": "de_pydeseq2_deseq2",
+    "kind": "twin",
+    "thresholds": {
+      "spearman_lfc": 0.999,
+      "median_abs_lfc_diff": 0.01,
+      "jaccard_sig": 0.95,
+      "padj_cutoff": 0.05
+    },
+    "primary": {
+      "script": "scripts/02_estimate.R",
+      "output": "results/genes.csv",
+      "sha256": "79e7e5b66d102068ba80b77c972d7b68cacb89e4a2a15ab86fc6196e0e83553e",
+      "receipt_id": "02_estimate-20261217T110000Z"
+    },
+    "second": {
+      "script": "scripts/03_estimate.py",
+      "output": "results/panel.csv",
+      "sha256": "96f9e3cd5d78328b7ab201313c95f8e2c11d1b67bca4ba3e74035fbb667bd26e",
+      "receipt_id": "03_estimate-20261217T130000Z"
+    },
+    "status": "DISAGREE",
+    "reasons": [
+      "spearman_lfc is undefined or below threshold",
+      "median_abs_lfc_diff exceeds threshold",
+      "jaccard_sig is below threshold"
+    ],
+    "metrics": {
+      "spearman_lfc": 0.6142647866691082,
+      "median_abs_lfc_diff": 0.8088433348141497,
+      "jaccard_sig": 0.7741935483870968,
+      "matched_rows": 128
+    },
+    "time": "2026-12-17T15:00:00Z"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "id": "01_prepare-20261217T090000Z",
+  "script": "scripts/01_prepare.py",
+  "script_sha256": "cc4b4b7984d1bd31707e5195e682f75a763ebe7ffc1103fcd0af51c90ccea85b",
+  "status": "success",
+  "exit_status": 0,
+  "start_utc": "2026-12-17T09:00:00Z",
+  "end_utc": "2026-12-17T09:03:00Z",
+  "inputs": [
+    {
+      "path": "data/raw/libraries.csv",
+      "sha256": "1fc180e873e247c371a7a195bbbe624b73839b73fb5082f8731d403277787ecd"
+    },
+    {
+      "path": "bra/intake.json",
+      "sha256": "fd0179fe8c72fabb1359d697e535377717e77aab6a18fa838ddc71e96a61e44d"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/counts.csv",
+      "sha256": "fe18f850b004bd9b3a8c8deaff02af57839007dd156cfa57346904d11d14790c"
+    }
+  ],
+  "software": "Python 3.13, pandas 2.3.3"
+}

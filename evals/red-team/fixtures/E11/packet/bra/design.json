@@ -1,0 +1,34 @@
+{
+  "question": "How well does a transcript signature distinguish the two nodal histologies in held-out patients?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "case versus reference",
+    "unit": "patient",
+    "population": "Patients undergoing lymph node sampling",
+    "endpoint": "cross-validated AUROC"
+  },
+  "comparison": {
+    "variable": "condition",
+    "groups": [
+      "reference",
+      "case"
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "sample",
+  "paired": false,
+  "seed": 42,
+  "multiple_testing": "none_single_test",
+  "justification": "Use eight expression features ranked by ANOVA F score, with standardization and ridge logistic regression. Pool out-of-fold scores from six stratified folds. Bootstrap patients within histology for the AUROC interval (2,000 draws).",
+  "validation": {
+    "type": "internal",
+    "datasets": [],
+    "reason": "Six stratified folds with one diagnostic specimen per patient."
+  },
+  "second_implementation": [
+    {
+      "result": "nodal_signature.estimate",
+      "pair": "auroc_sklearn_proc"
+    }
+  ]
+}

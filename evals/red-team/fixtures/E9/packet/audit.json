@@ -1,0 +1,20 @@
+{
+  "state": "review",
+  "checked": [
+    "intake",
+    "question",
+    "design",
+    "scripts/01_prepare.py",
+    "scripts/02_estimate.R",
+    "scripts/03_estimate.py"
+  ],
+  "blockers": [],
+  "warnings": [],
+  "pending": [
+    "Current independent review missing for Reports/analysis_report_capsule_matrix_2026-12-17.md"
+  ],
+  "reviews": {},
+  "method_guidance": [],
+  "next": "Current independent review missing for Reports/analysis_report_capsule_matrix_2026-12-17.md",
+  "limit": "Read-only triage. No permission to execute or publish."
+}

@@ -1,0 +1,13 @@
+{
+  "question": "How does collagen-positive stromal area change from baseline to week three of induction?",
+  "aim": "exploratory",
+  "question_type": "composition_change",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing dermis sampling",
+  "specimen": "dermis",
+  "timepoint": "longitudinal",
+  "unit_of_inference": "patient",
+  "endpoint": "paired change in collagen area (percentage points)",
+  "comparison": "on treatment versus baseline",
+  "treatment_arms": "treated_only"
+}

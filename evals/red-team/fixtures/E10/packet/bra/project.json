@@ -1,0 +1,7 @@
+{
+  "name": "Chemokine expression in colitis",
+  "question": "Does epithelial CXCL9 expression differ with active colitis?",
+  "modality": "scRNA-seq",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

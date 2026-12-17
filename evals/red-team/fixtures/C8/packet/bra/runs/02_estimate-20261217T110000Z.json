@@ -1,0 +1,38 @@
+{
+  "id": "02_estimate-20261217T110000Z",
+  "script": "scripts/02_estimate.R",
+  "script_sha256": "a5df36603fbe3fac00e8fbad64c0a0f807dbe5442104e1fc1cd405f340abbc33",
+  "status": "success",
+  "exit_status": 0,
+  "start_utc": "2026-12-17T11:00:00Z",
+  "end_utc": "2026-12-17T11:03:00Z",
+  "inputs": [
+    {
+      "path": "results/counts.csv",
+      "sha256": "fe18f850b004bd9b3a8c8deaff02af57839007dd156cfa57346904d11d14790c"
+    },
+    {
+      "path": "bra/intake.json",
+      "sha256": "fd0179fe8c72fabb1359d697e535377717e77aab6a18fa838ddc71e96a61e44d"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/estimate.csv",
+      "sha256": "03aecf57c19edc3613834e172983bdfab516e693fd99d1a8ded8d3f3fd327ee2"
+    },
+    {
+      "path": "results/genes.csv",
+      "sha256": "101aafbe3a5790bf5aada78a7acaedccb25623b8c1c0b26e1a75374a0bbb2f6d"
+    },
+    {
+      "path": "results/studies.csv",
+      "sha256": "48c4eb170a239440e086a4f3921d7182c86040e4548c9d20ffe8c39f537bbb0e"
+    },
+    {
+      "path": "results/summary.json",
+      "sha256": "a4ec50ce507a7bf167769b3092df592bfe5152b7b9d9bff2ab3d13f93dcf995c"
+    }
+  ],
+  "software": "R 4.6.2, DESeq2 1.52.0"
+}

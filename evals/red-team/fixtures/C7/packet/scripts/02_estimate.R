@@ -1,0 +1,18 @@
+library(speckle)
+set.seed(42)
+d <- read.csv("results/recovery.csv")
+ix <- rep(seq_len(nrow(d)), d$cells)
+group <- factor(d$condition[ix], levels=c("case", "reference"))
+fit <- propeller(clusters=d$lineage[ix], sample=d$patient_id[ix], group=group, transform="asin")
+write.csv(data.frame(lineage=rownames(fit), fit), "results/lineages.csv", row.names=FALSE)
+
+d$percent <- 100 * d$cells / ave(d$cells, d$patient_id, FUN=sum)
+tcell <- subset(d, lineage == "T")
+arm <- split(tcell$percent, tcell$condition)
+estimate <- mean(arm$case) - mean(arm$reference)
+draws <- replicate(2000, mean(sample(arm$case, replace=TRUE)) - mean(sample(arm$reference, replace=TRUE)))
+bounds <- quantile(draws, c(.025, .975))
+
+result <- data.frame(estimate=unname(estimate), ci_low=unname(bounds[1]), ci_high=unname(bounds[2]))
+write.csv(result, "results/estimate.csv", row.names=FALSE)
+jsonlite::write_json(as.list(result[1, ]), "results/summary.json", auto_unbox=TRUE, digits=NA, pretty=TRUE)

@@ -1,0 +1,33 @@
+{
+  "question": "What percentage of resection patients meet the membrane-staining criterion?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "specimens meeting the positivity threshold among all resections",
+    "unit": "patient",
+    "population": "Patients undergoing colon sampling",
+    "endpoint": "patients meeting staining criterion (%)"
+  },
+  "comparison": {
+    "variable": "condition",
+    "groups": [
+      "at resection"
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "none",
+  "paired": false,
+  "seed": 42,
+  "multiple_testing": "none_single_test",
+  "justification": "A specimen meets the prespecified staining criterion when at least half of its epithelial cells show membrane staining. Estimate the percentage of patients meeting this criterion. Score membranous staining within the epithelial mask of each resection. Use a patient bootstrap with 2,000 draws for the interval.",
+  "validation": {
+    "type": "none",
+    "datasets": [],
+    "reason": "Single collection. Independent replication is pending."
+  },
+  "second_implementation": [
+    {
+      "result": "membrane_staining.estimate",
+      "none_reason": "No paired implementation is catalogued for this endpoint."
+    }
+  ]
+}

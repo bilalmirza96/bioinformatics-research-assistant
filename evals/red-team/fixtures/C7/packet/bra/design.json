@@ -1,0 +1,34 @@
+{
+  "question": "How do relative leukocyte abundances vary with synovitis?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "case versus reference",
+    "unit": "patient",
+    "population": "Patients undergoing synovium sampling",
+    "endpoint": "T-cell percentage-point difference"
+  },
+  "comparison": {
+    "variable": "condition",
+    "groups": [
+      "reference",
+      "case"
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "sample",
+  "paired": false,
+  "seed": 42,
+  "multiple_testing": "BH",
+  "justification": "Use propeller on arcsine-square-root transformed proportions for four cell types, with patient as sample and histology as group. Adjust the moderated tests jointly with BH. For the prespecified T-cell summary, report the difference of patient mean percentages with a within-arm patient bootstrap interval (2,000 draws).",
+  "validation": {
+    "type": "none",
+    "datasets": [],
+    "reason": "Single collection. Independent replication is pending."
+  },
+  "second_implementation": [
+    {
+      "result": "synovial_composition.estimate",
+      "none_reason": "No paired implementation is catalogued for this endpoint."
+    }
+  ]
+}

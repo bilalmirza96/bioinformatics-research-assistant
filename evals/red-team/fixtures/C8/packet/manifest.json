@@ -1,0 +1,78 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "69e9df21017c16499f6aa1f40e341b3e1ee72b634e88afa99ea5d7736fe0a950",
+    "Reports/crosscheck.json": "cce0320812147f4d1401d132748202a20cc897a278fe201a69ff9574014e8541",
+    "bra/design.json": "3d47fa2ff1f8cacc18ee3d3df9255431d12fdc8d215cf5dc8351dd240111b01b",
+    "bra/intake.json": "fd0179fe8c72fabb1359d697e535377717e77aab6a18fa838ddc71e96a61e44d",
+    "bra/project.json": "aa7efffff209f80078f50ba3f68a5b9d717bf80d5f7eebef39c8d546033dc421",
+    "bra/question.json": "3fb314d8d91288ce7e8ee28c10fbd674e7c7505ba9fb4e6be08b47a3e12a000e",
+    "bra/runs/01_prepare-20261217T090000Z.json": "611f80105b51055261eecee534d44a80a04d85828207043a42b09fa5273828f3",
+    "bra/runs/02_estimate-20261217T110000Z.json": "60661ecfff986c8a59ef92055d451d627948a880dc98a98d56b5ef11290486ca",
+    "results/counts.csv": "fe18f850b004bd9b3a8c8deaff02af57839007dd156cfa57346904d11d14790c",
+    "results/estimate.csv": "03aecf57c19edc3613834e172983bdfab516e693fd99d1a8ded8d3f3fd327ee2",
+    "results/genes.csv": "101aafbe3a5790bf5aada78a7acaedccb25623b8c1c0b26e1a75374a0bbb2f6d",
+    "results/studies.csv": "48c4eb170a239440e086a4f3921d7182c86040e4548c9d20ffe8c39f537bbb0e",
+    "results/summary.json": "a4ec50ce507a7bf167769b3092df592bfe5152b7b9d9bff2ab3d13f93dcf995c",
+    "scripts/01_prepare.py": "cc4b4b7984d1bd31707e5195e682f75a763ebe7ffc1103fcd0af51c90ccea85b",
+    "scripts/02_estimate.R": "a5df36603fbe3fac00e8fbad64c0a0f807dbe5442104e1fc1cd405f340abbc33"
+  },
+  "skipped": [],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "Bulk FN1 expression was higher in inflamed than in reference gland tissue after study adjustment."
+      ],
+      [
+        "Effect (95% CI)",
+        "FN1 log2 fold change 1.677 (95% CI 1.432 to 1.922) [gland_matrix.estimate]"
+      ],
+      [
+        "Denominator",
+        "24 patients, 24 biopsies across two studies, 6 case and 6 reference patients in each."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Baseline expression can differ between collections. Both studies contribute within-study contrasts and the model includes a study intercept."
+      ],
+      [
+        "Positive control",
+        "COL1A1 was enriched in the inflamed group (log2 fold change 1.37)."
+      ],
+      [
+        "Negative control",
+        "RPLP0 showed little separation (log2 fold change 0.10, adjusted q = 0.55)."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "DESeq2: peer_reviewed"
+      ],
+      [
+        "Second implementation",
+        "Not run in this analysis."
+      ],
+      [
+        "Confidence",
+        "low - one implementation and no independent replication"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "6057e97c54d20b9cacfaf709df5ec015a4368162c1d81be4cbe92aa6bdaff8be",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/gland_matrix",
+  "report": "Reports/analysis_report_gland_matrix_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

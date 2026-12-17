@@ -1,0 +1,34 @@
+{
+  "question": "How does collagen-positive stromal area change from baseline to week three of induction?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "on treatment versus baseline",
+    "unit": "patient",
+    "population": "Patients undergoing dermis sampling",
+    "endpoint": "paired change in collagen area (percentage points)"
+  },
+  "comparison": {
+    "variable": "condition",
+    "groups": [
+      "pre",
+      "on"
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "sample",
+  "paired": true,
+  "seed": 42,
+  "multiple_testing": "none_single_test",
+  "justification": "Express collagen-positive area as a percentage of evaluable stromal area. Match biopsies by patient ID and use a paired t interval for the mean week-three minus baseline difference.",
+  "validation": {
+    "type": "none",
+    "datasets": [],
+    "reason": "Single collection. Independent replication is pending."
+  },
+  "second_implementation": [
+    {
+      "result": "stromal_collagen.estimate",
+      "none_reason": "No paired implementation is catalogued for this endpoint."
+    }
+  ]
+}
