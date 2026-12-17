@@ -572,7 +572,7 @@ K-Dense	-	astropy	astropy/SKILL.md	Core Python library for astronomy and astroph
 K-Dense	-	autoskill	autoskill/SKILL.md	Analyzes user-requested Screenpipe history windows to detect repeated research workflows, match existing scientific skills, and stage new skill drafts or composition recipes for review.
 K-Dense	-	benchling-integration	benchling-integration/SKILL.md	Benchling Python SDK and REST API integration for registry entities, inventory, ELN entries, workflows, Benchling Apps, and Data Warehouse queries.
 K-Dense	-	bgpt-paper-search	bgpt-paper-search/SKILL.md	Searches BGPT scientific papers by topic or DOI and retrieves claim-level evidence extracted from full text, including experiments, reported statistics, scope, limitations, and provenance.
-K-Dense	-	bids	bids/SKILL.md	 Organizes, queries, validates, and converts Brain Imaging Data Structure (BIDS) datasets.
+K-Dense	-	bids	bids/SKILL.md	Organizes, queries, validates, and converts Brain Imaging Data Structure (BIDS) datasets.
 K-Dense	-	biopython	biopython/SKILL.md	Provides Biopython workflows for sequence manipulation, file parsing (FASTA/GenBank/PDB), phylogenetics, and programmatic NCBI/PubMed access (Bio.Entrez).
 K-Dense	-	bioservices	bioservices/SKILL.md	Provides a Python interface to bioinformatics services including UniProt, KEGG, ChEMBL, Reactome, QuickGO, and UniChem.
 K-Dense	-	bulk-rnaseq	bulk-rnaseq/SKILL.md	Prepares bulk RNA-seq FASTQ, Salmon, STAR or featureCounts output for gene-level differential expression.
@@ -651,7 +651,7 @@ K-Dense	-	nextflow	nextflow/SKILL.md	Builds, runs, and debugs Nextflow DSL2 pipe
 K-Dense	-	nmrglue	nmrglue/SKILL.md	Processes calibrated one-dimensional complex NMR free-induction decays with nmrglue into phased spectra, peak candidates, and signed integration regions.
 K-Dense	-	nwb-conversion	nwb-conversion/SKILL.md	Converts neuroscience acquisition data to Neurodata Without Borders files with NeuroConv and PyNWB, preserves metadata and timebases, checks evidence-based clock alignment, and produces schema validation, NWB Inspector findings and round-trip checks.
 K-Dense	-	omero-integration	omero-integration/SKILL.md	Inspects and automates microscopy data workflows against OMERO.server with omero-py, BlitzGateway, OMERO CLI, tables, annotations, ROIs, rendering, and documented OMERO.web APIs.
-K-Dense	-	onekgpd	onekgpd/SKILL.md	 Queries the 1000 Genomes Project dataset (3,202 whole-genome-sequenced individuals, GRCh38) at the level of individual participants.
+K-Dense	-	onekgpd	onekgpd/SKILL.md	Queries the 1000 Genomes Project dataset (3,202 whole-genome-sequenced individuals, GRCh38) at the level of individual participants.
 K-Dense	-	ontology-term-resolution	ontology-term-resolution/SKILL.md	Resolves free-text scientific labels to ontology term IDs and validates existing CURIEs against the EBI Ontology Lookup Service (OLS4).
 K-Dense	-	open-notebook	open-notebook/SKILL.md	Organizes research with the self-hosted Open Notebook alternative to NotebookLM.
 K-Dense	-	openpiv	openpiv/SKILL.md	Performs Particle Image Velocimetry (PIV) analysis with OpenPIV.
@@ -737,3 +737,98 @@ K-Dense	-	venue-templates	venue-templates/SKILL.md	Prepares journal manuscripts,
 K-Dense	-	waypoint-bio	waypoint-bio/SKILL.md	Supports work with Outpost Bio's open microbiome foundation models - the Waypoint checkpoints (Waypoint-6m, Waypoint-45m, Waypoint-170m), the Atlas pretraining corpus, the Compass eight-task benchmark, or the `waypoint` CLI from the `waypoint-bio` package.
 K-Dense	-	what-if-oracle	what-if-oracle/SKILL.md	Supports structured what-if scenario analysis for research planning, experimental contingencies, and scientific project decisions.
 K-Dense	-	zarr-python	zarr-python/SKILL.md	Stores and queries chunked N-D scientific arrays with Zarr-Python 3, including codecs, sharding, S3/GCS storage, and NumPy/Dask/Xarray integration.
+Anthropic	-	anthropic:instrument-data-to-allotrope	bio-research/skills/instrument-data-to-allotrope/SKILL.md	Convert laboratory instrument output files (PDF, CSV, Excel, TXT) to Allotrope Simple Model (ASM) JSON format or flattened 2D CSV.
+Anthropic	-	anthropic:nextflow-development	bio-research/skills/nextflow-development/SKILL.md	Run nf-core bioinformatics pipelines (rnaseq, sarek, atacseq) on sequencing data.
+Anthropic	-	anthropic:scientific-problem-selection	bio-research/skills/scientific-problem-selection/SKILL.md	This skill should be used when scientists need help with research problem selection, project ideation, troubleshooting stuck projects, or strategic scientific decisions.
+Anthropic	-	anthropic:scvi-tools	bio-research/skills/scvi-tools/SKILL.md	Deep learning for single-cell analysis using scvi-tools.
+Anthropic	-	anthropic:single-cell-rna-qc	bio-research/skills/single-cell-rna-qc/SKILL.md	Performs quality control on single-cell RNA-seq data (.h5ad or .h5 files) using scverse best practices with MAD-based filtering and comprehensive visualizations.
+Anthropic	-	anthropic:start	bio-research/skills/start/SKILL.md	Set up your bio-research environment and explore available tools.
+Anthropic-LS	-	anthropic:binder-gauntlet	binder-gauntlet/SKILL.md	Validation and developability gauntlet for de novo designed protein binders and miniproteins against any protein target.
+Anthropic-LS	-	anthropic:clinical-trial-forecast	clinical-trial-forecast/SKILL.md	Forecasts one registered clinical trial's probability of success from registry records and documents the user supplies: checked research, a critiqued Monte Carlo model, a cited report and a claim ledger.
+Anthropic-LS	-	anthropic:clinical-trial-protocol-skill	clinical-trial-protocol-skill/SKILL.md	Generate clinical trial protocols for medical devices or drugs.
+DeepMind	-	deepmind:alphafold_database_fetch_and_analyze	skills/alphafold_database_fetch_and_analyze/SKILL.md	Retrieve and analyze AlphaFold predicted structures for a protein.
+DeepMind	-	deepmind:alphagenome_atlas_website_links	skills/alphagenome_atlas_website_links/SKILL.md	- Constructs deep-links and URLs for the AlphaGenome Atlas website.
+DeepMind	-	deepmind:alphagenome_single_variant_analysis	skills/alphagenome_single_variant_analysis/SKILL.md	Analyzes genetic variant effects on gene expression (RNA-seq), chromatin accessibility (DNASE), histone marks (ChIP), and transcription factors using the AlphaGenome API.
+DeepMind	-	deepmind:alphagenome_variant_impact_score	skills/alphagenome_variant_impact_score/SKILL.md	- Score, annotate, and analyze the functional impact of genetic variants using AlphaGenome Variant Impact (AVI) scores.
+DeepMind	-	deepmind:chembl_database	skills/chembl_database/SKILL.md	Query the ChEMBL database for bioactive molecules, drug targets, bioactivity data, approved drugs, and chemical structures.
+DeepMind	-	deepmind:clinical_trials_database	skills/clinical_trials_database/SKILL.md	Query ClinicalTrials.gov via APIv2.
+DeepMind	-	deepmind:clinvar_database	skills/clinvar_database/SKILL.md	Use when needing clinical significance, pathogenicity classifications (e.g., Pathogenic, Benign, VUS), clinical evidence rationales, or finding "hard positive" benchmark controls for human genomic variants.
+DeepMind	-	deepmind:dbsnp_database	skills/dbsnp_database/SKILL.md	Use when you want to look up, map, and search for short genetic variants (SNPs, indels) in NCBI's dbSNP database.
+DeepMind	-	deepmind:embl_ebi_ols	skills/embl_ebi_ols/SKILL.md	Query and search the EMBL-EBI Ontology Lookup Service (OLS) for biomedical ontology terms, definitions, and hierarchies across 250+ ontologies (e.g., GO, DOID, HP).
+DeepMind	-	deepmind:encode_ccres_database	skills/encode_ccres_database/SKILL.md	Query the ENCODE Registry of cis-Regulatory Elements (cCREs) via the SCREEN GraphQL API, or make custom queries to the ENCODE Portal REST API for experiments and files (ChIP-seq peaks, etc.).
+DeepMind	-	deepmind:ensembl_database	skills/ensembl_database/SKILL.md	Query the Ensembl database to resolve gene, transcript, and protein IDs, fetch genomic or protein sequences, retrieve gene structures (exons), and get variant consequence and effect predictions (VEP).
+DeepMind	-	deepmind:foldseek_structural_search	skills/foldseek_structural_search/SKILL.md	Performs 3D structural searches of proteins against various databases (PDB, AlphaFold, CATH, MGnify, etc.) using the Foldseek API.
+DeepMind	-	deepmind:gnomad_database	skills/gnomad_database/SKILL.md	Query the Genome Aggregation Database (gnomAD).
+DeepMind	-	deepmind:gtex_database	skills/gtex_database/SKILL.md	Use when you want to retrieve quantitative RNA expression data and variant eQTL information from the GTEx (Genotype-Tissue Expression) Project across 54 non-diseased tissue sites.
+DeepMind	-	deepmind:human_protein_atlas_database	skills/human_protein_atlas_database/SKILL.md	Use when you want to retrieve semi-quantitative protein expression and spatial localisation data from the Human Protein Atlas (HPA).
+DeepMind	-	deepmind:interpro_database	skills/interpro_database/SKILL.md	Identify domains, families, and sites in proteins; find all proteins in a family or sharing a domain; explore species distribution for a domain; annotate genomes with protein families and GO terms.
+DeepMind	-	deepmind:jaspar_database	skills/jaspar_database/SKILL.md	Query the JASPAR database for Transcription Factor (TF) binding profiles.
+DeepMind	-	deepmind:literature_search_arxiv	skills/literature_search_arxiv/SKILL.md	Search for scientific papers, preprints, and publications on arXiv.
+DeepMind	-	deepmind:literature_search_biorxiv	skills/literature_search_biorxiv/SKILL.md	Browse and filter life sciences, biology, and medical preprints from bioRxiv and medRxiv.
+DeepMind	-	deepmind:literature_search_europepmc	skills/literature_search_europepmc/SKILL.md	Search Europe PMC for scientific literature and download open-access full texts and PDFs.
+DeepMind	-	deepmind:literature_search_openalex	skills/literature_search_openalex/SKILL.md	Query the OpenAlex scholarly database for research papers, authors, institutions, topics, sources, publishers, funders, geo-locations, and keywords.
+DeepMind	-	deepmind:ncbi_sequence_fetch	skills/ncbi_sequence_fetch/SKILL.md	Retrieve protein and nucleotide sequences from NCBI databases using E-utilities.
+DeepMind	-	deepmind:openfda_database	skills/openfda_database/SKILL.md	Query, search, and download data from the openFDA API for drugs, devices, foods, tobacco, cosmetics, animal and veterinary products, substances, and transparency data.
+DeepMind	-	deepmind:opentargets_database	skills/opentargets_database/SKILL.md	Query Open Targets Platform for target-disease associations, drug target discovery, tractability/safety data, genetics/omics evidence, known drugs, for therapeutic target identification.
+DeepMind	-	deepmind:pdb_database	skills/pdb_database/SKILL.md	Use when you want to search for or download experimentally-determined 3D structures for biomolecules (proteins, nucleic acids, bound ligands).
+DeepMind	-	deepmind:protein_sequence_msa	skills/protein_sequence_msa/SKILL.md	Performs multiple sequence alignment of proteins with EBI Clustal Omega.
+DeepMind	-	deepmind:protein_sequence_similarity_search	skills/protein_sequence_similarity_search/SKILL.md	Searches for homologous protein sequences using MMseqs2 (fast, default) or BLAST (comprehensive, fallback).
+DeepMind	-	deepmind:pubchem_database	skills/pubchem_database/SKILL.md	Query PubChem, search by name/CID/SMILES, retrieve properties, similarity/substructure searches, bioactivity, for cheminformatics.
+DeepMind	-	deepmind:pubmed_database	skills/pubmed_database/SKILL.md	- Search PubMed for scientific literature, including published clinical trials.
+DeepMind	-	deepmind:pymol	skills/pymol/SKILL.md	Visualize, analyze, and render protein and molecular structures using PyMOL.
+DeepMind	-	deepmind:quickgo_database	skills/quickgo_database/SKILL.md	Query the QuickGO and Evidence & Conclusion Ontology (ECO) REST API.
+DeepMind	-	deepmind:reactome_database	skills/reactome_database/SKILL.md	Query the Reactome database (Analysis and Content Services).
+DeepMind	-	deepmind:string_database	skills/string_database/SKILL.md	Query the STRING database for protein-protein interactions (PPIs), functional enrichment, and homology.
+DeepMind	-	deepmind:ucsc_conservation_and_tfbs	skills/ucsc_conservation_and_tfbs/SKILL.md	Fetch Evolutionary Conservation scores (phyloP, phastCons) and Transcription Factor Binding Sites (TFBS) from the UCSC Genome Browser.
+DeepMind	-	deepmind:unibind_database	skills/unibind_database/SKILL.md	- Queries the UniBind database for experimentally validated transcription factor (TF) binding sites.
+DeepMind	-	deepmind:uniprot_database	skills/uniprot_database/SKILL.md	- Access protein metadata, function, taxonomy, and sequences across UniProtKB, UniParc, and UniRef.
+OpenAI	-	openai:alphafold-skill	plugins/life-science-research/skills/alphafold-skill/SKILL.md	
+OpenAI	-	openai:bgee-skill	plugins/life-science-research/skills/bgee-skill/SKILL.md	
+OpenAI	-	openai:bindingdb-skill	plugins/life-science-research/skills/bindingdb-skill/SKILL.md	
+OpenAI	-	openai:biobankjapan-phewas-skill	plugins/life-science-research/skills/biobankjapan-phewas-skill/SKILL.md	
+OpenAI	-	openai:biorxiv-skill	plugins/life-science-research/skills/biorxiv-skill/SKILL.md	
+OpenAI	-	openai:biostudies-arrayexpress-skill	plugins/life-science-research/skills/biostudies-arrayexpress-skill/SKILL.md	
+OpenAI	-	openai:cbioportal-skill	plugins/life-science-research/skills/cbioportal-skill/SKILL.md	
+OpenAI	-	openai:cellxgene-skill	plugins/life-science-research/skills/cellxgene-skill/SKILL.md	
+OpenAI	-	openai:chebi-skill	plugins/life-science-research/skills/chebi-skill/SKILL.md	
+OpenAI	-	openai:chembl-skill	plugins/life-science-research/skills/chembl-skill/SKILL.md	
+OpenAI	-	openai:civic-skill	plugins/life-science-research/skills/civic-skill/SKILL.md	
+OpenAI	-	openai:clinicaltrials-skill	plugins/life-science-research/skills/clinicaltrials-skill/SKILL.md	
+OpenAI	-	openai:clinvar-variation-skill	plugins/life-science-research/skills/clinvar-variation-skill/SKILL.md	
+OpenAI	-	openai:efo-ontology-skill	plugins/life-science-research/skills/efo-ontology-skill/SKILL.md	
+OpenAI	-	openai:encode-skill	plugins/life-science-research/skills/encode-skill/SKILL.md	
+OpenAI	-	openai:ensembl-skill	plugins/life-science-research/skills/ensembl-skill/SKILL.md	
+OpenAI	-	openai:epigraphdb-skill	plugins/life-science-research/skills/epigraphdb-skill/SKILL.md	
+OpenAI	-	openai:eqtl-catalogue-skill	plugins/life-science-research/skills/eqtl-catalogue-skill/SKILL.md	
+OpenAI	-	openai:eva-skill	plugins/life-science-research/skills/eva-skill/SKILL.md	
+OpenAI	-	openai:finngen-phewas-skill	plugins/life-science-research/skills/finngen-phewas-skill/SKILL.md	
+OpenAI	-	openai:genebass-gene-burden-skill	plugins/life-science-research/skills/genebass-gene-burden-skill/SKILL.md	
+OpenAI	-	openai:gnomad-graphql-skill	plugins/life-science-research/skills/gnomad-graphql-skill/SKILL.md	
+OpenAI	-	openai:gtex-eqtl-skill	plugins/life-science-research/skills/gtex-eqtl-skill/SKILL.md	
+OpenAI	-	openai:gwas-catalog-skill	plugins/life-science-research/skills/gwas-catalog-skill/SKILL.md	
+OpenAI	-	openai:hmdb-skill	plugins/life-science-research/skills/hmdb-skill/SKILL.md	
+OpenAI	-	openai:human-protein-atlas-skill	plugins/life-science-research/skills/human-protein-atlas-skill/SKILL.md	
+OpenAI	-	openai:ipd-skill	plugins/life-science-research/skills/ipd-skill/SKILL.md	
+OpenAI	-	openai:locus-to-gene-mapper-skill	plugins/life-science-research/skills/locus-to-gene-mapper-skill/SKILL.md	
+OpenAI	-	openai:metabolights-skill	plugins/life-science-research/skills/metabolights-skill/SKILL.md	
+OpenAI	-	openai:mgnify-skill	plugins/life-science-research/skills/mgnify-skill/SKILL.md	
+OpenAI	-	openai:ncbi-blast-skill	plugins/life-science-research/skills/ncbi-blast-skill/SKILL.md	
+OpenAI	-	openai:ncbi-clinicaltables-skill	plugins/life-science-research/skills/ncbi-clinicaltables-skill/SKILL.md	
+OpenAI	-	openai:ncbi-datasets-skill	plugins/life-science-research/skills/ncbi-datasets-skill/SKILL.md	
+OpenAI	-	openai:ncbi-entrez-skill	plugins/life-science-research/skills/ncbi-entrez-skill/SKILL.md	
+OpenAI	-	openai:ncbi-pmc-skill	plugins/life-science-research/skills/ncbi-pmc-skill/SKILL.md	
+OpenAI	-	openai:opentargets-skill	plugins/life-science-research/skills/opentargets-skill/SKILL.md	
+OpenAI	-	openai:pharmgkb-skill	plugins/life-science-research/skills/pharmgkb-skill/SKILL.md	
+OpenAI	-	openai:pride-skill	plugins/life-science-research/skills/pride-skill/SKILL.md	
+OpenAI	-	openai:proteomexchange-skill	plugins/life-science-research/skills/proteomexchange-skill/SKILL.md	
+OpenAI	-	openai:pubchem-pug-skill	plugins/life-science-research/skills/pubchem-pug-skill/SKILL.md	
+OpenAI	-	openai:quickgo-skill	plugins/life-science-research/skills/quickgo-skill/SKILL.md	
+OpenAI	-	openai:rcsb-pdb-skill	plugins/life-science-research/skills/rcsb-pdb-skill/SKILL.md	
+OpenAI	-	openai:reactome-skill	plugins/life-science-research/skills/reactome-skill/SKILL.md	
+OpenAI	-	openai:research-router-skill	plugins/life-science-research/skills/research-router-skill/SKILL.md	
+OpenAI	-	openai:rhea-skill	plugins/life-science-research/skills/rhea-skill/SKILL.md	
+OpenAI	-	openai:rnacentral-skill	plugins/life-science-research/skills/rnacentral-skill/SKILL.md	
+OpenAI	-	openai:string-skill	plugins/life-science-research/skills/string-skill/SKILL.md	
+OpenAI	-	openai:tpmi-phewas-skill	plugins/life-science-research/skills/tpmi-phewas-skill/SKILL.md	
+OpenAI	-	openai:ukb-topmed-phewas-skill	plugins/life-science-research/skills/ukb-topmed-phewas-skill/SKILL.md	
+OpenAI	-	openai:uniprot-skill	plugins/life-science-research/skills/uniprot-skill/SKILL.md	
