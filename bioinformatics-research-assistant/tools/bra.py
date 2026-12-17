@@ -13,8 +13,11 @@ ROOT = Path(__file__).resolve().parents[1]
 REF = ROOT / 'skills/references'
 ROUTER = 'skills/bioinformatics-research-assistant/SKILL.md'
 STAGES = ('project-init', 'intake', 'question', 'design', 'analyze', 'survival', 'report', 'resume-project')
-TOOLS = {key: 'bra_' + key + '.py' for key in ('gate', 'inspect', 'suggest', 'registry')}
+TOOLS = {key: 'bra_' + key + '.py' for key in ('gate', 'inspect', 'suggest', 'registry', 'runtime',
+                                               'review', 'methods', 'audit', 'watch')}
 TOOLS['lineage-audit'] = 'bra_lineage_audit.py'
+TOOLS['split-audit'] = 'bra_split_audit.py'
+TOOLS['challenge'] = 'evaluation/challenge.py'
 PACKS = {'bioSkills': 'BRA_BIOSKILLS_ROOT', 'K-Dense': 'BRA_KDENSE_ROOT'}
 
 
@@ -189,10 +192,10 @@ def main(args):
         from bra_operations import main as operations_main
         return operations_main(args)
     if args and args[0] in TOOLS:
-        if args[:2] == ['gate', 'approve']:
+        if args[0] == 'gate' and 'approve' in args[1:]:
             sys.exit('Approval requires the original bra_gate.py approve command and the author’s exact words.')
         return subprocess.call([sys.executable, str(ROOT / 'tools' / TOOLS[args[0]]), *args[1:]])
-    p = argparse.ArgumentParser(description=__doc__, epilog='Pass through: gate, inspect, suggest, registry, lineage-audit. Research operations (each has --help): ' + ', '.join(COMMANDS))
+    p = argparse.ArgumentParser(description=__doc__, epilog='Pass through: ' + ', '.join(TOOLS) + '. Research operations (each has --help): ' + ', '.join(COMMANDS))
     sub = p.add_subparsers(dest='command', required=True)
     sub.add_parser('describe')
     sub.add_parser('doctor')
@@ -251,7 +254,7 @@ def main(args):
                       ('author-question', g.check_question_approval), ('design', g.check_design),
                       ('author-design', g.check_approval), ('freeze', g.freeze_for_status)]
             data = {'action': 'review-runs-and-report', 'confidence': 'unknown', 'warnings': [],
-                    'reason': 'Preconditions passed. Reconcile planned methods, receipts and report before continuing.'}
+                    'reason': 'Initial checks passed. Run audit for contrast, methods and review status before continuing.'}
             for name, check in checks:
                 findings = check(root)
                 data['warnings'].extend(findings.warn)
@@ -297,6 +300,8 @@ def main(args):
             missing = [k for k in envs if not available[k]]
             data = {'reference_scorer': scorer_status(), 'packs': available, 'missing_packs': missing,
                     'configure': {k: envs[k] for k in missing},
+                    'missing': [r['name'] for r in resolved if not r['available']],
+                    'changed': [r['name'] for r in resolved if r['source'] == 'review'],
                     'changed_documents': sum(r['source'] == 'review' for r in resolved),
                     'matching_documents': sum(r['source'] == 'match' for r in resolved),
                     'registry_backend': registry, 'host_guard': 'unverified', 'indexed': len(rows)}

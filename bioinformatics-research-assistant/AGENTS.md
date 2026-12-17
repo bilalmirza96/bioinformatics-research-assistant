@@ -51,3 +51,9 @@ The gate, inspect, suggest and registry subcommands forward arguments to the cor
 For multi-study contrasts, provide a study column, unique sample IDs and consistent patient IDs within study. Use a study-qualified patient_id in intake and check any repeated cohorts against a source crosswalk. Pair IDs represent one patient each. A study alias stops inference. Inspect partial overlap separately. Do not promote a candidate from a DOI, a first_choice flag, or an unchecked requirement. Report any not_checked inputs and verify them before selection.
 
 A read-only agent can review sources, return a decision table and hand off the approved next step. Record date, owner, input versions, outputs, limitations and next action. Do not claim execution. Follow host instructions if stricter.
+
+## Audit and handoff in 0.5.0
+
+Use tools/bra.py audit --root PROJECT for read-only triage. Include --script scripts/name.py for recovery and --report Reports/analysis_report_slug_YYYY-MM-DD.md for a publication audit. Check blockers first. Review warnings, pending evidence and method_guidance separately. A missing post-QC contrast before QC is expected. It blocks inference and registration, not preparatory QC. Do not rerun a study to modernize an old receipt without verifying scope and approval.
+
+Run methods --root PROJECT before method selection. Use validation --help for declared patient splits and testing families. Use runtime plan before expensive work and runtime audit after a failed or interrupted job. Do not silently retry. For independent review, bind the question, design, optional validation file, report and applicable claim keys with review open. Retain the head outside the project. Have the independent reviewer check the source data and findings after changes. Reviewer labels are self-declared. A signature never replaces author approval.

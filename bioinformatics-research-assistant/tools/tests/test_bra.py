@@ -2034,7 +2034,7 @@ def test_registry_refuses_blocked_planned_method_and_missing_inspection(tmp_path
     n = len(G.load_receipts(root))
     set_methods(root, ["decoupler", "no_such_module_id"])                     # nothing the inspection must show
     r = run_script(root, "scripts/03_de.py")
-    assert r.returncode == 0 and "not checked" in r.stderr and len(G.load_receipts(root)) == n + 1
+    assert r.returncode != 0 and "M0" in r.stderr and len(G.load_receipts(root)) == n
     set_methods(root, ["pseudobulk_deseq2_edger"])
     inspect(root, write_h5ad(root / "data/raw/x.h5ad"))                       # counts and 4 donors: the check passes
     assert run_script(root, "scripts/03_de.py").returncode == 0
@@ -3987,3 +3987,33 @@ def test_agent_attribution_trailers():
         out = subprocess.run([sys.executable, str(PLUGIN / "tools/check_agent_trailers.py")],
                              capture_output=True, text=True)
         assert out.returncode == 0, out.stdout
+
+
+def test_kang_duplicate_samples_cannot_change_the_denominator(tmp_path):
+    root = kang_project(tmp_path)
+    table = root / "Reports/contrast_table.csv"
+    original = (KANG / "contrast_table.csv").read_text().splitlines()
+    for line in original[1:]:
+        table.write_text("\n".join([*original, line]) + "\n")
+        assert G.main(["contrast", "--root", str(root), "Reports/contrast_table.csv"]) == 1
+        rec = json.loads((root / G.CONTRAST_FILE).read_text())
+        assert any("duplicate sample" in msg for msg in rec["hard"])
+        assert "targets" not in rec
+        assert G.check_contrast(root).hard
+
+
+def test_kang_sample_namespace_and_conflicting_ids():
+    rows, targets = G._contrast_rows(KANG / "contrast_table.csv", G.Findings())
+    design = json.loads((KANG / "design.json").read_text())
+    # Artificial second study tests namespacing only. These are not independent observations.
+    pooled = [dict(r, study=study) for study in ("A", "B") for r in rows]
+    f, summary = G.contrast_findings(pooled, targets, design)
+    assert not f.hard
+    assert summary["targets"]["cd4_t_cells"]["ctrl"]["cells"] == 2 * 5161
+    for index in range(1, len(rows)):
+        changed = list(rows)
+        changed[index] = dict(rows[index], sample=rows[0]["sample"])
+        f, summary = G.contrast_findings(changed, targets, design)
+        assert any("duplicate sample" in msg for msg in f.hard)
+        assert not summary
+

@@ -42,3 +42,5 @@ only when it could change a decision, and label BRA preferences separately from 
 5. **Hand-off.** Figures, abstract, manuscript sections, literature and slides go to CRA, as described in
    `<plugin>/skills/references/handoff-to-cra.md`.
 6. **Close.** Update the project CLAUDE.md Status and the workspace `00_Context/active-projects.md`.
+
+Before delivery: `bra.py audit` (`independent-checks.md`).

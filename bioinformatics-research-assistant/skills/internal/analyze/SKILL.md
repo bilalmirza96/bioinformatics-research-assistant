@@ -102,3 +102,9 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
 14. **Planned methods are checked before every run.** When `design.methods` is set, `bra_registry.py` (run and
    upsert) refuses while `bra/inspection.json` is missing or a planned module fails its input check (M1, rule
    11). Settle the fact and inspect again, or replace the method in the design (the author approves again).
+
+### Source checks in 0.5.0
+
+Run `python3 <plugin>/tools/bra.py methods --root <project>` to inspect unchecked inputs and evidence gaps. Unknown module IDs block execution. If the design specifies holdouts or multiple testing families, record the actual allocations in bra/validation.json following `bra.py validation --help`. Check the declarations against the code and stop dependent inference if they disagree.
+
+Prefer exact scalar JSON output keys. For nested JSON use a slash-prefixed JSON Pointer. The registry compares the value at that key with the proposed value. A missing key or a mismatched scalar blocks the write. Check unkeyed objects and other formats manually. Keep the estimate at its original precision and round only for display. CRA batches use atomic writes. Check the registry after a failure before considering a retry.
