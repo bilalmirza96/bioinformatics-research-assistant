@@ -36,7 +36,7 @@ Surface any mapping concern in the response. Keep all competing matches visible.
 Use the narrowest defensible name. Keep the deposited name, project reference label, ontology type,
 local state and transient programmes in separate fields. A request to discuss a name needs no data run.
 
-1. Follow ../../references/skill-routing.md first. Search bioSkills and K-Dense for the task. Read applicable
+1. Follow ../../references/skill-routing.md first. Search every pack for the task. Read applicable
    skills such as bio-single-cell-cell-annotation for reference transfer or scanpy for marker exploration.
    Report missing coverage even when this skill has a naming record. Keep scientific execution within BRA stages.
 2. Reuse species, tissue, assay, disease and sample provenance from existing records. Look up the ID or
