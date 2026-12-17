@@ -238,6 +238,9 @@ DESIGN_TEMPLATE = {
     # optional (D14): module ids from skills/references/methods-catalog.json that the analysis plans to run;
     # `bra_gate.py inspect` checks each one's input contract against bra/inspection.json
     "methods": [],
+    # D15 (warning only): for each headline result, a crosscheck pair from skills/references/crosscheck-pairs.json,
+    # or the reason none exists. Plan 2026-12-17 step 6; a reason is allowed, silence is not.
+    "second_implementation": [{"result": "", "pair": "", "none_reason": ""}],
 }
 DECISIONS_TEMPLATE = """# Decision log
 
@@ -443,6 +446,33 @@ def check_question(root: Path) -> Findings:
 
 
 # ----------------------------------------------------------------------------------------------- design
+def crosscheck_pairs() -> set:
+    try:
+        return set(json.loads((CATALOG.parent / "crosscheck-pairs.json").read_text(encoding="utf-8"))["pairs"])
+    except (OSError, ValueError, KeyError):
+        return set()
+
+
+def check_second_implementation(F: Findings, doc: dict) -> None:
+    """D15 (warnings): each planned headline result names a crosscheck pair or the reason none exists."""
+    entries = [e for e in doc.get("second_implementation") or [] if isinstance(e, dict)
+               and any(str(v).strip() for v in e.values())]
+    if not entries:
+        F.w("D15", "second_implementation is empty: for each headline result name a crosscheck pair "
+                   "(skills/references/crosscheck-pairs.json) or the reason none exists")
+        return
+    pairs = crosscheck_pairs()
+    for e in entries:
+        name = str(e.get("result") or "").strip() or "an entry"
+        pair, reason = str(e.get("pair") or "").strip(), str(e.get("none_reason") or "").strip()
+        if not str(e.get("result") or "").strip():
+            F.w("D15", "second_implementation: every entry names the result it covers")
+        if pair and pairs and pair not in pairs:
+            F.w("D15", f"second_implementation for {name}: '{pair}' is not a pair in crosscheck-pairs.json")
+        elif not pair and len(reason) < 8:
+            F.w("D15", f"second_implementation for {name}: give a pair or a reason none exists")
+
+
 def check_design(root: Path) -> Findings:
     F = Findings()
     doc = load(root, "bra/design.json")
@@ -506,6 +536,7 @@ def check_design(root: Path) -> Findings:
         for m in methods:
             if known and m not in known:
                 F.w("D14", f"methods: '{m}' is not a module id in the methods catalog")
+    check_second_implementation(F, doc)
     log = str(doc.get("decision_log") or "").strip()
     if not log or not (root / log).is_file():
         F.h("D10", "decision_log must name an existing file (bra/decisions.md): log every decision for an "
@@ -1975,6 +2006,9 @@ def check_headline(F: Findings, root: Path, text: str) -> None:
                 F.h("R10", f"{name}: the row '{key}' is missing")
             elif not v or is_placeholder(v) or v.lower() in ("none", "none.", "todo"):
                 F.h("R10", f"{name}: '{key}' is empty; a control that was not run still names what it would be")
+        if not any(r and _plain(r[0]).lower().startswith("second implementation") for r in table):
+            F.w("R10", f"{name}: add a 'Second implementation' row (pair and status from Reports/crosscheck.json, "
+                       "or not run with the reason)")
         ceiling = (row.get("claim ceiling") or "").lower().rstrip(".")
         confidence = row.get("confidence", "").lower()
         if not re.fullmatch(r"(unknown|low|moderate|high) [-] .{8,}", confidence):
