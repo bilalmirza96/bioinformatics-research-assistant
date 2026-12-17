@@ -24,7 +24,17 @@ def pins():
                 if line and not line.startswith('#'))
 
 
+@lru_cache(None)
+def linked_roots():
+    """Local roots of the linked (non-legacy) packs in packs.json."""
+    from build_skill_index import linked_packs
+    return {pack['id']: pack['root'] for pack in linked_packs()}
+
+
 def resolve(row):
+    if row['pack'] not in PACKS:
+        p = linked_roots()[row['pack']] / row['path']
+        return _resolved(row, p)
     directory = os.getenv(PACKS[row['pack']])
     p = (Path(directory).expanduser() / row['name'] / 'SKILL.md'
          if directory else Path(row['path']).expanduser())
@@ -41,6 +51,11 @@ def resolve(row):
         folder = Path('skills') / name if row['pack'] == 'K-Dense' else (
             Path(cat) / name.removeprefix('bio-' + cat + '-'))
         p = Path(directory).expanduser() / folder / 'SKILL.md'
+    return _resolved(row, p)
+
+
+def _resolved(row, p):
+    name = row['name']
     try:
         digest = hashlib.sha256(p.read_bytes()).hexdigest()
         access_error = None
