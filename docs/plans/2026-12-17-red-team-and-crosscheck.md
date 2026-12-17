@@ -143,6 +143,15 @@ and one real run of each twin on public data the repo already replays, recorded 
 Acceleration check: no heavy compute. A GPU gives nothing here; fixture and twin runs go in parallel. Reused:
 CRA's capture hook pattern, CRA's survival twins and R bridge, BRA receipts and split-audit.
 
+## Progress (2026-12-17)
+
+- Steps 1-2 done, merged, 0.8.0-rc.1 installed. Step 3 done (audit lints scripts; crosscheck notes).
+- Step 4 run 1: `evals/red-team/SCORECARD.md`. 7 of 8 planted errors at HIGH in 3 of 3 runs; E7 found at MEDIUM;
+  clean-fixture alarms traced to fixture defects. New code warning R13 for a hidden DISAGREE.
+- Step 5: `docs/reviews/2026-12-17-twins.md`. AUROC and Cox PASS; pydeseq2 vs DESeq2 DISAGREE at <= 3 residual df,
+  traced to the dispersion prior variance.
+- Left: step 6 (design rule naming a second implementation, R10 "Second implementation" row), fixture run 2.
+
 ## Decisions
 
 | | Decided | Advice before the decision |
