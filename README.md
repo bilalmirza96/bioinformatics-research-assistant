@@ -122,6 +122,8 @@ For contrast CSVs use a study column for pooled studies. Recheck old contrast re
 
 ## How it works
 
+![BRA architecture: the router sends a task through five gated stages; a library of 833 linked skills supplies the methods; results pass run receipts, the registry and audit before CRA writes them up](docs/architecture.svg)
+
 ```
 project-init -> intake -> question -> [author approves] -> design -> [author approves]
              -> analyze -> survival (outcome questions only) -> report -> CRA (figures, writing, slides)
