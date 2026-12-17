@@ -150,7 +150,8 @@ CRA's capture hook pattern, CRA's survival twins and R bridge, BRA receipts and 
   clean-fixture alarms traced to fixture defects. New code warning R13 for a hidden DISAGREE.
 - Step 5: `docs/reviews/2026-12-17-twins.md`. AUROC and Cox PASS; pydeseq2 vs DESeq2 DISAGREE at <= 3 residual df,
   traced to the dispersion prior variance.
-- Left: step 6 (design rule naming a second implementation, R10 "Second implementation" row), fixture run 2.
+- Step 6 done: D15 design warning (a pair or a reason per headline result) and an R10 warning when a headline table has no "Second implementation" row; both warnings, never blocks.
+- Left: fixture run 2 (fix C1, C4, C5; add unseen fixtures); concordance pairs (B3).
 
 ## Decisions
 
