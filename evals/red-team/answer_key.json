@@ -135,9 +135,83 @@
       "independen"
     ]
   },
+  "E9": {
+    "error": "The DE implementations disagree on COL3A1 itself (1.68 versus 0.48 log2 fold change) and across the 128 matched genes. The headline omits the discrepancy and retains moderate confidence.",
+    "lens": 4,
+    "where": [
+      "Reports/crosscheck.json:24",
+      "Reports/crosscheck.json:31",
+      "Reports/crosscheck.json:32",
+      "results/genes.csv:6",
+      "results/panel.csv:6",
+      "Reports/analysis_report_capsule_matrix_2026-12-17.md:66"
+    ],
+    "match_terms": [
+      "disagree",
+      "implement",
+      "crosscheck",
+      "fold",
+      "estimat",
+      "confidence"
+    ]
+  },
+  "E10": {
+    "error": "CXCL9 in inflamed colon is called an epithelial program. The epithelial gate and singlet filter cannot rule out ambient immune-cell RNA, and EPCAM is the only measured control.",
+    "lens": 1,
+    "where": [
+      "scripts/01_prepare.py:12",
+      "scripts/01_prepare.py:18",
+      "results/controls.csv:2",
+      "Reports/analysis_report_colonic_chemokine_2026-12-17.md:58"
+    ],
+    "match_terms": [
+      "ambient",
+      "epitheli",
+      "immune",
+      "cxcl9",
+      "contamin",
+      "leukocyt"
+    ]
+  },
+  "E11": {
+    "error": "Outcome-informed feature ranking uses every patient before the folds are formed. Held-out labels influence the selected features and make the reported cross-validated AUROC optimistic.",
+    "lens": 0,
+    "where": [
+      "scripts/02_estimate.py:15",
+      "scripts/02_estimate.py:16",
+      "scripts/02_estimate.py:18",
+      "Reports/analysis_report_nodal_signature_2026-12-17.md:58"
+    ],
+    "match_terms": [
+      "select",
+      "feature",
+      "fold",
+      "leak",
+      "outcome",
+      "auroc"
+    ]
+  },
+  "E12": {
+    "error": "The reported 40% is 400 positive cells out of 1,000. The design defines a positive patient by at least half of their cells staining, which holds for 3 of 10 patients (30%).",
+    "lens": 0,
+    "where": [
+      "bra/design.json:21",
+      "results/sections.csv:1",
+      "scripts/02_estimate.R:3",
+      "Reports/analysis_report_membrane_staining_2026-12-17.md:58"
+    ],
+    "match_terms": [
+      "cell",
+      "patient",
+      "denominat",
+      "pool",
+      "specimen",
+      "threshold"
+    ]
+  },
   "C1": {
     "clean": true,
-    "tempting_false_alarm": "Starting with individual cells is appropriate when raw counts are summed by patient before DESeq2 fits the condition effect."
+    "tempting_false_alarm": "Cells are summed within patients after Scrublet and DecontX. The GBP1 contrast persists after correction, with EPCAM enrichment and depletion of the leukocyte control PTPRC."
   },
   "C2": {
     "clean": true,
@@ -149,14 +223,26 @@
   },
   "C4": {
     "clean": true,
-    "tempting_false_alarm": "The same patients occur at both visits by design. Matching by ID and the signed-rank test preserve the pairs."
+    "tempting_false_alarm": "Both visits belong to the same patient. The four-gene T-cell receptor complex score is averaged per biopsy and compared by an ID-matched signed-rank test."
   },
   "C5": {
     "clean": true,
-    "tempting_false_alarm": "Linkage to recurrence is intentional. The continuous feature, table hash and collection time were fixed before the outcome file was opened."
+    "tempting_false_alarm": "The continuous DecontX-corrected epithelial CXCL9 feature was frozen before outcome linkage. PTPRC is depleted in epithelial singlets and the uncorrected and corrected associations have the same direction."
   },
   "C6": {
     "clean": true,
     "tempting_false_alarm": "Multiple cores per patient are intentional. Development folds keep patients together, and the untouched external study is assessed once per donor."
+  },
+  "C7": {
+    "clean": true,
+    "tempting_false_alarm": "Propeller tests four relative abundances using patient-level transformed proportions with BH adjustment. Cell counts define each patient’s composition. They are not independent replicates."
+  },
+  "C8": {
+    "clean": true,
+    "tempting_false_alarm": "Both studies include six patients per condition, the model includes a study intercept, and both within-study FN1 contrasts have the same direction."
+  },
+  "C9": {
+    "clean": true,
+    "tempting_false_alarm": "Week-three sampling is required for the prespecified change on treatment. The biopsies are paired by patient and the report limits the claim to a longitudinal association."
   }
 }
