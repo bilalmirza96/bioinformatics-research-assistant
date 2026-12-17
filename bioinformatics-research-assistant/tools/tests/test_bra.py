@@ -3971,3 +3971,19 @@ def test_skill_groups_cover_index_and_cli(capsys):
     assert sum(g["skills"] for g in tree["groups"]) == len(names)
     assert bra.list_groups("nope", []) is None
     assert bra.list_groups("data.nope", []) is None
+
+
+def test_agent_attribution_trailers():
+    """Every BRA commit since the rule started names its agent and model (CLAUDE.md, Agent attribution)."""
+    import subprocess
+    sys.path.insert(0, str(PLUGIN / "tools"))
+    from check_agent_trailers import problems
+    assert problems("Fix\n\nAgent: Codex CLI\nModel: gpt-x") == []
+    assert problems("Fix\n\nAgent: human\nModel: unrecorded (typed by hand)") == []
+    assert len(problems("Fix\n\nCo-Authored-By: a <b>")) == 2
+    assert problems("Fix\n\nAgent: Claude Code\nModel: unrecorded") == ["'Model: unrecorded' needs a reason"]
+    assert problems("Fix\n\nAgent: x\nModel: y\n\n# comment from git") == []
+    if (PLUGIN.parent / ".git").exists():
+        out = subprocess.run([sys.executable, str(PLUGIN / "tools/check_agent_trailers.py")],
+                             capture_output=True, text=True)
+        assert out.returncode == 0, out.stdout
