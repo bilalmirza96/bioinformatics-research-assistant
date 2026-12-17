@@ -64,6 +64,17 @@ Author directives of 2026-12-02 (they replace the 2026-11-28 rule "no analysis s
 - A6. Question-first: record the question, check it against the data (Q1-Q5), offer the narrower question when
   the data cannot answer it, suggest methods that answer it and methods that extend it.
 
+**Agent attribution (author directive 2026-12-17).** Every agent that edits BRA marks itself, so the history
+shows who made each change. This applies to Claude, Codex, Gemini and any other agent, and to the author.
+- Every commit message ends with two trailers: `Agent: <tool>` (Claude Code, Codex CLI, Gemini (Antigravity),
+  human, ...) and `Model: <model id as the tool reports it>`. If the host forbids writing the model id, write
+  `Model: unrecorded (<reason>)`. Other trailers (Co-Authored-By) may follow.
+- Enforced by `.githooks/commit-msg`; enable it once in every clone: `git config core.hooksPath .githooks`.
+  `python3 bioinformatics-research-assistant/tools/check_agent_trailers.py` checks every commit since the
+  rule started; the test suite runs it. A commit without the trailers is amended before it is pushed.
+- A review, plan or report written into `docs/` names its agent and model in its first lines.
+- A session that edits BRA without committing says so in its final message, naming the files it changed.
+
 Working rules:
 - Stdlib-only Python for gates and hooks; every new check gets a test in `tools/tests/test_bra.py`.
 - Router stays under 1,000 tokens (tested). Modules add no skill descriptions to a session.
