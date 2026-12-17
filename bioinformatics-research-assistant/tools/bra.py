@@ -18,6 +18,8 @@ TOOLS = {key: 'bra_' + key + '.py' for key in ('gate', 'inspect', 'suggest', 're
 TOOLS['lineage-audit'] = 'bra_lineage_audit.py'
 TOOLS['split-audit'] = 'bra_split_audit.py'
 TOOLS['challenge'] = 'evaluation/challenge.py'
+TOOLS['red-team'] = 'bra_redteam.py'
+TOOLS['crosscheck'] = 'bra_crosscheck.py'
 PACKS = {'bioSkills': 'BRA_BIOSKILLS_ROOT', 'K-Dense': 'BRA_KDENSE_ROOT'}
 
 
