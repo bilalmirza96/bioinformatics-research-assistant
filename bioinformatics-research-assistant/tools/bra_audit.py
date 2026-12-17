@@ -15,6 +15,24 @@ import bra_runtime
 import bra_redteam
 
 
+def crosscheck_notes(root, keys):
+    """Advisory notes from Reports/crosscheck.json for registered keys. Never blockers."""
+    entries = gate.load(root, "Reports/crosscheck.json") or {}
+    pending, warnings = [], []
+    for key in sorted(keys):
+        entry = entries.get(key)
+        status = (entry or {}).get("status")
+        why = "; ".join((entry or {}).get("reasons") or [])
+        if entry is None:
+            pending.append(f"{key}: no second-implementation record (bra.py crosscheck record, or not-run --reason)")
+        elif status in ("DISAGREE", "INCOMPARABLE"):
+            warnings.append(f"{key}: second implementation {status} ({why}); cap confidence at low and say so "
+                            "with the claim")
+        elif status in ("NOT_RUN", "MISSING_DEPENDENCY"):
+            warnings.append(f"{key}: second implementation {status}: {why}")
+    return {"pending": pending, "warnings": warnings}
+
+
 def audit(root, scripts=(), report=None):
     if not (root / "bra/project.json").is_file():
         raise ValueError("missing bra/project.json")
@@ -87,6 +105,18 @@ def audit(root, scripts=(), report=None):
                 pending.append(f"{key}: check source value manually")
             elif state != "matched":
                 blockers.append(f"{key}: source value {state}")
+    # Code checks the red team relies on (plan step 3): every script behind a run or a registered result
+    # passes the rigor lint (seeds, QC order, BH, AUROC bootstrap CI, paired tests, cell states, doublets).
+    for script in sorted(run_scripts):
+        path = root / script
+        if path.is_file():
+            lint = gate.lint_file(path, design or None)
+            blockers.extend(f"lint {script}: {x}" for x in lint.hard)
+            warnings.extend(f"lint {script}: {x}" for x in lint.warn)
+    # Second implementation (advisory): each active registered result has a crosscheck record.
+    notes = crosscheck_notes(root, required_claims)
+    pending.extend(notes["pending"])
+    warnings.extend(notes["warnings"])
     # Advisory only (author decision 2026-12-17): red-team status adds warnings, never blockers.
     rel_report = (root / report).resolve().relative_to(root).as_posix() if report else None
     warnings.extend(f"red-team: {w}" for w in bra_redteam.status(root, rel_report)["warnings"])
