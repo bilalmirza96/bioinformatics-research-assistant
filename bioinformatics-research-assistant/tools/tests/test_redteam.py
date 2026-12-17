@@ -229,3 +229,16 @@ def test_agent_file_frontmatter():
     head = text.split("---")[1]
     assert "name: bra-red-team" in head and "tools: Read, Glob, Grep" in head and "Bash" not in head
     assert "never blocks" in head
+
+
+def test_r13_warns_when_a_disagree_is_hidden(tmp_path):
+    root = project(tmp_path)
+    (root / "Reports/crosscheck.json").write_text(json.dumps({"k": {"status": "DISAGREE", "reasons": ["x"]}}))
+    text = HEADLINE.replace("| Effect (95% CI) |", "| Confidence | moderate - prespecified |\n| Effect (95% CI) |")
+    F = G.Findings()
+    G.check_crosscheck_disclosed(F, root, text)
+    assert not F.hard and len([w for w in F.warn if w.startswith("R13")]) == 2
+    F = G.Findings()
+    G.check_crosscheck_disclosed(F, root, text.replace("moderate - prespecified", "low - second implementation "
+                                                       "DISAGREE"))
+    assert F.warn == []
