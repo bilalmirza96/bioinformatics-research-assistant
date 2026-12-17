@@ -38,6 +38,9 @@ Next: first real project run (HNSCC-TAM or ESCC scRNA-seq).
   `tools/build_catalog.py` (`--check` verifies them); evidence lookups by `tools/verify_evidence.py` (network,
   run by hand)
 - Skill packs: `skills/references/packs.json` (clones in `~/Claude/dev/_external/`; `tools/sync_packs.py`)
+- Skill groups (function map, group > subgroup > skill; 11 groups, 56 subgroups): rules
+  `skills/references/skill-groups-rules.json`, generated `skill-groups.md` and `.tsv` (`tools/build_skill_groups.py`;
+  `--check`); CLI `tools/bra.py groups [GROUP[.SUBGROUP]]`. Every new pack skill must be placed before rebuild.
 - Skill index: `skills/references/skill-index.tsv` (`tools/build_skill_index.py`); pins `skill-pins.tsv`
   (`tools/pin_skills.py --linked` re-pins linked packs, legacy pins untouched)
 - Lessons: `skills/references/lessons-log.json`; rigor table: `skills/references/rigor-standards.md`
