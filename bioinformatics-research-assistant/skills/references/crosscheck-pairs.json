@@ -43,7 +43,8 @@
         "median_abs_lfc_diff": 0.01,
         "jaccard_sig": 0.95,
         "padj_cutoff": 0.05
-      }
+      },
+      "known_divergence": "When residual degrees of freedom (samples minus model coefficients) are 3 or fewer, DESeq2 estimates the dispersion prior variance by simulation and pydeseq2 0.7.0 uses the trigamma formula with a 0.25 floor, so MAP dispersions and P values differ and significant sets can disagree near the cutoff while fold changes agree. Found 2026-12-17 on airway ~ cell + dex (df 3: jaccard 0.914, DISAGREE); ~ dex (df 6) gave 0.979. For df <= 3 prefer DESeq2 (R) as the primary. See docs/reviews/2026-12-17-twins.md."
     },
     "cox_lifelines_survival": {
       "kind": "twin",
