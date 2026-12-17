@@ -1,0 +1,71 @@
+{
+  "python": "3.13.18",
+  "r_versions": [
+    "pROC 1.19.1",
+    "DESeq2 1.52.0",
+    "survival 3.8.12"
+  ],
+  "pairs": {
+    "auroc_sklearn_proc": {
+      "status": "PASS",
+      "reasons": [],
+      "metrics": {
+        "auroc_abs_diff": 3.3306690738754696e-16,
+        "ci_low_abs_diff": 0.00045439743862585313,
+        "ci_high_abs_diff": 0.0,
+        "matched_rows": 1
+      },
+      "thresholds": {
+        "auroc_abs_diff": 1e-06,
+        "ci_low_abs_diff": 0.01,
+        "ci_high_abs_diff": 0.01
+      },
+      "data": "breast cancer (Wisconsin), scikit-learn copy",
+      "scikit-learn": "1.9.1",
+      "n_test": 171
+    },
+    "de_pydeseq2_deseq2": {
+      "status": "DISAGREE",
+      "reasons": [
+        "jaccard_sig is below threshold"
+      ],
+      "metrics": {
+        "spearman_lfc": 0.9999610022999562,
+        "median_abs_lfc_diff": 0.00016551517326644782,
+        "jaccard_sig": 0.9143343879289365,
+        "matched_rows": 16782
+      },
+      "thresholds": {
+        "spearman_lfc": 0.999,
+        "median_abs_lfc_diff": 0.01,
+        "jaccard_sig": 0.95,
+        "padj_cutoff": 0.05
+      },
+      "data": "airway (Bioconductor)",
+      "pydeseq2": "0.7.0",
+      "genes": 63677
+    },
+    "cox_lifelines_survival": {
+      "status": "PASS",
+      "reasons": [],
+      "metrics": {
+        "hr_rel_diff": 1.9873170009079963e-06,
+        "ci_low_rel_diff": 2.100377336415699e-06,
+        "ci_high_rel_diff": 1.8742566547952238e-06,
+        "p_rel_diff": 3.8123120591241515e-05,
+        "matched_rows": 3
+      },
+      "thresholds": {
+        "hr_rel_diff": 0.0001,
+        "ci_low_rel_diff": 0.001,
+        "ci_high_rel_diff": 0.001,
+        "p_rel_diff": 0.001,
+        "abs_floor": 1e-08
+      },
+      "data": "lung (R survival)",
+      "lifelines": "0.30.3",
+      "n": 227,
+      "events": 164
+    }
+  }
+}
