@@ -246,5 +246,5 @@ Seeded from the registry; no code source, licence or paper recorded yet. Not for
 
 - Module files: `modules/<id>/module.json` (schema: `modules/SCHEMA.md`). Each names its paper DOI, package URL, code source and licence.
 - Seed list: Gemini's single-cell methods registry (`templates/scseq-methods-system/scseq_methods_registry.json`, 2026-11-28), loaded by `tools/seed_modules.py`. Registry text is a starting point, not evidence.
-- Pack skills: `skills/references/skill-index.tsv` (bioSkills and K-Dense).
+- Pack skills: `skills/references/skill-index.tsv` (all packs in `packs.json`).
 - Evidence checks: Crossref and package pages, through `tools/verify_evidence.py`.
