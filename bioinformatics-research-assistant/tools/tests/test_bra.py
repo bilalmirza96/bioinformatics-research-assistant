@@ -3953,3 +3953,21 @@ def test_linked_packs_index_resolve_and_licence(tmp_path, monkeypatch):
         assert got["source"] == "review" and got["path"] == str(file.resolve())
     finally:
         bra.linked_roots.cache_clear()
+
+
+def test_skill_groups_cover_index_and_cli(capsys):
+    """Every indexed skill sits in exactly one group > subgroup; generated files are current; CLI lists them."""
+    import subprocess
+    import bra
+    import csv
+    out = subprocess.run([sys.executable, str(PLUGIN / "tools/build_skill_groups.py"), "--check"],
+                         capture_output=True, text=True)
+    assert out.returncode == 0, out.stdout + out.stderr
+    with (bra.REF / "skill-index.tsv").open(encoding="utf8") as f:
+        names = {r["name"] for r in csv.DictReader(f, delimiter="\t")}
+    assert set(bra.skill_groups()) == names
+    tree = bra.list_groups("", [])
+    assert all(s["skills"] > 0 for g in tree["groups"] for s in g["subgroups"])
+    assert sum(g["skills"] for g in tree["groups"]) == len(names)
+    assert bra.list_groups("nope", []) is None
+    assert bra.list_groups("data.nope", []) is None
