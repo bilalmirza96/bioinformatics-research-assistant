@@ -68,7 +68,8 @@ file and line, evidence, fix). A number it cannot rebuild from the packet is UNV
 
 ### A4. Checks moved to code
 
-Into `bra.py audit` and the R gates, not the agent: QC and doublet order (S16), BH on p-value batches,
+Done 2026-12-17: most were already code (lint S1-S18, runtime output hashes, R10). Added to audit: lint of every
+run and registered script, and crosscheck notes (advisory). Into `bra.py audit` and the R gates, not the agent: QC and doublet order (S16), BH on p-value batches,
 CI on every AUROC (bootstrap or DeLong), seeds, single-gene states (L107), high confidence without external
 validation (R10), and registry-to-report number reconciliation. Also add: the registered source file must
 still hash to the output recorded in its receipt (receipts already hash outputs).
@@ -79,7 +80,8 @@ still hash to the output recorded in its receipt (receipts already hash outputs)
   condition, donor overlap between train and test, a stress cluster called a cell state, post-treatment
   specimen used to predict, causal wording on association, one donor driving a result, hidden DISAGREE,
   wrong unit of inference) and 6 clean projects, 3 of them using valid alternatives (mixed model instead of
-  pseudobulk, DeLong CI, paired design). Each run 3 times.
+  pseudobulk, a patient-level test, paired design). DeLong was dropped 2026-12-17: the workspace rule requires a
+  bootstrap CI on every AUROC (S4, L031). Each run 3 times.
 - Recorded in `evals/red-team/SCORECARD.md`: per fixture, detections and false alarms at HIGH or above,
   failures kept. Target: 7 of 8 errors caught in at least 2 of 3 runs; no CRITICAL or HIGH on clean ones.
 - Tests: packet excludes matrices and controlled paths; hook saves output and provenance; a changed upstream
