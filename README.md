@@ -7,7 +7,11 @@ Independent benchmarking is pending. Intended applications include single-cell, 
 epigenomics, variants and proteomics, and survival or response models on omics-derived patient features. CRA
 stays the home of registry and clinical-cohort statistics and of all writing and figures.
 
-## 0.7.0-rc.7 · Research preview
+## 0.8.0-rc.1 · Research preview
+
+New in 0.8.0-rc.1: an advisory red team (`bra-red-team` agent, `bra.py red-team`) that reviews the work from a
+fresh context and never blocks, and a second-implementation check (`bra.py crosscheck`); see
+[the plan](docs/plans/2026-12-17-red-team-and-crosscheck.md).
 
 New in rc.7: independent checks before a report is delivered (`bra.py audit`, `review`, `methods`,
 `runtime`, `watch`, `challenge`, `split-audit`); see
