@@ -2028,6 +2028,27 @@ def check_red_team(F: Findings, root: Path, report: Path) -> None:
         F.w("R12", f"red-team status unavailable ({type(exc).__name__}: {exc})")
 
 
+def check_crosscheck_disclosed(F: Findings, root: Path, text: str) -> None:
+    """R13 (warning): a DISAGREE or INCOMPARABLE second implementation is named in the report, and no headline
+    keeps confidence above low while one stands. Found by the red-team scorecard 2026-12-17: the reviewer saw a
+    hidden DISAGREE in 3 of 3 runs but rated it MEDIUM, so the rule lives in code, not in the prompt."""
+    entries = load(root, "Reports/crosscheck.json") or {}
+    bad = {k: e.get("status") for k, e in entries.items() if isinstance(e, dict)
+           and e.get("status") in ("DISAGREE", "INCOMPARABLE")}
+    if not bad:
+        return
+    for key, status in sorted(bad.items()):
+        if status not in text:
+            F.w("R13", f"second implementation {status} for {key} is not stated in the report")
+    body = _section_deep(text, "Headline review") or ""
+    for t in _tables(body):
+        for row in t:
+            if row and _plain(row[0]).lower().startswith("confidence") and len(row) > 1 \
+                    and re.match(r"\s*(moderate|high)\b", _plain(row[1]), re.I):
+                F.w("R13", "a headline keeps " + _plain(row[1]).split()[0].lower() + " confidence while a second "
+                    "implementation disagrees (" + ", ".join(sorted(bad)) + "); cap it at low")
+
+
 def check_report(root: Path, report: Path) -> Findings:
     F = check_status(root)
     if not report.is_file():
@@ -2048,6 +2069,7 @@ def check_report(root: Path, report: Path) -> Findings:
         check_pack_gaps(F, text, body)
     check_headline(F, root, text)
     check_red_team(F, root, report)
+    check_crosscheck_disclosed(F, root, text)
     if not re.search(r"\b(seed|random_state)\D{0,12}42\b", text):
         F.h("R3", "Reproducibility must state seed 42")
     if not re.search(r"\b(version|v\d+\.\d+|==\d)", text, re.I):
