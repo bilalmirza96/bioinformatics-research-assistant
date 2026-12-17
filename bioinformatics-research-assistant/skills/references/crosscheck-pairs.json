@@ -1,0 +1,72 @@
+{
+  "threshold_source": "fixed in advance 2026-12-17, plan Part B2",
+  "pairs": {
+    "auroc_sklearn_proc": {
+      "kind": "twin",
+      "contract_fields": [
+        "positive_class",
+        "n",
+        "prediction_column"
+      ],
+      "required_columns": [
+        "auroc"
+      ],
+      "optional_columns": [
+        "ci_low",
+        "ci_high"
+      ],
+      "min_rows": 1,
+      "thresholds": {
+        "auroc_abs_diff": 1e-06,
+        "ci_low_abs_diff": 0.001,
+        "ci_high_abs_diff": 0.001
+      }
+    },
+    "de_pydeseq2_deseq2": {
+      "kind": "twin",
+      "contract_fields": [
+        "design",
+        "contrast",
+        "reference_level",
+        "gene_universe"
+      ],
+      "required_columns": [
+        "gene",
+        "log2FoldChange",
+        "padj"
+      ],
+      "match_on": "gene",
+      "min_rows": 100,
+      "thresholds": {
+        "spearman_lfc": 0.999,
+        "median_abs_lfc_diff": 0.01,
+        "jaccard_sig": 0.95,
+        "padj_cutoff": 0.05
+      }
+    },
+    "cox_lifelines_survival": {
+      "kind": "twin",
+      "contract_fields": [
+        "formula",
+        "ties"
+      ],
+      "required_columns": [
+        "term",
+        "hr",
+        "ci_low",
+        "ci_high",
+        "p"
+      ],
+      "match_on": "term",
+      "min_rows": 1,
+      "thresholds": {
+        "hr_rel_diff": 0.0001,
+        "ci_low_rel_diff": 0.001,
+        "ci_high_rel_diff": 0.001,
+        "p_rel_diff": 0.001,
+        "abs_floor": 1e-08
+      },
+      "all_rows_must_match": true
+    }
+  }
+}
