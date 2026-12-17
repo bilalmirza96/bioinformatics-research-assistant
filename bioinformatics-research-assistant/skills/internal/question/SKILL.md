@@ -37,7 +37,7 @@ Ask only what changes the analysis, one question per message, the most decision-
 with a guess or a placeholder; "discover TAM states" is a valid exploratory aim and needs no invented endpoint.
 
 ## 3. Check and suggest
-First follow `<plugin>/skills/references/skill-routing.md` for the task: search both full packs and read
+First follow `<plugin>/skills/references/skill-routing.md` for the task: search every pack and read
 matching skills. The suggester below covers catalog modules, not the entire skill library. Include suitable
 pack skills outside that catalog, and disclose any step without a matching skill before offering a fallback.
 1. `python3 <plugin>/tools/bra_gate.py question --root <project>`
