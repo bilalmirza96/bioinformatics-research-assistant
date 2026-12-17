@@ -3,7 +3,7 @@
 Apply this on every BRA task, including planning, resuming and changing a workflow. Existing stage order,
 scientific constraints and CRA handoffs still apply. Discovery does not authorize execution.
 
-1. Break the task into steps. Search both full bioSkills and K-Dense indexes for each step, using the task,
+1. Break the task into steps. Search the full index of every pack in `skills/references/packs.json` for each step, using the task,
    assay, method and library names and synonyms. Use `python3 <plugin>/tools/bra.py search TERM` or search
    `skills/references/skill-index.tsv` directly. The CLI ranks names, descriptions and full SKILL.md text
    using word boundaries and curated synonyms. Use `--deep` for bounded reference-document retrieval. Do not limit discovery to curated profiles, module pointers, the
@@ -32,6 +32,25 @@ scientific constraints and CRA handoffs still apply. Discovery does not authoriz
    checks the disclosure. A module supplies an implementation, not pack coverage. If no module fits,
    use `Skill: none (gap)`, explain the proposed published-source fallback under analyze rule 9, and preserve
    existing author design approval. Never silently invent a method or claim a skill was followed unread.
+
+## The packs and their overlap
+
+BRA links six packs (`packs.json`; fetch or update with `tools/sync_packs.py`, never copied into BRA):
+bioSkills (omics methods), K-Dense (library APIs and scientific tools), Anthropic Bio Research and Life
+Sciences (single-cell QC, scvi-tools, Nextflow, research strategy), Google DeepMind Science Skills (public
+databases, AlphaFold, AlphaGenome) and OpenAI Life Science Research (public database and evidence skills).
+Linked packs are named `<pack>:<skill>` in the index (`deepmind:gnomad_database`). OpenAI's plugin is
+proprietary, so its index rows hold names and paths only: read its SKILL.md files with `--deep` or directly.
+
+When several packs cover the same step, choose in this order and record the reason in the design notes:
+1. Fit: the skill that matches the assay, input format and question, read in full, wins.
+2. Method choice comes from bioSkills, the library API from K-Dense (unchanged).
+3. For public-database lookups (variants, genes, proteins, structures, trials, literature) prefer the
+   skill whose source is the database itself; DeepMind and OpenAI skills call those APIs directly. Two
+   packs may be used to cross-check one lookup.
+4. A skill that needs a service or key that is not set up (AlphaGenome, a paid API) is reported as
+   blocked, not silently swapped for another.
+5. Ties go to the skill with the clearer documented limits. Never mix two packs' code for one step.
 
 ## Search output contract
 
