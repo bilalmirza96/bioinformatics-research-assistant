@@ -1,0 +1,75 @@
+{
+  "about": "Skill packs BRA orchestrates. Packs are linked, never copied into this repo (author decision 2026-12-16, option A). tools/sync_packs.py fetches them; tools/build_skill_index.py indexes them. The two legacy packs are indexed from their installed copies; the others from local clones.",
+  "clone_root": "~/Claude/dev/_external",
+  "packs": [
+    {
+      "id": "bioSkills",
+      "legacy": true,
+      "url": "https://github.com/GPTomics/bioSkills.git",
+      "dir": "bioSkills",
+      "env": "BRA_BIOSKILLS_ROOT",
+      "licence": "MIT",
+      "index_descriptions": true,
+      "requires": "instructions; software per skill"
+    },
+    {
+      "id": "K-Dense",
+      "legacy": true,
+      "url": "https://github.com/K-Dense-AI/scientific-agent-skills.git",
+      "dir": "scientific-agent-skills",
+      "env": "BRA_KDENSE_ROOT",
+      "licence": "MIT",
+      "index_descriptions": true,
+      "requires": "instructions; software per skill"
+    },
+    {
+      "id": "Anthropic",
+      "prefix": "anthropic:",
+      "url": "https://github.com/anthropics/knowledge-work-plugins.git",
+      "dir": "anthropic-knowledge-work-plugins",
+      "env": "BRA_ANTHROPIC_ROOT",
+      "skills": ["bio-research/skills/*/SKILL.md"],
+      "exclude": [],
+      "licence": "Apache-2.0",
+      "index_descriptions": true,
+      "requires": "instructions; scvi-tools and single-cell QC need their Python packages"
+    },
+    {
+      "id": "Anthropic-LS",
+      "prefix": "anthropic:",
+      "url": "https://github.com/anthropics/life-sciences.git",
+      "dir": "anthropic-life-sciences",
+      "env": "BRA_ANTHROPIC_LS_ROOT",
+      "skills": ["*/SKILL.md"],
+      "exclude": ["scientific-problem-selection"],
+      "licence": "Apache-2.0",
+      "index_descriptions": true,
+      "requires": "instructions"
+    },
+    {
+      "id": "DeepMind",
+      "prefix": "deepmind:",
+      "url": "https://github.com/google-deepmind/science-skills.git",
+      "dir": "deepmind-science-skills",
+      "env": "BRA_DEEPMIND_ROOT",
+      "skills": ["skills/*/SKILL.md"],
+      "exclude": ["credentials", "uv", "workflow_skill_creator", "predictingthepast"],
+      "licence": "Apache-2.0; each skill's data source has its own terms (SKILL_LICENSES.md)",
+      "index_descriptions": true,
+      "requires": "network; AlphaGenome skills need an API key"
+    },
+    {
+      "id": "OpenAI",
+      "prefix": "openai:",
+      "url": "https://github.com/openai/plugins.git",
+      "sparse": "plugins/life-science-research",
+      "dir": "openai-plugins",
+      "env": "BRA_OPENAI_ROOT",
+      "skills": ["plugins/life-science-research/skills/*/SKILL.md"],
+      "exclude": [],
+      "licence": "Proprietary (plugin manifest). Linked only: names and paths are indexed, descriptions are not copied into this repo.",
+      "index_descriptions": false,
+      "requires": "network (public APIs)"
+    }
+  ]
+}
