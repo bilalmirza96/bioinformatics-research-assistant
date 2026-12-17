@@ -12,6 +12,7 @@ import bra_review
 import bra_split_audit
 import bra_claims
 import bra_runtime
+import bra_redteam
 
 
 def audit(root, scripts=(), report=None):
@@ -86,6 +87,9 @@ def audit(root, scripts=(), report=None):
                 pending.append(f"{key}: check source value manually")
             elif state != "matched":
                 blockers.append(f"{key}: source value {state}")
+    # Advisory only (author decision 2026-12-17): red-team status adds warnings, never blockers.
+    rel_report = (root / report).resolve().relative_to(root).as_posix() if report else None
+    warnings.extend(f"red-team: {w}" for w in bra_redteam.status(root, rel_report)["warnings"])
     for script in sorted(run_scripts):
         record = bra_runtime.audit(root, script)
         checked.append(script)
