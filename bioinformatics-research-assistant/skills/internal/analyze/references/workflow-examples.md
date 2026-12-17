@@ -302,7 +302,7 @@ Avoid these common mistakes:
 
 1. **Returning DataFrames** — Always save to file and return the path
 2. **Skipping preprocessing** — Most raw data needs cleaning before analysis
-3. **Using methods outside the skill packs** — If no bioSkills or K-Dense skill covers a step, implement it as custom code marked `Skill: none (gap)`
+3. **Using methods outside the skill packs** — If no pack skill covers a step, implement it as custom code marked `Skill: none (gap)`
 4. **Ignoring data flow** — Every stage's input must trace back to a file or previous output
 5. **Over-engineering** — Simple requests can be a single stage of pure Python code
 6. **Missing visualization** — Most analyses benefit from at least one plot
