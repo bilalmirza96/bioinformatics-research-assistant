@@ -20,6 +20,28 @@
             "timeout": 5
           }
         ]
+      },
+      {
+        "matcher": "Read|Glob|Grep",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -S \"${CLAUDE_PLUGIN_ROOT}/hooks/bra_guard.py\" read",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "matcher": "^(?:bioinformatics-research-assistant:)?bra-red-team$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -S \"${CLAUDE_PLUGIN_ROOT}/hooks/bra_review_capture.py\"",
+            "timeout": 10
+          }
+        ]
       }
     ]
   }
