@@ -8,6 +8,11 @@ come from those packs first, then from labelled BRA modules built on published c
 features. CRA does writing, figures, and registry and clinical-cohort statistics. Author: Bilal Mirza.
 
 ## 2. Status
+v0.8.0-rc.1 (2026-12-17): advisory red team and second-implementation check (plan
+`docs/plans/2026-12-17-red-team-and-crosscheck.md`, steps 1-2). Agent `bra-red-team` reads only a packet
+(`bra.py red-team packet`); a SubagentStop hook saves its findings; R12 and audit only warn (author decision:
+"it should not block anything"). `bra.py crosscheck` compares three twins (AUROC, pydeseq2/DESeq2, Cox) on
+receipted outputs. 371 unit tests. Next: steps 3-5 (code checks into audit, scorecard, twin runs on public data).
 v0.7.0-rc.7 (2026-12-17): the 0.5.0 assurance branch ported onto main. Adds `bra.py audit`, `review`,
 `methods`, `runtime`, `watch`, `challenge` and `split-audit` (the assurance `bra_validation.py`, renamed so
 main's evaluation planner keeps its name). Registry receipts now also check run context, intake inputs, the
