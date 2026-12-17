@@ -43,4 +43,4 @@ only when it could change a decision, and label BRA preferences separately from 
    `<plugin>/skills/references/handoff-to-cra.md`.
 6. **Close.** Update the project CLAUDE.md Status and the workspace `00_Context/active-projects.md`.
 
-Before delivery: `bra.py audit` (`independent-checks.md`).
+Pre-delivery: `bra.py audit`, red team (`independent-checks.md`).
