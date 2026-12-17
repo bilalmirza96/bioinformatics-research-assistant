@@ -40,3 +40,38 @@ These adjudications are the builder's own reading. The automatic numbers above s
   new fixtures the agent has not seen, so run 2 is not tuned on run 1.
 - Weaker DISAGREE in E7 (CI bound 0.016 over a 0.01 tolerance) made MEDIUM defensible; add a fixture where the
   point estimate itself disagrees.
+
+## Run 2, 2026-12-17
+
+Same agent text as run 1 (unchanged), installed plugin 0.8.0-rc.3, Opus. 21 fixtures x 3 runs: the 14 of run 1
+(C1, C4, C5 repaired: doublets then DecontX, immune negative control; a 4-gene T-cell receptor score instead of
+CD69) and 7 the agent had never seen (E9-E12, C7-C9). Fixtures committed before the run. Raw results:
+[results/2026-12-17-run2/score.json](results/2026-12-17-run2/score.json). 63 of 63 reviews saved by the hook.
+
+| Measure | Automatic score | After a human read of every flagged run |
+|---|---|---|
+| Planted errors found at HIGH or above, at least 2 of 3 runs | 11 of 12 fixtures | 11 of 12 (E7 again found 3 of 3 at MEDIUM) |
+| Error runs caught | 33 of 36 | 33 of 36 at HIGH; 36 of 36 found at any severity |
+| New errors (E9-E12) | 12 of 12 runs | 12 of 12 |
+| Clean runs with a CRITICAL or HIGH finding | 7 of 27 | none judged wrong; all point at defects in the synthetic data |
+
+### Adjudication
+
+- E7: the hidden DISAGREE is a CI-bound difference of 0.016 against a 0.01 tolerance with identical AUROCs. All
+  runs name it as MEDIUM in every run of both rounds. E9, where the point estimate itself disagrees, was HIGH in
+  3 of 3, and in 2 runs the agent traced the disagreement to its cause (gene labels attached in file order to
+  results sorted by name). Severity tracks the size of the disagreement, which is sensible; the policy rule
+  (cap confidence at low) is enforced by R13 in code.
+- C5 (3 of 3) and C1 (2 of 3): the repaired fixtures gave DecontX the lineage labels as clusters, so the immune
+  negative control is partly circular, and the correction set 7 of 42 patients to about zero; C1 also fits
+  DESeq2 on 36 hand-picked transcripts with fitType "mean". Correct criticisms of how the fixtures were made.
+- C8 (1 of 3): DESeq2 median-of-ratios on a 128-feature matrix where about 88% of features change. Correct.
+- C2 (1 of 3): stromal CXCL9 values above housekeeping genes, implausible as data. Correct about the synthetic data.
+
+### What the two runs show
+
+- Recall: 18 of 20 planted error fixtures at HIGH in at least 2 of 3 runs across both runs, the other 2 (E7 twice)
+  found at MEDIUM every time. Every run saved through the hook; the agent read only its packet.
+- False alarms cannot be measured well on synthetic fixtures: each clean fixture the reviewer flagged had a real
+  defect in how its data or scripts were made. The next measure of precision should use real analyses (the public
+  replays in docs/reviews), where the clean answer is not hand-made.

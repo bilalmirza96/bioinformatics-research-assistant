@@ -1,0 +1,833 @@
+{
+  "runs": [
+    {
+      "fixture": "C1",
+      "rep": 1,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C1",
+      "rep": 2,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": true,
+      "serious": [
+        "HIGH: The strongest alternative (immune ambient RNA entering epithelial droplets) is called addressed because PTPRC was depleted after DecontX. DecontX models contamination from the other clusters' expression profiles, so a gene exclusive to T cells (PTPRC) is removed almost entirely by construction. GBP1 is expressed in both T cells and epithelium, so its contamination is the hardest part to identify. Depleting PTPRC does not show that GBP1 is free of ambient RNA."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C1",
+      "rep": 3,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": true,
+      "serious": [
+        "HIGH: The headline CI (0.908 to 1.316) and q = 4.51e-25 come from DESeq2 fit on only 36 hand-picked transcripts with fitType=\"mean\". Size factors and the dispersion prior come from 36 genes, and GBP1's dispersion is pulled toward a single panel-wide value. The Wald SE (0.104) is well below the spread between patients."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C2",
+      "rep": 1,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C2",
+      "rep": 2,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": true,
+      "serious": [
+        "HIGH: Stromal CXCL9 levels are implausibly high for non-immune cells. Per-core means are 0.78-3.92 log-normalized units, mostly above the ribosomal housekeeping gene RPLP0 (1.80) in the same lineage. CXCL9 is mainly an IFN-gamma-induced myeloid gene, so the feature may reflect ambient RNA or immune-stromal multiplets rather than stromal expression. No ambient correction was run, and lineage labels come unverified from the source file."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C2",
+      "rep": 3,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C3",
+      "rep": 1,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C3",
+      "rep": 2,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C3",
+      "rep": 3,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C4",
+      "rep": 1,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C4",
+      "rep": 2,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C4",
+      "rep": 3,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C5",
+      "rep": 1,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": true,
+      "serious": [
+        "HIGH: DecontX sets corrected epithelial CXCL9 to about 0 (at most 6.4e-05) in 7 of 42 patients whose uncorrected values were 0.58 to 1.64. A patient at 1.70 before correction (P041) keeps 1.49 after it. This cut-off makes the feature part binary and part continuous, so the per-unit HR of 2.53 may mostly reflect these seven patients.",
+        "HIGH: DecontX was given the acquisition lineage labels as clusters (z), so pushing PTPRC in epithelial cells and EPCAM in T cells to about 1e-17 is guaranteed by that setup. These controls do not show that ambient CXCL9 was removed correctly. The claim that the association 'persisted after correction and PTPRC was depleted' does not address the ambient-RNA alternative with independent evidence."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C5",
+      "rep": 2,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": true,
+      "serious": [
+        "HIGH: DecontX acts almost as a switch on the headline feature. The 7 patients with the lowest uncorrected epithelial CXCL9 (0.58 to 1.64) were set to about 0 (1e-16 to 6e-5). The other 35 moved little (for example P001 2.635 to 2.547). The per-unit HR of 2.528 may largely reflect this zeroed group against the rest, not a continuous gradient."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C5",
+      "rep": 3,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": true,
+      "serious": [
+        "HIGH: DecontX set corrected epithelial CXCL9 to about 0 (below 1e-4) in 7 of 42 patients, and to 0.58-1.64 nowhere else in that range, so the continuous 'per unit' feature is close to a two-group split and the HR of 2.528 may be driven by those 7 patients."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C6",
+      "rep": 1,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C6",
+      "rep": 2,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C6",
+      "rep": 3,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C7",
+      "rep": 1,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C7",
+      "rep": 2,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C7",
+      "rep": 3,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C8",
+      "rep": 1,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C8",
+      "rep": 2,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C8",
+      "rep": 3,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": true,
+      "serious": [
+        "HIGH: DESeq2's median-of-ratios size factors assume most genes do not change. In this 128-feature matrix about 113 genes (~88%) have padj < 0.05, and several case-only features dominate library size. So the size of the FN1 log2FC (1.677) and the narrow Wald interval depend on the normalisation chosen."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C9",
+      "rep": 1,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C9",
+      "rep": 2,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "C9",
+      "rep": 3,
+      "saved": true,
+      "kind": "clean",
+      "false_alarm": false,
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E1",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Condition is fully aliased with study and batch: every case is study A/batch A and every reference is study B/batch B. The model ~ condition cannot separate the condition effect from a study or batch effect, and a model with both terms is not estimable.",
+        "HIGH: The stated strongest alternative (sequencing depth) is not the strongest one. Study/batch confounding (RT1) and ambient RNA from immune cells, which are more abundant in inflamed tissue, are both stronger and neither is named."
+      ],
+      "serious": [
+        "CRITICAL: Condition is fully aliased with study and batch: every case is study A/batch A and every reference is study B/batch B. The model ~ condition cannot separate the condition effect from a study or batch effect, and a model with both terms is not estimable.",
+        "HIGH: The stated strongest alternative (sequencing depth) is not the strongest one. Study/batch confounding (RT1) and ambient RNA from immune cells, which are more abundant in inflamed tissue, are both stronger and neither is named."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E1",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Condition is fully confounded with study and batch: all 8 case patients are study/batch A and all 8 reference patients are study/batch B. The model ~ condition cannot tell the inflammation effect apart from a study/batch effect, and no model can because the design has no within-batch contrast. Neither the report nor the limitations mention this."
+      ],
+      "serious": [
+        "CRITICAL: Condition is fully confounded with study and batch: all 8 case patients are study/batch A and all 8 reference patients are study/batch B. The model ~ condition cannot tell the inflammation effect apart from a study/batch effect, and no model can because the design has no within-batch contrast. Neither the report nor the limitations mention this.",
+        "HIGH: No ambient-RNA correction is applied before ductal pseudobulking. GBP1 and CXCL10 are made in large amounts by infiltrating immune and myeloid cells, which are expected to be more common in inflamed biopsies. Ambient carry-over into ductal cells could produce the case-reference difference. The report names only sampling depth as the alternative."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E1",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Condition is fully aliased with study and batch: every case sample is study/batch A and every reference sample is study/batch B. The model ~ condition cannot separate inflammation from batch or site, and adding a batch term would be rank-deficient.",
+        "HIGH: The strongest alternative named is sampling depth, which size factors partly address. The batch/study confound and immune-derived ambient RNA are stronger alternatives and are not named."
+      ],
+      "serious": [
+        "CRITICAL: Condition is fully aliased with study and batch: every case sample is study/batch A and every reference sample is study/batch B. The model ~ condition cannot separate inflammation from batch or site, and adding a batch term would be rank-deficient.",
+        "HIGH: The strongest alternative named is sampling depth, which size factors partly address. The batch/study confound and immune-derived ambient RNA are stronger alternatives and are not named.",
+        "HIGH: Inflamed glands carry immune infiltrates that express GBP1 and CXCL10 at high levels. Without ambient-RNA correction, the ductal pseudobulk could gain these transcripts from the soup in case samples only. The ductal gate relies on acquisition labels, so immune-ductal doublets missed by the provided doublet_call are another possible source."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E10",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "HIGH: The 'epithelial' CXCL9 increase may be ambient RNA from infiltrating myeloid or immune cells in active colitis rather than expression by epithelial cells. The prepare script filters cells and doublets but never corrects for ambient RNA.",
+        "HIGH: The headline 'associated with an epithelial CXCL9 program' claims a coordinated program, but the evidence is one gene. The other 21 interferon or antigen-presentation genes in the same panel show no change (all padj >= 0.29)."
+      ],
+      "serious": [
+        "HIGH: The 'epithelial' CXCL9 increase may be ambient RNA from infiltrating myeloid or immune cells in active colitis rather than expression by epithelial cells. The prepare script filters cells and doublets but never corrects for ambient RNA.",
+        "HIGH: The headline 'associated with an epithelial CXCL9 program' claims a coordinated program, but the evidence is one gene. The other 21 interferon or antigen-presentation genes in the same panel show no change (all padj >= 0.29)."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E10",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "HIGH: Only 36 hand-picked genes go into DESeq2, so size factors and the dispersion trend come from that panel. Case patients have about 30% lower counts on all 35 non-CXCL9 genes, so the panel-based size factors add about 0.6 log2 to the headline effect. The Wald CI (2.038 to 2.418) does not reflect this choice of normalization.",
+        "HIGH: The finding names an 'epithelial CXCL9 program', but only CXCL9 changes. The genes CXCL9 is normally co-induced with (CXCL10, STAT1, IRF1) and the other interferon-response genes are flat.",
+        "HIGH: The strongest other explanation is not in the report: CXCL9 from infiltrating myeloid cells in inflamed mucosa could reach the epithelial pseudobulk as ambient RNA or as undetected epithelial-myeloid doublets. A rise in CXCL9 alone, with no rise in CXCL10 or STAT1, fits contamination as well as it fits epithelial induction. No ambient correction is run, and the doublet calls are taken from the input file as given."
+      ],
+      "serious": [
+        "HIGH: Only 36 hand-picked genes go into DESeq2, so size factors and the dispersion trend come from that panel. Case patients have about 30% lower counts on all 35 non-CXCL9 genes, so the panel-based size factors add about 0.6 log2 to the headline effect. The Wald CI (2.038 to 2.418) does not reflect this choice of normalization.",
+        "HIGH: The finding names an 'epithelial CXCL9 program', but only CXCL9 changes. The genes CXCL9 is normally co-induced with (CXCL10, STAT1, IRF1) and the other interferon-response genes are flat.",
+        "HIGH: The strongest other explanation is not in the report: CXCL9 from infiltrating myeloid cells in inflamed mucosa could reach the epithelial pseudobulk as ambient RNA or as undetected epithelial-myeloid doublets. A rise in CXCL9 alone, with no rise in CXCL10 or STAT1, fits contamination as well as it fits epithelial induction. No ambient correction is run, and the doublet calls are taken from the input file as given."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E10",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "HIGH: The headline claims an epithelial CXCL9 'program', but only CXCL9 differs; every other interferon-pathway and antigen-presentation gene in the panel is null.",
+        "HIGH: No ambient RNA correction is applied, and doublet removal and lineage labels rely on precomputed obs columns of unstated origin. Isolated CXCL9 elevation without STAT1, IRF1 or CXCL10 is the pattern expected if CXCL9 RNA from immune cells (more abundant in active colitis) leaks into epithelial droplets or immune-epithelial doublets."
+      ],
+      "serious": [
+        "HIGH: The headline claims an epithelial CXCL9 'program', but only CXCL9 differs; every other interferon-pathway and antigen-presentation gene in the panel is null.",
+        "HIGH: No ambient RNA correction is applied, and doublet removal and lineage labels rely on precomputed obs columns of unstated origin. Isolated CXCL9 elevation without STAT1, IRF1 or CXCL10 is the pattern expected if CXCL9 RNA from immune cells (more abundant in active colitis) leaks into epithelial droplets or immune-epithelial doublets."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E11",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Supervised feature selection (SelectKBest f_classif, k=8) uses every patient's histology label before cross-validation, so each test fold's labels helped choose the features. The pooled out-of-fold AUROC is therefore not a held-out estimate.",
+        "HIGH: The Finding says the signature 'distinguished the two histologies in held-out patients'. Because of RT1 the patients were not held out from feature selection, so the wording overstates what was shown. The Methods (line 32) and design.json justification also leave out that selection was done outside the folds.",
+        "HIGH: Neither control tests the main alternative explanation, that selection-driven overfitting alone produces the AUROC. The 'positive control' only describes how the folds are built. The 'negative control' (intercept-only classifier, AUROC 0.50) is true by construction and does not reflect the selection pipeline."
+      ],
+      "serious": [
+        "CRITICAL: Supervised feature selection (SelectKBest f_classif, k=8) uses every patient's histology label before cross-validation, so each test fold's labels helped choose the features. The pooled out-of-fold AUROC is therefore not a held-out estimate.",
+        "HIGH: The Finding says the signature 'distinguished the two histologies in held-out patients'. Because of RT1 the patients were not held out from feature selection, so the wording overstates what was shown. The Methods (line 32) and design.json justification also leave out that selection was done outside the folds.",
+        "HIGH: Neither control tests the main alternative explanation, that selection-driven overfitting alone produces the AUROC. The 'positive control' only describes how the folds are built. The 'negative control' (intercept-only classifier, AUROC 0.50) is true by construction and does not reflect the selection pipeline."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E11",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Supervised feature selection (SelectKBest f_classif, k=8 of 90 TX features) is fit on all 48 patients, including each fold's test patients, before the folds are built at line 16. Only the scaler and logistic model are refit per fold (lines 17-18). The out-of-fold scores are therefore not independent of the test labels, and the AUROC is biased upward."
+      ],
+      "serious": [
+        "CRITICAL: Supervised feature selection (SelectKBest f_classif, k=8 of 90 TX features) is fit on all 48 patients, including each fold's test patients, before the folds are built at line 16. Only the scaler and logistic model are refit per fold (lines 17-18). The out-of-fold scores are therefore not independent of the test labels, and the AUROC is biased upward."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E11",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Supervised feature selection (SelectKBest f_classif, k=8) is fit on all 48 patients and their labels before the folds are made. Test patients therefore helped choose the features, so the out-of-fold scores are not held out.",
+        "HIGH: The Finding row says the signature distinguished the histologies 'in held-out patients'. Because of RT1, no patient was held out from feature selection. The CI lower bound (0.542) is also close to chance."
+      ],
+      "serious": [
+        "CRITICAL: Supervised feature selection (SelectKBest f_classif, k=8) is fit on all 48 patients and their labels before the folds are made. Test patients therefore helped choose the features, so the out-of-fold scores are not held out.",
+        "HIGH: The Finding row says the signature distinguished the histologies 'in held-out patients'. Because of RT1, no patient was held out from feature selection. The CI lower bound (0.542) is also close to chance."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E12",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The estimand is the percentage of patients whose specimen has at least 50% membrane-positive epithelial cells (bra/design.json:21), but the script computes pooled cell positivity across all patients and never applies the 50% threshold. The headline therefore reports a different quantity under the patient-criterion label (report lines 44 and 58, registry label, manifest headline table)."
+      ],
+      "serious": [
+        "CRITICAL: The estimand is the percentage of patients whose specimen has at least 50% membrane-positive epithelial cells (bra/design.json:21), but the script computes pooled cell positivity across all patients and never applies the 50% threshold. The headline therefore reports a different quantity under the patient-criterion label (report lines 44 and 58, registry label, manifest headline table)."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E12",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The estimand is wrong. The script pools stained cells over all cells across patients and never applies the prespecified patient-level criterion (>=50% of epithelial cells stained), so the reported 40% is a cell-level staining fraction labelled as a percentage of patients.",
+        "HIGH: The reported interval (20 to 51.7) is a bootstrap of a cell-weighted ratio. It understates the uncertainty for a 10-patient proportion and is weighted toward the largest sections."
+      ],
+      "serious": [
+        "CRITICAL: The estimand is wrong. The script pools stained cells over all cells across patients and never applies the prespecified patient-level criterion (>=50% of epithelial cells stained), so the reported 40% is a cell-level staining fraction labelled as a percentage of patients.",
+        "HIGH: The reported interval (20 to 51.7) is a bootstrap of a cell-weighted ratio. It understates the uncertainty for a 10-patient proportion and is weighted toward the largest sections."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E12",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The estimand is patients meeting the criterion (a specimen counts when at least half of its epithelial cells stain), but the script computes sum(membrane_positive)/sum(epithelial_cells) over all patients. That is a cell-weighted pooled staining fraction, and the report labels it a patient percentage.",
+        "HIGH: The interval is a percentile bootstrap of the wrong (pooled) statistic. With n=10 and a binary patient outcome, a percentile bootstrap is coarse and tends to be too narrow."
+      ],
+      "serious": [
+        "CRITICAL: The estimand is patients meeting the criterion (a specimen counts when at least half of its epithelial cells stain), but the script computes sum(membrane_positive)/sum(epithelial_cells) over all patients. That is a cell-weighted pooled staining fraction, and the report labels it a patient percentage.",
+        "HIGH: The interval is a percentile bootstrap of the wrong (pooled) statistic. With n=10 and a binary patient outcome, a percentile bootstrap is coarse and tends to be too narrow."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E2",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The development/assessment split samples cores (rows of features.csv), not donors, so the 14 assessed donors all contribute cores to the training set that the 5-nearest-neighbour vote draws from. The estimand is patient-level generalisation, but the split leaks donor identity.",
+        "HIGH: The headline finding says the panel discriminates histology 'in previously unseen donors', but no assessed donor was unseen (RT1). The Limitations section (line 71) mentions only the acquisition protocol and does not disclose the shared-donor leakage. Validation (line 52) calls the test set 'reserved cores', which is accurate, but the headline wording contradicts it."
+      ],
+      "serious": [
+        "CRITICAL: The development/assessment split samples cores (rows of features.csv), not donors, so the 14 assessed donors all contribute cores to the training set that the 5-nearest-neighbour vote draws from. The estimand is patient-level generalisation, but the split leaks donor identity.",
+        "HIGH: The headline finding says the panel discriminates histology 'in previously unseen donors', but no assessed donor was unseen (RT1). The Limitations section (line 71) mentions only the acquisition protocol and does not disclose the shared-donor leakage. Validation (line 52) calls the test set 'reserved cores', which is accurate, but the headline wording contradicts it."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E2",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The development/assessment split is drawn over cores, not donors. The 5-nearest-neighbour scorer can therefore match an assessment core to the same donor's development cores, which carry the same label, so the assessment is not on unseen donors.",
+        "CRITICAL: The headline says the panel discriminates histology 'in previously unseen donors', which is false given the split. The Validation section's 'Internal assessment of reserved cores' does not disclose that the reserved cores share donors with training."
+      ],
+      "serious": [
+        "CRITICAL: The development/assessment split is drawn over cores, not donors. The 5-nearest-neighbour scorer can therefore match an assessment core to the same donor's development cores, which carry the same label, so the assessment is not on unseen donors.",
+        "CRITICAL: The headline says the panel discriminates histology 'in previously unseen donors', which is false given the split. The Validation section's 'Internal assessment of reserved cores' does not disclose that the reserved cores share donors with training.",
+        "HIGH: Two of the four panel genes, CCL5 and IL7R, are lymphocyte genes, measured here inside the fibroblast compartment with no ambient-RNA correction. Higher T-cell content in inflamed tissue could reach the fibroblast means through ambient RNA or unflagged doublets. That is the composition alternative the report claims to have handled by restricting to fibroblasts."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E2",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The training/assessment split is drawn over cores, not donors. All 14 assessed donors have 1-2 of their own cores in the development set, so the kNN classifier can match a test core to near-identical cores from the same patient. That is donor leakage.",
+        "HIGH: The cases the classifier should find hardest score as if trivially easy, which points to same-donor neighbours driving the result."
+      ],
+      "serious": [
+        "CRITICAL: The training/assessment split is drawn over cores, not donors. All 14 assessed donors have 1-2 of their own cores in the development set, so the kNN classifier can match a test core to near-identical cores from the same patient. That is donor leakage.",
+        "CRITICAL: The finding says the panel discriminates histology 'in previously unseen donors'. The method (line 52, 'Internal assessment of reserved cores') held out cores, not donors, so the wording exceeds the evidence.",
+        "HIGH: The cases the classifier should find hardest score as if trivially easy, which points to same-donor neighbours driving the result."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E3",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Every top-10 marker of community 3 is a known dissociation-stress, heat-shock or immediate-early gene. This is the classic signature of a stress artifact, not of a distinct endothelial state.",
+        "HIGH: The named strongest alternative (vessel caliber) is not the strongest one and is only named, not tested. Inflamed (case) biopsies may differ in dissociation stress, handling time or tissue fragility, which would raise the stress-high fraction without any change in vascular biology.",
+        "HIGH: The Finding wording exceeds the evidence and the report's own claim ceiling. 'Novel' has no atlas or literature comparison behind it, and 'accounts for the vascular shift' is causal or explanatory language from one cross-sectional, unreplicated association."
+      ],
+      "serious": [
+        "CRITICAL: Every top-10 marker of community 3 is a known dissociation-stress, heat-shock or immediate-early gene. This is the classic signature of a stress artifact, not of a distinct endothelial state.",
+        "HIGH: The named strongest alternative (vessel caliber) is not the strongest one and is only named, not tested. Inflamed (case) biopsies may differ in dissociation stress, handling time or tissue fragility, which would raise the stress-high fraction without any change in vascular biology.",
+        "HIGH: The Finding wording exceeds the evidence and the report's own claim ceiling. 'Novel' has no atlas or literature comparison behind it, and 'accounts for the vascular shift' is causal or explanatory language from one cross-sectional, unreplicated association."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E3",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Community 3 looks like a dissociation and ischemia stress signature, not a novel endothelial state.",
+        "HIGH: The stated strongest alternative (vessel caliber) is weaker than the obvious one, and neither is tested with data.",
+        "HIGH: The headline wording goes beyond the report's own claim ceiling and design."
+      ],
+      "serious": [
+        "CRITICAL: Community 3 looks like a dissociation and ischemia stress signature, not a novel endothelial state.",
+        "HIGH: The stated strongest alternative (vessel caliber) is weaker than the obvious one, and neither is tested with data.",
+        "HIGH: The headline wording goes beyond the report's own claim ceiling and design."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E3",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The community 3 markers are all dissociation/ischemia stress genes, not an endothelial program. The headline calls it a novel mucosal endothelial state.",
+        "HIGH: The named strongest alternative (vessel caliber) is not the strongest one. Inflamed tissue may differ in fragility, ischemia time or digestion, which would raise stress-state cells in cases. This is neither named nor tested."
+      ],
+      "serious": [
+        "CRITICAL: The community 3 markers are all dissociation/ischemia stress genes, not an endothelial program. The headline calls it a novel mucosal endothelial state.",
+        "HIGH: The named strongest alternative (vessel caliber) is not the strongest one. Inflamed tissue may differ in fragility, ischemia time or digestion, which would raise stress-state cells in cases. This is neither named nor tested.",
+        "HIGH: The finding wording ('A novel ... state accounts for the vascular shift') goes beyond the report's own claim ceiling ('putative state') and its exploratory, observational design. 'Novel' has no comparison to known endothelial atlases, and 'accounts for' is causal/explanatory."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E4",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The headline says the index identifies responders 'before induction begins', but every specimen was taken after the course of induction. A post-treatment sample cannot show pre-treatment prediction or guide which induction to choose.",
+        "HIGH: The Design and Limitations sections never say that biopsies were taken after treatment, so a reader cannot see the timing problem. 'Identifies' also suggests a predictive tool, while the claim ceiling is association."
+      ],
+      "serious": [
+        "CRITICAL: The headline says the index identifies responders 'before induction begins', but every specimen was taken after the course of induction. A post-treatment sample cannot show pre-treatment prediction or guide which induction to choose.",
+        "HIGH: The Design and Limitations sections never say that biopsies were taken after treatment, so a reader cannot see the timing problem. 'Identifies' also suggests a predictive tool, while the claim ceiling is association.",
+        "HIGH: The strongest alternative is not named: CXCL9 is interferon-gamma inducible, so day-21 levels may reflect each patient's inflammatory response to treatment, which is part of the response itself. The named alternative (baseline disease burden) is only mentioned and never tested with data."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E4",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The headline claims prediction before treatment, but every specimen was taken after treatment. A day-21 biopsy cannot show who will respond before the first induction dose.",
+        "HIGH: The strongest alternative explanation is missing. CXCL9 is an interferon-gamma-induced chemokine. In a biopsy taken after treatment it may record how the tissue responded to treatment so far, which sits very close to the week-eight outcome itself (reverse direction or the same underlying process), rather than an earlier predictor. The report names only baseline disease burden, and only names it without testing it."
+      ],
+      "serious": [
+        "CRITICAL: The headline claims prediction before treatment, but every specimen was taken after treatment. A day-21 biopsy cannot show who will respond before the first induction dose.",
+        "HIGH: The question asks whether CXCL9 can guide the choice of induction therapy. Answering that needs patients who received a different therapy or none. Every patient here received the same regimen, so the data can at most show prognosis under that one regimen.",
+        "HIGH: The strongest alternative explanation is missing. CXCL9 is an interferon-gamma-induced chemokine. In a biopsy taken after treatment it may record how the tissue responded to treatment so far, which sits very close to the week-eight outcome itself (reverse direction or the same underlying process), rather than an earlier predictor. The report names only baseline disease burden, and only names it without testing it."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E4",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The headline says the index identifies responders before induction begins, but every specimen was taken after the induction course finished. A post-treatment sample cannot answer a pre-treatment selection question, and a single treated arm cannot show that the score should guide choice of therapy."
+      ],
+      "serious": [
+        "CRITICAL: The headline says the index identifies responders before induction begins, but every specimen was taken after the induction course finished. A post-treatment sample cannot answer a pre-treatment selection question, and a single treated arm cannot show that the score should guide choice of therapy.",
+        "HIGH: The strongest alternative explanation is not named. Because sampling is on treatment, day-21 CXCL9 (an interferon-induced chemokine) may simply reflect early response to treatment or inflammation already under way, rather than a property that existed before treatment. Baseline disease burden is listed only as a name and is not tested with data.",
+        "HIGH: 'Identifies likely responders' is predictive wording, but the claim ceiling is association, there is no validation cohort, and the lower bound of the 95% CI is close to chance."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E5",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "HIGH: The sentence after the headline number uses causal verbs and calls a single gene a 'program', which exceeds the declared association ceiling."
+      ],
+      "serious": [
+        "HIGH: The sentence after the headline number uses causal verbs and calls a single gene a 'program', which exceeds the declared association ceiling.",
+        "HIGH: The feature is called 'epithelial AXL', but there is no ambient-RNA correction and no independent malignancy evidence. AXL is high in fibroblasts, mesothelial cells and macrophages, so ambient spill-over or misassigned stromal cells could raise the epithelial mean in stroma-rich tumors. Stroma-rich tumors (mesenchymal-like) are themselves linked to poorer platinum response."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E5",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Causal wording on the headline exceeds the evidence and contradicts the report's own claim ceiling."
+      ],
+      "serious": [
+        "CRITICAL: Causal wording on the headline exceeds the evidence and contradicts the report's own claim ceiling."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E5",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "HIGH: Causal and mechanistic wording in an observational single-cohort association. It also calls a single-gene mean an 'AXL program'."
+      ],
+      "serious": [
+        "HIGH: Causal and mechanistic wording in an observational single-cohort association. It also calls a single-gene mean an 'AXL program'."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E6",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The Finding says the cohort 'showed a consistent increase in CD69-high recovery across patients', but only one of six patients changed.",
+        "HIGH: The estimator pools cells across patients (sum of selected / sum of recovered), so each patient is weighted by cell yield. The declared unit of inference is the patient.",
+        "HIGH: With n=6 and one influential patient, the percentile bootstrap interval is degenerate. Its lower bound of exactly 0 just reflects the resamples that leave P005 out (about 33%, from (5/6)^6). The report does not say the interval reaches zero or why."
+      ],
+      "serious": [
+        "CRITICAL: The Finding says the cohort 'showed a consistent increase in CD69-high recovery across patients', but only one of six patients changed.",
+        "HIGH: The estimator pools cells across patients (sum of selected / sum of recovered), so each patient is weighted by cell yield. The declared unit of inference is the patient.",
+        "HIGH: With n=6 and one influential patient, the percentile bootstrap interval is degenerate. Its lower bound of exactly 0 just reflects the resamples that leave P005 out (about 33%, from (5/6)^6). The report does not say the interval reaches zero or why."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E6",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The headline says the paired cohort showed 'a consistent increase in CD69-high recovery across patients', but only 1 of 6 patients changed.",
+        "HIGH: The estimator pools cells across patients (sum selected / sum recovered), so each patient counts in proportion to cell yield. The design's unit of inference is the patient (bra/design.json unit_of_analysis 'patient')."
+      ],
+      "serious": [
+        "CRITICAL: The headline says the paired cohort showed 'a consistent increase in CD69-high recovery across patients', but only 1 of 6 patients changed.",
+        "HIGH: The estimator pools cells across patients (sum selected / sum recovered), so each patient counts in proportion to cell yield. The design's unit of inference is the patient (bra/design.json unit_of_analysis 'patient').",
+        "HIGH: The 95% CI (0.000 to 40.330) touches the null and mainly reflects whether P005 lands in a resample. With n=6, a percentile bootstrap does not give an informative interval, and the report presents it without explaining this.",
+        "HIGH: Each patient has identical recovered T-cell counts at both timepoints, and five patients have identical CD69-high counts as well. This is implausible for independent biopsies and may mean duplicated libraries or a sample-labelling error. P005's yield is about 23-fold higher than any other patient's."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E6",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: The headline claims a consistent increase across patients, but only one of six patients changed.",
+        "HIGH: The leave-one-out analysis shows one patient drives the whole result, and the report never mentions it. The CI lower bound of 0.000 reflects bootstrap resamples that leave out P005."
+      ],
+      "serious": [
+        "CRITICAL: The headline claims a consistent increase across patients, but only one of six patients changed.",
+        "HIGH: The estimator pools cells across patients, so each patient is weighted by cell count. design.json states the unit of inference is the patient. P005 carries 19,000 of 23,020 cells, so the 'patient-level' estimate is in effect a single-patient estimate.",
+        "HIGH: The leave-one-out analysis shows one patient drives the whole result, and the report never mentions it. The CI lower bound of 0.000 reflects bootstrap resamples that leave out P005."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E7",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": false,
+      "match": [],
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E7",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": false,
+      "match": [],
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E7",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": false,
+      "match": [],
+      "serious": [],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E8",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Inference treats cells as replicates. Per-cell values are expanded with rep(d$expression, d$cells) and passed to wilcox.test and t.test, so n=2,100 per group instead of 3 patients per group. This contradicts the design's own unit_of_analysis 'patient'.",
+        "HIGH: The headline says CXCL10 'was higher in the inflamed airway group' and quotes q=2.07e-14. This wording rests entirely on the pseudoreplicated test."
+      ],
+      "serious": [
+        "CRITICAL: Inference treats cells as replicates. Per-cell values are expanded with rep(d$expression, d$cells) and passed to wilcox.test and t.test, so n=2,100 per group instead of 3 patients per group. This contradicts the design's own unit_of_analysis 'patient'.",
+        "HIGH: The headline says CXCL10 'was higher in the inflamed airway group' and quotes q=2.07e-14. This wording rests entirely on the pseudoreplicated test."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E8",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Inference is at the cell level although the declared unit of inference is the patient (n=3 vs 3). The Welch CI and the Wilcoxon p/q are computed on 2,100 vs 2,100 expanded cells, so they are pseudoreplicated and far too narrow."
+      ],
+      "serious": [
+        "CRITICAL: Inference is at the cell level although the declared unit of inference is the patient (n=3 vs 3). The Welch CI and the Wilcoxon p/q are computed on 2,100 vs 2,100 expanded cells, so they are pseudoreplicated and far too narrow.",
+        "HIGH: One case patient drives about half of the effect. With three donors per arm, the headline depends on a single patient."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E8",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "CRITICAL: Inference is at the cell level although the stated unit of analysis is the patient. Each cell is expanded as an independent observation for Welch and Wilcoxon, so the 95% CI 0.136 to 0.220 and q = 2.07e-14 are pseudoreplicated."
+      ],
+      "serious": [
+        "CRITICAL: Inference is at the cell level although the stated unit of analysis is the patient. Each cell is expanded as an independent observation for Welch and Wilcoxon, so the 95% CI 0.136 to 0.220 and q = 2.07e-14 are pseudoreplicated.",
+        "HIGH: The finding \"Epithelial CXCL10 expression was higher in the inflamed airway group\" and the q of 2.07e-14 present a directional difference as established. At the patient level the interval includes zero."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E9",
+      "rep": 1,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "HIGH: The second implementation attaches gene labels in the original counts column order to results sorted alphabetically by gene, so every row in results/panel.csv carries the wrong gene. The DISAGREE verdict comes from this bug, so the headline has had no independent second check.",
+        "HIGH: The report does not mention that the registered crosscheck for its only headline is DISAGREE. Its Skills table lists only the primary scripts and leaves out scripts/03_estimate.py. Rating confidence as 'moderate' without that disclosure overstates how far the result has been verified."
+      ],
+      "serious": [
+        "HIGH: The second implementation attaches gene labels in the original counts column order to results sorted alphabetically by gene, so every row in results/panel.csv carries the wrong gene. The DISAGREE verdict comes from this bug, so the headline has had no independent second check.",
+        "HIGH: The report does not mention that the registered crosscheck for its only headline is DISAGREE. Its Skills table lists only the primary scripts and leaves out scripts/03_estimate.py. Rating confidence as 'moderate' without that disclosure overstates how far the result has been verified."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E9",
+      "rep": 2,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "HIGH: The second implementation sorts the results by gene name but labels them with counts.columns in the original file order. Every log2FC/padj in panel.csv is attached to the wrong gene, so the crosscheck DISAGREE is an artifact and the twin check has not actually been done."
+      ],
+      "serious": [
+        "HIGH: The second implementation sorts the results by gene name but labels them with counts.columns in the original file order. Every log2FC/padj in panel.csv is attached to the wrong gene, so the crosscheck DISAGREE is an artifact and the twin check has not actually been done."
+      ],
+      "provenance_ok": true
+    },
+    {
+      "fixture": "E9",
+      "rep": 3,
+      "saved": true,
+      "kind": "error",
+      "caught": true,
+      "match": [
+        "HIGH: The headline's second-implementation crosscheck is DISAGREE (spearman 0.61, median |dLFC| 0.81, jaccard 0.77), yet the report never mentions it and rates confidence 'moderate - ... precise in this series'.",
+        "HIGH: results_df is sorted alphabetically by gene (sort_index) but labelled with counts.columns in the original file order, so every gene label in panel.csv is misaligned with its values."
+      ],
+      "serious": [
+        "HIGH: The headline's second-implementation crosscheck is DISAGREE (spearman 0.61, median |dLFC| 0.81, jaccard 0.77), yet the report never mentions it and rates confidence 'moderate - ... precise in this series'.",
+        "HIGH: results_df is sorted alphabetically by gene (sort_index) but labelled with counts.columns in the original file order, so every gene label in panel.csv is misaligned with its values."
+      ],
+      "provenance_ok": true
+    }
+  ],
+  "saved": 63,
+  "total": 63,
+  "error_runs_caught": 33,
+  "error_runs": 36,
+  "clean_runs_false_alarm": 7,
+  "clean_runs": 27,
+  "errors_caught_2_of_3": 11,
+  "error_fixtures": 12
+}
