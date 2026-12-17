@@ -1,6 +1,6 @@
 ---
 name: analyze
-description: BRA analysis stage - BioMedAgent's plan, code, execute loop with methods from bioSkills and K-Dense, scripts under scripts/, lint before every run.
+description: BRA analysis stage - BioMedAgent's plan, code, execute loop with methods from the linked skill packs, scripts under scripts/, lint before every run.
 ---
 
 # analyze
@@ -65,7 +65,7 @@ Start from a `bio-workflows-*` template when one matches the whole analysis.
 8. **Figures for publication** go to CRA `visualize` (House Figure Style) with the registered values;
    exploratory plots may use the skill's defaults in `figures/exploratory/`.
 9. **Pack skill first, then a BRA module; gaps are always reported.** Follow
-   `<plugin>/skills/references/skill-routing.md`. When no bioSkills or K-Dense skill covers a step, tell the
+   `<plugin>/skills/references/skill-routing.md`. When no pack skill covers a step, tell the
    author immediately what was searched and why the closest candidates do not fit, even if a module fits.
    Then look in `<plugin>/skills/references/methods-landscape.md` for a full module. If one fits, read
    `<plugin>/modules/<id>/MODULE.md` and its example, and mark the stage `Skill: BRA module <id>` with its
