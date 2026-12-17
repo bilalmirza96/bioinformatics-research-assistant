@@ -242,3 +242,30 @@ def test_r13_warns_when_a_disagree_is_hidden(tmp_path):
     G.check_crosscheck_disclosed(F, root, text.replace("moderate - prespecified", "low - second implementation "
                                                        "DISAGREE"))
     assert F.warn == []
+
+
+def test_d15_second_implementation_warns_never_blocks(tmp_path):
+    root = make_project(tmp_path)
+    design = json.loads((root / "bra/design.json").read_text())
+    hard_before = set(G.check_design(root).hard)
+    assert any(w.startswith("D15") and "empty" in w for w in G.check_design(root).warn)
+    design["second_implementation"] = [{"result": "DE post vs pre", "pair": "de_pydeseq2_deseq2"},
+                                       {"result": "abundance", "pair": "no_such_pair"},
+                                       {"result": "trajectory", "none_reason": "no twin implementation exists"},
+                                       {"result": "score", "pair": "", "none_reason": ""}]
+    (root / "bra/design.json").write_text(json.dumps(design))
+    F = G.check_design(root)
+    d15 = [w for w in F.warn if w.startswith("D15")]
+    assert len(d15) == 2 and any("no_such_pair" in w for w in d15) and any("score" in w for w in d15)
+    assert set(F.hard) == hard_before
+
+
+def test_r10_warns_without_a_second_implementation_row(tmp_path):
+    root = project(tmp_path)
+    F = G.Findings()
+    G.check_headline(F, root, HEADLINE)
+    assert any("Second implementation" in w for w in F.warn)
+    F = G.Findings()
+    G.check_headline(F, root, HEADLINE.replace("| Effect (95% CI) |",
+                                                "| Second implementation | PASS auroc_sklearn_proc |\n| Effect (95% CI) |"))
+    assert not any("Second implementation" in w for w in F.warn)
