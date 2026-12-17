@@ -42,6 +42,12 @@ databases, AlphaFold, AlphaGenome) and OpenAI Life Science Research (public data
 Linked packs are named `<pack>:<skill>` in the index (`deepmind:gnomad_database`). OpenAI's plugin is
 proprietary, so its index rows hold names and paths only: read its SKILL.md files with `--deep` or directly.
 
+Every skill also sits in a three-level functional map: group > subgroup > skill (11 groups, 56
+subgroups; `skill-groups.md`, machine copy `skill-groups.tsv`, rules `skill-groups-rules.json`). Browse it
+with `tools/bra.py groups`, `groups assays` or `groups assays.singlecell`; search results carry each
+skill's `group`. Use the map to see every candidate for a step across packs; it does not rank or approve
+a skill. A new pack skill must be placed in the rules file before the index can be rebuilt.
+
 When several packs cover the same step, choose in this order and record the reason in the design notes:
 1. Fit: the skill that matches the assay, input format and question, read in full, wins.
 2. Method choice comes from bioSkills, the library API from K-Dense (unchanged).
