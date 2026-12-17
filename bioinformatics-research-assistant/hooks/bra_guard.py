@@ -163,18 +163,44 @@ def write(p: dict) -> int:
     return 0
 
 
+def project_root(start: Path) -> Path | None:
+    """bra_gate.find_root without importing bra_gate: the nearest ancestor holding bra/project.json."""
+    try:
+        d = start.expanduser().resolve()
+    except (OSError, RuntimeError):
+        return None
+    if d.is_file():
+        d = d.parent
+    for d in (d, *d.parents):
+        if (d / "bra" / "project.json").is_file():
+            return d
+    return None
+
+
+def inside_project(p: dict) -> bool:
+    ti = p.get("tool_input") or {}
+    cwd = Path(p.get("cwd") or ".")
+    cands = [cwd]
+    fp = ti.get("file_path") or ti.get("notebook_path")
+    if fp:
+        cands.append(Path(fp))
+    for tok in str(ti.get("command") or "").split():
+        tok = tok.strip("'\"")
+        if "/" in tok:
+            path = Path(tok).expanduser()
+            cands.append(path if path.is_absolute() else cwd / path)
+    return any(project_root(c) for c in cands)
+
+
 def main() -> int:
     event = sys.argv[1] if len(sys.argv) > 1 else ""
     p = payload()
     try:
         return bash(p) if event == "bash" else write(p) if event == "write" else 0
     except Exception as exc:  # noqa: BLE001 - fail closed inside a project, open elsewhere
-        try:
-            import bra_gate as G
-            inside = G.find_root(Path(p.get("cwd") or ".")) is not None
-        except Exception:  # noqa: BLE001
-            inside = True
-        if inside:
+        # Decide "inside a project" without bra_gate: if bra_gate itself is broken (a half-merged checkout),
+        # importing it here would fail too and lock every tool in every folder (found 2026-12-17).
+        if inside_project(p):
             return deny(f"guard error ({type(exc).__name__}: {exc}); denied inside a BRA project. Report this.")
         sys.stderr.write(f"BRA guard warning: {type(exc).__name__}: {exc}\n")
         return 0
