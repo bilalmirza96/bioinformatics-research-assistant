@@ -1,6 +1,6 @@
 {
   "name": "bioinformatics-research-assistant",
-  "version": "0.7.0-rc.7",
+  "version": "0.8.0-rc.1",
   "description": "Guide omics research through intake, question approval, design, analysis, survival and reporting. Use BRA commands for gates, lint, registry entries and run receipts. The Claude Code guard is not included in this Codex manifest.",
   "author": {
     "name": "Muhammad Bilal Mirza"
