@@ -79,8 +79,8 @@ def record(root, pair, status):
 @pytest.mark.parametrize(("values", "status"), [
     ((0.8500005, 0.7805, 0.9105), "PASS"),
     ((0.850002, 0.78, 0.91), "DISAGREE"),
-    ((0.85, 0.782, 0.91), "DISAGREE"),
-    ((0.85, 0.78, 0.912), "DISAGREE"),
+    ((0.85, 0.792, 0.91), "DISAGREE"),
+    ((0.85, 0.78, 0.922), "DISAGREE"),
 ])
 def test_auroc(root, values, status):
     columns = ["auroc", "ci_low", "ci_high"]

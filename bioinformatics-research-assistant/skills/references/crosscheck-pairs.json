@@ -18,9 +18,10 @@
       "min_rows": 1,
       "thresholds": {
         "auroc_abs_diff": 1e-06,
-        "ci_low_abs_diff": 0.001,
-        "ci_high_abs_diff": 0.001
-      }
+        "ci_low_abs_diff": 0.01,
+        "ci_high_abs_diff": 0.01
+      },
+      "threshold_note": "AUROC itself must match to 1e-6 (same predictions). Bootstrap CI bounds use different random draws in Python and R, so they differ by Monte Carlo error (a few thousandths at 2,000 resamples): tolerance 0.01, set 2026-12-17 before the first public-data run, replacing a 0.001 placeholder."
     },
     "de_pydeseq2_deseq2": {
       "kind": "twin",
