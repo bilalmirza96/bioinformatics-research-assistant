@@ -20,7 +20,7 @@ Before starting any analysis, read the appropriate reference files:
   if a matching pattern exists for the current task before scoring tools from scratch. This
   is the equivalent of BioMedAgent's Redis memory retrieval and is the single biggest
   accelerator for repeat analysis types.
-- **Always search both full packs**, following `<plugin>/skills/references/skill-routing.md`, before
+- **Always search every pack**, following `<plugin>/skills/references/skill-routing.md`, before
   reusing a remembered workflow. Start with `<plugin>/skills/references/skill-index.tsv`. It lists indexed skills,
   one per line (pack, category, name, path, one-line description). Grep it by keyword; never
   read it whole (738 lines). See "Skill sources" below.
@@ -41,7 +41,7 @@ BioMedAgent selects its methods, tools and code patterns **only** from two insta
 - Do **not** use the retired 65-tool BioMedAgent catalog, the older K-Dense copy vendored inside CRA
   (`skills/external/scientific-agent-skills/`), other plugins' analysis skills (bio-research, scvi-tools
   and single-cell-rna-qc plugins included), or CRA's `analyze` pipeline as a method source.
-- When both packs cover a step, take the method choice from bioSkills and the library API from K-Dense.
+- When several packs cover a step, apply the overlap rule in `skill-routing.md`.
 - Every workflow stage names the skill it follows (Step 4 `Skill:` line). A stage with no matching skill
   is reported to the author immediately, even if a BRA module covers it. Follow
   `<plugin>/skills/references/skill-routing.md` and analyze rule 9 for published-code fallbacks; never
@@ -590,7 +590,7 @@ These entries include failure histories documenting real issues and their fixes.
    This makes the pipeline robust and allows the user to inspect intermediate results.
 
 4. **Check dependencies when choosing skills.** A step can matter only because a later step needs
-   its output (a format conversion, a QC step). Skills come only from bioSkills and K-Dense
+   its output (a format conversion, a QC step). Skills come only from the packs in `packs.json`
    (Skill sources section).
 
 5. **Stay with the author's question.** The restated request keeps the author's methods and
