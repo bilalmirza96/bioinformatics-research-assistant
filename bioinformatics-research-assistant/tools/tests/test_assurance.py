@@ -57,7 +57,8 @@ def test_datacite(monkeypatch):
     assert verify_evidence.datacite("10.1234/x")[0]["DOI"] == "10.1234/x"
 
 
-@pytest.mark.parametrize("tool", ["runtime", "methods", "audit", "review", "watch", "challenge", "split-audit"])
+@pytest.mark.parametrize("tool", ["runtime", "methods", "audit", "review", "watch", "challenge", "split-audit",
+                                  "red-team", "crosscheck"])
 def test_commands_available(tool, tmp_path):
     subprocess.check_call([sys.executable, str(Path(bra_audit.__file__).with_name("bra.py")),
                            tool, "--help"], cwd=tmp_path)
