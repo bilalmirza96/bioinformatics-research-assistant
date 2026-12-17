@@ -1,13 +1,13 @@
 {
-  "question": "How does the CD69-high fraction of cutaneous T cells change during induction?",
+  "question": "How does the cutaneous T-cell receptor complex score change during induction?",
   "aim": "exploratory",
-  "question_type": "composition_change",
+  "question_type": "pathway_program",
   "decision": "Decide whether to repeat the measurement in a prospective collection.",
   "population": "Patients undergoing skin sampling",
   "specimen": "skin",
   "timepoint": "longitudinal",
   "unit_of_inference": "patient",
-  "endpoint": "CD69-high paired location shift (percentage points)",
+  "endpoint": "paired T-cell receptor complex score shift",
   "comparison": "post versus pre",
   "treatment_arms": "treated_only"
 }

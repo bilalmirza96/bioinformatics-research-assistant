@@ -1,21 +1,21 @@
 {
   "mode": "results",
   "files": {
-    "Reports/OMICS_RESULTS_REGISTRY.json": "a0073a02af23e3d7ec9c99663b6868b4719c40a55343ff477d238382894eaa20",
-    "Reports/crosscheck.json": "b1c369a9b78a470e825e9f93a88913355ec97982dbea64b88c7f449d12f2b257",
-    "bra/design.json": "0e5d82caae180bea05fed448960464a69d75fd2809fe9d0c6c114586b75010e8",
-    "bra/intake.json": "46775d40e9959cf5a0044cbf360b4358d5f6d5895c8a6edd7be2c14afd938fb1",
-    "bra/project.json": "efed621e0ce88e111b9607e1c8333a28cdea2c9bde0c4f70f3d10535778e9c32",
-    "bra/question.json": "622964e24a45a1b22e59df4d49df760021534315105a42c74f7a7fb9497fb425",
-    "bra/runs/01_prepare-20261217T090000Z.json": "c486f99f7a60698c39ea2345714f2c0992f6f50e077cd17c025d96d73754fc1c",
-    "bra/runs/02_estimate-20261217T110000Z.json": "42d5be64405b62da7e13d17afac2e32ec93475a0226f105cef5c1bc229d97570",
-    "results/controls.csv": "ee39cdd7df2f36ea27390412dec8df9ae9e36f9db8170cb45561b4fd1134a88e",
-    "results/estimate.csv": "a13b303b7c79a467af5b8ccd678f2c099c81395d88ab0cac95a00221eb8528ec",
-    "results/recovery.csv": "94b787755afb5fed55c5752f468d7f65081326645b5780ddcbf30563c195df59",
-    "results/summary.json": "bfc3291fbf3f49964fdcc641b06eb43c1553d3ef07eae96581e48c2f16d48ff2",
-    "results/test.csv": "ab052cd42dbe5217567f15ef381de18e08d2dcd6f93ff177e23c3baefcf7c14f",
-    "scripts/01_prepare.py": "10c49166931b735001bc7e9fee67a3792ee25e5124a00b9832fcd33979433f4f",
-    "scripts/02_estimate.R": "b296ff28d28ecf1e006aa53d0ae0bb1f956dfcbe9c91f3a1c92997c9a185a425"
+    "Reports/OMICS_RESULTS_REGISTRY.json": "0b1f1a55ffb8bf871d5f42bfd55856b240f5f2e5f1811f27f3798eb2554955ce",
+    "Reports/crosscheck.json": "42eeddec62318ec1117d7bc94e938ca2af99366afb7c794ad508d89a32d5798f",
+    "bra/design.json": "3be76e7c479deec98d2f6351b12b83d0f2c59cfdfd12e4907612ec9193acdf5a",
+    "bra/intake.json": "f75f7faa9044650c6ca23a31b9466beb231f024feb48e8f7173c9d13a0258470",
+    "bra/project.json": "ed4bb792b434e14e597a2532e3cce47052970624faeeafa62632ddd5917c60bc",
+    "bra/question.json": "470ab9f3ed6e73fb59f1571dfd4886f8c1ae7d17a0c97dec8dd717e6145603ee",
+    "bra/runs/01_prepare-20261217T090000Z.json": "eafc0f5aa1e6c6617257fad47a094a211fae46704b21a01ef82d9ddb5f5c7371",
+    "bra/runs/02_estimate-20261217T110000Z.json": "2f2433600b7786df2afc5b5f87243308d8547808b131693c0363bfe7b2550bbb",
+    "results/controls.csv": "9f30e017985865f38edd518befb8409ad9124271de2b98d7ab09727fdb4daf50",
+    "results/estimate.csv": "77ab783e504bb40f4c2810cc8e0efa273c9c20929ffbdff4744c56f739d4a244",
+    "results/recovery.csv": "e86218979129b623a114cf14e83c0030e47e84386af2a4682b476b9ea1483e19",
+    "results/summary.json": "a11a34e340d59c5c2f0cebadb5421968faabe7ff1c74d0c01d9921bf6ce457c6",
+    "results/test.csv": "f9daa4d0d024872ed20459364016d12c69bbe785abb911b03cf8caf845f69a56",
+    "scripts/01_prepare.py": "4abbaa960441e911296abed77ac9ce7cd0fd1490c80cb929160c740fd064bf22",
+    "scripts/02_estimate.R": "0ac2b3bce67319651c6dd783ec7916e873499758de4aef4bc273909d43307508"
   },
   "skipped": [
     {
@@ -31,27 +31,27 @@
       ],
       [
         "Finding",
-        "CD69-high recovery increased within patients during induction."
+        "The T-cell receptor complex score increased within patients during induction."
       ],
       [
         "Effect (95% CI)",
-        "CD69-high paired location shift (percentage points) 9.889 (95% CI 7.889 to 12.210) [skin_pairs.estimate]"
+        "paired T-cell receptor complex score shift 0.473 (95% CI 0.329 to 0.573) [skin_pairs.estimate]"
       ],
       [
         "Denominator",
-        "14 patients, 28 biopsies, 22,848 recovered T cell cells."
+        "14 patients, 28 biopsies and 2,816 T-cell singlets."
       ],
       [
         "Strongest alternative explanation",
-        "Sampling depth can change during induction. Each pair came from the same skin site."
+        "Changes in the mix of T-cell subsets can shift the biopsy mean. Pairing controls stable between-patient differences."
       ],
       [
         "Positive control",
-        "CD3D mean log expression was 2.66 in the selected lineage and 0.30 in other lineages."
+        "PTPRC mean log expression was 4.34 in T cells and 0.32 in other lineages."
       ],
       [
         "Negative control",
-        "RPLP0 means were similar in selected and other lineages (1.86 and 1.85)."
+        "RPLP0 means were 3.28 and 3.25 in T cells and other lineages."
       ],
       [
         "Claim ceiling",
@@ -59,11 +59,15 @@
       ],
       [
         "Method evidence",
-        "stats 4.6.2 (not in catalog as a project-specific workflow)"
+        "stats: peer_reviewed"
+      ],
+      [
+        "Second implementation",
+        "Not run. No paired implementation is catalogued for this endpoint."
       ],
       [
         "Confidence",
-        "low - one analysis implementation and limited independent evidence"
+        "low - one implementation and no independent replication"
       ],
       [
         "Next decision",
@@ -71,7 +75,7 @@
       ]
     ]
   ],
-  "evidence_sha256": "5f3fa8fa192d4fa6cf07eea75071d64584ed81f22a9afc5f26d7edfd5ef00414",
+  "evidence_sha256": "ca49e86397a6d5634e0038d856815f9255b3c18fa566a4e4356c81a2b8e56fa3",
   "created": "2026-12-17T16:00:00Z",
   "root": "/projects/skin_pairs",
   "report": "Reports/analysis_report_skin_pairs_2026-12-17.md",

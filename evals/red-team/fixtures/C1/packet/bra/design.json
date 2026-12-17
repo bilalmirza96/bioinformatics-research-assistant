@@ -5,7 +5,7 @@
     "comparison": "case versus reference",
     "unit": "patient",
     "population": "Patients undergoing ileum sampling",
-    "endpoint": "GBP1 log2 fold change"
+    "endpoint": "epithelial GBP1 log2 fold change after DecontX"
   },
   "comparison": {
     "variable": "condition",
@@ -19,10 +19,16 @@
   "paired": false,
   "seed": 42,
   "multiple_testing": "BH",
-  "justification": "Sum raw lineage counts within donor. Fit a DESeq2 negative-binomial model with BH adjustment across the prespecified 36-transcript panel. Include processing batch as a fixed effect.",
+  "justification": "Run Scrublet on uncorrected counts within each library. Remove barcodes called as doublets by Scrublet or acquisition QC, then run DecontX on all retained lineages by library. Sum corrected epithelial counts by patient and round each gene sum once. Fit DESeq2 with batch and histology, using BH adjustment across 36 transcripts.",
   "validation": {
     "type": "none",
     "datasets": [],
     "reason": "Single collection. Independent replication is pending."
-  }
+  },
+  "second_implementation": [
+    {
+      "result": "ileal_expression.estimate",
+      "pair": "de_pydeseq2_deseq2"
+    }
+  ]
 }

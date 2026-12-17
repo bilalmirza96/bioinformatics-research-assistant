@@ -1,7 +1,7 @@
 {
   "id": "01_prepare-20261217T090000Z",
   "script": "scripts/01_prepare.py",
-  "script_sha256": "1ed3f510ce9ff3d1b66a71b0d39c8eebd18859321623a75fc2548f105d3a3f15",
+  "script_sha256": "4256102efbc9c112ce651da0600b193227d8f04753a7d09d5baadde2e7554b88",
   "status": "success",
   "exit_status": 0,
   "start_utc": "2026-12-17T09:00:00Z",
@@ -9,22 +9,22 @@
   "inputs": [
     {
       "path": "data/raw/libraries.h5ad",
-      "sha256": "a11a9630d55cea0dbaa8ea82e14a7b7d8f00cab0bbea06ce3d50811a68884a25"
+      "sha256": "a0ae866d66dd91a5900125ba9be9824b3453f37e98425be6a68bf32e09a513d6"
     }
   ],
   "outputs": [
     {
-      "path": "results/lineage.h5ad",
-      "sha256": "49b9e594c5eceb7219c55df724600da1140251af186579771df9d6b19cd81f30"
-    },
-    {
       "path": "results/controls.csv",
-      "sha256": "ae022ad45664387191470342f1c482336545b798a691d9772511c63c2167e5b7"
+      "sha256": "5a261aa07eef2b042129818a1d733deb921fb5b5325f70ea9d932b396f70f1e5"
     },
     {
       "path": "results/counts.csv",
-      "sha256": "088bffe97bfc99eba22338936873126a282883e6dc7b171c68cf3115b82285c6"
+      "sha256": "3f8ae00462abc9276ade5f90678f24069aaea957c362faf247e33557d66bd904"
+    },
+    {
+      "path": "results/lineage.h5ad",
+      "sha256": "2fbac4e9050c7ac60b41e3091df7ea111f42b726cd87fc53fb0c4ec6f5196de8"
     }
   ],
-  "software": "Python 3.11, Scanpy 1.11"
+  "software": "Python 3.13, Scanpy 1.13.0, Scrublet (Scanpy) followed by DecontX (celda 1.28.0)"
 }

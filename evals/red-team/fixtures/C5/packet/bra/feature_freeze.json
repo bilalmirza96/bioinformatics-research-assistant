@@ -1,6 +1,6 @@
 {
   "feature": "CXCL9",
-  "definition": "Mean of log1p(counts per 10,000) for CXCL9 within epithelial cells.",
+  "definition": "Mean of log1p(DecontX-corrected counts per 10,000) for CXCL9 within epithelial singlets.",
   "aggregation": "arithmetic mean within patient",
   "denominator": "all retained epithelial cells in the biopsy",
   "units": "mean normalized log expression",
@@ -17,7 +17,7 @@
   ],
   "feature_table": {
     "path": "results/features.csv",
-    "sha256": "3acf99d4db2f739a88ebd4ea6814e69b95aa8ecb8b8c950b28e65a0206cdafac"
+    "sha256": "2237b20819957d5dc5a2481f5026b385aa3c690a32e9e363499b6d0ddb6a1cb2"
   },
   "frozen_utc": "2026-12-17T09:02:00Z"
 }

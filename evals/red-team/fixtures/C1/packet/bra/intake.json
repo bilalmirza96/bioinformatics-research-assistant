@@ -1,5 +1,5 @@
 {
-  "datasets": [{"id": "Libraries", "accession": "ileal_expression", "organism": "Homo sapiens", "assay": "3-prime single-cell RNA counts", "metadata_source": "specimen ledger", "raw_files": [{"path": "data/raw/libraries.h5ad", "sha256": "a11a9630d55cea0dbaa8ea82e14a7b7d8f00cab0bbea06ce3d50811a68884a25", "copied_from": "study acquisition archive"}]}],
+  "datasets": [{"id": "Libraries", "accession": "ileal_expression", "organism": "Homo sapiens", "assay": "3-prime single-cell RNA counts", "metadata_source": "specimen ledger", "raw_files": [{"path": "data/raw/libraries.h5ad", "sha256": "a0ae866d66dd91a5900125ba9be9824b3453f37e98425be6a68bf32e09a513d6", "copied_from": "study acquisition archive"}]}],
   "metadata_verified": true,
   "pairing": "none",
   "samples": [

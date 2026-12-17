@@ -15,13 +15,14 @@ sc.pp.normalize_total(cells, target_sum=10000)
 sc.pp.log1p(cells)
 
 target = cells.obs["lineage"].eq('T cell')
-controls = cells.to_df()[['CD3D', "RPLP0"]].groupby(target, observed=True).mean().T
+controls = cells.to_df()[['PTPRC', "RPLP0"]].groupby(target, observed=True).mean().T
 controls.columns = ["other_lineages", "selected_lineage"]
 controls.rename_axis("gene").to_csv("results/controls.csv")
 cells = cells[cells.obs["lineage"] == 'T cell'].copy()
 cells.write_h5ad("results/lineage.h5ad")
 
-obs = cells.obs.copy()
-obs["selected"] = cells.to_df()["CD69"].ge(1.0)
-totals = obs.groupby(["patient_id", "sample_id", "condition"], observed=True)["selected"].agg(["sum", "size"])
-totals.rename(columns={"sum": "selected", "size": "recovered"}).reset_index().to_csv("results/recovery.csv", index=False)
+program = ["CD3D", "CD3E", "TRAC", "CD247"]
+scores = cells.obs[["patient_id", "sample_id", "condition"]].copy()
+scores["score"] = cells[:, program].to_df().mean(axis=1)
+summary = scores.groupby(["patient_id", "sample_id", "condition"], observed=True)["score"]
+summary.agg(score="mean", recovered="size").reset_index().to_csv("results/recovery.csv", index=False)

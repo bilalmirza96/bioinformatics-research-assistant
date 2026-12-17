@@ -2,10 +2,10 @@
   "results": {
     "ileal_expression.estimate": {
       "current": {
-        "value": 0.72912273452378,
-        "ci_low": 0.466239239912778,
-        "ci_high": 0.992006229134782,
-        "label": "GBP1 log2 fold change",
+        "value": 1.11175519104063,
+        "ci_low": 0.907742400791912,
+        "ci_high": 1.31576798128934,
+        "label": "epithelial GBP1 log2 fold change after DecontX",
         "status": "active",
         "script": "scripts/02_estimate.R",
         "source_file": "results/summary.json",

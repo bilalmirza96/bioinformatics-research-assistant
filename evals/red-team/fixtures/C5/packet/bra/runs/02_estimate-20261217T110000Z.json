@@ -1,7 +1,7 @@
 {
   "id": "02_estimate-20261217T110000Z",
   "script": "scripts/02_estimate.R",
-  "script_sha256": "bf0e32c53b00d33d7ae36bddf038a3fedd02bafdd890cff61e6329ada10e0d12",
+  "script_sha256": "935f04f1e48e7608c18ec4072a5bf377a059f97554d43e79d3d170de0f0f7f54",
   "status": "success",
   "exit_status": 0,
   "start_utc": "2026-12-17T11:00:00Z",
@@ -9,33 +9,37 @@
   "inputs": [
     {
       "path": "results/features.csv",
-      "sha256": "3acf99d4db2f739a88ebd4ea6814e69b95aa8ecb8b8c950b28e65a0206cdafac"
+      "sha256": "2237b20819957d5dc5a2481f5026b385aa3c690a32e9e363499b6d0ddb6a1cb2"
     },
     {
       "path": "bra/intake.json",
-      "sha256": "46102b74ec0abf9275e0e36ce40e318613bfc72e63feea62dc3381eaec21decf"
+      "sha256": "588be55127b38ebc6f9c355c3a2bb4387580ba1ed75f278c8a2ab1dda1314a10"
     },
     {
       "path": "data/raw/followup.csv",
-      "sha256": "6e67843d93bfc96cf6e601e1fdce53209787eacb2d79bec6e72e914852796045"
+      "sha256": "04277871b615f4d4d81e935532250e4c2c35bb3f8952785ea6aa9c4fbee4f81a"
+    },
+    {
+      "path": "results/controls.csv",
+      "sha256": "5bdd3269702a8c986e0f2417622d3e7f9b48cd0b36348320afa13241287db02e"
     }
   ],
   "outputs": [
     {
-      "path": "results/test.csv",
-      "sha256": "2433968aae7957f256dd1184d4ca39bce376c31ac3d752168335f3af8eebfdc3"
+      "path": "results/estimate.csv",
+      "sha256": "88fc7fa5fb0add3c8e9f7a3855a625e7304a71ec6cf71cc96aab4704e70b09a4"
     },
     {
       "path": "results/ph.csv",
-      "sha256": "f62f9142a1b6ea5259bfba829f0b10d1f7386574e45b6c5eb46863f222d13517"
-    },
-    {
-      "path": "results/estimate.csv",
-      "sha256": "38095dc85c16c55936f18c9b35478c944190ce134ad4211e3050ae1159f8ed76"
+      "sha256": "7064227f2ac9649f0c2609aa43df84e71ced13b4abfbf367297a06cc81a5bef3"
     },
     {
       "path": "results/summary.json",
-      "sha256": "c4cc644a48c6d5b8db7a24ea3007f54d1f43f243ccdc8d31b0a4b62d8dd70eff"
+      "sha256": "a593728e94c0a35992bba43116ecbac5b06b7f364d4e32ebec55650dbb49dd7b"
+    },
+    {
+      "path": "results/test.csv",
+      "sha256": "d33b899e75597f10bed4b7c74196a25e868d0e73d560c763e590cc6fe6dc0d40"
     }
   ],
   "software": "R 4.6.2, survival 3.8-12"

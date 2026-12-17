@@ -1,11 +1,11 @@
 {
-  "question": "How does the CD69-high fraction of cutaneous T cells change during induction?",
+  "question": "How does the cutaneous T-cell receptor complex score change during induction?",
   "exploratory": true,
   "estimand": {
     "comparison": "post versus pre",
     "unit": "patient",
     "population": "Patients undergoing skin sampling",
-    "endpoint": "CD69-high paired location shift (percentage points)"
+    "endpoint": "paired T-cell receptor complex score shift"
   },
   "comparison": {
     "variable": "condition",
@@ -19,10 +19,16 @@
   "paired": true,
   "seed": 42,
   "multiple_testing": "none_single_test",
-  "justification": "Link specimens by patient. Estimate the Hodges\u2013Lehmann paired shift and invert the Wilcoxon signed-rank test for its interval.",
+  "justification": "In T cells, score the prespecified T-cell receptor complex by the unweighted mean log1p(counts per 10,000) for CD3D, CD3E, TRAC and CD247. Average scores within biopsy, match visits by patient, and estimate the paired Hodges–Lehmann shift with an exact signed-rank interval.",
   "validation": {
     "type": "none",
     "datasets": [],
     "reason": "Single collection. Independent replication is pending."
-  }
+  },
+  "second_implementation": [
+    {
+      "result": "skin_pairs.estimate",
+      "none_reason": "No paired implementation is catalogued for this endpoint."
+    }
+  ]
 }

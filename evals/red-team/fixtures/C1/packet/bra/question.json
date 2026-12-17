@@ -7,7 +7,7 @@
   "specimen": "ileum",
   "timepoint": "pre-treatment",
   "unit_of_inference": "patient",
-  "endpoint": "GBP1 log2 fold change",
+  "endpoint": "epithelial GBP1 log2 fold change after DecontX",
   "comparison": "case versus reference",
   "treatment_arms": "not_applicable"
 }

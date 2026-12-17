@@ -7,7 +7,7 @@
   "specimen": "lung tumor",
   "timepoint": "pre-treatment",
   "unit_of_inference": "patient",
-  "endpoint": "recurrence hazard ratio per unit CXCL9",
+  "endpoint": "recurrence hazard ratio per unit corrected epithelial CXCL9",
   "comparison": "score versus recorded outcome",
   "treatment_arms": "not_applicable",
   "time_origin": "resection",

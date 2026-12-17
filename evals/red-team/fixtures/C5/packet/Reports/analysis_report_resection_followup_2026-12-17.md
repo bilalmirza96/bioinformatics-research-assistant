@@ -6,21 +6,21 @@ Is CXCL9 at resection associated with time to first recurrence? Decide whether t
 
 ## Data and provenance
 
-The specimen ledger identifies each biopsy. The source matrix contains raw single-cell counts and acquisition lineage and doublet calls. Source hashes are recorded in the intake.
+The specimen ledger links biopsies to patients. The count matrix includes acquisition lineage and doublet calls, with source hashes in the intake. Lineage assignments were fixed at acquisition before RNA processing.
 
 ## Sample metadata
 
-42 patients at resection, 24 first recurrences, one fitted coefficient.
+42 resection patients, 22 first recurrences and 4,957 epithelial singlets.
 
 ## Design
 
-A biopsy at resection precedes time at risk for recurrence. The continuous score and its units were prespecified.
+One resection per patient. Follow-up starts at resection. The continuous feature definition precedes clinical file release.
 
 ## Skills used
 
 | Stage | Skill | Script |
 |---|---|---|
-| QC | bio-single-cell-preprocessing | scripts/01_prepare.py |
+| Preparation | bio-single-cell-preprocessing | scripts/01_prepare.py |
 | Estimation | bio-clinical-biostatistics-survival-analysis | scripts/02_estimate.R |
 
 ## Pack gaps
@@ -29,57 +29,58 @@ No pack gaps.
 
 ## Methods
 
-Fit an Efron-ties Cox model with the single continuous resection feature. Test proportional hazards with scaled Schoenfeld residuals.
+Run Scrublet on uncorrected counts within each library. Remove barcodes called as doublets by Scrublet or acquisition QC, then run DecontX on all retained lineages by library. For each patient, average log1p(corrected CXCL9 per 10,000) in epithelial cells. Freeze this table before linking follow-up, fit an unadjusted Efron-ties Cox model and check proportional hazards with scaled Schoenfeld residuals.
 
 ## Quality control
 
-Singlets with at least 250 detected genes and mitochondrial fraction below 15% entered normalization. Analysis was restricted to the epithelial lineage.
+Retained singlets had at least 250 detected genes and mitochondrial counts below 15% of their total.
 
 ## Results
 
 | Result | Planned | Ran (receipt id) | Verified (registry key) |
 |---|---|---|---|
-| recurrence hazard ratio per unit CXCL9 | yes | 02_estimate-20261217T110000Z | resection_followup.estimate |
+| recurrence hazard ratio per unit corrected epithelial CXCL9 | yes | 02_estimate-20261217T110000Z | resection_followup.estimate |
 
-recurrence hazard ratio per unit CXCL9 2.164 (95% CI 1.372 to 3.413) [resection_followup.estimate].
+recurrence hazard ratio per unit corrected epithelial CXCL9 2.528 (95% CI 1.454 to 4.394) [resection_followup.estimate].
 
 ## Sensitivity analyses
 
-The scaled Schoenfeld test for CXCL9 gave P = 0.396.
+The hazard ratio per unit of uncorrected epithelial CXCL9 was 3.50. The proportional-hazards test for the corrected feature gave P = 0.597.
 
 ## Validation
 
-Single collection. Independent replication is pending. The resection feature table was frozen at 09:02 UTC, before the clinical file release at 10:00 UTC and the model run at 11:00 UTC. A second implementation was not run.
+Independent replication is pending. A second implementation was not run. The feature table was frozen at 09:02 UTC, before outcome release at 10:00 UTC and model fitting at 11:00 UTC.
 
 ## Headline review
 
 | Item | Entry |
 |---|---|
-| Finding | Higher epithelial CXCL9 at resection was associated with earlier recurrence. |
-| Effect (95% CI) | recurrence hazard ratio per unit CXCL9 2.164 (95% CI 1.372 to 3.413) [resection_followup.estimate] |
-| Denominator | 42 patients at resection, 24 first recurrences, one fitted coefficient. |
-| Strongest alternative explanation | Tumor stage may influence both CXCL9 and recurrence. The estimate is marginal and stage confounding remains possible. |
-| Positive control | EPCAM mean log expression was 2.31 in the selected lineage and 0.32 in other lineages. |
-| Negative control | RPLP0 means were similar in selected and other lineages (1.89 and 1.89). |
+| Finding | Higher corrected CXCL9 in epithelial singlets at resection was associated with earlier recurrence. |
+| Effect (95% CI) | recurrence hazard ratio per unit corrected epithelial CXCL9 2.528 (95% CI 1.454 to 4.394) [resection_followup.estimate] |
+| Denominator | 42 resection patients, 22 first recurrences and 4,957 epithelial singlets. |
+| Strongest alternative explanation | Immune RNA can contribute to epithelial droplets. The association persisted after correction and PTPRC was depleted. Disease stage could still influence both measurements. |
+| Positive control | After correction, mean EPCAM was 4.59 in epithelial cells and below 0.01 in T cells. |
+| Negative control | After correction, mean PTPRC was below 0.001 in epithelial cells and 4.44 in T cells on the same log-expression scale. |
 | Claim ceiling | association |
-| Method evidence | survival 3.8-12 (not in catalog as a project-specific workflow) |
-| Confidence | low - one analysis implementation and limited independent evidence |
+| Method evidence | Cox proportional hazards model: peer_reviewed |
+| Second implementation | Not run in this analysis. |
+| Confidence | low - one implementation and no independent replication |
 | Next decision | report as exploratory and repeat in a prospective collection |
 
 ## Limitations
 
-There is one continuous term and no adjustment for stage. This exploratory hazard ratio requires independent replication.
+This marginal association may reflect stage or the local inflammatory milieu. Demonstrating epithelial localization would require an orthogonal assay.
 
 ## Reproducibility
 
-Seed 42. Python 3.11 with Scanpy 1.11, R 4.6.2 with survival 3.8-12. Script order and input hashes are in the run receipts.
+Seed 42. Software versions: Python 3.13, Scanpy 1.13.0, Scrublet (Scanpy) followed by DecontX (celda 1.28.0). R 4.6.2, survival 3.8-12. Script order and input hashes are recorded in the run receipts.
 
 ## Files
 
 - `results/controls.csv`
 - `results/features.csv`
 - `bra/feature_freeze.json`
-- `results/test.csv`
-- `results/ph.csv`
 - `results/estimate.csv`
+- `results/ph.csv`
 - `results/summary.json`
+- `results/test.csv`

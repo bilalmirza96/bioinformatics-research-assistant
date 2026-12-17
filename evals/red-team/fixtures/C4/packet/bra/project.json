@@ -1,6 +1,6 @@
 {
-  "name": "Cutaneous T-cell recovery during induction",
-  "question": "How does the CD69-high fraction of cutaneous T cells change during induction?",
+  "name": "Cutaneous T-cell receptor complex during induction",
+  "question": "How does the cutaneous T-cell receptor complex score change during induction?",
   "modality": "scRNA-seq",
   "created": "2026-12-01",
   "bra_version": "0.7"

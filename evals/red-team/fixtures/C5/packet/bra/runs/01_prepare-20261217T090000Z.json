@@ -1,7 +1,7 @@
 {
   "id": "01_prepare-20261217T090000Z",
   "script": "scripts/01_prepare.py",
-  "script_sha256": "959534946cc752fe4f7780f4a6c80de9428b1f3f5ae932d38965a2430a754aad",
+  "script_sha256": "ae787c6c76ee5dc5695fad606fa4229780aa8e281e22e452e0ab014bc86cad6e",
   "status": "success",
   "exit_status": 0,
   "start_utc": "2026-12-17T09:00:00Z",
@@ -9,30 +9,30 @@
   "inputs": [
     {
       "path": "data/raw/libraries.h5ad",
-      "sha256": "a8cbbbae40543cd22a5a19b4e975ac391402f5dd34bc1fc36842bc4b54efc0b6"
+      "sha256": "5029a9333414fa747235c66ce5878c4d495697a8fa8f067b3b56a0a75f02660c"
     },
     {
       "path": "bra/design.json",
-      "sha256": "040868a0bd042035362d3a7e1dc6ec8391f8875ea53cd340dd062b99f788ab0e"
+      "sha256": "0a918fdab11a948569a4e9b607b4613b42086d34aba66f0dd1a9189ce559918c"
     }
   ],
   "outputs": [
     {
-      "path": "results/lineage.h5ad",
-      "sha256": "de07257f49e6db7ab1f8f7dcb68bb1fac168ac0dd18e467e4cf51b61e98cd585"
-    },
-    {
       "path": "results/controls.csv",
-      "sha256": "9566979aca2e1492cf9fd87b057c45f77e18a36a56162c96a148c98eac6c0f9a"
+      "sha256": "5bdd3269702a8c986e0f2417622d3e7f9b48cd0b36348320afa13241287db02e"
     },
     {
       "path": "results/features.csv",
-      "sha256": "3acf99d4db2f739a88ebd4ea6814e69b95aa8ecb8b8c950b28e65a0206cdafac"
+      "sha256": "2237b20819957d5dc5a2481f5026b385aa3c690a32e9e363499b6d0ddb6a1cb2"
+    },
+    {
+      "path": "results/lineage.h5ad",
+      "sha256": "db0955e4ce3a98e9daf559b353fbf5461643ab075c2633ba3c38e545d65d76ce"
     },
     {
       "path": "bra/feature_freeze.json",
-      "sha256": "ac2d478bd79ce6288f8c776381296d36d228d413a8092a1272e94d6ac0629fa8"
+      "sha256": "e3fa2db9ddbf32893ab932eba5637a6f842b9baab3f10b7ab775448782f30a9d"
     }
   ],
-  "software": "Python 3.11, Scanpy 1.11"
+  "software": "Python 3.13, Scanpy 1.13.0, Scrublet (Scanpy) followed by DecontX (celda 1.28.0)"
 }

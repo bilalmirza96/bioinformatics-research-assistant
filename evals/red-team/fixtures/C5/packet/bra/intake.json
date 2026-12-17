@@ -1,5 +1,5 @@
 {
-  "datasets": [{"id": "Libraries", "accession": "resection_followup", "organism": "Homo sapiens", "assay": "3-prime single-cell RNA counts", "metadata_source": "specimen ledger", "raw_files": [{"path": "data/raw/libraries.h5ad", "sha256": "a8cbbbae40543cd22a5a19b4e975ac391402f5dd34bc1fc36842bc4b54efc0b6", "copied_from": "study acquisition archive"}, {"path": "data/raw/followup.csv", "sha256": "6e67843d93bfc96cf6e601e1fdce53209787eacb2d79bec6e72e914852796045", "copied_from": "outcome adjudication ledger"}]}],
+  "datasets": [{"id": "Libraries", "accession": "resection_followup", "organism": "Homo sapiens", "assay": "3-prime single-cell RNA counts", "metadata_source": "specimen ledger", "raw_files": [{"path": "data/raw/followup.csv", "sha256": "04277871b615f4d4d81e935532250e4c2c35bb3f8952785ea6aa9c4fbee4f81a", "copied_from": "outcome adjudication ledger"}, {"path": "data/raw/libraries.h5ad", "sha256": "5029a9333414fa747235c66ce5878c4d495697a8fa8f067b3b56a0a75f02660c", "copied_from": "study acquisition archive"}]}],
   "metadata_verified": true,
   "pairing": "none",
   "samples": [

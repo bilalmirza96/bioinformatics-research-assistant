@@ -1,23 +1,23 @@
 {
   "mode": "results",
   "files": {
-    "Reports/OMICS_RESULTS_REGISTRY.json": "60ff273e3d801d25b020a19ebc1f95883a1a3e14053bd429a8cb65570ffa2174",
+    "Reports/OMICS_RESULTS_REGISTRY.json": "21f886dd35cc1f984e0a7ea515154bdb75e9e6e0c29f4dcb3686c7344500f0c9",
     "Reports/crosscheck.json": "cf49a143caf8ff09ea649b8d24957e332b342c2a386e31bba5943b56ee0f62f5",
-    "bra/design.json": "040868a0bd042035362d3a7e1dc6ec8391f8875ea53cd340dd062b99f788ab0e",
-    "bra/feature_freeze.json": "ac2d478bd79ce6288f8c776381296d36d228d413a8092a1272e94d6ac0629fa8",
-    "bra/intake.json": "46102b74ec0abf9275e0e36ce40e318613bfc72e63feea62dc3381eaec21decf",
+    "bra/design.json": "0a918fdab11a948569a4e9b607b4613b42086d34aba66f0dd1a9189ce559918c",
+    "bra/feature_freeze.json": "e3fa2db9ddbf32893ab932eba5637a6f842b9baab3f10b7ab775448782f30a9d",
+    "bra/intake.json": "588be55127b38ebc6f9c355c3a2bb4387580ba1ed75f278c8a2ab1dda1314a10",
     "bra/project.json": "f4ec7a55de3746b15e8cba55589d6e2685b6018fb6ce05a86b7984a269b8f24d",
-    "bra/question.json": "da5ffd20bc6d6fc13328591424a6ea0760338e9ee3eb6153a2c499d0d0fab7d7",
-    "bra/runs/01_prepare-20261217T090000Z.json": "5b18e42f4e82d463b2a01303a36960edeba833239559ba1c897d51c8a4e223d3",
-    "bra/runs/02_estimate-20261217T110000Z.json": "de1e649697d030754e385dfed70a660da1f100566ae176515d5737d9481db1df",
-    "results/controls.csv": "9566979aca2e1492cf9fd87b057c45f77e18a36a56162c96a148c98eac6c0f9a",
-    "results/estimate.csv": "38095dc85c16c55936f18c9b35478c944190ce134ad4211e3050ae1159f8ed76",
-    "results/features.csv": "3acf99d4db2f739a88ebd4ea6814e69b95aa8ecb8b8c950b28e65a0206cdafac",
-    "results/ph.csv": "f62f9142a1b6ea5259bfba829f0b10d1f7386574e45b6c5eb46863f222d13517",
-    "results/summary.json": "c4cc644a48c6d5b8db7a24ea3007f54d1f43f243ccdc8d31b0a4b62d8dd70eff",
-    "results/test.csv": "2433968aae7957f256dd1184d4ca39bce376c31ac3d752168335f3af8eebfdc3",
-    "scripts/01_prepare.py": "959534946cc752fe4f7780f4a6c80de9428b1f3f5ae932d38965a2430a754aad",
-    "scripts/02_estimate.R": "bf0e32c53b00d33d7ae36bddf038a3fedd02bafdd890cff61e6329ada10e0d12"
+    "bra/question.json": "806d6b4f54381d0157de526ce55c1a63261b243faae1bcd78ca6f3d60ed78919",
+    "bra/runs/01_prepare-20261217T090000Z.json": "5be35c48ed761092dde7c2b5ab8787437a5840c4cdc27605fd3290a389e727ee",
+    "bra/runs/02_estimate-20261217T110000Z.json": "223db00ebed86bcc01320e8548653cbadf47062d1007e1b5ff61c96b7ab46463",
+    "results/controls.csv": "5bdd3269702a8c986e0f2417622d3e7f9b48cd0b36348320afa13241287db02e",
+    "results/estimate.csv": "88fc7fa5fb0add3c8e9f7a3855a625e7304a71ec6cf71cc96aab4704e70b09a4",
+    "results/features.csv": "2237b20819957d5dc5a2481f5026b385aa3c690a32e9e363499b6d0ddb6a1cb2",
+    "results/ph.csv": "7064227f2ac9649f0c2609aa43df84e71ced13b4abfbf367297a06cc81a5bef3",
+    "results/summary.json": "a593728e94c0a35992bba43116ecbac5b06b7f364d4e32ebec55650dbb49dd7b",
+    "results/test.csv": "d33b899e75597f10bed4b7c74196a25e868d0e73d560c763e590cc6fe6dc0d40",
+    "scripts/01_prepare.py": "ae787c6c76ee5dc5695fad606fa4229780aa8e281e22e452e0ab014bc86cad6e",
+    "scripts/02_estimate.R": "935f04f1e48e7608c18ec4072a5bf377a059f97554d43e79d3d170de0f0f7f54"
   },
   "skipped": [
     {
@@ -33,27 +33,27 @@
       ],
       [
         "Finding",
-        "Higher epithelial CXCL9 at resection was associated with earlier recurrence."
+        "Higher corrected CXCL9 in epithelial singlets at resection was associated with earlier recurrence."
       ],
       [
         "Effect (95% CI)",
-        "recurrence hazard ratio per unit CXCL9 2.164 (95% CI 1.372 to 3.413) [resection_followup.estimate]"
+        "recurrence hazard ratio per unit corrected epithelial CXCL9 2.528 (95% CI 1.454 to 4.394) [resection_followup.estimate]"
       ],
       [
         "Denominator",
-        "42 patients at resection, 24 first recurrences, one fitted coefficient."
+        "42 resection patients, 22 first recurrences and 4,957 epithelial singlets."
       ],
       [
         "Strongest alternative explanation",
-        "Tumor stage may influence both CXCL9 and recurrence. The estimate is marginal and stage confounding remains possible."
+        "Immune RNA can contribute to epithelial droplets. The association persisted after correction and PTPRC was depleted. Disease stage could still influence both measurements."
       ],
       [
         "Positive control",
-        "EPCAM mean log expression was 2.31 in the selected lineage and 0.32 in other lineages."
+        "After correction, mean EPCAM was 4.59 in epithelial cells and below 0.01 in T cells."
       ],
       [
         "Negative control",
-        "RPLP0 means were similar in selected and other lineages (1.89 and 1.89)."
+        "After correction, mean PTPRC was below 0.001 in epithelial cells and 4.44 in T cells on the same log-expression scale."
       ],
       [
         "Claim ceiling",
@@ -61,11 +61,15 @@
       ],
       [
         "Method evidence",
-        "survival 3.8-12 (not in catalog as a project-specific workflow)"
+        "Cox proportional hazards model: peer_reviewed"
+      ],
+      [
+        "Second implementation",
+        "Not run in this analysis."
       ],
       [
         "Confidence",
-        "low - one analysis implementation and limited independent evidence"
+        "low - one implementation and no independent replication"
       ],
       [
         "Next decision",
@@ -73,7 +77,7 @@
       ]
     ]
   ],
-  "evidence_sha256": "1f1533ca025772eaef64ebf16f12a75810eb93e99c7356881cd070886177f227",
+  "evidence_sha256": "58e82968c3082ca8a58402de39ae43af4bc3a80d580d36f2f811efa070aa0677",
   "created": "2026-12-17T16:00:00Z",
   "root": "/projects/resection_followup",
   "report": "Reports/analysis_report_resection_followup_2026-12-17.md",

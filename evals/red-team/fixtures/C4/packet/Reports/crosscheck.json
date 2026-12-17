@@ -18,7 +18,7 @@
     },
     "status": "NOT_RUN",
     "reasons": [
-      "No second implementation was run for this estimate."
+      "No paired implementation is catalogued for this endpoint."
     ],
     "metrics": {},
     "time": "2026-12-17T15:00:00Z"

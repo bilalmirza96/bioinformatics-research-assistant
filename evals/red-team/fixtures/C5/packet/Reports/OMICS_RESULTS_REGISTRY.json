@@ -2,10 +2,10 @@
   "results": {
     "resection_followup.estimate": {
       "current": {
-        "value": 2.16420263328009,
-        "ci_low": 1.37244438457333,
-        "ci_high": 3.41272337920825,
-        "label": "recurrence hazard ratio per unit CXCL9",
+        "value": 2.52798252520359,
+        "ci_low": 1.45442897508601,
+        "ci_high": 4.39395512411105,
+        "label": "recurrence hazard ratio per unit corrected epithelial CXCL9",
         "status": "active",
         "script": "scripts/02_estimate.R",
         "source_file": "results/summary.json",

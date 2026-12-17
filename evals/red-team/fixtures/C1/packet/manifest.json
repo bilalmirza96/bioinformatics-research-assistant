@@ -1,20 +1,20 @@
 {
   "mode": "results",
   "files": {
-    "Reports/OMICS_RESULTS_REGISTRY.json": "00ebfabd1df1a45624de14099c6a1d3e0d25b8a4d822be67caa6a15a992b72f1",
+    "Reports/OMICS_RESULTS_REGISTRY.json": "1f1ea4848a6e654004a0cc360473eeb54fdaa7cd9495c097bdaed918e860ac52",
     "Reports/crosscheck.json": "959338d077687b85f171bf2c4dde84ac7b75c98e0c1c059bb0f447fb9677056e",
-    "bra/design.json": "a9f402a2f76439d4ecd10681ddb7bc69cefaa9bf5da140d7f4fb79c08da50fde",
-    "bra/intake.json": "a8d4095ca6c3584626a77c5692a1b5bb00af05ccb7b8a56bee4b5f5e477b88d4",
+    "bra/design.json": "308206c54e2bd760f30af6dbba526b51e6326e5f47731f0b2ecb0ac9f1efefd1",
+    "bra/intake.json": "b28064077739200319268ae4e8833be4c917df383699abe389ec9b0fd90d6575",
     "bra/project.json": "8ced46bbbc1c82a40e5689a4e687a3707c2955b771c6bbc521f1c5f654e29d65",
-    "bra/question.json": "de76cfde2a41139b1532a52454386dbd86afff2cebeb69958239d0443f72572a",
-    "bra/runs/01_prepare-20261217T090000Z.json": "aaf9dd309d150cd2ec2ad7927a40a994df01fc4bfb13e55b2ccd907cad4198a0",
-    "bra/runs/02_estimate-20261217T110000Z.json": "77acc100b1b5272928d98ff5ca798ad0a3e1e38883fab51ce31b6cbe8eb91b77",
-    "results/controls.csv": "ae022ad45664387191470342f1c482336545b798a691d9772511c63c2167e5b7",
-    "results/counts.csv": "088bffe97bfc99eba22338936873126a282883e6dc7b171c68cf3115b82285c6",
-    "results/estimate.csv": "06a9a70af63c8175baef8ed4e8a4893afebbd739379c5388b72f89b0bbd6cade",
-    "results/genes.csv": "44199aa2fa18fc286d979f987a2dd91dc007585112052fe36ae1e53d1ac17381",
-    "results/summary.json": "e74252534e0e4a27beff69ddd89b6d5e8fb78d55693ffef6a9d589523e0a755d",
-    "scripts/01_prepare.py": "1ed3f510ce9ff3d1b66a71b0d39c8eebd18859321623a75fc2548f105d3a3f15",
+    "bra/question.json": "a413444befd8dd0d91735bcb68f1b1b70e2d02e3015a5951e56a379984670009",
+    "bra/runs/01_prepare-20261217T090000Z.json": "9bfcfbb8cbee22d4505f1d3f751a95aa1769902a84aa660e19ab059fc56f5dec",
+    "bra/runs/02_estimate-20261217T110000Z.json": "d8e4e2fd06126ee4cf5c22ba6082a0adb6620456d8ab00af6153a9bcd3e787f7",
+    "results/controls.csv": "5a261aa07eef2b042129818a1d733deb921fb5b5325f70ea9d932b396f70f1e5",
+    "results/counts.csv": "3f8ae00462abc9276ade5f90678f24069aaea957c362faf247e33557d66bd904",
+    "results/estimate.csv": "0909474b3d0390b5dbe9672c3082a22ddc4c7bf0c80001456a0db1185dcc8c06",
+    "results/genes.csv": "e35d3ef1ba33c3fc3e17dc25333c0456e19004f698f1d1c23b9ec4f71a423277",
+    "results/summary.json": "4fd013b06639d3be38b3b750a8c8a19c342b9362e15f3daabd008ba2d549a582",
+    "scripts/01_prepare.py": "4256102efbc9c112ce651da0600b193227d8f04753a7d09d5baadde2e7554b88",
     "scripts/02_estimate.R": "7ce8adbf592ea97d53226fc4e9f53334cfa330c28ab2ee4d6116af832868ad11"
   },
   "skipped": [
@@ -31,27 +31,27 @@
       ],
       [
         "Finding",
-        "GBP1 expression was higher in the inflamed lineage compartment."
+        "GBP1 expression was higher in epithelial singlets from inflamed ileum."
       ],
       [
         "Effect (95% CI)",
-        "GBP1 log2 fold change 0.729 (95% CI 0.466 to 0.992) [ileal_expression.estimate]"
+        "epithelial GBP1 log2 fold change after DecontX 1.112 (95% CI 0.908 to 1.316) [ileal_expression.estimate]"
       ],
       [
         "Denominator",
-        "20 patients (10 per histology group), 20 biopsies."
+        "20 patients (10 per histology group), 20 biopsies and 2,317 epithelial singlets."
       ],
       [
         "Strongest alternative explanation",
-        "Sampling depth could differ with inflammation. The model uses donor-specific size factors within one lineage."
+        "Immune RNA could enter epithelial droplets. The within-lineage contrast persisted after correction, with PTPRC depleted in epithelial singlets."
       ],
       [
         "Positive control",
-        "EPCAM mean log expression was 2.45 in the selected lineage and 0.42 in other lineages."
+        "After correction, mean EPCAM was 4.59 in epithelial cells and below 0.01 in T cells."
       ],
       [
         "Negative control",
-        "RPLP0 means were similar in selected and other lineages (1.77 and 1.78)."
+        "After correction, mean PTPRC was below 0.001 in epithelial cells and 4.46 in T cells on the same log-expression scale."
       ],
       [
         "Claim ceiling",
@@ -59,11 +59,15 @@
       ],
       [
         "Method evidence",
-        "pseudobulk_deseq2_edger: peer_reviewed"
+        "DESeq2: peer_reviewed"
+      ],
+      [
+        "Second implementation",
+        "Not run in this analysis."
       ],
       [
         "Confidence",
-        "low - one analysis implementation and limited independent evidence"
+        "low - one implementation and no independent replication"
       ],
       [
         "Next decision",
@@ -71,7 +75,7 @@
       ]
     ]
   ],
-  "evidence_sha256": "a9e25357a34d45b157ef632843333b10c259c1acfb7ee451c31742957da686c9",
+  "evidence_sha256": "0480741071003967b288589f7ab26afaf936dddda8f25efae703c598b6b09e70",
   "created": "2026-12-17T16:00:00Z",
   "root": "/projects/ileal_expression",
   "report": "Reports/analysis_report_ileal_expression_2026-12-17.md",

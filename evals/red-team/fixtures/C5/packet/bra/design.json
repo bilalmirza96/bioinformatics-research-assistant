@@ -5,7 +5,7 @@
     "comparison": "score versus recorded outcome",
     "unit": "patient",
     "population": "Patients undergoing lung tumor sampling",
-    "endpoint": "recurrence hazard ratio per unit CXCL9"
+    "endpoint": "recurrence hazard ratio per unit corrected epithelial CXCL9"
   },
   "comparison": {
     "variable": "event",
@@ -19,7 +19,7 @@
   "paired": false,
   "seed": 42,
   "multiple_testing": "none_single_test",
-  "justification": "Fit an Efron-ties Cox model with the single continuous resection feature. Test proportional hazards with scaled Schoenfeld residuals.",
+  "justification": "Run Scrublet on uncorrected counts within each library. Remove barcodes called as doublets by Scrublet or acquisition QC, then run DecontX on all retained lineages by library. For each patient, average log1p(corrected CXCL9 per 10,000) in epithelial cells. Freeze this table before linking follow-up, fit an unadjusted Efron-ties Cox model and check proportional hazards with scaled Schoenfeld residuals.",
   "validation": {
     "type": "none",
     "datasets": [],
@@ -27,7 +27,7 @@
   },
   "feature_contract": {
     "feature": "CXCL9",
-    "definition": "Mean of log1p(counts per 10,000) for CXCL9 within epithelial cells.",
+    "definition": "Mean of log1p(DecontX-corrected counts per 10,000) for CXCL9 within epithelial singlets.",
     "aggregation": "arithmetic mean within patient",
     "denominator": "all retained epithelial cells in the biopsy",
     "units": "mean normalized log expression",
@@ -43,5 +43,11 @@
       "event"
     ]
   },
-  "outcome_file_released_utc": "2026-12-17T10:00:00Z"
+  "outcome_file_released_utc": "2026-12-17T10:00:00Z",
+  "second_implementation": [
+    {
+      "result": "resection_followup.estimate",
+      "pair": "cox_lifelines_survival"
+    }
+  ]
 }

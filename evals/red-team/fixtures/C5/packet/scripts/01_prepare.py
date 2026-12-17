@@ -1,3 +1,6 @@
+import subprocess
+import tempfile
+from scipy import sparse, io
 from pathlib import Path
 import numpy as np
 import pandas as pd
@@ -9,15 +12,39 @@ cells = sc.read_h5ad("data/raw/libraries.h5ad")
 sc.pp.filter_cells(cells, min_genes=250)
 cells.var["mt"] = cells.var_names.str.startswith("MT-")
 sc.pp.calculate_qc_metrics(cells, qc_vars=["mt"], percent_top=None, inplace=True)
-cells = cells[(cells.obs["pct_counts_mt"] < 15) & ~cells.obs["doublet_call"]].copy()
-cells.layers["counts"] = cells.X.copy()
-sc.pp.normalize_total(cells, target_sum=10000)
-sc.pp.log1p(cells)
+cells = cells[cells.obs["pct_counts_mt"] < 15].copy()
+sc.pp.scrublet(cells, batch_key="sample_id", threshold=0.12, n_prin_comps=12,
+               use_approx_neighbors=False, rng=42)
+cells = cells[~(cells.obs["predicted_doublet"] | cells.obs["doublet_call"])].copy()
+cells.layers["uncorrected"] = cells.X.copy()
 
-target = cells.obs["lineage"].eq('epithelial')
-controls = cells.to_df()[['EPCAM', "RPLP0"]].groupby(target, observed=True).mean().T
-controls.columns = ["other_lineages", "selected_lineage"]
-controls.rename_axis("gene").to_csv("results/controls.csv")
+# Exchange sparse gene-by-barcode matrices with the R implementation.
+with tempfile.TemporaryDirectory() as work:
+    path = Path(work)
+    io.mmwrite(path / "input.mtx", cells.X.T)
+    cells.obs[["sample_id", "lineage"]].to_csv(path / "barcodes.csv", index=False)
+    subprocess.run(["Rscript", "--vanilla", "-e", """
+        set.seed(42)
+        setwd(commandArgs(trailingOnly=TRUE)[1])
+        x <- as(Matrix::readMM("input.mtx"), "CsparseMatrix")
+        meta <- read.csv("barcodes.csv")
+        fit <- celda::decontX(x, z=as.integer(factor(meta$lineage)),
+                              batch=meta$sample_id, seed=42, verbose=FALSE)
+        Matrix::writeMM(fit$decontXcounts, "corrected.mtx")
+    """, work], check=True)
+    cells.X = sparse.csr_matrix(io.mmread(path / "corrected.mtx").T)
+cells.layers["counts"] = cells.X.copy()
+controls = []
+for stage, layer in [("before", "uncorrected"), ("after", "counts")]:
+    cells.X = cells.layers[layer].copy()
+    sc.pp.normalize_total(cells, target_sum=10000)
+    cells.X = cells.X.log1p()
+    values = cells[:, ["EPCAM", "PTPRC", "CXCL9"]].to_df().join(
+        cells.obs[["patient_id", "condition", "lineage"]])
+    by_patient = values.groupby(["patient_id", "condition", "lineage"], observed=True).mean()
+    by_patient = by_patient.droplevel("condition")
+    controls.append(by_patient.assign(stage=stage))
+pd.concat(controls).to_csv("results/controls.csv")
 cells = cells[cells.obs["lineage"] == 'epithelial'].copy()
 cells.write_h5ad("results/lineage.h5ad")
 
