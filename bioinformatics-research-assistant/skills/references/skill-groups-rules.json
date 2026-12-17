@@ -1,0 +1,83 @@
+{
+  "about": "Three-level functional grouping of every indexed skill: group > subgroup > skill. Edit this file, then run tools/build_skill_groups.py. 'bio:<category>' assigns a whole bioSkills category; any other entry is an exact skill name from skill-index.tsv. The build fails if a skill is unassigned or assigned twice.",
+  "groups": [
+    {"id": "data", "name": "1. Data and databases", "subgroups": [
+      {"id": "genes", "name": "Genes, genomes and sequences", "skills": ["genomic-coordinates", "gget", "bioservices", "deepmind:ensembl_database", "deepmind:ncbi_sequence_fetch", "openai:ensembl-skill", "openai:ncbi-datasets-skill", "openai:ncbi-entrez-skill", "openai:rnacentral-skill"]},
+      {"id": "regulation", "name": "Regulatory elements", "skills": ["deepmind:encode_ccres_database", "deepmind:jaspar_database", "deepmind:unibind_database", "deepmind:ucsc_conservation_and_tfbs", "openai:encode-skill"]},
+      {"id": "variants", "name": "Variants and human genetics", "skills": ["bio:clinical-databases", "onekgpd", "folklore-variant-evidence", "alphagenome", "deepmind:alphagenome_atlas_website_links", "deepmind:alphagenome_single_variant_analysis", "deepmind:alphagenome_variant_impact_score", "deepmind:clinvar_database", "deepmind:dbsnp_database", "deepmind:gnomad_database", "openai:biobankjapan-phewas-skill", "openai:civic-skill", "openai:clinvar-variation-skill", "openai:eva-skill", "openai:finngen-phewas-skill", "openai:genebass-gene-burden-skill", "openai:gnomad-graphql-skill", "openai:gwas-catalog-skill", "openai:locus-to-gene-mapper-skill", "openai:pharmgkb-skill", "openai:tpmi-phewas-skill", "openai:ukb-topmed-phewas-skill", "openai:epigraphdb-skill", "openai:ipd-skill"]},
+      {"id": "expression", "name": "Expression, cell atlases and cancer models", "skills": ["cellxgene-census", "depmap", "deepmind:gtex_database", "deepmind:human_protein_atlas_database", "openai:bgee-skill", "openai:cbioportal-skill", "openai:cellxgene-skill", "openai:eqtl-catalogue-skill", "openai:gtex-eqtl-skill", "openai:human-protein-atlas-skill"]},
+      {"id": "proteins", "name": "Proteins and structures", "skills": ["deepmind:alphafold_database_fetch_and_analyze", "deepmind:interpro_database", "deepmind:pdb_database", "deepmind:uniprot_database", "openai:alphafold-skill", "openai:rcsb-pdb-skill", "openai:uniprot-skill"]},
+      {"id": "chemistry", "name": "Chemicals, drugs and metabolites", "skills": ["pytdc", "deepmind:chembl_database", "deepmind:openfda_database", "deepmind:pubchem_database", "openai:bindingdb-skill", "openai:chebi-skill", "openai:chembl-skill", "openai:hmdb-skill", "openai:pubchem-pug-skill"]},
+      {"id": "knowledge", "name": "Pathways, interactions, ontologies and knowledge graphs", "skills": ["ontology-term-resolution", "primekg", "ncats-arax", "deepmind:embl_ebi_ols", "deepmind:opentargets_database", "deepmind:quickgo_database", "deepmind:reactome_database", "deepmind:string_database", "openai:efo-ontology-skill", "openai:opentargets-skill", "openai:quickgo-skill", "openai:reactome-skill", "openai:rhea-skill", "openai:string-skill"]},
+      {"id": "trials", "name": "Clinical trials and clinical data", "skills": ["deepmind:clinical_trials_database", "openai:clinicaltrials-skill", "openai:ncbi-clinicaltables-skill"]},
+      {"id": "archives", "name": "Archives, downloads and dataset discovery", "skills": ["bio:database-access", "database-lookup", "imaging-data-commons", "hugging-science", "openai:biostudies-arrayexpress-skill", "openai:metabolights-skill", "openai:mgnify-skill", "openai:pride-skill", "openai:proteomexchange-skill"]}
+    ]},
+    {"id": "files", "name": "2. Files and data handling", "subgroups": [
+      {"id": "sequences", "name": "Sequence files", "skills": ["bio:sequence-io", "bio:sequence-manipulation", "biopython"]},
+      {"id": "alignments", "name": "Alignment and interval files", "skills": ["bio:alignment-files", "bio:genome-intervals", "pysam", "deeptools", "tiledbvcf", "gtars", "geniml"]},
+      {"id": "containers", "name": "Data containers and tables", "skills": ["bio:expression-matrix", "anndata", "zarr-python", "lamindb", "datalad", "polars", "polars-bio", "vaex"]}
+    ]},
+    {"id": "processing", "name": "3. Read processing and genomes", "subgroups": [
+      {"id": "reads", "name": "Read QC and alignment", "skills": ["bio:read-qc", "bio:read-alignment"]},
+      {"id": "quantification", "name": "Quantification", "skills": ["bio:rna-quantification"]},
+      {"id": "variants", "name": "Variant and copy-number calling", "skills": ["bio:variant-calling", "bio:copy-number", "bio:phasing-imputation", "pacsomatic"]},
+      {"id": "longread", "name": "Long-read sequencing", "skills": ["bio:long-read-sequencing"]},
+      {"id": "assembly", "name": "Assembly and annotation", "skills": ["bio:genome-assembly", "bio:genome-annotation"]},
+      {"id": "similarity", "name": "Sequence alignment and similarity search", "skills": ["bio:alignment", "deepmind:protein_sequence_msa", "deepmind:protein_sequence_similarity_search", "openai:ncbi-blast-skill"]}
+    ]},
+    {"id": "assays", "name": "4. Omics analysis by assay", "subgroups": [
+      {"id": "singlecell", "name": "Single-cell", "skills": ["bio:single-cell", "scanpy", "scvi-tools", "scvelo", "anthropic:scvi-tools", "anthropic:single-cell-rna-qc"]},
+      {"id": "spatial", "name": "Spatial omics, pathology and imaging", "skills": ["bio:spatial-transcriptomics", "bio:imaging-mass-cytometry", "deepspot-m", "cellprofiler", "histolab", "pathml", "omero-integration", "pydicom"]},
+      {"id": "bulkrna", "name": "Bulk RNA-seq and differential expression", "skills": ["bio:differential-expression", "bulk-rnaseq", "pydeseq2"]},
+      {"id": "rnabiology", "name": "RNA biology (splicing, small RNA, ribosome, CLIP, modifications, structure)", "skills": ["bio:alternative-splicing", "bio:small-rna-seq", "bio:ribo-seq", "bio:clip-seq", "bio:epitranscriptomics", "bio:rna-structure"]},
+      {"id": "epigenomics", "name": "Epigenomics and chromatin", "skills": ["bio:atac-seq", "bio:chip-seq", "bio:methylation-analysis", "bio:hi-c-analysis", "genomic-intelligence"]},
+      {"id": "genetics", "name": "Population and causal genetics", "skills": ["bio:population-genetics", "bio:causal-genomics"]},
+      {"id": "cancer", "name": "Cancer and liquid biopsy", "skills": ["bio:liquid-biopsy"]},
+      {"id": "proteomics", "name": "Proteomics and metabolomics", "skills": ["bio:proteomics", "bio:metabolomics", "pyopenms", "matchms", "nmrglue", "13c-metabolic-flux"]},
+      {"id": "microbes", "name": "Microbiome, metagenomics and pathogens", "skills": ["bio:microbiome", "bio:metagenomics", "bio:epidemiological-genomics", "qiime2-amplicon", "scikit-bio", "pathogen-variant-surveillance", "waypoint-bio"]},
+      {"id": "immunology", "name": "Immunology and cytometry", "skills": ["bio:tcr-bcr-analysis", "bio:immunoinformatics", "bio:flow-cytometry", "flowio", "flowkit"]},
+      {"id": "crispr", "name": "CRISPR screens and genome editing", "skills": ["bio:crispr-screens", "bio:genome-engineering", "mageck"]},
+      {"id": "evolution", "name": "Evolution, comparative genomics and ecology", "skills": ["bio:phylogenetics", "bio:comparative-genomics", "bio:ecological-genomics", "etetoolkit", "phylogenetics"]},
+      {"id": "neuro", "name": "Neuroscience and physiology data", "skills": ["neurokit2", "neuropixels-analysis", "nwb-conversion", "bids", "relsa-severity-assessment"]}
+    ]},
+    {"id": "interpretation", "name": "5. Interpretation and modelling", "subgroups": [
+      {"id": "pathways", "name": "Pathways and enrichment", "skills": ["bio:pathway-analysis", "pathway-enrichment"]},
+      {"id": "networks", "name": "Networks and gene regulation", "skills": ["bio:gene-regulatory-networks", "arboreto", "networkx", "torch-geometric"]},
+      {"id": "multiomics", "name": "Multi-omics integration", "skills": ["bio:multi-omics-integration"]},
+      {"id": "ml", "name": "Machine learning and foundation models", "skills": ["bio:machine-learning", "scikit-learn", "pytorch-lightning", "transformers", "shap", "umap-learn", "aeon", "timesfm-forecasting", "stable-baselines3", "pufferlib", "pymoo"]},
+      {"id": "systems", "name": "Systems biology, time courses and simulation", "skills": ["bio:systems-biology", "bio:temporal-genomics", "cobrapy", "tellurium", "simpy", "pkpd-modeling"]}
+    ]},
+    {"id": "statistics", "name": "6. Statistics and study design", "subgroups": [
+      {"id": "design", "name": "Study design and power", "skills": ["bio:experimental-design", "experimental-design", "statistical-power"]},
+      {"id": "modelling", "name": "Statistical modelling and exploration", "skills": ["statsmodels", "pymc", "statistical-analysis", "exploratory-data-analysis", "uncertainty-and-units", "sympy"]},
+      {"id": "clinical", "name": "Clinical statistics, survival and trials", "skills": ["bio:clinical-biostatistics", "scikit-survival", "pyhealth", "clinical-decision-support", "clinical-reports", "treatment-plans", "anthropic:clinical-trial-forecast", "anthropic:clinical-trial-protocol-skill"]}
+    ]},
+    {"id": "molecules", "name": "7. Structure, chemistry and drug discovery", "subgroups": [
+      {"id": "structure", "name": "Protein structure and design", "skills": ["bio:structural-biology", "esm", "deepmind:pymol", "deepmind:foldseek_structural_search", "relion", "glycoengineering", "adaptyv", "tamarind", "anthropic:binder-gauntlet"]},
+      {"id": "cheminformatics", "name": "Cheminformatics and molecular design", "skills": ["bio:chemoinformatics", "rdkit", "datamol", "molfeat", "medchem", "deepchem", "torchdrug"]},
+      {"id": "simulation", "name": "Docking and molecular simulation", "skills": ["diffdock", "molecular-dynamics", "rowan"]},
+      {"id": "cloning", "name": "Primers and cloning", "skills": ["bio:primer-design", "bio:restriction-analysis", "primer-design"]}
+    ]},
+    {"id": "outputs", "name": "8. Figures, reports and writing", "subgroups": [
+      {"id": "figures", "name": "Figures and graphics", "skills": ["bio:data-visualization", "matplotlib", "seaborn", "scientific-visualization", "infographics", "scientific-schematics", "generate-image"]},
+      {"id": "reports", "name": "Reports, slides and posters", "skills": ["bio:reporting", "scientific-slides", "latex-posters", "pptx-posters", "markdown-mermaid-writing", "venue-templates"]},
+      {"id": "writing", "name": "Writing, citations and review", "skills": ["scientific-writing", "peer-review", "scholar-evaluation", "citation-management", "pyzotero", "research-grants", "dhdna-profiler"]}
+    ]},
+    {"id": "research", "name": "9. Literature and research strategy", "subgroups": [
+      {"id": "literature", "name": "Literature search and reading", "skills": ["literature-review", "paper-lookup", "paperclip", "paperzilla", "bgpt-paper-search", "research-lookup", "exa-search", "parallel-web", "open-notebook", "markitdown", "liteparse", "deepmind:literature_search_arxiv", "deepmind:literature_search_biorxiv", "deepmind:literature_search_europepmc", "deepmind:literature_search_openalex", "deepmind:pubmed_database", "openai:biorxiv-skill", "openai:ncbi-pmc-skill"]},
+      {"id": "strategy", "name": "Ideas, hypotheses and decisions", "skills": ["hypothesis-generation", "hypogenic", "scientific-brainstorming", "scientific-critical-thinking", "anthropic:scientific-problem-selection", "consciousness-council", "what-if-oracle", "arbor"]},
+      {"id": "routers", "name": "Pack entry points (routers)", "skills": ["anthropic:start", "openai:research-router-skill"]}
+    ]},
+    {"id": "infrastructure", "name": "10. Workflows, compute and lab systems", "subgroups": [
+      {"id": "pipelines", "name": "Pipelines and workflow managers", "skills": ["bio:workflows", "bio:workflow-management", "nextflow", "anthropic:nextflow-development"]},
+      {"id": "compute", "name": "Compute and platforms", "skills": ["dask", "modal", "optimize-for-gpu", "get-available-resources", "matlab", "latchbio-integration", "dnanexus-integration"]},
+      {"id": "lab", "name": "Lab notebooks, automation and quality systems", "skills": ["benchling-integration", "labarchive-integration", "protocolsio-integration", "opentrons-integration", "pylabrobot", "ginkgo-cloud-lab", "fictiv", "lab-hardware-cad", "anthropic:instrument-data-to-allotrope", "analytical-method-validation", "iso-standards-readiness"]},
+      {"id": "agents", "name": "Agent and skill tooling", "skills": ["autoskill", "pi-agent"]}
+    ]},
+    {"id": "other", "name": "11. Outside life science", "subgroups": [
+      {"id": "physical", "name": "Physics, chemistry and materials", "skills": ["astropy", "cantera", "fluidsim", "pymatgen", "pycalphad", "pybamm", "marine-carbonate-chemistry", "openpiv"]},
+      {"id": "quantum", "name": "Quantum computing", "skills": ["cirq", "qiskit", "pennylane", "qutip"]},
+      {"id": "social", "name": "Geospatial, economics and markets", "skills": ["geopandas", "geomaster", "usfiscaldata", "market-research-reports"]}
+    ]}
+  ]
+}
