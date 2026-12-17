@@ -79,6 +79,15 @@ def main() -> int:
         import build_skill_index
         (REF / "skill-index.tsv").write_text(build_skill_index.build(), encoding="utf-8")
         print("index rebuilt")
+        import build_skill_groups
+        try:
+            tsv, md = build_skill_groups.render(*build_skill_groups.assign())
+        except SystemExit as exc:
+            print(f"{exc}\nplace new skills in skill-groups-rules.json, then run tools/build_skill_groups.py")
+            return 1
+        build_skill_groups.TSV.write_text(tsv, encoding="utf-8")
+        build_skill_groups.MD.write_text(md, encoding="utf-8")
+        print("skill groups rebuilt")
     if args.accept:
         import pin_skills
         pin_skills.merge_linked()
