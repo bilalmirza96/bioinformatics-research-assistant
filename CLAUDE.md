@@ -8,11 +8,16 @@ come from those packs first, then from labelled BRA modules built on published c
 features. CRA does writing, figures, and registry and clinical-cohort statistics. Author: Bilal Mirza.
 
 ## 2. Status
+v0.7.0-rc.7 (2026-12-17): the 0.5.0 assurance branch ported onto main. Adds `bra.py audit`, `review`,
+`methods`, `runtime`, `watch`, `challenge` and `split-audit` (the assurance `bra_validation.py`, renamed so
+main's evaluation planner keeps its name). Registry receipts now also check run context, intake inputs, the
+archived log and the source value. The guard fails open outside BRA projects when `bra_gate.py` cannot load.
+324 unit tests.
 v0.7.0-rc.6 (2026-12-16): skill-pack orchestration. Six packs, 833 indexed skills, linked not copied
 (author decision 2026-12-16, option A). `tools/sync_packs.py` fetches all packs in parallel and reports
 upstream changes; `--update` moves clones and rebuilds the index; `--accept` re-pins (author's call).
 Overlap rule in `skills/references/skill-routing.md`. 243 unit tests, 123 modules (65 pointer, 57 full,
-1 stub). Installed plugin 0.7.0-rc.5 until reinstalled.
+1 stub).
 v0.6.0 (2026-12-15): research-operations implementation pending validation. Adds workflow recipes/controller,
 biological evidence, optional robustness planning, provenance/impact, validation specifications and maintenance.
 Public software controls cover parts of this workflow. Independent scientific validation remains open. Read
