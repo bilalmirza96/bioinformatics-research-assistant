@@ -31,6 +31,51 @@ def linked_roots():
     return {pack['id']: pack['root'] for pack in linked_packs()}
 
 
+def linked_envs():
+    from build_skill_index import linked_packs
+    return {pack['id']: pack['env'] for pack in linked_packs()}
+
+
+@lru_cache(None)
+def skill_groups():
+    """name -> 'group.subgroup' from the generated skill-groups.tsv."""
+    with (REF / 'skill-groups.tsv').open(encoding='utf8') as f:
+        return {r['name']: r['group'] + '.' + r['subgroup'] for r in csv.DictReader(f, delimiter='\t')}
+
+
+def list_groups(target, rows):
+    """Three-level view. No target: groups with subgroup counts. GROUP: its subgroups and skill names.
+    GROUP.SUBGROUP: each skill resolved (pack, path, availability, pin state)."""
+    rules = json.loads((REF / 'skill-groups-rules.json').read_text(encoding='utf8'))['groups']
+    where = skill_groups()
+    names = {}
+    for name, key in where.items():
+        names.setdefault(key, []).append(name)
+    def count(g, s):
+        return len(names.get(g + '.' + s, []))
+    if not target:
+        return {'groups': [{'id': g['id'], 'name': g['name'],
+                            'skills': sum(count(g['id'], s['id']) for s in g['subgroups']),
+                            'subgroups': [{'id': g['id'] + '.' + s['id'], 'name': s['name'],
+                                           'skills': count(g['id'], s['id'])} for s in g['subgroups']]}
+                           for g in rules]}
+    gid, _, sid = target.partition('.')
+    group = next((g for g in rules if g['id'] == gid), None)
+    if not group:
+        return None
+    if not sid:
+        return {'id': gid, 'name': group['name'],
+                'subgroups': [{'id': gid + '.' + s['id'], 'name': s['name'],
+                               'skills': sorted(names.get(gid + '.' + s['id'], []))} for s in group['subgroups']]}
+    sub = next((s for s in group['subgroups'] if s['id'] == sid), None)
+    if not sub:
+        return None
+    index = {r['name']: r for r in rows}
+    return {'id': target, 'name': group['name'] + ' > ' + sub['name'],
+            'skills': [dict(resolve(index[n]), description=index[n]['description'])
+                       for n in sorted(names.get(target, []))]}
+
+
 def resolve(row):
     if row['pack'] not in PACKS:
         p = linked_roots()[row['pack']] / row['path']
@@ -164,6 +209,8 @@ def main(args):
     method.add_argument('id')
     method.add_argument('--root', type=Path, help='Include advisory eligibility from existing project records')
     method.add_argument('--input', help='Recorded inspection input path')
+    sub.add_parser('groups', help='List skills by function: group > subgroup > skill').add_argument(
+        'target', nargs='?', default='', help='GROUP or GROUP.SUBGROUP (see skill-groups.md)')
     search_parser = sub.add_parser('search')
     search_parser.add_argument('term')
     search_parser.add_argument('--deep', action='store_true', help='Also search bounded references/*.md content')
@@ -245,10 +292,11 @@ def main(args):
             except SystemExit:
                 registry = None
             resolved = [resolve(r) for r in rows]
-            available = {k: sum(r['available'] for r in resolved if r['pack'] == k) for k in PACKS}
-            missing = [k for k in PACKS if not available[k]]
+            envs = dict(PACKS, **linked_envs())
+            available = {k: sum(r['available'] for r in resolved if r['pack'] == k) for k in envs}
+            missing = [k for k in envs if not available[k]]
             data = {'reference_scorer': scorer_status(), 'packs': available, 'missing_packs': missing,
-                    'configure': {k: PACKS[k] for k in missing},
+                    'configure': {k: envs[k] for k in missing},
                     'changed_documents': sum(r['source'] == 'review' for r in resolved),
                     'matching_documents': sum(r['source'] == 'match' for r in resolved),
                     'registry_backend': registry, 'host_guard': 'unverified', 'indexed': len(rows)}
@@ -257,6 +305,13 @@ def main(args):
                 data = search(rows, a.term, deep=a.deep, limit=a.limit)
             except ValueError as exc:
                 p.error(str(exc))
+            where = skill_groups()
+            for m in data['matches']:
+                m['group'] = where.get(m['name'])
+        elif a.command == 'groups':
+            data = list_groups(a.target, rows)
+            if data is None:
+                p.error('Unknown group: ' + a.target + ' (see skills/references/skill-groups.md)')
         else:
             from bra_gate import load_catalog
             module = load_catalog().get(a.id)
