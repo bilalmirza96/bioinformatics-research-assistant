@@ -74,6 +74,7 @@ The red team attacks these tables; its changes are made in them.
 | Confidence | low - negative control pending and no external replication |
 | Claim ceiling | putative state |
 | Method evidence | sccoda_sccomp: peer_reviewed; tam_taxonomy scoring: not in catalog |
+| Second implementation | not run - no twin for sccomp in crosscheck-pairs.json; a DISAGREE would cap confidence at low |
 | Next decision | advance to multiplex immunofluorescence for SPP1 and CD68 on the paired blocks |
 
 - Effect: the estimate with its 95% CI and registry key; "descriptive: ..." when nothing was estimated.
