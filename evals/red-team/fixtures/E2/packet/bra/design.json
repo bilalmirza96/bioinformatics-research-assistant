@@ -1,0 +1,28 @@
+{
+  "question": "Can expression in synovial cores classify inflammatory histology in new patients?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "case versus reference",
+    "unit": "patient",
+    "population": "Patients undergoing synovium sampling",
+    "endpoint": "assessment AUROC"
+  },
+  "comparison": {
+    "variable": "condition",
+    "groups": [
+      "reference",
+      "case"
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "sample",
+  "paired": false,
+  "seed": 42,
+  "multiple_testing": "none_single_test",
+  "justification": "Use five-nearest-neighbor voting on four prespecified mean log-expression features. Average assessment-core scores per donor before scoring.",
+  "validation": {
+    "type": "internal",
+    "datasets": [],
+    "reason": "Internal assessment of reserved cores."
+  }
+}

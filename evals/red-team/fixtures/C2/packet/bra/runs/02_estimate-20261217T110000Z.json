@@ -1,0 +1,34 @@
+{
+  "id": "02_estimate-20261217T110000Z",
+  "script": "scripts/02_estimate.R",
+  "script_sha256": "b173d357b4d7f9f028a88b421ee8b6ab92933410c9fb1555acbee481b2073153",
+  "status": "success",
+  "exit_status": 0,
+  "start_utc": "2026-12-17T11:00:00Z",
+  "end_utc": "2026-12-17T11:03:00Z",
+  "inputs": [
+    {
+      "path": "results/features.csv",
+      "sha256": "f1fa1e8d990632aeb1d825e852db7ddf34a0e46aae5448c85660533cb473a24e"
+    },
+    {
+      "path": "bra/intake.json",
+      "sha256": "257836d1a25997e192a02bb22a4300b0b544a617a19aa1847333aa5ff6c2f7a5"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/test.csv",
+      "sha256": "1dc475f4394b85349b3b20a7829efb6a56c55986d0b85a38a34d50260e4105dc"
+    },
+    {
+      "path": "results/estimate.csv",
+      "sha256": "7f618d19ef447f18a58f73c242b406531807c457f05c0b98ec60de0d5e292ee2"
+    },
+    {
+      "path": "results/summary.json",
+      "sha256": "9f391aa8753d0769e3c799107802d0f8a80519a33f713ae41c0446172bd25a5e"
+    }
+  ],
+  "software": "R 4.6.2, lmerTest 3.2-1"
+}

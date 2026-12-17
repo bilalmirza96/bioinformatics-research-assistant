@@ -1,0 +1,46 @@
+{
+  "question": "Can CXCL9 guide selection of induction therapy before the first dose?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "score versus recorded outcome",
+    "unit": "patient",
+    "population": "Patients undergoing renal cortex sampling",
+    "endpoint": "response AUROC"
+  },
+  "comparison": {
+    "variable": "response",
+    "groups": [
+      0,
+      1
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "none",
+  "paired": false,
+  "seed": 42,
+  "multiple_testing": "none_single_test",
+  "justification": "Apply the prespecified continuous CXCL9 score without fitting. Compare its ranking with week-eight renal response.",
+  "validation": {
+    "type": "none",
+    "datasets": [],
+    "reason": "Single collection. Independent replication is pending."
+  },
+  "feature_contract": {
+    "feature": "CXCL9",
+    "definition": "Mean of log1p(counts per 10,000) for CXCL9 within epithelial cells.",
+    "aggregation": "arithmetic mean within patient",
+    "denominator": "all retained epithelial cells in the biopsy",
+    "units": "mean normalized log expression",
+    "qc_exclusions": "fewer than 250 genes, mitochondrial fraction at least 15%, or doublet",
+    "discovery_status": "prespecified",
+    "specimen_timing": "after_origin",
+    "time_origin": "first induction dose",
+    "cutoff": {
+      "type": "continuous"
+    },
+    "outcome_columns": [
+      "response"
+    ]
+  },
+  "outcome_file_released_utc": "2026-12-17T10:00:00Z"
+}

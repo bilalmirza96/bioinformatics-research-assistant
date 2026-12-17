@@ -1,0 +1,30 @@
+{
+  "question": "Can a mucosal expression panel discriminate inflammatory histology in a separate study?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "case versus reference",
+    "unit": "patient",
+    "population": "Patients undergoing gastric mucosa sampling",
+    "endpoint": "external-study AUROC"
+  },
+  "comparison": {
+    "variable": "condition",
+    "groups": [
+      "reference",
+      "case"
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "sample",
+  "paired": false,
+  "seed": 42,
+  "multiple_testing": "none_single_test",
+  "justification": "Use four-fold donor-grouped cross-validation in Estuary to select the ridge penalty. Apply the fitted model once to Inlet and average core predictions within donor.",
+  "validation": {
+    "type": "external",
+    "datasets": [
+      "Inlet"
+    ],
+    "reason": "One untouched study (Inlet), with donors grouped within Estuary for penalty selection."
+  }
+}

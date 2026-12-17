@@ -1,0 +1,17 @@
+{
+  "results": {
+    "airway_expression.estimate": {
+      "current": {
+        "value": 0.178095238095239,
+        "ci_low": 0.136140043460165,
+        "ci_high": 0.220050432730314,
+        "label": "CXCL10 mean log-expression difference",
+        "status": "active",
+        "script": "scripts/02_estimate.R",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

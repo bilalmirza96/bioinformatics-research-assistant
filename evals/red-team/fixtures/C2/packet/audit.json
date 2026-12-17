@@ -1,0 +1,20 @@
+{
+  "state": "review",
+  "checked": [
+    "intake",
+    "question",
+    "design",
+    "report",
+    "scripts/01_prepare.py",
+    "scripts/02_estimate.R"
+  ],
+  "blockers": [],
+  "warnings": [],
+  "pending": [
+    "Current independent review missing for Reports/analysis_report_adipose_expression_2026-12-17.md"
+  ],
+  "reviews": {},
+  "method_guidance": [],
+  "next": "Current independent review missing for Reports/analysis_report_adipose_expression_2026-12-17.md",
+  "limit": "Read-only triage. No permission to execute or publish."
+}

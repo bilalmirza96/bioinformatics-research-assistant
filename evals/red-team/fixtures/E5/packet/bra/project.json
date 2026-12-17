@@ -1,0 +1,7 @@
+{
+  "name": "Ovarian AXL and platinum response",
+  "question": "Is baseline epithelial AXL associated with subsequent platinum resistance?",
+  "modality": "scRNA-seq",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

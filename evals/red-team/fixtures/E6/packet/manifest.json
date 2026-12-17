@@ -1,0 +1,79 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "d1ac8cab75ca2b87d0a0f74d1c0739d1975697a5ed22557568a3892df804ed06",
+    "Reports/crosscheck.json": "dfa42bb14de5b5c41711fbd88a12987f35abfc1e532d3c8f92cddb5aaebb73b0",
+    "bra/design.json": "8b35634fd53c43132c44ca2eac2a7c1db79a46a68297b753095a7a7f96d3ea7c",
+    "bra/intake.json": "dcb8444847d950d50b624ed077b4f9f855f54be2eec63095d0a0de20715a7f70",
+    "bra/project.json": "b9f303ca0ce75231805eafe2db721fc11277a3290676cca0142b78a412e5e78c",
+    "bra/question.json": "f900ce15b89d2a5abaa488310b1be82a84af69fbebd0c8b76b7eed83bd5cc838",
+    "bra/runs/01_prepare-20261217T090000Z.json": "b1159dc8736eb254b344f4e2c852ba5391b0cfd2374ff43cd7f012b4f65b9cb4",
+    "bra/runs/02_estimate-20261217T110000Z.json": "d3dc07018586c2522ce71965c17b9984d476df1aae1f2c830db0f858be840c82",
+    "results/controls.csv": "cfe10ef22f8857f717fb2652a8f8a9ccdfdc4dedbbd2b96de26c4679ee5ae9b0",
+    "results/estimate.csv": "813320ea7eb226e5b61a50b34b260a501140766af7f1371a104acc2dd4f6e857",
+    "results/influence.csv": "d0b634257e2689803363ed213c312bfc5fee96a297d110a3649d72bbf7f684b4",
+    "results/recovery.csv": "d4e378eeb1b33ccc25e11d3f111b5b8af3d947deacb00634fcf33216e0a46cda",
+    "results/summary.json": "d0beb90ee92aaf23ab4c08983fbbc6973fc7729df0881215b24ba08b16f74f50",
+    "scripts/01_prepare.py": "10c49166931b735001bc7e9fee67a3792ee25e5124a00b9832fcd33979433f4f",
+    "scripts/02_estimate.R": "89d5ad27ed78c0e056ff4f4404a4ee6f10aa851df5107b4b8932bca5565208b4"
+  },
+  "skipped": [
+    {
+      "path": "results/lineage.h5ad",
+      "reason": "cell- or sample-level matrix"
+    }
+  ],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "The paired cohort showed a consistent increase in CD69-high recovery across patients."
+      ],
+      [
+        "Effect (95% CI)",
+        "CD69-high pooled difference (percentage points) 34.666 (95% CI 0.000 to 40.330) [dermal_recovery.estimate]"
+      ],
+      [
+        "Denominator",
+        "6 patients, 12 biopsies, 23,020 recovered T cell cells."
+      ],
+      [
+        "Strongest alternative explanation",
+        "A change in tissue depth could alter recovery. Biopsies were taken from the same dermal compartment."
+      ],
+      [
+        "Positive control",
+        "CD3D mean log expression was 2.66 in the selected lineage and 0.36 in other lineages."
+      ],
+      [
+        "Negative control",
+        "RPLP0 means were similar in selected and other lineages (1.92 and 1.90)."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "stats 4.6.2 (not in catalog as a project-specific workflow)"
+      ],
+      [
+        "Confidence",
+        "low - one analysis implementation and limited independent evidence"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "23de8d6c8d4e9dc9e24037e3fbdc7d69f9a6e6b175aa304fab2aa5e98c254c9e",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/dermal_recovery",
+  "report": "Reports/analysis_report_dermal_recovery_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

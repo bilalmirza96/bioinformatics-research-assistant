@@ -1,0 +1,17 @@
+{
+  "results": {
+    "skin_pairs.estimate": {
+      "current": {
+        "value": 9.88924851647251,
+        "ci_low": 7.88932387737652,
+        "ci_high": 12.2095193388763,
+        "label": "CD69-high paired location shift (percentage points)",
+        "status": "active",
+        "script": "scripts/02_estimate.R",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

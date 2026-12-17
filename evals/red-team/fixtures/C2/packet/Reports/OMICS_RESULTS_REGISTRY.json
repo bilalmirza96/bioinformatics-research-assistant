@@ -1,0 +1,17 @@
+{
+  "results": {
+    "adipose_expression.estimate": {
+      "current": {
+        "value": 0.488954545454738,
+        "ci_low": -0.350692606562653,
+        "ci_high": 1.32860169747213,
+        "label": "CXCL9 mean log-expression difference",
+        "status": "active",
+        "script": "scripts/02_estimate.R",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

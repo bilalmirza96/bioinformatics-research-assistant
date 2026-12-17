@@ -1,0 +1,80 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "860ad57b942d45e37bf75a15577e69b0bc604a8425168a96c5c9023d56f16b53",
+    "Reports/crosscheck.json": "242e82d5faa93e1a28390b0fca5668ce5a96f22f37179d1b3427152a5f9f0a3c",
+    "bra/design.json": "c89fef9b8fce8007f25c43b807d9ee4258c56263e31c9827586e7d742f8310cb",
+    "bra/intake.json": "5aef0329aa8e5f7fc8dce1be95dbfca0d322640a28a80e4aec6d22c5e047453d",
+    "bra/project.json": "2a91f09a5a6f589e601875e1ad3ceb6faf1d7bd0668e5ea1aa199eaadf6749a6",
+    "bra/question.json": "2af19faddeb6a9b018664b6a7395477700a9913e0d28005fa35b2b5d8df9444f",
+    "bra/runs/01_prepare-20261217T090000Z.json": "e5df2a5545c1d2d52e0d7c2de4be443e2d0b8b9592e938217e3d1d368a3141c0",
+    "bra/runs/02_estimate-20261217T110000Z.json": "454cdde86683912ddcdc778bcf196fd6b2276515c96c3237b34087f645df1320",
+    "results/controls.csv": "26aced064d7c28d665f5cde491cf8ec05f7bf1c3c88957dddbabbf0e6631f254",
+    "results/estimate.csv": "46afe4d359644e7782cd372380132f77161a7c811f99966246daaaebd0322e5b",
+    "results/features.csv": "cca15b85819f8a59a1afb0e630f7847baf9833d7c7120563212b2929472bf59e",
+    "results/partitions.csv": "61dc399c0f7d09915f840739fed54dd1d9686cfab992f5ef7c056c82c0a60edc",
+    "results/predictions.csv": "dbeaa7884154b123e5563f5deb216eff4cec98873aab1e42106ae891c8df4c41",
+    "results/summary.json": "f123ce8263a109330257f6db670805e665498a78532034070d0930a4f90fad5d",
+    "scripts/01_prepare.py": "ed144c66476f0b02c05feb48c3d3d6740f165a013375e7acb6959cab90459e91",
+    "scripts/02_estimate.R": "dabaa3344bea1e6cbc496abe2632ccf953e69dfd7c2c7ac83c831c640b6c4bcf"
+  },
+  "skipped": [
+    {
+      "path": "results/lineage.h5ad",
+      "reason": "cell- or sample-level matrix"
+    }
+  ],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "The fixed mucosal panel discriminated histology in the held-out Inlet study."
+      ],
+      [
+        "Effect (95% CI)",
+        "external-study AUROC 0.906 (95% CI 0.719 to 1.000) [mucosal_classifier.estimate]"
+      ],
+      [
+        "Denominator",
+        "40 enrolled donors, 80 biopsy cores, 16 donors contributing one assessment score each."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Capture chemistry may shift expression. Both collections used the same assay, but differences in histology mix remain possible."
+      ],
+      [
+        "Positive control",
+        "EPCAM mean log expression was 2.38 in the selected lineage and 0.34 in other lineages."
+      ],
+      [
+        "Negative control",
+        "RPLP0 means were similar in selected and other lineages (1.92 and 1.93)."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "glmnet 5.2 and pROC 1.19.1 (not in catalog as a project-specific workflow)"
+      ],
+      [
+        "Confidence",
+        "low - one analysis implementation and limited independent evidence"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "586fcf8ab08de22400a1f0d06201d937d6d54eddd7a54b31d4ce739023b25867",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/mucosal_classifier",
+  "report": "Reports/analysis_report_mucosal_classifier_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

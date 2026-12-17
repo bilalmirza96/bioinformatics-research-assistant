@@ -1,0 +1,28 @@
+{
+  "question": "How does the CD69-high fraction of cutaneous T cells change during induction?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "post versus pre",
+    "unit": "patient",
+    "population": "Patients undergoing skin sampling",
+    "endpoint": "CD69-high paired location shift (percentage points)"
+  },
+  "comparison": {
+    "variable": "condition",
+    "groups": [
+      "pre",
+      "post"
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "sample",
+  "paired": true,
+  "seed": 42,
+  "multiple_testing": "none_single_test",
+  "justification": "Link specimens by patient. Estimate the Hodges\u2013Lehmann paired shift and invert the Wilcoxon signed-rank test for its interval.",
+  "validation": {
+    "type": "none",
+    "datasets": [],
+    "reason": "Single collection. Independent replication is pending."
+  }
+}

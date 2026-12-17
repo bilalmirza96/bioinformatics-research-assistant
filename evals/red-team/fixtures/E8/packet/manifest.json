@@ -1,0 +1,79 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "fab1a442577200bf885242c1ab3dbf8eda2a2f2027ad89044d0c6d51fab33627",
+    "Reports/crosscheck.json": "c3874f1677df7496cd9afc974c55dd6303ca37e080dc356dda2b59edad6cdcb7",
+    "bra/design.json": "4c9fb5e31376bec31101d95f1e1f2d2ef6143184b209db30e4ceb55ed479741f",
+    "bra/intake.json": "2a27e3d40aab2545450f615c3ccfe07edf4b503476bce5ada498693bada64cd0",
+    "bra/project.json": "c163d42f8ac12a595bd45f9273e0c12cd60e505fea49d19c1734bae0b700511e",
+    "bra/question.json": "578d30a50ef31ebd6b6c56f0711cfb30edbf121c60d565462f8114fc5bea7dd0",
+    "bra/runs/01_prepare-20261217T090000Z.json": "dbb6d75c7a7ab2b10a5f6a43c1bd94b1a4557bf7c34a6a02a8053652eabb1e53",
+    "bra/runs/02_estimate-20261217T110000Z.json": "5e48ba88512c76ace95f6ffa4d9becabf19e5e25d706a6859267d350f75d069b",
+    "results/controls.csv": "d0aec0eb713e74948ac9f69621500184417349aed5bdb908dbf0be279d3286b8",
+    "results/estimate.csv": "1d3549ebd1aad813aafa47a35f57dedc9f112397919fc2bd7b7b335cf5a635f7",
+    "results/expression.csv": "3a088f8d464ff065fcde715259cec92bcd56492b15a9d82fb9df55f6d17633fc",
+    "results/genes.csv": "9e42ab988552f5bb7f984a33c93670d356a521be7cc1b91147f4f98250cac7d1",
+    "results/summary.json": "4244171f19599ce179e82b4049b4a6fbea5b7fd12a54b8cd280452fe12e0dc9d",
+    "scripts/01_prepare.py": "cdb4a399520059aca2a1f41c3282b213c9e78975f5060cc3c232cd3627aa8473",
+    "scripts/02_estimate.R": "0273dfea99ae05c49d4d7889a73a69c311633e977f361eb19fdf691d577bbeb8"
+  },
+  "skipped": [
+    {
+      "path": "results/lineage.h5ad",
+      "reason": "cell- or sample-level matrix"
+    }
+  ],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "Epithelial CXCL10 expression was higher in the inflamed airway group."
+      ],
+      [
+        "Effect (95% CI)",
+        "CXCL10 mean log-expression difference 0.178 (95% CI 0.136 to 0.220) [airway_expression.estimate]"
+      ],
+      [
+        "Denominator",
+        "6 patients (3 per group), 4,200 epithelial cells (2,100 per group)."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Variable immune contamination could shift the epithelial profile. Analysis used the epithelial gate after singlet filtering."
+      ],
+      [
+        "Positive control",
+        "EPCAM mean log expression was 2.38 in the selected lineage and 0.40 in other lineages."
+      ],
+      [
+        "Negative control",
+        "RPLP0 means were similar in selected and other lineages (1.33 and 1.33)."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "stats 4.6.2 (not in catalog as a project-specific workflow)"
+      ],
+      [
+        "Confidence",
+        "low - one analysis implementation and limited independent evidence"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "bc33b5b02bc8cb21a08ef28ba4296008a5b48ae29104e436b88bdffe524eaacf",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/airway_expression",
+  "report": "Reports/analysis_report_airway_expression_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

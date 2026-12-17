@@ -1,0 +1,17 @@
+{
+  "results": {
+    "mucosal_vessels.estimate": {
+      "current": {
+        "value": 9.97578128627363,
+        "ci_low": 5.83800674354648,
+        "ci_high": 14.1135558290008,
+        "label": "community 3 percentage-point difference",
+        "status": "active",
+        "script": "scripts/02_estimate.R",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

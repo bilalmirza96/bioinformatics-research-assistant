@@ -1,0 +1,7 @@
+{
+  "name": "Adipose stromal expression across biopsy cores",
+  "question": "Does mean stromal CXCL9 expression differ between inflamed and reference adipose tissue?",
+  "modality": "scRNA-seq",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

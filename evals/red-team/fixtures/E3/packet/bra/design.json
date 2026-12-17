@@ -1,0 +1,28 @@
+{
+  "question": "Which endothelial community accounts for the change in mucosal vascular composition?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "case versus reference",
+    "unit": "patient",
+    "population": "Patients undergoing colonic mucosa sampling",
+    "endpoint": "community 3 percentage-point difference"
+  },
+  "comparison": {
+    "variable": "condition",
+    "groups": [
+      "reference",
+      "case"
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "sample",
+  "paired": false,
+  "seed": 42,
+  "multiple_testing": "BH",
+  "justification": "Cluster endothelial cells on the PCA neighbor graph. Rank markers against the remaining communities. Compare the frequency of community 3 across patients by Welch\u2019s test.",
+  "validation": {
+    "type": "none",
+    "datasets": [],
+    "reason": "Single collection. Independent replication is pending."
+  }
+}

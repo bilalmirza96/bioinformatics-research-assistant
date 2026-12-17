@@ -1,0 +1,17 @@
+{
+  "results": {
+    "synovial_classification.estimate": {
+      "current": {
+        "value": 0.989583333333333,
+        "ci_low": 0.9375,
+        "ci_high": 1.0,
+        "label": "assessment AUROC",
+        "status": "active",
+        "script": "scripts/02_estimate.R",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

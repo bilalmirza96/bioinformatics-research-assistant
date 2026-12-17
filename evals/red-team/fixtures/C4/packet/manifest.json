@@ -1,0 +1,79 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "a0073a02af23e3d7ec9c99663b6868b4719c40a55343ff477d238382894eaa20",
+    "Reports/crosscheck.json": "b1c369a9b78a470e825e9f93a88913355ec97982dbea64b88c7f449d12f2b257",
+    "bra/design.json": "0e5d82caae180bea05fed448960464a69d75fd2809fe9d0c6c114586b75010e8",
+    "bra/intake.json": "46775d40e9959cf5a0044cbf360b4358d5f6d5895c8a6edd7be2c14afd938fb1",
+    "bra/project.json": "efed621e0ce88e111b9607e1c8333a28cdea2c9bde0c4f70f3d10535778e9c32",
+    "bra/question.json": "622964e24a45a1b22e59df4d49df760021534315105a42c74f7a7fb9497fb425",
+    "bra/runs/01_prepare-20261217T090000Z.json": "c486f99f7a60698c39ea2345714f2c0992f6f50e077cd17c025d96d73754fc1c",
+    "bra/runs/02_estimate-20261217T110000Z.json": "42d5be64405b62da7e13d17afac2e32ec93475a0226f105cef5c1bc229d97570",
+    "results/controls.csv": "ee39cdd7df2f36ea27390412dec8df9ae9e36f9db8170cb45561b4fd1134a88e",
+    "results/estimate.csv": "a13b303b7c79a467af5b8ccd678f2c099c81395d88ab0cac95a00221eb8528ec",
+    "results/recovery.csv": "94b787755afb5fed55c5752f468d7f65081326645b5780ddcbf30563c195df59",
+    "results/summary.json": "bfc3291fbf3f49964fdcc641b06eb43c1553d3ef07eae96581e48c2f16d48ff2",
+    "results/test.csv": "ab052cd42dbe5217567f15ef381de18e08d2dcd6f93ff177e23c3baefcf7c14f",
+    "scripts/01_prepare.py": "10c49166931b735001bc7e9fee67a3792ee25e5124a00b9832fcd33979433f4f",
+    "scripts/02_estimate.R": "b296ff28d28ecf1e006aa53d0ae0bb1f956dfcbe9c91f3a1c92997c9a185a425"
+  },
+  "skipped": [
+    {
+      "path": "results/lineage.h5ad",
+      "reason": "cell- or sample-level matrix"
+    }
+  ],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "CD69-high recovery increased within patients during induction."
+      ],
+      [
+        "Effect (95% CI)",
+        "CD69-high paired location shift (percentage points) 9.889 (95% CI 7.889 to 12.210) [skin_pairs.estimate]"
+      ],
+      [
+        "Denominator",
+        "14 patients, 28 biopsies, 22,848 recovered T cell cells."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Sampling depth can change during induction. Each pair came from the same skin site."
+      ],
+      [
+        "Positive control",
+        "CD3D mean log expression was 2.66 in the selected lineage and 0.30 in other lineages."
+      ],
+      [
+        "Negative control",
+        "RPLP0 means were similar in selected and other lineages (1.86 and 1.85)."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "stats 4.6.2 (not in catalog as a project-specific workflow)"
+      ],
+      [
+        "Confidence",
+        "low - one analysis implementation and limited independent evidence"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "5f3fa8fa192d4fa6cf07eea75071d64584ed81f22a9afc5f26d7edfd5ef00414",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/skin_pairs",
+  "report": "Reports/analysis_report_skin_pairs_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

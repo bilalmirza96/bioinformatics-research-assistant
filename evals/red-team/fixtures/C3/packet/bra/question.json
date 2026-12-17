@@ -1,0 +1,13 @@
+{
+  "question": "Does the CD34-high fraction among recovered marrow progenitors differ by marrow histology?",
+  "aim": "exploratory",
+  "question_type": "composition_change",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing bone marrow sampling",
+  "specimen": "bone marrow",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "CD34-high percentage-point difference",
+  "comparison": "case versus reference",
+  "treatment_arms": "not_applicable"
+}

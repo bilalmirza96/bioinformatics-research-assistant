@@ -1,0 +1,18 @@
+{
+  "question": "Is CXCL9 at resection associated with time to first recurrence?",
+  "aim": "exploratory",
+  "question_type": "outcome_association",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing lung tumor sampling",
+  "specimen": "lung tumor",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "recurrence hazard ratio per unit CXCL9",
+  "comparison": "score versus recorded outcome",
+  "treatment_arms": "not_applicable",
+  "time_origin": "resection",
+  "outcome_columns": [
+    "months",
+    "event"
+  ]
+}

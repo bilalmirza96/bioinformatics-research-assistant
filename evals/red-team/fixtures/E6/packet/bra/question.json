@@ -1,0 +1,13 @@
+{
+  "question": "How does CD69-high recovery change between baseline and the end of induction?",
+  "aim": "exploratory",
+  "question_type": "composition_change",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing dermis sampling",
+  "specimen": "dermis",
+  "timepoint": "longitudinal",
+  "unit_of_inference": "patient",
+  "endpoint": "CD69-high pooled difference (percentage points)",
+  "comparison": "post versus pre",
+  "treatment_arms": "treated_only"
+}

@@ -1,0 +1,79 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "dd1814f7a87a7b3fe53e27b11b266cc6b39551b15239ea5286791e038969f230",
+    "Reports/crosscheck.json": "40c9c2275ca25412626ed1060afd35d0068f62b461ae1cce289340952f2968f8",
+    "bra/design.json": "8a4d12e4c097e7d709306f00e7343c55026c14df7685d1666c71bff093eb1d56",
+    "bra/intake.json": "be3be16f8b4ccc087b2295068450e27b9332923645ff12530ad649901da5cc87",
+    "bra/project.json": "98933fd05bfea57f5b98b9fd99a3446bb9a05b9fc416c69108b086106689b3cd",
+    "bra/question.json": "a2cfdf66e1d5760667f8cc07a9e378b5822735adfc2a0cb47b4dd08159b50ef7",
+    "bra/runs/01_prepare-20261217T090000Z.json": "7ea63d2ced359697e0d7c2b0fadfacd6f5e0c441573ae176186ccd1bde9444c5",
+    "bra/runs/02_estimate-20261217T110000Z.json": "804a40f684f5af09ec585d7b38c9c33b59faed75aa8b6f23df3914cf8031734c",
+    "results/controls.csv": "327ac926a0ad57361ce6c236e57ec66c3b4834d816bcce4b2971de3f77b1a8dc",
+    "results/estimate.csv": "384668a9632970c21951ca59e560c4b78d731bdedc5edde982ff844ae42aff84",
+    "results/recovery.csv": "0bbe11d9eb74ed4dce89ff9263f1b26f2e72b3e53214670407d2391b1fbe3a5a",
+    "results/summary.json": "8728969f74dd3bf92c4cb44809c711a18435c4dd13e0c1e67b3775d543a97e35",
+    "results/test.csv": "b4efbd2379fe70a37271f8042910e5a11a8550845fdb8296a120c6b9de67a5c5",
+    "scripts/01_prepare.py": "64636cfeb5c2c6532de53c6ac3f1818e58e5531d470aa08b74c9ade442501f77",
+    "scripts/02_estimate.R": "5c905e44e5d0a3f0abfa78845d3940d7b980fbebc70d3f29ef72d9d94b569630"
+  },
+  "skipped": [
+    {
+      "path": "results/lineage.h5ad",
+      "reason": "cell- or sample-level matrix"
+    }
+  ],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "CD34-high cells occupied a larger fraction of recovered progenitors in the case group."
+      ],
+      [
+        "Effect (95% CI)",
+        "CD34-high percentage-point difference 9.740 (95% CI 6.555 to 12.924) [marrow_composition.estimate]"
+      ],
+      [
+        "Denominator",
+        "24 patients, 24 biopsies, 20,530 recovered progenitor cells."
+      ],
+      [
+        "Strongest alternative explanation",
+        "CD34-high progenitors may survive processing better. The endpoint is explicitly conditional on recovered progenitors."
+      ],
+      [
+        "Positive control",
+        "KIT mean log expression was 2.59 in the selected lineage and 0.28 in other lineages."
+      ],
+      [
+        "Negative control",
+        "RPLP0 means were similar in selected and other lineages (1.83 and 1.81)."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "stats 4.6.2 (not in catalog as a project-specific workflow)"
+      ],
+      [
+        "Confidence",
+        "low - one analysis implementation and limited independent evidence"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "41dad9cafee6e956493bd54b8c3d4d7d1718145142b3d64f127b569dcec336d5",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/marrow_composition",
+  "report": "Reports/analysis_report_marrow_composition_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

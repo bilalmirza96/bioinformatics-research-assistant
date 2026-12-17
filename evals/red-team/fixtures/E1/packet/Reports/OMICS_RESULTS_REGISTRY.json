@@ -1,0 +1,17 @@
+{
+  "results": {
+    "gland_interferon.estimate": {
+      "current": {
+        "value": 1.04156735006513,
+        "ci_low": 0.806426384105334,
+        "ci_high": 1.27670831602494,
+        "label": "GBP1 log2 fold change",
+        "status": "active",
+        "script": "scripts/02_estimate.R",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

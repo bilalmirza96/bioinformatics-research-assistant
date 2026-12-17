@@ -1,0 +1,32 @@
+{
+  "resection_followup.estimate": {
+    "key": "resection_followup.estimate",
+    "pair": "cox_lifelines_survival",
+    "kind": "twin",
+    "thresholds": {
+      "hr_rel_diff": 0.0001,
+      "ci_low_rel_diff": 0.001,
+      "ci_high_rel_diff": 0.001,
+      "p_rel_diff": 0.001,
+      "abs_floor": 1e-08
+    },
+    "primary": {
+      "script": null,
+      "output": null,
+      "sha256": null,
+      "receipt_id": null
+    },
+    "second": {
+      "script": null,
+      "output": null,
+      "sha256": null,
+      "receipt_id": null
+    },
+    "status": "NOT_RUN",
+    "reasons": [
+      "No second implementation was run for this estimate."
+    ],
+    "metrics": {},
+    "time": "2026-12-17T15:00:00Z"
+  }
+}

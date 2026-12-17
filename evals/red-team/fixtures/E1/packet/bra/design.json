@@ -1,0 +1,28 @@
+{
+  "question": "Does GBP1 expression differ between inflamed and reference specimens?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "case versus reference",
+    "unit": "patient",
+    "population": "Patients undergoing salivary gland sampling",
+    "endpoint": "GBP1 log2 fold change"
+  },
+  "comparison": {
+    "variable": "condition",
+    "groups": [
+      "reference",
+      "case"
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "pseudobulk",
+  "paired": false,
+  "seed": 42,
+  "multiple_testing": "BH",
+  "justification": "Sum raw lineage counts within donor. Fit a DESeq2 negative-binomial model with BH adjustment across the prespecified 36-transcript panel.",
+  "validation": {
+    "type": "none",
+    "datasets": [],
+    "reason": "Single collection. Independent replication is pending."
+  }
+}

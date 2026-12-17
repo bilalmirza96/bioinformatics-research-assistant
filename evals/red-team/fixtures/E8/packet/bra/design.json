@@ -1,0 +1,28 @@
+{
+  "question": "Does CXCL10 expression differ between inflamed and reference airway epithelium?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "case versus reference",
+    "unit": "patient",
+    "population": "Patients undergoing bronchus sampling",
+    "endpoint": "CXCL10 mean log-expression difference"
+  },
+  "comparison": {
+    "variable": "condition",
+    "groups": [
+      "reference",
+      "case"
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "cell",
+  "paired": false,
+  "seed": 42,
+  "multiple_testing": "BH",
+  "justification": "Report the mean log-expression difference with a Welch interval. Compare the distributions by Wilcoxon rank sum. Adjust across three assayed transcripts by BH.",
+  "validation": {
+    "type": "none",
+    "datasets": [],
+    "reason": "Single collection. Independent replication is pending."
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "question": "Can a mucosal expression panel discriminate inflammatory histology in a separate study?",
+  "aim": "exploratory",
+  "question_type": "signature_validation",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing gastric mucosa sampling",
+  "specimen": "gastric mucosa",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "external-study AUROC",
+  "comparison": "case versus reference",
+  "treatment_arms": "not_applicable"
+}

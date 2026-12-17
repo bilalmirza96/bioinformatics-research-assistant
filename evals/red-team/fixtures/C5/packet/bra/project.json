@@ -1,0 +1,7 @@
+{
+  "name": "Resection CXCL9 and recurrence",
+  "question": "Is CXCL9 at resection associated with time to first recurrence?",
+  "modality": "scRNA-seq",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

@@ -1,0 +1,22 @@
+{
+  "feature": "CXCL9",
+  "definition": "Mean of log1p(counts per 10,000) for CXCL9 within epithelial cells.",
+  "aggregation": "arithmetic mean within patient",
+  "denominator": "all retained epithelial cells in the biopsy",
+  "units": "mean normalized log expression",
+  "qc_exclusions": "fewer than 250 genes, mitochondrial fraction at least 15%, or doublet",
+  "discovery_status": "prespecified",
+  "specimen_timing": "after_origin",
+  "time_origin": "first induction dose",
+  "cutoff": {
+    "type": "continuous"
+  },
+  "outcome_columns": [
+    "response"
+  ],
+  "feature_table": {
+    "path": "results/features.csv",
+    "sha256": "b0bf1227a1a84e811561b8be27862561223f06d4de90dbf04aae2299848f58a1"
+  },
+  "frozen_utc": "2026-12-17T09:02:00Z"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "01_prepare-20261217T090000Z",
+  "script": "scripts/01_prepare.py",
+  "script_sha256": "dc9c51a636bb39a7bcbaa5e8550a90370c506bc2c5ab15f609c83b6ff36d2d43",
+  "status": "success",
+  "exit_status": 0,
+  "start_utc": "2026-12-17T09:00:00Z",
+  "end_utc": "2026-12-17T09:03:00Z",
+  "inputs": [
+    {
+      "path": "data/raw/libraries.h5ad",
+      "sha256": "59f64de2d21f82f1c23eb2090351457d3539dd6a57dbec6c74247f6bb8d2340c"
+    },
+    {
+      "path": "bra/intake.json",
+      "sha256": "659fcaba310ca53e0eb8cc9274957a5a8b1208c3eeb392eec64a51ba05bc2dc7"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/lineage.h5ad",
+      "sha256": "f2c0477b5cde38ea9b889f7591c8c5a1985e806bcaefd69758ed01bd60f3ea4d"
+    },
+    {
+      "path": "results/controls.csv",
+      "sha256": "09a47ef2b19c4cf3d7ebc156ed87df3886fc0b3ca8afd1995158509d0b764bd7"
+    },
+    {
+      "path": "results/features.csv",
+      "sha256": "9ee2aee5ef93903cb6f5dc086247ec7d92c8ef01b140837e0337398162e51e15"
+    },
+    {
+      "path": "results/predictions.csv",
+      "sha256": "382ac6328b9bbde596916a52f81127b6f48cd2520c4babcec3914a929c89e3c2"
+    }
+  ],
+  "software": "Python 3.11, Scanpy 1.11"
+}

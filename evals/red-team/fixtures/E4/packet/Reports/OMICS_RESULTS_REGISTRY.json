@@ -1,0 +1,17 @@
+{
+  "results": {
+    "renal_response.estimate": {
+      "current": {
+        "value": 0.76923076923077,
+        "ci_low": 0.559440559440559,
+        "ci_high": 0.951048951048951,
+        "label": "response AUROC",
+        "status": "active",
+        "script": "scripts/02_estimate.R",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

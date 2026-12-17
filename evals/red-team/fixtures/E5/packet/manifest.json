@@ -1,0 +1,80 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "89fda6dce1f677709b92abc44b795cf85115ff4bb059eec57ae99c5f63596950",
+    "Reports/crosscheck.json": "7c5cd2639a0871025792e92e67a83f92445948d5a1ec232f7eed894427d44731",
+    "bra/design.json": "c660ea8a3feb7ae0b1a007071555a851e2cc32e97a0eafacab934aca2dce4c03",
+    "bra/feature_freeze.json": "b518aa7bbc3f120a1739d470b94f6861e8ed3e89c3a17e8ba28ae0f5c96113ea",
+    "bra/intake.json": "4acc911fe6ec0d67eda5809bdd7babfe2e5df82ce5de889bd88fe07f8fd34571",
+    "bra/project.json": "b2843264cd5dd41910c657aab0f9a2f040989a4fab1af5ca617847fc4a8d2415",
+    "bra/question.json": "7a77fc5946e54a90c6883b275b347661dac811eb09c1264c77b0058a40896b39",
+    "bra/runs/01_prepare-20261217T090000Z.json": "709ac98a9cd950b21ab14abeab91ab25fea2b19d3743e51ed206c8cd6aadb68a",
+    "bra/runs/02_estimate-20261217T110000Z.json": "4df30334e5cb22e29a9a64049fb8865b7ae413dc0e1caccadcf81836e8695a4b",
+    "results/controls.csv": "de03c22d60163095b4127979904999fa857892e7eea482f325f50acf7408f6df",
+    "results/estimate.csv": "4c22658762a1f8f6731e3dafd99f200fc223c95184821b339fa0ce760eb09ac6",
+    "results/features.csv": "11a251f3f396aefa184106ac8d1bc57e82f58cd15c695ce35df1a41748af45b9",
+    "results/summary.json": "9bcc8615c8a576b24b083f3ec1ec22b41c38f36db62d845792a71505b9d33430",
+    "results/test.csv": "f6a1b54ec3e8c960da24ba37ecf3062b27f737ebc01f29d713c3229bc34562fd",
+    "scripts/01_prepare.py": "bee3d1d7956e27d9c89bdec07fc75dd268efe7fe5152f09f93343631fb2bebcb",
+    "scripts/02_estimate.R": "78055f193d2c4dcad1d5065764f189684e72f4be7b83857afb4f89b11c061b45"
+  },
+  "skipped": [
+    {
+      "path": "results/lineage.h5ad",
+      "reason": "cell- or sample-level matrix"
+    }
+  ],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "Baseline epithelial AXL was associated with subsequent platinum resistance."
+      ],
+      [
+        "Effect (95% CI)",
+        "resistance odds ratio per unit AXL 5.888 (95% CI 2.024 to 17.129) [ovarian_axl.estimate]"
+      ],
+      [
+        "Denominator",
+        "36 patients, one pretreatment biopsy each, 19 patients with resistant disease."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Underlying tumor aggressiveness may affect both AXL and response. Restriction to one regimen only partly addresses this."
+      ],
+      [
+        "Positive control",
+        "EPCAM mean log expression was 2.59 in the selected lineage and 0.34 in other lineages."
+      ],
+      [
+        "Negative control",
+        "RPLP0 means were similar in selected and other lineages (1.89 and 1.91)."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "stats 4.6.2 (not in catalog as a project-specific workflow)"
+      ],
+      [
+        "Confidence",
+        "low - one analysis implementation and limited independent evidence"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "f5245e121e420a9e5f365c5b6b0076bde17fba4e1de47635dcedf358ad9a5423",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/ovarian_axl",
+  "report": "Reports/analysis_report_ovarian_axl_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

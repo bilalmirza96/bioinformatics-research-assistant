@@ -1,0 +1,7 @@
+{
+  "name": "Renal biopsy response score",
+  "question": "Can CXCL9 guide selection of induction therapy before the first dose?",
+  "modality": "scRNA-seq",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

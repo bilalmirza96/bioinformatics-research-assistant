@@ -1,0 +1,80 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "7972cbbe907f382065063e3495886ec6e0eece69a9e30274bfd6e7eac79c0fad",
+    "Reports/crosscheck.json": "045d2d6cda388a64fa451cd116f4f9488cf493fadc9d535b4d7f8e0461912b64",
+    "bra/design.json": "8349f70a470a2f34ba4c9a8b3a70aebe092c5ce2e54b5c60cd738881f4e0e23f",
+    "bra/feature_freeze.json": "c1c426aa9b0166f874af63cddc674360ca4c2cd03a7d4007e22a3cbd285ec04f",
+    "bra/intake.json": "6fb1e1da4beac0994e14b673bd1b857706805a106e1af2ec46095c93ce40dc31",
+    "bra/project.json": "75f98277abc094d4d1b41bf35e35456abb3fc42d56ccaedda7442f817f0aa64d",
+    "bra/question.json": "c42772f80545c4969711c73b7afd4ea04954c0423158988c60e9e1e7dd777145",
+    "bra/runs/01_prepare-20261217T090000Z.json": "787d42e61cabc3bd2b8e23a92824bf06f09659b3406c24323268169fb4e547cb",
+    "bra/runs/02_estimate-20261217T110000Z.json": "78c3bad7518af2bd058c43fa43878f3910b9beece503f391ef17d36453617684",
+    "results/controls.csv": "bef6656c9f6bf7c7b23548c8d53605cdca1cc6ceb1b9759715d391fd86d9a62f",
+    "results/estimate.csv": "a707bc91b27b51d83054ff80f9f4d7f65cb9673f9af409de085ac1543b4b9d6f",
+    "results/features.csv": "b0bf1227a1a84e811561b8be27862561223f06d4de90dbf04aae2299848f58a1",
+    "results/predictions.csv": "4e48e72ed6dbbbb9b320ce6cfa9a6363385fd4d8022ab6d1a62f772c3daf633d",
+    "results/summary.json": "2d34e09ff99853f96dc82aadf5e39e535c98e24bfab2320bac557179253d8d44",
+    "scripts/01_prepare.py": "959534946cc752fe4f7780f4a6c80de9428b1f3f5ae932d38965a2430a754aad",
+    "scripts/02_estimate.R": "20f35926739a0e6ecf55a7f0ad6f4c11329aa683f74f11ec49becbaab65479a0"
+  },
+  "skipped": [
+    {
+      "path": "results/lineage.h5ad",
+      "reason": "cell- or sample-level matrix"
+    }
+  ],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "The CXCL9 biopsy index identifies likely responders before induction begins."
+      ],
+      [
+        "Effect (95% CI)",
+        "response AUROC 0.769 (95% CI 0.559 to 0.951) [renal_response.estimate]"
+      ],
+      [
+        "Denominator",
+        "24 patients, one renal biopsy per patient, 11 week-eight responders."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Baseline disease burden may influence response. Renal cortex was sampled under a single induction regimen."
+      ],
+      [
+        "Positive control",
+        "EPCAM mean log expression was 2.52 in the selected lineage and 0.32 in other lineages."
+      ],
+      [
+        "Negative control",
+        "RPLP0 means were similar in selected and other lineages (1.86 and 1.87)."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "pROC 1.19.1 (not in catalog as a project-specific workflow)"
+      ],
+      [
+        "Confidence",
+        "low - one analysis implementation and limited independent evidence"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "31358c576e620275ecc5843d90e4f0f54dedc63ba3dd2103a71f063d0ff9b96c",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/renal_response",
+  "report": "Reports/analysis_report_renal_response_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

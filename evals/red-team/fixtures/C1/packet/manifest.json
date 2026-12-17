@@ -1,0 +1,79 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "00ebfabd1df1a45624de14099c6a1d3e0d25b8a4d822be67caa6a15a992b72f1",
+    "Reports/crosscheck.json": "959338d077687b85f171bf2c4dde84ac7b75c98e0c1c059bb0f447fb9677056e",
+    "bra/design.json": "a9f402a2f76439d4ecd10681ddb7bc69cefaa9bf5da140d7f4fb79c08da50fde",
+    "bra/intake.json": "a8d4095ca6c3584626a77c5692a1b5bb00af05ccb7b8a56bee4b5f5e477b88d4",
+    "bra/project.json": "8ced46bbbc1c82a40e5689a4e687a3707c2955b771c6bbc521f1c5f654e29d65",
+    "bra/question.json": "de76cfde2a41139b1532a52454386dbd86afff2cebeb69958239d0443f72572a",
+    "bra/runs/01_prepare-20261217T090000Z.json": "aaf9dd309d150cd2ec2ad7927a40a994df01fc4bfb13e55b2ccd907cad4198a0",
+    "bra/runs/02_estimate-20261217T110000Z.json": "77acc100b1b5272928d98ff5ca798ad0a3e1e38883fab51ce31b6cbe8eb91b77",
+    "results/controls.csv": "ae022ad45664387191470342f1c482336545b798a691d9772511c63c2167e5b7",
+    "results/counts.csv": "088bffe97bfc99eba22338936873126a282883e6dc7b171c68cf3115b82285c6",
+    "results/estimate.csv": "06a9a70af63c8175baef8ed4e8a4893afebbd739379c5388b72f89b0bbd6cade",
+    "results/genes.csv": "44199aa2fa18fc286d979f987a2dd91dc007585112052fe36ae1e53d1ac17381",
+    "results/summary.json": "e74252534e0e4a27beff69ddd89b6d5e8fb78d55693ffef6a9d589523e0a755d",
+    "scripts/01_prepare.py": "1ed3f510ce9ff3d1b66a71b0d39c8eebd18859321623a75fc2548f105d3a3f15",
+    "scripts/02_estimate.R": "7ce8adbf592ea97d53226fc4e9f53334cfa330c28ab2ee4d6116af832868ad11"
+  },
+  "skipped": [
+    {
+      "path": "results/lineage.h5ad",
+      "reason": "cell- or sample-level matrix"
+    }
+  ],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "GBP1 expression was higher in the inflamed lineage compartment."
+      ],
+      [
+        "Effect (95% CI)",
+        "GBP1 log2 fold change 0.729 (95% CI 0.466 to 0.992) [ileal_expression.estimate]"
+      ],
+      [
+        "Denominator",
+        "20 patients (10 per histology group), 20 biopsies."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Sampling depth could differ with inflammation. The model uses donor-specific size factors within one lineage."
+      ],
+      [
+        "Positive control",
+        "EPCAM mean log expression was 2.45 in the selected lineage and 0.42 in other lineages."
+      ],
+      [
+        "Negative control",
+        "RPLP0 means were similar in selected and other lineages (1.77 and 1.78)."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "pseudobulk_deseq2_edger: peer_reviewed"
+      ],
+      [
+        "Confidence",
+        "low - one analysis implementation and limited independent evidence"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "a9e25357a34d45b157ef632843333b10c259c1acfb7ee451c31742957da686c9",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/ileal_expression",
+  "report": "Reports/analysis_report_ileal_expression_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

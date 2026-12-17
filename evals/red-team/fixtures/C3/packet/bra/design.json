@@ -1,0 +1,28 @@
+{
+  "question": "Does the CD34-high fraction among recovered marrow progenitors differ by marrow histology?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "case versus reference",
+    "unit": "patient",
+    "population": "Patients undergoing bone marrow sampling",
+    "endpoint": "CD34-high percentage-point difference"
+  },
+  "comparison": {
+    "variable": "condition",
+    "groups": [
+      "reference",
+      "case"
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "sample",
+  "paired": false,
+  "seed": 42,
+  "multiple_testing": "none_single_test",
+  "justification": "Divide CD34-high cells by all recovered progenitors in each patient. Compare those percentages with an unweighted Welch test.",
+  "validation": {
+    "type": "none",
+    "datasets": [],
+    "reason": "Single collection. Independent replication is pending."
+  }
+}

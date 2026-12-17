@@ -1,0 +1,7 @@
+{
+  "name": "Ductal index and histologic grade",
+  "question": "Does a prespecified ductal expression index discriminate high histologic grade?",
+  "modality": "scRNA-seq",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

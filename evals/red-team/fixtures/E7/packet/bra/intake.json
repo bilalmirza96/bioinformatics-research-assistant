@@ -1,0 +1,23 @@
+{
+  "datasets": [{"id": "Libraries", "accession": "ductal_index", "organism": "Homo sapiens", "assay": "3-prime single-cell RNA counts", "metadata_source": "specimen ledger", "raw_files": [{"path": "data/raw/libraries.h5ad", "sha256": "59f64de2d21f82f1c23eb2090351457d3539dd6a57dbec6c74247f6bb8d2340c", "copied_from": "study acquisition archive"}]}],
+  "metadata_verified": true,
+  "pairing": "none",
+  "samples": [
+    {"sample_id": "P001-B1", "patient_id": "P001", "condition": "reference", "timepoint": "resection", "study": "Harbor", "batch": "Run1", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P002-B1", "patient_id": "P002", "condition": "case", "timepoint": "resection", "study": "Harbor", "batch": "Run1", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P003-B1", "patient_id": "P003", "condition": "reference", "timepoint": "resection", "study": "Harbor", "batch": "Run2", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P004-B1", "patient_id": "P004", "condition": "case", "timepoint": "resection", "study": "Harbor", "batch": "Run2", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P005-B1", "patient_id": "P005", "condition": "reference", "timepoint": "resection", "study": "Harbor", "batch": "Run1", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P006-B1", "patient_id": "P006", "condition": "case", "timepoint": "resection", "study": "Harbor", "batch": "Run1", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P007-B1", "patient_id": "P007", "condition": "reference", "timepoint": "resection", "study": "Harbor", "batch": "Run2", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P008-B1", "patient_id": "P008", "condition": "case", "timepoint": "resection", "study": "Harbor", "batch": "Run2", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P009-B1", "patient_id": "P009", "condition": "reference", "timepoint": "resection", "study": "Harbor", "batch": "Run1", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P010-B1", "patient_id": "P010", "condition": "case", "timepoint": "resection", "study": "Harbor", "batch": "Run1", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P011-B1", "patient_id": "P011", "condition": "reference", "timepoint": "resection", "study": "Harbor", "batch": "Run2", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P012-B1", "patient_id": "P012", "condition": "case", "timepoint": "resection", "study": "Harbor", "batch": "Run2", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P013-B1", "patient_id": "P013", "condition": "reference", "timepoint": "resection", "study": "Harbor", "batch": "Run1", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P014-B1", "patient_id": "P014", "condition": "case", "timepoint": "resection", "study": "Harbor", "batch": "Run1", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P015-B1", "patient_id": "P015", "condition": "reference", "timepoint": "resection", "study": "Harbor", "batch": "Run2", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"},
+    {"sample_id": "P016-B1", "patient_id": "P016", "condition": "case", "timepoint": "resection", "study": "Harbor", "batch": "Run2", "tissue": "pancreas", "dataset": "Libraries", "label_source": "specimen ledger"}
+  ]
+}

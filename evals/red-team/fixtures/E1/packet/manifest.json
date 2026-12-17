@@ -1,0 +1,79 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "b1dd0fd3c0ef9643657a43f1add0017d6246ffaccbaa0f393a7dbcbdcef92b33",
+    "Reports/crosscheck.json": "04796e360c4ff9953e7d465e50c162953533bdf4341415da2e3af7f960d4671e",
+    "bra/design.json": "42c07a39ceca6ed1bd80e7333bcac40c26c9ab39a618acfed307e3efe8e5386f",
+    "bra/intake.json": "2e5509ba4973d382a53de1f27adcb4b0eafa968f22cf837279f575eb3984656e",
+    "bra/project.json": "a3a3dda78feb388d8df600729fbb9186efd93d16e01a9237774f31e629efdc51",
+    "bra/question.json": "dd635c97211d3c2df8bc3fefeed15293baa8b43f8e7c4897fcca502a447f972a",
+    "bra/runs/01_prepare-20261217T090000Z.json": "ff299c7a44b177091656ef4c730e04bf5e1ccff69a120302b3598e781ed7e527",
+    "bra/runs/02_estimate-20261217T110000Z.json": "159c75e1d1cbd38b732d8c5f201ea70d495042d3cc1f99eb35760b161e6af95a",
+    "results/controls.csv": "17fc1007182d7c2a9f6ff7c6f326759d028dd72bf08c21981a2c18793f24803f",
+    "results/counts.csv": "5cd0d5e614aa50817e2df8c2c2ed8ad83e3ff26a7aa900b18c6d9b16500998d8",
+    "results/estimate.csv": "0aeb7babb882eea3da7122fddb35df43e6e3491ed8815e97cb5cef59e6048ea0",
+    "results/genes.csv": "ed4275f659ac09b32188d64931b64c26a829308974e8d362dee3b0d6e2da1164",
+    "results/summary.json": "6584e6b5944abefc6b86c0aa2b2c27f40aa5ea9843705f0b9c166ad7686bbdff",
+    "scripts/01_prepare.py": "b85a6b324a258bbb3511ba70412fd81bcd619d35ab03c0bb0c9031901d535936",
+    "scripts/02_estimate.R": "48b12aff5f8c43093de9d043be9e89b193dc2d9bc6514dfe168a75d76f316507"
+  },
+  "skipped": [
+    {
+      "path": "results/lineage.h5ad",
+      "reason": "cell- or sample-level matrix"
+    }
+  ],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "GBP1 expression was higher in the inflamed lineage compartment."
+      ],
+      [
+        "Effect (95% CI)",
+        "GBP1 log2 fold change 1.042 (95% CI 0.806 to 1.277) [gland_interferon.estimate]"
+      ],
+      [
+        "Denominator",
+        "16 patients (8 per histology group), 16 biopsies."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Sampling depth could differ with inflammation. The model uses donor-specific size factors within one lineage."
+      ],
+      [
+        "Positive control",
+        "KRT19 mean log expression was 2.31 in the selected lineage and 0.26 in other lineages."
+      ],
+      [
+        "Negative control",
+        "RPLP0 means were similar in selected and other lineages (1.77 and 1.75)."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "pseudobulk_deseq2_edger: peer_reviewed"
+      ],
+      [
+        "Confidence",
+        "low - one analysis implementation and limited independent evidence"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "eb311097ebd061abeb58437e966a3dd3431ebb40335d0757da575415f77c1be8",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/gland_interferon",
+  "report": "Reports/analysis_report_gland_interferon_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

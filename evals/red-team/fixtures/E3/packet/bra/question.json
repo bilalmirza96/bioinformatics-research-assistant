@@ -1,0 +1,13 @@
+{
+  "question": "Which endothelial community accounts for the change in mucosal vascular composition?",
+  "aim": "exploratory",
+  "question_type": "cell_state_discovery",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing colonic mucosa sampling",
+  "specimen": "colonic mucosa",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "community 3 percentage-point difference",
+  "comparison": "case versus reference",
+  "treatment_arms": "not_applicable"
+}

@@ -1,0 +1,17 @@
+{
+  "results": {
+    "marrow_composition.estimate": {
+      "current": {
+        "value": 9.73958321377059,
+        "ci_low": 6.55470341597252,
+        "ci_high": 12.9244630115687,
+        "label": "CD34-high percentage-point difference",
+        "status": "active",
+        "script": "scripts/02_estimate.R",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

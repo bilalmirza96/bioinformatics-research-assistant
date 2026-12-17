@@ -1,0 +1,13 @@
+{
+  "question": "Does GBP1 expression differ between inflamed and reference specimens?",
+  "aim": "exploratory",
+  "question_type": "differential_expression",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing ileum sampling",
+  "specimen": "ileum",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "GBP1 log2 fold change",
+  "comparison": "case versus reference",
+  "treatment_arms": "not_applicable"
+}

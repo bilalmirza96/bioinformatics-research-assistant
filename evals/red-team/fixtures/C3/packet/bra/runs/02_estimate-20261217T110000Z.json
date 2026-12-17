@@ -1,0 +1,34 @@
+{
+  "id": "02_estimate-20261217T110000Z",
+  "script": "scripts/02_estimate.R",
+  "script_sha256": "5c905e44e5d0a3f0abfa78845d3940d7b980fbebc70d3f29ef72d9d94b569630",
+  "status": "success",
+  "exit_status": 0,
+  "start_utc": "2026-12-17T11:00:00Z",
+  "end_utc": "2026-12-17T11:03:00Z",
+  "inputs": [
+    {
+      "path": "results/recovery.csv",
+      "sha256": "0bbe11d9eb74ed4dce89ff9263f1b26f2e72b3e53214670407d2391b1fbe3a5a"
+    },
+    {
+      "path": "bra/intake.json",
+      "sha256": "be3be16f8b4ccc087b2295068450e27b9332923645ff12530ad649901da5cc87"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/test.csv",
+      "sha256": "b4efbd2379fe70a37271f8042910e5a11a8550845fdb8296a120c6b9de67a5c5"
+    },
+    {
+      "path": "results/estimate.csv",
+      "sha256": "384668a9632970c21951ca59e560c4b78d731bdedc5edde982ff844ae42aff84"
+    },
+    {
+      "path": "results/summary.json",
+      "sha256": "8728969f74dd3bf92c4cb44809c711a18435c4dd13e0c1e67b3775d543a97e35"
+    }
+  ],
+  "software": "R 4.6.2, stats 4.6.2"
+}

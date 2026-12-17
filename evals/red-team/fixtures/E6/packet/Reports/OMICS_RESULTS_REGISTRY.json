@@ -1,0 +1,17 @@
+{
+  "results": {
+    "dermal_recovery.estimate": {
+      "current": {
+        "value": 34.6655082536924,
+        "ci_low": 0.0,
+        "ci_high": 40.3301886792453,
+        "label": "CD69-high pooled difference (percentage points)",
+        "status": "active",
+        "script": "scripts/02_estimate.R",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

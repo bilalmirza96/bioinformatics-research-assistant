@@ -1,0 +1,34 @@
+{
+  "id": "02_estimate-20261217T110000Z",
+  "script": "scripts/02_estimate.R",
+  "script_sha256": "7ce8adbf592ea97d53226fc4e9f53334cfa330c28ab2ee4d6116af832868ad11",
+  "status": "success",
+  "exit_status": 0,
+  "start_utc": "2026-12-17T11:00:00Z",
+  "end_utc": "2026-12-17T11:03:00Z",
+  "inputs": [
+    {
+      "path": "results/counts.csv",
+      "sha256": "088bffe97bfc99eba22338936873126a282883e6dc7b171c68cf3115b82285c6"
+    },
+    {
+      "path": "bra/intake.json",
+      "sha256": "a8d4095ca6c3584626a77c5692a1b5bb00af05ccb7b8a56bee4b5f5e477b88d4"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/genes.csv",
+      "sha256": "44199aa2fa18fc286d979f987a2dd91dc007585112052fe36ae1e53d1ac17381"
+    },
+    {
+      "path": "results/estimate.csv",
+      "sha256": "06a9a70af63c8175baef8ed4e8a4893afebbd739379c5388b72f89b0bbd6cade"
+    },
+    {
+      "path": "results/summary.json",
+      "sha256": "e74252534e0e4a27beff69ddd89b6d5e8fb78d55693ffef6a9d589523e0a755d"
+    }
+  ],
+  "software": "R 4.6.2, DESeq2 1.52.0"
+}

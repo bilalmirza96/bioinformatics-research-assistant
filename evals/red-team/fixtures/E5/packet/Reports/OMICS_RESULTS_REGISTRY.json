@@ -1,0 +1,17 @@
+{
+  "results": {
+    "ovarian_axl.estimate": {
+      "current": {
+        "value": 5.88766310829417,
+        "ci_low": 2.02368079925941,
+        "ci_high": 17.1294686837243,
+        "label": "resistance odds ratio per unit AXL",
+        "status": "active",
+        "script": "scripts/02_estimate.R",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

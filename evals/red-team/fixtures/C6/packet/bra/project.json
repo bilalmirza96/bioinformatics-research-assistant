@@ -1,0 +1,7 @@
+{
+  "name": "Mucosal histology across collections",
+  "question": "Can a mucosal expression panel discriminate inflammatory histology in a separate study?",
+  "modality": "scRNA-seq",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

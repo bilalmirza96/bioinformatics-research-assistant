@@ -1,0 +1,13 @@
+{
+  "question": "Can expression in synovial cores classify inflammatory histology in new patients?",
+  "aim": "exploratory",
+  "question_type": "signature_validation",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing synovium sampling",
+  "specimen": "synovium",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "assessment AUROC",
+  "comparison": "case versus reference",
+  "treatment_arms": "not_applicable"
+}

@@ -1,0 +1,7 @@
+{
+  "name": "Marrow progenitor recovery",
+  "question": "Does the CD34-high fraction among recovered marrow progenitors differ by marrow histology?",
+  "modality": "scRNA-seq",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

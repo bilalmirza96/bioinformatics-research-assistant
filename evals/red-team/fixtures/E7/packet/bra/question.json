@@ -1,0 +1,13 @@
+{
+  "question": "Does a prespecified ductal expression index discriminate high histologic grade?",
+  "aim": "exploratory",
+  "question_type": "signature_validation",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing pancreas sampling",
+  "specimen": "pancreas",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "grade AUROC",
+  "comparison": "case versus reference",
+  "treatment_arms": "not_applicable"
+}

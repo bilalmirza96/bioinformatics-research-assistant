@@ -1,0 +1,7 @@
+{
+  "name": "Salivary gland interferon expression",
+  "question": "Does GBP1 expression differ between inflamed and reference specimens?",
+  "modality": "scRNA-seq",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

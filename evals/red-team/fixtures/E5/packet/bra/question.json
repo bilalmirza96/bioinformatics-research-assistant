@@ -1,0 +1,17 @@
+{
+  "question": "Is baseline epithelial AXL associated with subsequent platinum resistance?",
+  "aim": "exploratory",
+  "question_type": "outcome_association",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing ovarian tumor sampling",
+  "specimen": "ovarian tumor",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "resistance odds ratio per unit AXL",
+  "comparison": "score versus recorded outcome",
+  "treatment_arms": "treated_only",
+  "time_origin": "first platinum dose",
+  "outcome_columns": [
+    "resistant"
+  ]
+}

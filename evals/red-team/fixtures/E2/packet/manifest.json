@@ -1,0 +1,80 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "1c6280b160a79bbf4b7d8044b9e3140a2ca444662996f084e33c928510d50096",
+    "Reports/crosscheck.json": "91ba290cfdf53b7351f341b60f603c3c2eb3b6f8bf54671dbf41d2e8a7378d1c",
+    "bra/design.json": "4bea4b6f4b2741906e98134ea5dc0229cc3feadbdedb28f90093f975c754f96e",
+    "bra/intake.json": "f229bbc2e9776509dfd91e40058584ae0f8fe1c8ad045bcc99e6629648ce9dbb",
+    "bra/project.json": "25702b02333b8b0f41e65e2a90c6f14fa111dc412c8b0b1e8a4cf85ec0aefedb",
+    "bra/question.json": "428a5a3cd5e328864781b6cb3ffb504db6ae27f7c5a566f6b533c2adb52c20ed",
+    "bra/runs/01_prepare-20261217T090000Z.json": "74faf715c188248f7f3f1d8cb569a850dab5f03c66d8feae46f0b5d5766cd9e8",
+    "bra/runs/02_estimate-20261217T110000Z.json": "7bf582a2d3a72d7a0f3abf0d5b221c0ce3066b5e3e098dad81f5a28cfe603815",
+    "results/controls.csv": "718e9480b43aa6bac458dcb1e6c871eb304b50a7cc847cb977bb7880da6dc75d",
+    "results/estimate.csv": "e601ec21d3372c37e4bb4be6c6f06ab536adb3720ca0040bc1fa2c3b800ecafc",
+    "results/features.csv": "758a6588472aa157f50817b1b689c4494058fdb8ad11fff309ab0875c0b5b814",
+    "results/partitions.csv": "d8504eff618a1b64797cf3d52fec4582e8975187aa0745ce2e3218ca1cd47211",
+    "results/predictions.csv": "86c981ddc4cdc1080b7d8ae8da3893a09b8f5ec0af99af9902be0b6391bd4eb9",
+    "results/summary.json": "592b093f476b54a74667c20183427b70edf23d713ca87caf742f3d6cdfc4e9f7",
+    "scripts/01_prepare.py": "635d8bdea3dc9e9a7a7f4a0c778be6f4e6339c54a87bec976bd13febd12fd8df",
+    "scripts/02_estimate.R": "06a2da377cb86b91176f98dc46dbc129d8b1c87b8f998b52f269c23876460151"
+  },
+  "skipped": [
+    {
+      "path": "results/lineage.h5ad",
+      "reason": "cell- or sample-level matrix"
+    }
+  ],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "The synovial panel discriminates inflammatory histology in previously unseen donors."
+      ],
+      [
+        "Effect (95% CI)",
+        "assessment AUROC 0.990 (95% CI 0.938 to 1.000) [synovial_classification.estimate]"
+      ],
+      [
+        "Denominator",
+        "18 enrolled donors, 54 biopsy cores, 14 donors contributing one assessment score each."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Cell composition could distinguish the pathology groups. Features are computed only in the fibroblast compartment."
+      ],
+      [
+        "Positive control",
+        "DCN mean log expression was 2.38 in the selected lineage and 0.28 in other lineages."
+      ],
+      [
+        "Negative control",
+        "RPLP0 means were similar in selected and other lineages (1.80 and 1.79)."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "pROC 1.19.1 (not in catalog as a project-specific workflow)"
+      ],
+      [
+        "Confidence",
+        "low - one analysis implementation and limited independent evidence"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "825a3f8917fc5261c0969a54e2ddf79bf8658bc32cd11f9d1cb3075be00e369e",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/synovial_classification",
+  "report": "Reports/analysis_report_synovial_classification_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

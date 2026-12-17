@@ -1,0 +1,17 @@
+{
+  "results": {
+    "resection_followup.estimate": {
+      "current": {
+        "value": 2.16420263328009,
+        "ci_low": 1.37244438457333,
+        "ci_high": 3.41272337920825,
+        "label": "recurrence hazard ratio per unit CXCL9",
+        "status": "active",
+        "script": "scripts/02_estimate.R",
+        "source_file": "results/summary.json",
+        "source_key": "/estimate",
+        "receipt_id": "02_estimate-20261217T110000Z"
+      }
+    }
+  }
+}

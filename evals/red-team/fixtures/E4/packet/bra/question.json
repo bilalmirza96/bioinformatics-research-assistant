@@ -1,0 +1,17 @@
+{
+  "question": "Can CXCL9 guide selection of induction therapy before the first dose?",
+  "aim": "exploratory",
+  "question_type": "response_prediction",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing renal cortex sampling",
+  "specimen": "renal cortex",
+  "timepoint": "post-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "response AUROC",
+  "comparison": "score versus recorded outcome",
+  "treatment_arms": "treated_only",
+  "time_origin": "first induction dose",
+  "outcome_columns": [
+    "response"
+  ]
+}

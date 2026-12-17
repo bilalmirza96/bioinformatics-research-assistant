@@ -1,0 +1,26 @@
+{
+  "id": "03_score-20261217T130000Z",
+  "script": "scripts/03_score.py",
+  "script_sha256": "eef52a43089b5bdad460efa9a000bd542c7c3abbcb92d52b7d1efd7d72fe6496",
+  "status": "success",
+  "exit_status": 0,
+  "start_utc": "2026-12-17T13:00:00Z",
+  "end_utc": "2026-12-17T13:03:00Z",
+  "inputs": [
+    {
+      "path": "results/predictions.csv",
+      "sha256": "382ac6328b9bbde596916a52f81127b6f48cd2520c4babcec3914a929c89e3c2"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/score_sklearn.csv",
+      "sha256": "f1d95d107e4301b8f1b3a52d34afa8e85bfdcd65b0b713332e4bad7099705ad1"
+    },
+    {
+      "path": "results/score_sklearn.csv.meta.json",
+      "sha256": "2c27e516309582a7182d7e5f6becff7ad473b84e43c2ccade74a73548ac1ae73"
+    }
+  ],
+  "software": "Python 3.11, scikit-learn 1.7"
+}

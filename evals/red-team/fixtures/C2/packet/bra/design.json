@@ -1,0 +1,28 @@
+{
+  "question": "Does mean stromal CXCL9 expression differ between inflamed and reference adipose tissue?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "case versus reference",
+    "unit": "patient",
+    "population": "Patients undergoing adipose sampling",
+    "endpoint": "CXCL9 mean log-expression difference"
+  },
+  "comparison": {
+    "variable": "condition",
+    "groups": [
+      "reference",
+      "case"
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "mixed_model",
+  "paired": false,
+  "seed": 42,
+  "multiple_testing": "none_single_test",
+  "justification": "Fit a linear mixed model to mean expression per core, with condition and processing batch as fixed effects and a random intercept for donor. Use Satterthwaite degrees of freedom.",
+  "validation": {
+    "type": "none",
+    "datasets": [],
+    "reason": "Single collection. Independent replication is pending."
+  }
+}

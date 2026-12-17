@@ -1,0 +1,30 @@
+{
+  "id": "01_prepare-20261217T090000Z",
+  "script": "scripts/01_prepare.py",
+  "script_sha256": "10c49166931b735001bc7e9fee67a3792ee25e5124a00b9832fcd33979433f4f",
+  "status": "success",
+  "exit_status": 0,
+  "start_utc": "2026-12-17T09:00:00Z",
+  "end_utc": "2026-12-17T09:03:00Z",
+  "inputs": [
+    {
+      "path": "data/raw/libraries.h5ad",
+      "sha256": "1340522ff4cffbe37857c17c3e5acc5ca46258c9259222300427a9c3371961d9"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/lineage.h5ad",
+      "sha256": "fa5ffe98230ea0f7f9f3c5368ce08137ba6e71fa94a555e658f1f2f60cab8a9c"
+    },
+    {
+      "path": "results/controls.csv",
+      "sha256": "cfe10ef22f8857f717fb2652a8f8a9ccdfdc4dedbbd2b96de26c4679ee5ae9b0"
+    },
+    {
+      "path": "results/recovery.csv",
+      "sha256": "d4e378eeb1b33ccc25e11d3f111b5b8af3d947deacb00634fcf33216e0a46cda"
+    }
+  ],
+  "software": "Python 3.11, Scanpy 1.11"
+}

@@ -1,0 +1,38 @@
+{
+  "id": "01_prepare-20261217T090000Z",
+  "script": "scripts/01_prepare.py",
+  "script_sha256": "959534946cc752fe4f7780f4a6c80de9428b1f3f5ae932d38965a2430a754aad",
+  "status": "success",
+  "exit_status": 0,
+  "start_utc": "2026-12-17T09:00:00Z",
+  "end_utc": "2026-12-17T09:03:00Z",
+  "inputs": [
+    {
+      "path": "data/raw/libraries.h5ad",
+      "sha256": "862ca18fcdb50366ee33872aba971a5fa7ddd9c48d6492160297658d747febfd"
+    },
+    {
+      "path": "bra/design.json",
+      "sha256": "8349f70a470a2f34ba4c9a8b3a70aebe092c5ce2e54b5c60cd738881f4e0e23f"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "results/lineage.h5ad",
+      "sha256": "9a0238f2913b7723895641890208a15cf1baa01b97203698c8130b90de4bc642"
+    },
+    {
+      "path": "results/controls.csv",
+      "sha256": "bef6656c9f6bf7c7b23548c8d53605cdca1cc6ceb1b9759715d391fd86d9a62f"
+    },
+    {
+      "path": "results/features.csv",
+      "sha256": "b0bf1227a1a84e811561b8be27862561223f06d4de90dbf04aae2299848f58a1"
+    },
+    {
+      "path": "bra/feature_freeze.json",
+      "sha256": "c1c426aa9b0166f874af63cddc674360ca4c2cd03a7d4007e22a3cbd285ec04f"
+    }
+  ],
+  "software": "Python 3.11, Scanpy 1.11"
+}

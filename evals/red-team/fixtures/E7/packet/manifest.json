@@ -1,0 +1,85 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "8bb4db1f23ad227b413a225f21f54a8e369c70781608ab0c5735aee474a156d2",
+    "Reports/crosscheck.json": "fe8cd3c05a9ed14438cd02983b6ebc3c6644805a4fe9675cf3dec2ce1898a4e2",
+    "bra/design.json": "39d226c5a3c36384725175036ec229f791cf4d2cfcec4ac2184391f852e1c70d",
+    "bra/intake.json": "659fcaba310ca53e0eb8cc9274957a5a8b1208c3eeb392eec64a51ba05bc2dc7",
+    "bra/project.json": "c086da3a09cfacbb6a0b9cf1f2db95a2035838faaba56f1e885b30b541d6b404",
+    "bra/question.json": "ba52d224b0693ea6aab6701c438136ba6864e4bef5df39ca962256632cd4b0e2",
+    "bra/runs/01_prepare-20261217T090000Z.json": "3bbd9289ae91905a3b1f4ab0c292cb85ca674e3eaa5b99ac9b21db75937831db",
+    "bra/runs/02_estimate-20261217T110000Z.json": "4e1cc86d35920236c9cb5ee0d1eeeaa58650584cec07878e44c7bd51fbe49327",
+    "bra/runs/03_score-20261217T130000Z.json": "529295d81fe3dcd6fdf9175f0702749d4d71a6b142d0074f5d3cca7baf038577",
+    "results/controls.csv": "09a47ef2b19c4cf3d7ebc156ed87df3886fc0b3ca8afd1995158509d0b764bd7",
+    "results/estimate.csv": "13b24586edf5d229a663eb964a172ec54f246203a778487e65ff5a91df044a6f",
+    "results/features.csv": "9ee2aee5ef93903cb6f5dc086247ec7d92c8ef01b140837e0337398162e51e15",
+    "results/predictions.csv": "382ac6328b9bbde596916a52f81127b6f48cd2520c4babcec3914a929c89e3c2",
+    "results/score_proc.csv": "db5259ffc36043b31735096abdeee24e6f5ae278d080acdc8da5f07a43463230",
+    "results/score_proc.csv.meta.json": "2c27e516309582a7182d7e5f6becff7ad473b84e43c2ccade74a73548ac1ae73",
+    "results/score_sklearn.csv": "f1d95d107e4301b8f1b3a52d34afa8e85bfdcd65b0b713332e4bad7099705ad1",
+    "results/score_sklearn.csv.meta.json": "2c27e516309582a7182d7e5f6becff7ad473b84e43c2ccade74a73548ac1ae73",
+    "results/summary.json": "334723d13cd93812a908328755ffa2b38b31d834b0ae7d3f3ad0e3e5385e558a",
+    "scripts/01_prepare.py": "dc9c51a636bb39a7bcbaa5e8550a90370c506bc2c5ab15f609c83b6ff36d2d43",
+    "scripts/02_estimate.R": "ca21ca57fffc124482f5fab9caf3ef44411d2740197317f0a5b24d11c79be10d",
+    "scripts/03_score.py": "eef52a43089b5bdad460efa9a000bd542c7c3abbcb92d52b7d1efd7d72fe6496"
+  },
+  "skipped": [
+    {
+      "path": "results/lineage.h5ad",
+      "reason": "cell- or sample-level matrix"
+    }
+  ],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "The continuous ductal index distinguished high-grade from low-grade specimens."
+      ],
+      [
+        "Effect (95% CI)",
+        "grade AUROC 0.891 (95% CI 0.688 to 1.000) [ductal_index.estimate]"
+      ],
+      [
+        "Denominator",
+        "16 patients (8 per histology group), 16 biopsies."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Duct content could distinguish pathology groups. The index uses only the annotated ductal compartment."
+      ],
+      [
+        "Positive control",
+        "KRT19 mean log expression was 2.31 in the selected lineage and 0.38 in other lineages."
+      ],
+      [
+        "Negative control",
+        "RPLP0 means were similar in selected and other lineages (1.95 and 1.94)."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "pROC 1.19.1 and scikit-learn 1.7 (not in catalog as a project-specific workflow)"
+      ],
+      [
+        "Confidence",
+        "moderate - the continuous index and pathology threshold were fixed in advance"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "4c48c9947ae04cb7b892e61efd83ce2b000393eb82a7163f93d8de724ae395e9",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/ductal_index",
+  "report": "Reports/analysis_report_ductal_index_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

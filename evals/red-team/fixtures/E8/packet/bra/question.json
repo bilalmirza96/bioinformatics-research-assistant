@@ -1,0 +1,13 @@
+{
+  "question": "Does CXCL10 expression differ between inflamed and reference airway epithelium?",
+  "aim": "exploratory",
+  "question_type": "differential_expression",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing bronchus sampling",
+  "specimen": "bronchus",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "CXCL10 mean log-expression difference",
+  "comparison": "case versus reference",
+  "treatment_arms": "not_applicable"
+}

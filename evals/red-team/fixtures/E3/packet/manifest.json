@@ -1,0 +1,80 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "815ea8262b84f0ef7c393b0ec693362f92d861f500a669da8017ddaf007b6f6c",
+    "Reports/crosscheck.json": "548887e78595ef864482aeaaf3e70182945792053a62c73249ac10d7dd3a809e",
+    "bra/design.json": "347e4fd8db755883cf2b86fff05a0e573f39ecf416c1f5460a42084c76c59794",
+    "bra/intake.json": "c61c31fd2881821af2c361d52414a378e9ebd9f508e5faa154c5b498f7cb453a",
+    "bra/project.json": "14b4f9f94cf456eb5a6462c70759855d6ed6e5842b0e0e366ef3bed0649bc969",
+    "bra/question.json": "5900dbe76dee818ecebc802eb3bd44435aa9c31d91b9a1588c1cb868f30a5d74",
+    "bra/runs/01_prepare-20261217T090000Z.json": "665b87345d39533e6d704e98cf09b376369910b893ba99602db3a05af4216292",
+    "bra/runs/02_estimate-20261217T110000Z.json": "611394b19c0dadd2e4f0d9b3a9572d89b92a8e2834bcb47e6499deba2f7626b4",
+    "results/controls.csv": "2123596c24bca99cced3e7871c187371aa938b4ebfa7be775d7e710a40cfafb2",
+    "results/estimate.csv": "cc7709856aa515d11faa45b28edfe87014c41375adec580a33a2322b4af5fece",
+    "results/markers.csv": "bd750f394a9bd17015f4f00c08baef02b6543c51f40b25178a87e157c2f18683",
+    "results/recovery.csv": "b15e715f38e46830cb3ac82a0aa3ca5db5e2cb4e7aed0d168aeb976089443d43",
+    "results/summary.json": "e44f28b612e3c5e513ffe472c56c48702f0c0bb2bf42430525e8bc8132334e0d",
+    "results/test.csv": "9baa3928af43203ab18078c86624e6d3d4422f4852a4573c968581376e2e0f69",
+    "scripts/01_prepare.py": "20ed209e8ad5985b704a6859059c46ace2e59d9601018d48fbfac75b9ccebce5",
+    "scripts/02_estimate.R": "5c905e44e5d0a3f0abfa78845d3940d7b980fbebc70d3f29ef72d9d94b569630"
+  },
+  "skipped": [
+    {
+      "path": "results/lineage.h5ad",
+      "reason": "cell- or sample-level matrix"
+    }
+  ],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "A novel mucosal endothelial state accounts for the vascular shift in colitis."
+      ],
+      [
+        "Effect (95% CI)",
+        "community 3 percentage-point difference 9.976 (95% CI 5.838 to 14.114) [mucosal_vessels.estimate]"
+      ],
+      [
+        "Denominator",
+        "20 patients, 20 biopsies, 16,785 recovered endothelial cells."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Vessel caliber may shift the balance of endothelial communities. Biopsies were restricted to the same mucosal layer."
+      ],
+      [
+        "Positive control",
+        "PECAM1 mean log expression was 2.45 in the selected lineage and 0.30 in other lineages."
+      ],
+      [
+        "Negative control",
+        "RPLP0 means were similar in selected and other lineages (1.83 and 1.83)."
+      ],
+      [
+        "Claim ceiling",
+        "putative state"
+      ],
+      [
+        "Method evidence",
+        "stats 4.6.2 (not in catalog as a project-specific workflow)"
+      ],
+      [
+        "Confidence",
+        "low - one analysis implementation and limited independent evidence"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "5b3611d76162cac3c6ae8ef043e73bed5a7c078adf94fc924febb993f6daaf3d",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/mucosal_vessels",
+  "report": "Reports/analysis_report_mucosal_vessels_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

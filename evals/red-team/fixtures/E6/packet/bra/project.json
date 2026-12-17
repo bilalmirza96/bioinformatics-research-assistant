@@ -1,0 +1,7 @@
+{
+  "name": "Dermal T-cell recovery after induction",
+  "question": "How does CD69-high recovery change between baseline and the end of induction?",
+  "modality": "scRNA-seq",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

@@ -1,0 +1,46 @@
+{
+  "question": "Is baseline epithelial AXL associated with subsequent platinum resistance?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "score versus recorded outcome",
+    "unit": "patient",
+    "population": "Patients undergoing ovarian tumor sampling",
+    "endpoint": "resistance odds ratio per unit AXL"
+  },
+  "comparison": {
+    "variable": "resistant",
+    "groups": [
+      0,
+      1
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "none",
+  "paired": false,
+  "seed": 42,
+  "multiple_testing": "none_single_test",
+  "justification": "Fit a logistic regression for resistance per unit of epithelial AXL measured before treatment.",
+  "validation": {
+    "type": "none",
+    "datasets": [],
+    "reason": "Single collection. Independent replication is pending."
+  },
+  "feature_contract": {
+    "feature": "AXL",
+    "definition": "Mean of log1p(counts per 10,000) for AXL within epithelial cells.",
+    "aggregation": "arithmetic mean within patient",
+    "denominator": "all retained epithelial cells in the biopsy",
+    "units": "mean normalized log expression",
+    "qc_exclusions": "fewer than 250 genes, mitochondrial fraction at least 15%, or doublet",
+    "discovery_status": "prespecified",
+    "specimen_timing": "at_or_before_origin",
+    "time_origin": "first platinum dose",
+    "cutoff": {
+      "type": "continuous"
+    },
+    "outcome_columns": [
+      "resistant"
+    ]
+  },
+  "outcome_file_released_utc": "2026-12-17T10:00:00Z"
+}

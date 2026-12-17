@@ -1,0 +1,7 @@
+{
+  "name": "Cutaneous T-cell recovery during induction",
+  "question": "How does the CD69-high fraction of cutaneous T cells change during induction?",
+  "modality": "scRNA-seq",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

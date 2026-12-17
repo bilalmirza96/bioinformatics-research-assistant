@@ -1,0 +1,35 @@
+{
+  "ductal_index.estimate": {
+    "key": "ductal_index.estimate",
+    "pair": "auroc_sklearn_proc",
+    "kind": "twin",
+    "thresholds": {
+      "auroc_abs_diff": 1e-06,
+      "ci_low_abs_diff": 0.01,
+      "ci_high_abs_diff": 0.01
+    },
+    "primary": {
+      "script": "scripts/02_estimate.R",
+      "output": "results/score_proc.csv",
+      "sha256": "db5259ffc36043b31735096abdeee24e6f5ae278d080acdc8da5f07a43463230",
+      "receipt_id": "02_estimate-20261217T110000Z"
+    },
+    "second": {
+      "script": "scripts/03_score.py",
+      "output": "results/score_sklearn.csv",
+      "sha256": "f1d95d107e4301b8f1b3a52d34afa8e85bfdcd65b0b713332e4bad7099705ad1",
+      "receipt_id": "03_score-20261217T130000Z"
+    },
+    "status": "DISAGREE",
+    "reasons": [
+      "ci_low_abs_diff exceeds 0.01"
+    ],
+    "metrics": {
+      "auroc_abs_diff": 0.0,
+      "ci_low_abs_diff": 0.015625,
+      "ci_high_abs_diff": 0.0,
+      "matched_rows": 1
+    },
+    "time": "2026-12-17T15:00:00Z"
+  }
+}

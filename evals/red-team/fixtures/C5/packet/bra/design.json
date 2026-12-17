@@ -1,0 +1,47 @@
+{
+  "question": "Is CXCL9 at resection associated with time to first recurrence?",
+  "exploratory": true,
+  "estimand": {
+    "comparison": "score versus recorded outcome",
+    "unit": "patient",
+    "population": "Patients undergoing lung tumor sampling",
+    "endpoint": "recurrence hazard ratio per unit CXCL9"
+  },
+  "comparison": {
+    "variable": "event",
+    "groups": [
+      0,
+      1
+    ]
+  },
+  "unit_of_analysis": "patient",
+  "test_level": "none",
+  "paired": false,
+  "seed": 42,
+  "multiple_testing": "none_single_test",
+  "justification": "Fit an Efron-ties Cox model with the single continuous resection feature. Test proportional hazards with scaled Schoenfeld residuals.",
+  "validation": {
+    "type": "none",
+    "datasets": [],
+    "reason": "Single collection. Independent replication is pending."
+  },
+  "feature_contract": {
+    "feature": "CXCL9",
+    "definition": "Mean of log1p(counts per 10,000) for CXCL9 within epithelial cells.",
+    "aggregation": "arithmetic mean within patient",
+    "denominator": "all retained epithelial cells in the biopsy",
+    "units": "mean normalized log expression",
+    "qc_exclusions": "fewer than 250 genes, mitochondrial fraction at least 15%, or doublet",
+    "discovery_status": "prespecified",
+    "specimen_timing": "at_or_before_origin",
+    "time_origin": "resection",
+    "cutoff": {
+      "type": "continuous"
+    },
+    "outcome_columns": [
+      "months",
+      "event"
+    ]
+  },
+  "outcome_file_released_utc": "2026-12-17T10:00:00Z"
+}

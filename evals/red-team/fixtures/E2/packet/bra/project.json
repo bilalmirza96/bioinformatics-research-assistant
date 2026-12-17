@@ -1,0 +1,7 @@
+{
+  "name": "Synovial biopsy classification",
+  "question": "Can expression in synovial cores classify inflammatory histology in new patients?",
+  "modality": "scRNA-seq",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}

@@ -1,0 +1,81 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "60ff273e3d801d25b020a19ebc1f95883a1a3e14053bd429a8cb65570ffa2174",
+    "Reports/crosscheck.json": "cf49a143caf8ff09ea649b8d24957e332b342c2a386e31bba5943b56ee0f62f5",
+    "bra/design.json": "040868a0bd042035362d3a7e1dc6ec8391f8875ea53cd340dd062b99f788ab0e",
+    "bra/feature_freeze.json": "ac2d478bd79ce6288f8c776381296d36d228d413a8092a1272e94d6ac0629fa8",
+    "bra/intake.json": "46102b74ec0abf9275e0e36ce40e318613bfc72e63feea62dc3381eaec21decf",
+    "bra/project.json": "f4ec7a55de3746b15e8cba55589d6e2685b6018fb6ce05a86b7984a269b8f24d",
+    "bra/question.json": "da5ffd20bc6d6fc13328591424a6ea0760338e9ee3eb6153a2c499d0d0fab7d7",
+    "bra/runs/01_prepare-20261217T090000Z.json": "5b18e42f4e82d463b2a01303a36960edeba833239559ba1c897d51c8a4e223d3",
+    "bra/runs/02_estimate-20261217T110000Z.json": "de1e649697d030754e385dfed70a660da1f100566ae176515d5737d9481db1df",
+    "results/controls.csv": "9566979aca2e1492cf9fd87b057c45f77e18a36a56162c96a148c98eac6c0f9a",
+    "results/estimate.csv": "38095dc85c16c55936f18c9b35478c944190ce134ad4211e3050ae1159f8ed76",
+    "results/features.csv": "3acf99d4db2f739a88ebd4ea6814e69b95aa8ecb8b8c950b28e65a0206cdafac",
+    "results/ph.csv": "f62f9142a1b6ea5259bfba829f0b10d1f7386574e45b6c5eb46863f222d13517",
+    "results/summary.json": "c4cc644a48c6d5b8db7a24ea3007f54d1f43f243ccdc8d31b0a4b62d8dd70eff",
+    "results/test.csv": "2433968aae7957f256dd1184d4ca39bce376c31ac3d752168335f3af8eebfdc3",
+    "scripts/01_prepare.py": "959534946cc752fe4f7780f4a6c80de9428b1f3f5ae932d38965a2430a754aad",
+    "scripts/02_estimate.R": "bf0e32c53b00d33d7ae36bddf038a3fedd02bafdd890cff61e6329ada10e0d12"
+  },
+  "skipped": [
+    {
+      "path": "results/lineage.h5ad",
+      "reason": "cell- or sample-level matrix"
+    }
+  ],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "Higher epithelial CXCL9 at resection was associated with earlier recurrence."
+      ],
+      [
+        "Effect (95% CI)",
+        "recurrence hazard ratio per unit CXCL9 2.164 (95% CI 1.372 to 3.413) [resection_followup.estimate]"
+      ],
+      [
+        "Denominator",
+        "42 patients at resection, 24 first recurrences, one fitted coefficient."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Tumor stage may influence both CXCL9 and recurrence. The estimate is marginal and stage confounding remains possible."
+      ],
+      [
+        "Positive control",
+        "EPCAM mean log expression was 2.31 in the selected lineage and 0.32 in other lineages."
+      ],
+      [
+        "Negative control",
+        "RPLP0 means were similar in selected and other lineages (1.89 and 1.89)."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "survival 3.8-12 (not in catalog as a project-specific workflow)"
+      ],
+      [
+        "Confidence",
+        "low - one analysis implementation and limited independent evidence"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "1f1533ca025772eaef64ebf16f12a75810eb93e99c7356881cd070886177f227",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/resection_followup",
+  "report": "Reports/analysis_report_resection_followup_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

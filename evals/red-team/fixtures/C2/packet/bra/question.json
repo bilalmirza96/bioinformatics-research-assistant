@@ -1,0 +1,13 @@
+{
+  "question": "Does mean stromal CXCL9 expression differ between inflamed and reference adipose tissue?",
+  "aim": "exploratory",
+  "question_type": "differential_expression",
+  "decision": "Decide whether to repeat the measurement in a prospective collection.",
+  "population": "Patients undergoing adipose sampling",
+  "specimen": "adipose",
+  "timepoint": "pre-treatment",
+  "unit_of_inference": "patient",
+  "endpoint": "CXCL9 mean log-expression difference",
+  "comparison": "case versus reference",
+  "treatment_arms": "not_applicable"
+}

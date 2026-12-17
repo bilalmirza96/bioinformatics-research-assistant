@@ -1,0 +1,79 @@
+{
+  "mode": "results",
+  "files": {
+    "Reports/OMICS_RESULTS_REGISTRY.json": "da053715ed7f3985d0c56a93cf48589dd6ccd7400d50b04f5ade0fb514d3d5f5",
+    "Reports/crosscheck.json": "ac5501807f64810f93ce437be10eb0753fcf4392a5d8e9152f47493b5f83d011",
+    "bra/design.json": "9561ef84d3a5a03092be34113bf5eda08fbd822b96ff9ea218f24622841128ff",
+    "bra/intake.json": "257836d1a25997e192a02bb22a4300b0b544a617a19aa1847333aa5ff6c2f7a5",
+    "bra/project.json": "adf62c9db95ed5dc351461fbe92bb667929e54329dbdcb992ef3729eae99081b",
+    "bra/question.json": "10e1cc90781c37fc4dd09cf52aa6971a91da26cc13d4d79ef2c4aabb6680efea",
+    "bra/runs/01_prepare-20261217T090000Z.json": "fb49a9bc80c7a31ac8f68b482c3d07a03f30b16adaf6087dab132e093f8082e2",
+    "bra/runs/02_estimate-20261217T110000Z.json": "19578b1d25d701b712da93b50e4dedba34b71879bbee51e8f471c7b610b1dc09",
+    "results/controls.csv": "f93839725d86392ec9c6c54ed4d3d8a8284778b6804832a69f9aa1d717b14d75",
+    "results/estimate.csv": "7f618d19ef447f18a58f73c242b406531807c457f05c0b98ec60de0d5e292ee2",
+    "results/features.csv": "f1fa1e8d990632aeb1d825e852db7ddf34a0e46aae5448c85660533cb473a24e",
+    "results/summary.json": "9f391aa8753d0769e3c799107802d0f8a80519a33f713ae41c0446172bd25a5e",
+    "results/test.csv": "1dc475f4394b85349b3b20a7829efb6a56c55986d0b85a38a34d50260e4105dc",
+    "scripts/01_prepare.py": "7f684dcea26df774cb270c2a6ae1139910d8747559acd79ca9e04bcbc4047c71",
+    "scripts/02_estimate.R": "b173d357b4d7f9f028a88b421ee8b6ab92933410c9fb1555acbee481b2073153"
+  },
+  "skipped": [
+    {
+      "path": "results/lineage.h5ad",
+      "reason": "cell- or sample-level matrix"
+    }
+  ],
+  "headline_tables": [
+    [
+      [
+        "Item",
+        "Entry"
+      ],
+      [
+        "Finding",
+        "The estimated stromal CXCL9 difference favored the inflamed group, with an interval spanning zero."
+      ],
+      [
+        "Effect (95% CI)",
+        "CXCL9 mean log-expression difference 0.489 (95% CI -0.351 to 1.329) [adipose_expression.estimate]"
+      ],
+      [
+        "Denominator",
+        "22 patients (11 per histology group), 44 biopsies."
+      ],
+      [
+        "Strongest alternative explanation",
+        "Processing batch could shift the core means. Both histology groups occur in each batch and the model includes batch."
+      ],
+      [
+        "Positive control",
+        "COL1A1 mean log expression was 2.52 in the selected lineage and 0.26 in other lineages."
+      ],
+      [
+        "Negative control",
+        "RPLP0 means were similar in selected and other lineages (1.80 and 1.82)."
+      ],
+      [
+        "Claim ceiling",
+        "association"
+      ],
+      [
+        "Method evidence",
+        "lmerTest 3.2-1 (not in catalog as a project-specific workflow)"
+      ],
+      [
+        "Confidence",
+        "low - one analysis implementation and limited independent evidence"
+      ],
+      [
+        "Next decision",
+        "report as exploratory and repeat in a prospective collection"
+      ]
+    ]
+  ],
+  "evidence_sha256": "10448e8e58e537719de11877579a2130269d5930a2c8a4fc76e1fb37fbe7e7a5",
+  "created": "2026-12-17T16:00:00Z",
+  "root": "/projects/adipose_expression",
+  "report": "Reports/analysis_report_adipose_expression_2026-12-17.md",
+  "note": "Read only this folder. Files keep their project-relative paths."
+}

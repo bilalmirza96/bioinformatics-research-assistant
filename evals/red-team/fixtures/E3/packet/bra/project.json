@@ -1,0 +1,7 @@
+{
+  "name": "Vascular communities in colitis",
+  "question": "Which endothelial community accounts for the change in mucosal vascular composition?",
+  "modality": "scRNA-seq",
+  "created": "2026-12-01",
+  "bra_version": "0.7"
+}
