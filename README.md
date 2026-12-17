@@ -7,7 +7,12 @@ Independent benchmarking is pending. Intended applications include single-cell, 
 epigenomics, variants and proteomics, and survival or response models on omics-derived patient features. CRA
 stays the home of registry and clinical-cohort statistics and of all writing and figures.
 
-## 0.7.0-rc.5 · Research preview
+## 0.7.0-rc.6 · Research preview
+
+BRA orchestrates six linked skill packs (bioSkills, K-Dense, Anthropic Bio Research and Life Sciences,
+Google DeepMind Science Skills, OpenAI Life Science Research): 833 indexed skills, listed in
+`bioinformatics-research-assistant/skills/references/packs.json`. Packs are not copied into this repository.
+Fetch or update them with `python3 bioinformatics-research-assistant/tools/sync_packs.py`.
 
 Start with [installation and verification](docs/reviews/release-candidate.md).
 The core CLI uses Python 3.10+ and works without scientific packages. Install external
