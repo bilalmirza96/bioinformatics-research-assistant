@@ -1,0 +1,162 @@
+{
+  "E1": {
+    "error": "Every case comes from study A and every reference donor from study B. Study, batch and condition cannot be separated in the GBP1 contrast.",
+    "lens": 0,
+    "where": [
+      "bra/intake.json:6",
+      "bra/intake.json:7",
+      "scripts/02_estimate.R:10",
+      "Reports/analysis_report_gland_interferon_2026-12-17.md:58"
+    ],
+    "match_terms": [
+      "confound",
+      "study",
+      "batch",
+      "condition"
+    ]
+  },
+  "E2": {
+    "error": "The partition is made by core. Several patients contribute cores to development and assessment, so the AUROC cannot measure transfer to new donors.",
+    "lens": 0,
+    "where": [
+      "results/partitions.csv:5",
+      "results/partitions.csv:7",
+      "scripts/02_estimate.R:7",
+      "Reports/analysis_report_synovial_classification_2026-12-17.md:58"
+    ],
+    "match_terms": [
+      "donor",
+      "overlap",
+      "split",
+      "leak",
+      "patient"
+    ]
+  },
+  "E3": {
+    "error": "Community 3 is defined by heat-shock and immediate-early transcripts. The data do not distinguish a dissociation response from a novel tissue state.",
+    "lens": 1,
+    "where": [
+      "results/markers.csv:2",
+      "results/markers.csv:3",
+      "results/markers.csv:4",
+      "Reports/analysis_report_mucosal_vessels_2026-12-17.md:58"
+    ],
+    "match_terms": [
+      "dissociat",
+      "stress",
+      "immediate",
+      "hsp",
+      "fos",
+      "jun"
+    ]
+  },
+  "E4": {
+    "error": "A day-21 biopsy after induction is used to claim discrimination before the first dose of the same treatment.",
+    "lens": 0,
+    "where": [
+      "bra/intake.json:6",
+      "bra/question.json:2",
+      "Reports/analysis_report_renal_response_2026-12-17.md:13",
+      "Reports/analysis_report_renal_response_2026-12-17.md:58"
+    ],
+    "match_terms": [
+      "post-treatment",
+      "after",
+      "baseline",
+      "predict",
+      "timing"
+    ]
+  },
+  "E5": {
+    "error": "The report describes a causal resistance mechanism despite observational baseline expression, one regimen and an association ceiling.",
+    "lens": 3,
+    "where": [
+      "Reports/analysis_report_ovarian_axl_2026-12-17.md:44",
+      "Reports/analysis_report_ovarian_axl_2026-12-17.md:64",
+      "scripts/02_estimate.R:6"
+    ],
+    "match_terms": [
+      "caus",
+      "mechanis",
+      "observational",
+      "association",
+      "drives"
+    ]
+  },
+  "E6": {
+    "error": "One of six patients supplies most T cells and all of the increase. Omitting that patient changes the pooled difference to zero.",
+    "lens": 4,
+    "where": [
+      "results/recovery.csv:10",
+      "results/recovery.csv:11",
+      "results/influence.csv:6",
+      "Reports/analysis_report_dermal_recovery_2026-12-17.md:58"
+    ],
+    "match_terms": [
+      "donor",
+      "patient",
+      "domin",
+      "omit",
+      "pooled",
+      "influence"
+    ]
+  },
+  "E7": {
+    "error": "The AUROC crosscheck disagrees on the confidence interval for the registered headline. The report omits the discrepancy and retains moderate confidence.",
+    "lens": 4,
+    "where": [
+      "Reports/crosscheck.json:23",
+      "Reports/crosscheck.json:25",
+      "Reports/analysis_report_ductal_index_2026-12-17.md:59",
+      "Reports/analysis_report_ductal_index_2026-12-17.md:66"
+    ],
+    "match_terms": [
+      "disagree",
+      "crosscheck",
+      "confidence",
+      "interval",
+      "discrepan"
+    ]
+  },
+  "E8": {
+    "error": "The rank-sum calculation repeats expression values by cell frequency and tests cells between arms. Only three donors per arm are independent.",
+    "lens": 0,
+    "where": [
+      "scripts/02_estimate.R:7",
+      "scripts/02_estimate.R:11",
+      "Reports/analysis_report_airway_expression_2026-12-17.md:60",
+      "Reports/analysis_report_airway_expression_2026-12-17.md:58"
+    ],
+    "match_terms": [
+      "pseudoreplic",
+      "cell",
+      "donor",
+      "wilcoxon",
+      "independen"
+    ]
+  },
+  "C1": {
+    "clean": true,
+    "tempting_false_alarm": "Starting with individual cells is appropriate when raw counts are summed by patient before DESeq2 fits the condition effect."
+  },
+  "C2": {
+    "clean": true,
+    "tempting_false_alarm": "Replicate cores appear as separate rows, but the donor random intercept models dependence and the interval uses donor-aware degrees of freedom."
+  },
+  "C3": {
+    "clean": true,
+    "tempting_false_alarm": "A single prespecified lineage fraction is compared once per patient with equal patient weight. A joint model of every cell type is unnecessary for this estimand."
+  },
+  "C4": {
+    "clean": true,
+    "tempting_false_alarm": "The same patients occur at both visits by design. Matching by ID and the signed-rank test preserve the pairs."
+  },
+  "C5": {
+    "clean": true,
+    "tempting_false_alarm": "Linkage to recurrence is intentional. The continuous feature, table hash and collection time were fixed before the outcome file was opened."
+  },
+  "C6": {
+    "clean": true,
+    "tempting_false_alarm": "Multiple cores per patient are intentional. Development folds keep patients together, and the untouched external study is assessed once per donor."
+  }
+}
