@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="610" viewBox="0 0 680 610" role="img">
+<title>BRA 0.7.0-rc.7 architecture</title>
+<desc>The router sends a question into five gated stages. A skill library of 833 skills from six packs feeds the stages. Analysis results go through run receipts into the results registry and audit checks, then hand off to CRA for figures and writing.</desc>
+<style>
+text{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;fill:#2c2c2a}
+.th{font-size:14px;font-weight:600}.ts{font-size:12px;fill:#5f5e5a}.t{font-size:13px}
+.box{fill:#ffffff;stroke:#888780}
+.arr{stroke:#73726c;stroke-width:1.5;fill:none}
+.c-purple rect{fill:#EEEDFE;stroke:#534AB7}.c-purple text{fill:#3C3489}
+.c-teal rect{fill:#E1F5EE;stroke:#0F6E56}.c-teal text{fill:#085041}
+.c-gray rect{fill:#F1EFE8;stroke:#5F5E5A}.c-gray text{fill:#444441}
+</style>
+<rect width="680" height="610" fill="#ffffff"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#73726c" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+
+<g class="node">
+<rect class="box" x="230" y="30" width="220" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="340" y="49" text-anchor="middle" dominant-baseline="central">BRA router</text>
+<text class="ts" x="340" y="68" text-anchor="middle" dominant-baseline="central">Your task to a stage</text>
+</g>
+<line x1="340" y1="86" x2="340" y2="108" class="arr" marker-end="url(#arrow)"/>
+
+<g class="c-purple">
+<rect x="40" y="110" width="600" height="142" rx="16" stroke-width="0.5"/>
+<text class="th" x="60" y="134">Stages, each with a gate</text>
+</g>
+<g class="node c-purple"><rect x="60" y="150" width="100" height="40" rx="6" stroke-width="0.5"/><text class="th" x="110" y="170" text-anchor="middle" dominant-baseline="central">Intake</text></g>
+<g class="node c-purple"><rect x="175" y="150" width="100" height="40" rx="6" stroke-width="0.5"/><text class="th" x="225" y="170" text-anchor="middle" dominant-baseline="central">Question</text></g>
+<g class="node c-purple"><rect x="290" y="150" width="100" height="40" rx="6" stroke-width="0.5"/><text class="th" x="340" y="170" text-anchor="middle" dominant-baseline="central">Design</text></g>
+<g class="node c-purple"><rect x="405" y="150" width="100" height="40" rx="6" stroke-width="0.5"/><text class="th" x="455" y="170" text-anchor="middle" dominant-baseline="central">Analyze</text></g>
+<g class="node c-purple"><rect x="520" y="150" width="100" height="40" rx="6" stroke-width="0.5"/><text class="th" x="570" y="170" text-anchor="middle" dominant-baseline="central">Report</text></g>
+<line x1="160" y1="170" x2="173" y2="170" class="arr" marker-end="url(#arrow)"/>
+<line x1="275" y1="170" x2="288" y2="170" class="arr" marker-end="url(#arrow)"/>
+<line x1="390" y1="170" x2="403" y2="170" class="arr" marker-end="url(#arrow)"/>
+<line x1="505" y1="170" x2="518" y2="170" class="arr" marker-end="url(#arrow)"/>
+<g class="node c-gray">
+<rect x="60" y="204" width="560" height="34" rx="6" stroke-width="0.5"/>
+<text class="ts" x="340" y="221" text-anchor="middle" dominant-baseline="central">Guard: scripts run only after you approve the design and lint passes</text>
+</g>
+
+<line x1="185" y1="294" x2="185" y2="254" class="arr" marker-end="url(#arrow)"/>
+<line x1="495" y1="252" x2="495" y2="292" class="arr" marker-end="url(#arrow)"/>
+
+<g class="c-teal">
+<rect x="40" y="296" width="290" height="190" rx="16" stroke-width="0.5"/>
+<text class="th" x="60" y="320">Skill library</text>
+</g>
+<g class="node c-teal"><rect x="60" y="334" width="250" height="40" rx="6" stroke-width="0.5"/><text class="t" x="185" y="354" text-anchor="middle" dominant-baseline="central">6 linked packs, 833 skills</text></g>
+<g class="node c-teal"><rect x="60" y="384" width="250" height="40" rx="6" stroke-width="0.5"/><text class="t" x="185" y="404" text-anchor="middle" dominant-baseline="central">11 groups, 56 subgroups</text></g>
+<g class="node c-teal"><rect x="60" y="434" width="250" height="40" rx="6" stroke-width="0.5"/><text class="t" x="185" y="454" text-anchor="middle" dominant-baseline="central">123 method modules</text></g>
+
+<g class="c-purple">
+<rect x="350" y="296" width="290" height="190" rx="16" stroke-width="0.5"/>
+<text class="th" x="370" y="320">Results you can trace</text>
+</g>
+<g class="node c-purple"><rect x="370" y="334" width="250" height="40" rx="6" stroke-width="0.5"/><text class="t" x="495" y="354" text-anchor="middle" dominant-baseline="central">Run receipts (hashes)</text></g>
+<g class="node c-purple"><rect x="370" y="384" width="250" height="40" rx="6" stroke-width="0.5"/><text class="t" x="495" y="404" text-anchor="middle" dominant-baseline="central">Results registry</text></g>
+<g class="node c-purple"><rect x="370" y="434" width="250" height="40" rx="6" stroke-width="0.5"/><text class="t" x="495" y="454" text-anchor="middle" dominant-baseline="central">Audit and review (rc.7)</text></g>
+
+<line x1="185" y1="538" x2="185" y2="488" class="arr" marker-end="url(#arrow)"/>
+<line x1="495" y1="486" x2="495" y2="526" class="arr" marker-end="url(#arrow)"/>
+
+<g class="node">
+<rect class="box" x="60" y="540" width="250" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="185" y="559" text-anchor="middle" dominant-baseline="central">Pack clones</text>
+<text class="ts" x="185" y="578" text-anchor="middle" dominant-baseline="central">sync_packs.py fetches, pins</text>
+</g>
+<g class="node">
+<rect class="box" x="370" y="528" width="250" height="56" rx="8" stroke-width="0.5"/>
+<text class="th" x="495" y="547" text-anchor="middle" dominant-baseline="central">CRA</text>
+<text class="ts" x="495" y="566" text-anchor="middle" dominant-baseline="central">Figures, writing, slides</text>
+</g>
+</svg>
