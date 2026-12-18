@@ -110,8 +110,7 @@ def test_unit_suffixed_receipt_copy_is_read_not_damaged(tmp_path):
     assert run_script(root, SCRIPT).returncode == 0
     runs = root / G.RUNS_DIR
     rec = G.load_receipts(root)[-1]
-    src = runs / f"{rec['id']}.json"
-    (runs / f"{rec['id']}_Nerve.json").write_text(src.read_text())
+    _copy_receipt(runs, rec, "Nerve", argv=list(rec.get("argv") or []) + ["--lineage", "Nerve"])
     assert "damaged receipt" not in upsert(root, SCRIPT).stderr
     assert G.receipt_name_ok(f"{rec['id']}_Nerve", rec["id"])
     assert not G.receipt_name_ok(f"{rec['id']}_", rec["id"])
@@ -119,3 +118,59 @@ def test_unit_suffixed_receipt_copy_is_read_not_damaged(tmp_path):
     assert not G.receipt_name_ok("other_Nerve", rec["id"])
     (runs / f"{rec['id']}_Mural.json").write_text("{")
     assert "damaged receipt" in upsert(root, SCRIPT).stderr
+
+
+def _copy_receipt(runs, rec, suffix, **change):
+    import json as _json
+    r = dict(rec)
+    r.update(change)
+    (runs / f"{rec['id']}_{suffix}.json").write_text(_json.dumps(r))
+
+
+def test_suffix_must_name_a_unit_in_the_receipt_command(tmp_path):
+    root = project(tmp_path)
+    assert run_script(root, SCRIPT).returncode == 0
+    runs = root / G.RUNS_DIR
+    rec = G.load_receipts(root)[-1]
+    _copy_receipt(runs, rec, "Nerve", argv=list(rec.get("argv") or []) + ["--lineage", "Nerve"])
+    assert "damaged receipt" not in upsert(root, SCRIPT).stderr
+    _copy_receipt(runs, rec, "Mural")  # Mural is not in its command
+    assert "damaged receipt" in upsert(root, SCRIPT).stderr
+
+
+def test_identical_copy_counts_once(tmp_path):
+    root = project(tmp_path)
+    assert run_script(root, SCRIPT).returncode == 0
+    runs = root / G.RUNS_DIR
+    rec = G.load_receipts(root)[-1]
+    _copy_receipt(runs, rec, "Fibroblast", argv=list(rec.get("argv") or []) + ["Fibroblast"])
+    (runs / f"{rec['id']}.json").write_text((runs / f"{rec['id']}_Fibroblast.json").read_text())
+    assert len([r for r in G.load_receipts(root, strict=True) if r["id"] == rec["id"]]) == 1
+
+
+def test_conflicting_same_id_receipts_are_ambiguous_in_both_orders(tmp_path):
+    root = project(tmp_path)
+    assert run_script(root, SCRIPT).returncode == 0
+    runs = root / G.RUNS_DIR
+    rec = G.load_receipts(root)[-1]
+    argv = list(rec.get("argv") or [])
+    for first, second in (("Aa", "Zz"), ("Zz", "Aa")):
+        for f in runs.glob(f"{rec['id']}_*.json"):
+            f.unlink()
+        _copy_receipt(runs, rec, first, argv=argv + [first], status="success")
+        _copy_receipt(runs, rec, second, argv=argv + [second], exit_status=1, status="failed")
+        assert "Ambiguous receipts" in upsert(root, SCRIPT).stderr
+
+
+def test_same_id_receipts_with_different_end_times_pick_the_later(tmp_path):
+    root = project(tmp_path)
+    assert run_script(root, SCRIPT).returncode == 0
+    runs = root / G.RUNS_DIR
+    rec = G.load_receipts(root)[-1]
+    argv = list(rec.get("argv") or [])
+    for f in runs.glob(f"{rec['id']}*.json"):
+        f.unlink()
+    for name, end in (("Zz", "2000-01-01T00:00:00Z"), ("Aa", "2099-01-01T00:00:00Z")):
+        _copy_receipt(runs, rec, name, argv=argv + [name], end_utc=end)
+    mine = [r for r in G.load_receipts(root, strict=True) if r["id"] == rec["id"]]
+    assert mine[-1]["end_utc"].startswith("2099")
