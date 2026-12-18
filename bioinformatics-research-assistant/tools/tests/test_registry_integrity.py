@@ -102,3 +102,20 @@ def test_parallel_runs_record_each_other(tmp_path):
     assert recs[slow]["id"] in recs[SCRIPT]["concurrent_runs"]
     assert recs[SCRIPT]["id"] in recs[slow]["concurrent_runs"]
     assert "outputs_note" in recs[SCRIPT]
+
+
+def test_unit_suffixed_receipt_copy_is_read_not_damaged(tmp_path):
+    # Same-second runs per lineage share a run id; projects keep them as <id>_<Unit>.json (2026-12-17).
+    root = project(tmp_path)
+    assert run_script(root, SCRIPT).returncode == 0
+    runs = root / G.RUNS_DIR
+    rec = G.load_receipts(root)[-1]
+    src = runs / f"{rec['id']}.json"
+    (runs / f"{rec['id']}_Nerve.json").write_text(src.read_text())
+    assert "damaged receipt" not in upsert(root, SCRIPT).stderr
+    assert G.receipt_name_ok(f"{rec['id']}_Nerve", rec["id"])
+    assert not G.receipt_name_ok(f"{rec['id']}_", rec["id"])
+    assert not G.receipt_name_ok(f"{rec['id']}-x", rec["id"])
+    assert not G.receipt_name_ok("other_Nerve", rec["id"])
+    (runs / f"{rec['id']}_Mural.json").write_text("{")
+    assert "damaged receipt" in upsert(root, SCRIPT).stderr
