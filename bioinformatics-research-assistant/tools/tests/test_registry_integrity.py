@@ -31,10 +31,18 @@ def test_midrun_drift(tmp_path):
     assert G.load_receipts(root)[-1]["status"] == "failed"
 
 
-def test_concurrent_and_offline(tmp_path):
+def test_concurrent_and_offline(tmp_path, monkeypatch):
     root = project(tmp_path)
     with registry._project_lock(root):
-        assert "cannot lock project" in run_script(root, SCRIPT).stderr
+        # A run never waits for the registry lock (lead author, 2026-12-17: runs go in parallel).
+        assert run_script(root, SCRIPT).returncode == 0
+        # A registry call waits for it, then gives up after BRA_LOCK_WAIT seconds.
+        monkeypatch.setenv("BRA_LOCK_WAIT", "0.5")
+        with pytest.raises(SystemExit, match="cannot lock project"):
+            registry.main(["--root", str(root), "render"])
+    for p in (root / G.RUNS_DIR).glob("*"):
+        if p.is_file():
+            p.unlink()
     (root / "data/raw/counts.h5").unlink()
     assert "missing or changed raw input" in run_script(root, SCRIPT).stderr
     assert not G.load_receipts(root)
@@ -76,3 +84,21 @@ def test_corrupt_receipt_never_falls_back_to_previous_success(tmp_path):
     for text in ("{", "{}", '{"id":"newer","script":"scripts/03_de.py","exit_status":0,"end_utc":"?"}'):
         damaged.write_text(text)
         assert "damaged receipt" in upsert(root, SCRIPT).stderr
+
+
+def test_parallel_runs_record_each_other(tmp_path):
+    import os, subprocess, sys
+    root = project(tmp_path)
+    slow = "scripts/04_slow.py"
+    (root / slow).write_text(OK_SCRIPT + "import time\ntime.sleep(3)\n")
+    (root / SCRIPT).write_text(OK_SCRIPT + "import time\ntime.sleep(3)\n")
+    tool = registry.__file__
+    procs = [subprocess.Popen([sys.executable, tool, "--root", str(root), "run", s],
+                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, cwd=root,
+                              env={**os.environ, "BRA_PYTHON": sys.executable}) for s in (SCRIPT, slow)]
+    assert [p.wait() for p in procs] == [0, 0]
+    recs = {r["script"]: r for r in G.load_receipts(root)}
+    assert recs[SCRIPT]["status"] == recs[slow]["status"] == "success"
+    assert recs[slow]["id"] in recs[SCRIPT]["concurrent_runs"]
+    assert recs[SCRIPT]["id"] in recs[slow]["concurrent_runs"]
+    assert "outputs_note" in recs[SCRIPT]
