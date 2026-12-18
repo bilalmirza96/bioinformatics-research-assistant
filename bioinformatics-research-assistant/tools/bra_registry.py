@@ -27,8 +27,10 @@ bra/runs/<script-stem>-<UTC time>.json: command, argv, cwd, start and end (UTC),
 interpreter path and version, versions of the packages the script imports, SHA-256 of the input files named in
 bra/intake.json (reused from bra/runs/input_hashes.json while size and mtime are unchanged), and SHA-256 of every
 file the run created or changed under results/ or Reports/. The file list reflects directory
-changes, not proven authorship. Use an isolated project directory. Local advisory locks serialize BRA
-runs and registry calls. Context hashes bind new writes to approvals and project records. Historical
+changes, not proven authorship. Use an isolated project directory. Runs go in parallel (lead author, 2026-12-17: "it should be an
+orchestra master running multiple jobs at a time"). Each receipt names the runs whose time overlapped
+it (concurrent_runs); its output list may then hold files that those runs wrote. Registry calls take a
+local advisory lock and wait for each other (BRA_LOCK_WAIT seconds, default 600). Context hashes bind new writes to approvals and project records. Historical
 receipts remain readable but require review and a fresh run before new registration. `run` exits with the script's exit status.
 
 Planned methods (design.methods) are checked against the input inspection before a run and before a write:
@@ -218,20 +220,60 @@ def _atomic_json(path: Path, data: dict) -> None:
 
 
 @contextmanager
-def _project_lock(root: Path):
+def _project_lock(root: Path, name: str = "bra/.registry.lock", wait: float | None = None):
     # Keep the inode stable across cooperating writers and release on process exit.
-    with (root / "bra/.registry.lock").open("a+b") as lock:
-        try:
-            if os.name == "nt":
-                import msvcrt
-                lock.seek(0)
-                msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
-            else:
-                import fcntl
-                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        except OSError as exc:
-            sys.exit(f"bra_registry: cannot lock project for exclusive access ({exc}). Check active jobs.")
+    # Registry calls wait for the lock (BRA_LOCK_WAIT seconds); runs never take it.
+    wait = float(os.environ.get("BRA_LOCK_WAIT", "600")) if wait is None else wait
+    deadline = time.time() + wait
+    with (root / name).open("a+b") as lock:
+        while True:
+            try:
+                if os.name == "nt":
+                    import msvcrt
+                    lock.seek(0)
+                    msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
+                else:
+                    import fcntl
+                    fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                break
+            except OSError as exc:
+                if time.time() >= deadline:
+                    sys.exit(f"bra_registry: cannot lock project for exclusive access ({exc}). Check active jobs.")
+                time.sleep(0.2)
         yield
+
+
+def _alive(rec: dict) -> bool:
+    """A receipt still marked running counts only while its process lives on this host."""
+    here = os.uname().nodename if hasattr(os, "uname") else ""
+    if rec.get("host") != here:            # another machine: assume it still runs
+        return True
+    try:
+        os.kill(int(rec["pid"]), 0)
+    except (KeyError, TypeError, ValueError, ProcessLookupError):
+        return False
+    except PermissionError:
+        return True
+    return True
+
+
+def _concurrent_runs(root: Path, rid: str, start: float, end: float) -> list[str]:
+    """Ids of other runs whose time window overlapped [start, end]."""
+    out = []
+    for r in G.load_receipts(root):
+        if r.get("id") == rid:
+            continue
+        try:
+            s = dt.datetime.strptime(str(r["start_utc"]), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc).timestamp()
+            e = end if r.get("status") == "running" else \
+                dt.datetime.strptime(str(r["end_utc"]), "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=dt.timezone.utc).timestamp()
+        except (KeyError, ValueError):
+            continue
+        if r.get("status") == "running" and not _alive(r):
+            continue
+        if s <= end + 1 and e >= start - 1:
+            out.append(str(r["id"]))
+    return sorted(out)
 
 
 def preflight(cmd: str, args: list[str], root: Path) -> None:
@@ -348,7 +390,10 @@ def _input_hashes(root: Path) -> list[dict]:
             cache[rel] = {"sha256": digest, **identity}
             out.append({"path": rel, "sha256": digest, "size": st.st_size, "hash_reused": reused,
                         "matches_intake": digest == rf.get("sha256")})
-    _atomic_json(root / HASH_CACHE, cache)
+    with _project_lock(root, "bra/.hash-cache.lock"):
+        merged = G.load(root, HASH_CACHE) or {}
+        merged.update(cache)
+        _atomic_json(root / HASH_CACHE, merged)
     return out
 
 
@@ -380,9 +425,17 @@ def cmd_run(root: Path, rest: list[str]) -> int:
     start = time.time()
     rid = f"{sp.stem}-{dt.datetime.fromtimestamp(start, dt.timezone.utc).strftime('%Y%m%dT%H%M%SZ')}"
     base, n = rid, 1
-    while (root / G.RUNS_DIR / f"{rid}.json").exists():           # two runs of one script in the same second
-        n += 1
-        rid = f"{base}-{n}"
+    while True:                                                    # two runs of one script in the same second
+        try:
+            # Reserve the id outside the receipt glob, so a reader never sees an empty receipt.
+            (root / G.RUNS_DIR / ".ids").mkdir(exist_ok=True)
+            os.close(os.open(root / G.RUNS_DIR / ".ids" / rid, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            if (root / G.RUNS_DIR / f"{rid}.json").exists():
+                raise FileExistsError(rid)
+            break
+        except FileExistsError:
+            n += 1
+            rid = f"{base}-{n}"
     argv = [exe, str(sp), *extra]
     log_rel = f"{G.RUNS_DIR}/{rid}.log"
     if _context(root) != context:
@@ -390,7 +443,8 @@ def cmd_run(root: Path, rest: list[str]) -> int:
     target = root / G.RUNS_DIR / f"{rid}.json"
     _atomic_json(target, {"id": rid, "script": rel, "script_sha256": script_hash,
                           "start_utc": _utc(start), "end_utc": _utc(start), "status": "running",
-                          "exit_status": None, "context_sha256": context, "log": log_rel})
+                          "exit_status": None, "context_sha256": context, "log": log_rel,
+                          "pid": os.getpid(), "host": os.uname().nodename if hasattr(os, "uname") else ""})
     status: int | None = None
     try:
         with open(root / log_rel, "wb") as log:
@@ -426,7 +480,11 @@ def cmd_run(root: Path, rest: list[str]) -> int:
                    "interpreter": {"path": exe, "version": version}, "packages": packages,
                    "context_sha256": context,
                    "log_sha256": G.sha256(root / log_rel) if (root / log_rel).is_file() else None,
-                   "inputs": inputs, "outputs": outputs, "log": log_rel}
+                   "inputs": inputs, "outputs": outputs, "log": log_rel,
+                   "concurrent_runs": _concurrent_runs(root, rid, start, end)}
+        if receipt["concurrent_runs"]:
+            receipt["outputs_note"] = ("Other runs overlapped this run. The output list shows directory changes and "
+                                       "may hold files those runs wrote.")
         _atomic_json(target, receipt)
     print(f"bra_registry: run {'succeeded' if status == 0 else f'FAILED (exit {status})'}; receipt "
           f"{G.RUNS_DIR}/{rid}.json; {len(outputs)} output file(s) under {' or '.join(G.OUTPUT_DIRS)}", file=sys.stderr)
@@ -446,6 +504,8 @@ def main(argv: list[str]) -> int:
     if not (root / "bra" / "project.json").is_file():
         sys.exit(f"bra_registry: {root} is not a BRA project (no bra/project.json)")
     cmd, rest = argv[2], argv[3:]
+    if cmd == "run":                                      # runs go in parallel; registry calls wait in turn
+        return _dispatch(root, cmd, rest)
     with _project_lock(root):
         return _dispatch(root, cmd, rest)
 
