@@ -1294,13 +1294,21 @@ def script_rel(root: Path, script: str) -> str:
 _UNIT_SUFFIX = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*")
 
 
-def receipt_name_ok(stem: str, rid) -> bool:
-    """True when the file stem is the receipt id, or the id plus an underscore and a unit word."""
+def receipt_name_ok(stem: str, rid, receipt: dict | None = None) -> bool:
+    """True when the file stem is the receipt id, or the id plus an underscore and a unit word.
+
+    A suffixed copy must name its own unit: the suffix must be one argument of the receipt's command
+    (for example --lineage Nerve). Same-id receipts come from runs on separate machines merged later."""
     if not isinstance(rid, str) or not rid:
         return False
     if stem == rid:
         return True
-    return stem.startswith(rid + "_") and bool(_UNIT_SUFFIX.fullmatch(stem[len(rid) + 1:]))
+    if not (stem.startswith(rid + "_") and _UNIT_SUFFIX.fullmatch(stem[len(rid) + 1:])):
+        return False
+    if receipt is None:
+        return True
+    argv = receipt.get("argv") if isinstance(receipt, dict) else None
+    return isinstance(argv, list) and stem[len(rid) + 1:] in [str(a) for a in argv]
 
 
 def load_receipts(root: Path, *, strict=False) -> list[dict]:
@@ -1312,7 +1320,7 @@ def load_receipts(root: Path, *, strict=False) -> list[dict]:
         try:
             r = json.loads(p.read_text(encoding="utf-8"))
             if strict:
-                if (not isinstance(r, dict) or not receipt_name_ok(p.stem, r.get("id")) or not r.get("script")
+                if (not isinstance(r, dict) or not receipt_name_ok(p.stem, r.get("id"), r) or not r.get("script")
                         or not isinstance(r["script"], str) or "exit_status" not in r):
                     raise ValueError("invalid receipt fields")
                 dt.datetime.strptime(str(r.get("end_utc")), "%Y-%m-%dT%H:%M:%SZ")
@@ -1322,6 +1330,17 @@ def load_receipts(root: Path, *, strict=False) -> list[dict]:
             continue
         if isinstance(r, dict) and r.get("id") and r.get("script"):
             out.append(r)
+    # Byte-identical copies of one run count once. Different receipts with one id, one script and one end
+    # time cannot be ordered: the latest run is then ambiguous, whatever the file order.
+    seen: dict[tuple, dict] = {}
+    for r in out:
+        key = (r["id"], r["script"], str(r.get("end_utc") or ""))
+        if key in seen:
+            if seen[key] != r and strict:
+                raise ValueError(f"cannot establish latest run. Ambiguous receipts share id {r['id']} and end time")
+            continue
+        seen[key] = r
+    out = list(seen.values())
     def run_order(r):
         # Same-second reruns get numeric suffixes. Lexical sorting puts -10 before -9.
         rid = str(r["id"])
