@@ -1289,6 +1289,20 @@ def script_rel(root: Path, script: str) -> str:
         return str(script)
 
 
+# A receipt file is named after its run id. Same-second runs of one script for several units (for example one
+# lineage each) can share a run id; projects keep each copy as <id>_<Unit>.json. The suffix is a plain unit word.
+_UNIT_SUFFIX = re.compile(r"[A-Za-z][A-Za-z0-9]*(?:_[A-Za-z0-9]+)*")
+
+
+def receipt_name_ok(stem: str, rid) -> bool:
+    """True when the file stem is the receipt id, or the id plus an underscore and a unit word."""
+    if not isinstance(rid, str) or not rid:
+        return False
+    if stem == rid:
+        return True
+    return stem.startswith(rid + "_") and bool(_UNIT_SUFFIX.fullmatch(stem[len(rid) + 1:]))
+
+
 def load_receipts(root: Path, *, strict=False) -> list[dict]:
     out = []
     d = root / RUNS_DIR
@@ -1298,7 +1312,7 @@ def load_receipts(root: Path, *, strict=False) -> list[dict]:
         try:
             r = json.loads(p.read_text(encoding="utf-8"))
             if strict:
-                if (not isinstance(r, dict) or r.get("id") != p.stem or not r.get("script")
+                if (not isinstance(r, dict) or not receipt_name_ok(p.stem, r.get("id")) or not r.get("script")
                         or not isinstance(r["script"], str) or "exit_status" not in r):
                     raise ValueError("invalid receipt fields")
                 dt.datetime.strptime(str(r.get("end_utc")), "%Y-%m-%dT%H:%M:%SZ")
